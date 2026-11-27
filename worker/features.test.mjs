@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
 
-const [store, skins, badges, events, battlePass, app, html, masterSite, adminRequestSite, adminRequestScript, worker, wrangler, weeklyCompetitionSource] = await Promise.all([
+const [store, skins, badges, events, battlePass, app, html, style, masterSite, adminRequestSite, adminRequestScript, worker, wrangler, weeklyCompetitionSource] = await Promise.all([
   readFile(new URL("../data/store.json", import.meta.url), "utf8").then(JSON.parse),
   readFile(new URL("../data/skins.json", import.meta.url), "utf8").then(JSON.parse),
   readFile(new URL("../data/badges.json", import.meta.url), "utf8").then(JSON.parse),
@@ -11,6 +11,7 @@ const [store, skins, badges, events, battlePass, app, html, masterSite, adminReq
   readFile(new URL("../data/battle-pass.json", import.meta.url), "utf8").then(JSON.parse),
   readFile(new URL("../js/app.js", import.meta.url), "utf8"),
   readFile(new URL("../index.html", import.meta.url), "utf8"),
+  readFile(new URL("../css/style.css", import.meta.url), "utf8"),
   readFile(new URL("../SITES/master.html", import.meta.url), "utf8"),
   readFile(new URL("../SITES/request-admin.html", import.meta.url), "utf8"),
   readFile(new URL("../SITES/request-admin.js", import.meta.url), "utf8"),
@@ -317,7 +318,7 @@ test("the December events and Neon Pass are scheduled for the requested dates", 
   assert.equal(Date.parse(christmas.startsAt), Date.parse("2026-12-01T00:00:00-03:00"));
   assert.equal(Date.parse(christmas.endsAt), Date.parse("2026-12-25T23:59:59-03:00"));
   assert.equal(christmas.phases.length, 4);
-  assert.equal(Date.parse(battlePass.visibleFrom), Date.parse("2026-11-30T00:00:00-03:00"));
+  assert.equal(Date.parse(battlePass.visibleFrom), Date.parse("2026-12-01T00:00:00-03:00"));
   assert.ok(Date.parse(battlePass.visibleFrom) <= Date.parse("2026-12-01T00:00:00-03:00"));
   for (const [category, skinId] of [
     ["ship", "ship-frost-race"], ["shield", "shield-frost-race"], ["shot", "shot-frost-race"]
@@ -504,10 +505,195 @@ test("admins receive game entitlements and both admin panels can send skins", ()
   assert.match(app, /if \(normalized\.adminMode\) \{/);
   assert.match(app, /normalized\.coins = ADM_BALANCE/);
   assert.match(app, /normalized\.diamonds = ADM_BALANCE/);
-  assert.match(app, /normalized\.ownedSkins = \[\.\.\.new Set/);
+  assert.match(app, /normalized\.ownedSkins = \[\.\.\.new Set\(\[\s*\.\.\.normalized\.ownedSkins,\s*\.\.\.\(skinData \? skinCategories\.flatMap\(\(category\) => skinData\.categories\[category\]\.map\(\(skin\) => skin\.id\)\)/);
   assert.match(app, /normalized\.badges = \{/);
   assert.match(html, /<option value="skin" data-i18n="skinGift">/);
   assert.match(masterSite, /id="master-gift-skin"/);
   assert.match(worker, /type === "skin"/);
   assert.match(worker, /fallbackCoins: 100/);
+});
+
+test("the December maintenance screen blocks ADM too and the home menu has Christmas styling", () => {
+  const scheduleSource = app.slice(
+    app.indexOf("const SCHEDULED_UPDATE_START_AT"),
+    app.indexOf("const GAME_VERSION_BEFORE_PATCH")
+  );
+  const activeSource = app.slice(
+    app.indexOf("function isScheduledUpdateActive("),
+    app.indexOf("function updateScheduledUpdateCountdown(")
+  );
+  const context = {};
+  runInNewContext(`${scheduleSource}\n${activeSource}\nglobalThis.schedule = { SCHEDULED_UPDATE_START_AT, SCHEDULED_UPDATE_END_AT, isScheduledUpdateActive };`, context);
+  const { SCHEDULED_UPDATE_START_AT, SCHEDULED_UPDATE_END_AT, isScheduledUpdateActive } = context.schedule;
+  assert.equal(SCHEDULED_UPDATE_START_AT, Date.parse("2026-11-30T23:00:00-03:00"));
+  assert.equal(SCHEDULED_UPDATE_END_AT, Date.parse("2026-12-01T02:00:00-03:00"));
+  assert.equal(isScheduledUpdateActive(SCHEDULED_UPDATE_START_AT - 1), false);
+  assert.equal(isScheduledUpdateActive(SCHEDULED_UPDATE_START_AT), true);
+  assert.equal(isScheduledUpdateActive(SCHEDULED_UPDATE_END_AT - 1), true);
+  assert.equal(isScheduledUpdateActive(SCHEDULED_UPDATE_END_AT), false);
+  assert.match(app, /if \(isScheduledUpdateActive\(\)\) return;/);
+  assert.match(app, /document\.addEventListener\("keydown", \(event\) => \{\s*if \(isScheduledUpdateActive\(\)\) return;/);
+  assert.match(html, /id="scheduled-update-dialog"/);
+  assert.match(style, /\.scheduled-update-dialog::backdrop/);
+  assert.match(style, /\.main-menu > \.neon-button::before/);
+});
+
+test("the holiday inbox card updates from its announcement to the 1.1 release", () => {
+  const source = app.slice(
+    app.indexOf("function updatePatchAnnouncement("),
+    app.indexOf("function updateReleaseUi(")
+  );
+  const context = {
+    GAME_PATCH_RELEASE_AT: Date.parse("2026-12-01T00:00:00-03:00"),
+    translations: {
+      "pt-BR": {
+        patchMessageUpcomingTitle: "Chegando",
+        patchMessageUpcomingBody: "Em breve",
+        patchMessageReleasedTitle: "Disponível",
+        patchMessageReleasedBody: "Chegou"
+      },
+      en: {
+        patchMessageUpcomingTitle: "Coming",
+        patchMessageUpcomingBody: "Soon",
+        patchMessageReleasedTitle: "Available",
+        patchMessageReleasedBody: "Here"
+      }
+    }
+  };
+  runInNewContext(`${source}\nglobalThis.updatePatchAnnouncement = updatePatchAnnouncement;`, context);
+  const announcedAt = Date.parse("2026-11-27T12:00:00-03:00");
+  const upcoming = context.updatePatchAnnouncement([], announcedAt);
+  assert.equal(upcoming.length, 1);
+  assert.equal(upcoming[0].title["pt-BR"], "Chegando");
+  assert.equal(upcoming[0].read, false);
+
+  const released = context.updatePatchAnnouncement(
+    [{ ...upcoming[0], read: true }],
+    Date.parse("2026-12-01T00:00:00-03:00")
+  );
+  assert.equal(released.length, 1);
+  assert.equal(released[0].title["pt-BR"], "Disponível");
+  assert.equal(released[0].title.en, "Available");
+  assert.equal(released[0].read, true);
+  assert.equal(released[0].createdAt, announcedAt);
+  assert.match(html, /id="game-version">1\.0\.15/);
+  assert.match(app, /version\.textContent = released \? GAME_VERSION_AFTER_PATCH : GAME_VERSION_BEFORE_PATCH/);
+  assert.match(app, /christmas-update-message/);
+});
+
+test("pass tokens stay unavailable before December 1 and pass drops do not open automatically", () => {
+  const source = app.slice(
+    app.indexOf("function collectBattlePassToken()"),
+    app.indexOf("function collectFrostEventToken()")
+  );
+  const releaseAt = Date.parse("2026-12-01T00:00:00-03:00");
+  const notices = [];
+  let promptOpened = false;
+  const context = {
+    Date: { now: () => releaseAt + 1000 },
+    battlePassData: { visibleFrom: releaseAt, levels: [{}, {}], levelRequirements: [5, 5] },
+    account: {
+      battlePass: { level: 1, tokens: 4, premium: false },
+      vaultItems: []
+    },
+    t: (key) => key,
+    showToast: (message) => notices.push(message),
+    requestAnimationFrame: () => {},
+    $: () => ({ classList: { add: () => {} } }),
+    promptVaultAcquisition: () => { promptOpened = true; },
+    findAddedVaultItem: (previous, next) => next.length > previous.length
+      ? { item: next[next.length - 1] }
+      : null,
+    applyBattlePassRewardsToLevel: (next) => ({
+      ...next,
+      vaultItems: [{ id: "pass-drop", type: "pass-drop", quantity: 1 }]
+    }),
+    persistAccount: (next) => { context.account = next; }
+  };
+  runInNewContext(`${source}\nglobalThis.canCollectPassTokens = canCollectPassTokens;\nglobalThis.collectBattlePassToken = collectBattlePassToken;`, context);
+  assert.equal(context.canCollectPassTokens(releaseAt - 1), false);
+  assert.equal(context.canCollectPassTokens(releaseAt), true);
+  const collected = context.collectBattlePassToken();
+  assert.equal(collected, true, notices.join(" | "));
+  assert.equal(context.account.battlePass.level, 2);
+  assert.equal(promptOpened, false);
+  assert.deepEqual(notices, ["battlePassLevelUpWithDrop"]);
+});
+
+test("event cards show their date range and accumulation badges use rarity-colored progress", () => {
+  const renderEvents = app.slice(app.indexOf("function renderEvents()"), app.indexOf("function updateEventCountdown()"));
+  const badgesRenderer = app.slice(app.indexOf("function renderBadges()"), app.indexOf("function populateAdminGiftSkins()"));
+  assert.match(renderEvents, /const startsAt = timestamp\(event\.startsAt\)/);
+  assert.match(renderEvents, /const endsAt = timestamp\(event\.endsAt\)/);
+  assert.match(renderEvents, /eventDateRange/);
+  assert.match(badgesRenderer, /ACCUMULATION_BADGE_TARGETS/);
+  assert.match(badgesRenderer, /document\.createElement\("progress"\)/);
+  assert.match(style, /\.badge-progress[\s\S]*var\(--badge-color\)/);
+});
+
+test("the year-end pack is time-limited, costs 1,000 diamonds, and has the requested skins", () => {
+  const pack = store.yearEndPack;
+  assert.equal(pack.priceDiamonds, 1000);
+  assert.equal(Date.parse(pack.startsAt), Date.parse("2026-12-01T00:00:00-03:00"));
+  assert.equal(Date.parse(pack.endsAt), Date.parse("2027-01-01T00:00:00-03:00"));
+  assert.deepEqual(pack.items.map(({ category, skinId }) => [category, skinId]), [
+    ["ship", "ship-year-end-2027"],
+    ["shield", "shield-new-era"],
+    ["shot", "shot-fireworks"]
+  ]);
+  assert.ok(pack.items.every(({ category, skinId }) =>
+    skins.categories[category].some((skin) => skin.id === skinId)));
+  assert.ok(skins.categories.ship.some((skin) => skin.id === "ship-christmas-diamond" && skin.rarity === "common"));
+  assert.match(app, /function yearEndPackIsActive\(/);
+  assert.match(app, /function purchaseYearEndPack\(/);
+  assert.match(app, /data-inscription=/);
+  assert.match(html, /id="year-end-pack-purchase-dialog"/);
+});
+
+test("seasonal skin definitions validate and the Christmas Luck Drop skin waits until December 1", () => {
+  const validationSource = app.slice(
+    app.indexOf("function validateSkinData("),
+    app.indexOf("function validateBattlePassData(")
+  );
+  const validationContext = { skinCategories: ["ship", "shield", "shot"] };
+  runInNewContext(`${validationSource}\nglobalThis.validateSkinData = validateSkinData;`, validationContext);
+  validationContext.validateSkinData(skins);
+
+  const eligibilitySource = app.slice(
+    app.indexOf("function getLuckDropEligibleSkins("),
+    app.indexOf("function getPassAndEventSkinIds(")
+  );
+  const releaseAt = Date.parse("2026-12-01T00:00:00-03:00");
+  let now = releaseAt - 1;
+  const eligibilityContext = {
+    skinData: skins,
+    skinCategories: ["ship", "shield", "shot"],
+    ownedSkins: new Set(),
+    storeData: store,
+    getPassAndEventSkinIds: () => new Set(),
+    Date: { now: () => now },
+    timestamp: (value) => Date.parse(value)
+  };
+  runInNewContext(`${eligibilitySource}\nglobalThis.getLuckDropEligibleSkins = getLuckDropEligibleSkins;`, eligibilityContext);
+  assert.equal(eligibilityContext.getLuckDropEligibleSkins("common")
+    .some((skin) => skin.id === "ship-christmas-diamond"), false);
+  now = releaseAt;
+  assert.equal(eligibilityContext.getLuckDropEligibleSkins("common")
+    .some((skin) => skin.id === "ship-christmas-diamond"), true);
+});
+
+test("firework shot bursts scale with graphics quality and the mobile menu scrolls horizontally", () => {
+  const burstSource = app.slice(app.indexOf("function fireworkBurst("), app.indexOf("function clamp("));
+  const particleCounts = [];
+  for (const quality of ["high", "medium", "minimum"]) {
+    const context = { settings: { quality }, game: { particles: [] }, Math };
+    runInNewContext(`${burstSource}\nglobalThis.fireworkBurst = fireworkBurst;`, context);
+    context.fireworkBurst(0, 0);
+    particleCounts.push(context.game.particles.length);
+  }
+  assert.deepEqual(particleCounts, [28, 14, 6]);
+  assert.match(app, /fireworkShot \? \[-5, 5\] : \[0\]/);
+  assert.match(app, /game\.overlayMode = null;\s*game\.finalized = true/);
+  assert.match(style, /@media \(max-width: 650px\)[\s\S]*\.main-menu\s*\{[\s\S]*overflow-x: auto/);
+  assert.match(style, /scroll-snap-type: x mandatory/);
 });

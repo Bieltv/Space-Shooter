@@ -14,10 +14,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=31">
+  <link rel="stylesheet" href="css/style.css?v=35">
   <script defer src="js/config.js"></script>
   <script defer src="js/weekly-competition.js"></script>
-  <script defer src="js/app.js?v=42"></script>
+  <script defer src="js/app.js?v=46"></script>
 </head>
 
 <body>
@@ -173,7 +173,7 @@
       <div class="panel">
         <p class="eyebrow" data-i18n="menuLabel">MENU</p>
         <h2 id="settings-title" data-i18n="settings">Configurações</h2>
-        <p class="settings-version"><span data-i18n="gameVersion">Versão do jogo</span> <strong>1.0.15</strong></p>
+        <p class="settings-version"><span data-i18n="gameVersion">Versão do jogo</span> <strong id="game-version">1.0.15</strong></p>
         <div class="setting-row">
           <div>
             <h3 data-i18n="graphics">Gráficos</h3>
@@ -583,6 +583,17 @@
               acerto</button>
           </div>
           <h3 class="store-section-title" data-i18n="specialPackages">Pacotes especiais</h3>
+          <article class="year-end-pack-card" id="year-end-pack-card" hidden>
+            <div>
+              <span class="banner-kicker" data-i18n="yearEndPackKicker">EDIÇÃO ESPECIAL · 2027</span>
+              <h3 data-i18n="yearEndPack">Pacote Fim de Ano</h3>
+              <p data-i18n="yearEndPackDescription">Uma nave, um escudo e disparos de fogos de artifício para celebrar a chegada de 2027.</p>
+              <small id="year-end-pack-dates" data-i18n="yearEndPackDates">Disponível de 1º de dezembro a 31 de dezembro</small>
+            </div>
+            <div class="year-end-pack-lineup" id="year-end-pack-lineup" aria-label="Itens inclusos"></div>
+            <button type="button" class="neon-button gold-button" id="buy-year-end-pack"
+              data-i18n="yearEndPackBuy">Comprar pacote · 1.000 diamantes</button>
+          </article>
           <article class="welcome-banner" id="welcome-banner" hidden>
             <div class="banner-copy">
               <span class="banner-kicker" data-i18n="newAccountOffer">OFERTA DE NOVA CONTA</span>
@@ -961,6 +972,27 @@
     </div>
   </dialog>
 
+  <dialog class="game-dialog" id="year-end-pack-purchase-dialog" aria-labelledby="year-end-pack-purchase-title">
+    <div class="dialog-panel">
+      <p class="eyebrow" data-i18n="yearEndPackKicker">EDIÇÃO ESPECIAL · 2027</p>
+      <h2 id="year-end-pack-purchase-title" data-i18n="yearEndPack">Pacote Fim de Ano</h2>
+      <p class="section-copy" data-i18n="yearEndPackConfirm">Comprar o Pacote Fim de Ano por 1.000 diamantes?</p>
+      <div class="purchase-breakdown">
+        <p><span data-i18n="yourBalance">Seu saldo</span><strong id="year-end-pack-balance">0</strong></p>
+        <p><span data-i18n="packageCost">Custo</span><strong id="year-end-pack-cost">1.000</strong></p>
+        <p class="purchase-remaining"><span data-i18n="balanceAfter">Saldo após comprar</span><strong
+            id="year-end-pack-after">0</strong></p>
+      </div>
+      <p id="year-end-pack-error" class="dialog-error" role="status"></p>
+      <div class="dialog-actions">
+        <button type="button" class="neon-button muted" id="cancel-year-end-pack"
+          data-i18n="cancel">Cancelar</button>
+        <button type="button" class="neon-button gold-button" id="confirm-year-end-pack"
+          data-i18n="buy">Comprar</button>
+      </div>
+    </div>
+  </dialog>
+
   <dialog class="game-dialog" id="special-loot-dialog" aria-labelledby="special-loot-title">
     <div class="dialog-panel special-loot-dialog-panel">
       <p class="eyebrow" data-i18n="specialBoxKicker">CAIXA DE NATAL</p>
@@ -1120,6 +1152,21 @@
           permanentemente</button>
       </div>
     </form>
+  </dialog>
+
+  <dialog class="game-dialog scheduled-update-dialog" id="scheduled-update-dialog"
+    aria-labelledby="scheduled-update-title" aria-describedby="scheduled-update-copy">
+    <div class="dialog-panel scheduled-update-panel">
+      <p class="eyebrow" data-i18n="scheduledUpdateKicker">ATUALIZAÇÃO DE NATAL · VERSÃO 1.1</p>
+      <h2 id="scheduled-update-title" data-i18n="scheduledUpdateTitle">Atualização do jogo em andamento</h2>
+      <p class="section-copy" id="scheduled-update-copy" data-i18n="scheduledUpdateCopy">Estamos preparando o Passe
+        do Néon e os conteúdos de Natal. O acesso ao jogo será liberado ao fim da manutenção.</p>
+      <p class="scheduled-update-window" data-i18n="scheduledUpdateWindow">Manutenção: 30/11, 23h – 01/12, 2h
+        (horário de Brasília).</p>
+      <p class="scheduled-update-return"><span data-i18n="scheduledUpdateCountdown">Retorno previsto em</span>
+        <strong id="scheduled-update-countdown" role="timer" aria-live="off">03:00:00</strong>
+      </p>
+    </div>
   </dialog>
 
 

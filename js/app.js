@@ -1,9 +1,23 @@
+const GAME_PATCH_RELEASE_AT = Date.parse("2026-12-01T00:00:00-03:00");
+const SCHEDULED_UPDATE_START_AT = Date.parse("2026-11-30T23:00:00-03:00");
+const SCHEDULED_UPDATE_END_AT = Date.parse("2026-12-01T02:00:00-03:00");
+const GAME_VERSION_BEFORE_PATCH = "1.0.15";
+const GAME_VERSION_AFTER_PATCH = "1.1";
+const ACCUMULATION_BADGE_TARGETS = {
+  "collect-10-epic": 10,
+  "collect-5-legendary": 5,
+  "collect-30-rare": 30,
+  "collect-100-common": 100,
+  "collect-200-uncommon": 200
+};
+
 const translations = {
   "pt-BR": {
     debug: "Depuração", tagline: "UM SHOOTER DE OUTRA GALÁXIA", subtitle: "O vazio está chamando. Você vai responder?",
     play: "Jogar", settings: "Configurações", skins: "Skins", store: "Loja", missions: "Missões", evolution: "Evolução", battlePass: "Passe do Néon", exit: "Sair",
     battlePassHint: "Colete fichas que caem durante as partidas para avançar até o nível 40.",
-    battlePassUnavailable: "O Passe do Néon estará disponível em 30 de novembro.",
+    battlePassUnavailable: "O Passe do Néon estará disponível em 1º de dezembro.",
+    passDropAcquired: "Você ganhou uma Luck Drop do Passe. Ela foi guardada no Cofre.",
     battlePassLevel: "Nível do passe", battlePassTokens: "Fichas", battlePassPremium: "Passe Neon Ouro",
     battlePassBuy: "Desbloquear Ouro", battlePassOpenDrop: "Abrir Luck Drop do passe",
     battlePassMaxLevel: "Nível máximo alcançado. Você já desbloqueou todas as recompensas.",
@@ -15,6 +29,7 @@ const translations = {
     battlePassDropResultCoins: "Luck Drop do passe: +{amount} Neon-moedas.",
     battlePassDropEmpty: "Você já possui as skins disponíveis. Recompensa: 500 Neon-moedas.",
     battlePassLevelUp: "Nível {level} do Passe do Néon desbloqueado!",
+    battlePassLevelUpWithDrop: "Nível {level} desbloqueado! A Luck Drop foi guardada no Cofre.",
     passTrackFree: "PRATA · GRÁTIS", passTrackGold: "OURO · PREMIUM",
     passLevelLabel: "Nível {level}",
     passRewardDrop: "Luck Drop exclusivo", passRewardCharge: "1 carga de habilidade",
@@ -112,7 +127,19 @@ const translations = {
     diamondSkins: "Skins exclusivas", diamondSkinBuy: "Comprar por {amount} diamantes",
     diamondSkinOwned: "Adquirida", diamondSkinInsufficient: "Você não tem diamantes suficientes para esta skin.",
     diamondSkinPurchased: "Skin comprada e adicionada à sua coleção.",
+    yearEndPackDescription: "Uma nave, um escudo e disparos de fogos de artifício para celebrar a chegada de 2027.",
+    yearEndPackBuy: "Comprar pacote · 1.000 diamantes",
+    yearEndPackUnavailable: "O Pacote Fim de Ano estará disponível de 1º de dezembro a 31 de dezembro.",
+    yearEndPackOwned: "Você já possui todas as skins do Pacote Fim de Ano.",
+    yearEndPackPurchased: "Pacote Fim de Ano comprado! As três skins foram adicionadas à sua coleção.",
+    yearEndPackInsufficient: "Você precisa de 1.000 diamantes para comprar o Pacote Fim de Ano.",
+    yearEndPackConfirm: "Comprar o Pacote Fim de Ano por 1.000 diamantes?",
     gameVersion: "Versão do jogo",
+    scheduledUpdateKicker: "ATUALIZAÇÃO DE NATAL · VERSÃO 1.1",
+    scheduledUpdateTitle: "Atualização do jogo em andamento",
+    scheduledUpdateCopy: "Estamos preparando o Passe do Néon e os conteúdos de Natal. O acesso ao jogo será liberado ao fim da manutenção.",
+    scheduledUpdateWindow: "Manutenção: 30/11, 23h – 01/12, 2h (horário de Brasília).",
+    scheduledUpdateCountdown: "Retorno previsto em",
     masterPanel: "Painel mestre",
     masterPanelHint: "Acesso restrito à conta que administra o jogo.",
     localMigrationCountdown: "Migre sua conta para o Firebase nos próximos {time}. Depois do prazo, os dados locais desta conta serão excluídos.",
@@ -132,6 +159,7 @@ const translations = {
     refreshBanned: "Atualizar lista", noBannedPlayers: "Nenhuma conta banida.",
     adminAlreadyActive: "O modo ADM já está ativo em outro dispositivo.",
     eventsEmpty: "Nenhum evento disponível no momento.", eventStartsIn: "Começa em", eventEndsIn: "Termina em",
+    eventDateRange: "Início: {start} · Término: {end}",
     viewEvent: "Ver evento", eventActive: "Evento ativo", eventUpcoming: "Em breve",
     eventLocked: "Evento agendado", eventPhase: "Fase {number}", eventDates: "{start} a {end}",
     eventScoreTargets: "Metas de pontuação", eventTargetReached: "Concluída", eventTargetPending: "Pendente",
@@ -214,6 +242,12 @@ const translations = {
     profileNoBadges: "Nenhum emblema conquistado ainda.",
     equipBadge: "Equipar", unequipBadge: "Remover",
     messages: "Mensagens", rewards: "Recompensas", specialPackages: "Pacotes especiais",
+    yearEndPack: "Pacote Fim de Ano", yearEndPackKicker: "EDIÇÃO ESPECIAL · 2027",
+    yearEndPackDates: "Disponível de 1º de dezembro a 31 de dezembro",
+    patchMessageUpcomingTitle: "Atualização de Natal 1.1 a caminho",
+    patchMessageUpcomingBody: "Em 1º de dezembro chega a atualização de Natal 1.1, com o Passe do Néon e os eventos natalinos.",
+    patchMessageReleasedTitle: "Atualização de Natal 1.1 disponível",
+    patchMessageReleasedBody: "A atualização 1.1 chegou com o Passe do Néon, eventos de Natal e o Pacote Fim de Ano.",
     promoCode: "Código promocional", redeemCode: "Resgatar código",
     promoCodeInvalid: "Código inválido ou inativo.", promoCodeUsed: "Este código já foi resgatado nesta conta.",
     promoCodeSuccess: "Código resgatado! Sua recompensa está na caixa de entrada.",
@@ -345,7 +379,8 @@ const translations = {
     debug: "Debug", tagline: "A SHOOTER FROM ANOTHER GALAXY", subtitle: "The void is calling. Will you answer?",
     play: "Play", settings: "Settings", skins: "Skins", store: "Store", missions: "Missions", evolution: "Upgrades", battlePass: "Neon Pass", exit: "Exit",
     battlePassHint: "Collect tokens that fall during matches to advance to level 40.",
-    battlePassUnavailable: "The Neon Pass will be available on November 30.",
+    battlePassUnavailable: "The Neon Pass will be available on December 1.",
+    passDropAcquired: "You earned a Pass Luck Drop. It has been saved to your Vault.",
     battlePassLevel: "Pass level", battlePassTokens: "Tokens", battlePassPremium: "Neon Pass Gold",
     battlePassBuy: "Unlock Gold", battlePassOpenDrop: "Open Pass Luck Drop",
     battlePassMaxLevel: "Maximum level reached. All rewards are unlocked.",
@@ -357,6 +392,7 @@ const translations = {
     battlePassDropResultCoins: "Pass Luck Drop: +{amount} Neon Coins.",
     battlePassDropEmpty: "You already own the available skins. Reward: 500 Neon Coins.",
     battlePassLevelUp: "Neon Pass level {level} unlocked!",
+    battlePassLevelUpWithDrop: "Level {level} unlocked! The Luck Drop has been saved to your Vault.",
     passTrackFree: "SILVER · FREE", passTrackGold: "GOLD · PREMIUM",
     passLevelLabel: "Level {level}",
     passRewardDrop: "Exclusive Luck Drop", passRewardCharge: "1 ability charge",
@@ -454,7 +490,19 @@ const translations = {
     diamondSkins: "Exclusive skins", diamondSkinBuy: "Buy for {amount} diamonds",
     diamondSkinOwned: "Owned", diamondSkinInsufficient: "You don't have enough diamonds for this skin.",
     diamondSkinPurchased: "Skin purchased and added to your collection.",
+    yearEndPackDescription: "A ship, shield, and firework shots to celebrate the arrival of 2027.",
+    yearEndPackBuy: "Buy pack · 1,000 diamonds",
+    yearEndPackUnavailable: "The Year-End Pack will be available from December 1 through December 31.",
+    yearEndPackOwned: "You already own all skins in the Year-End Pack.",
+    yearEndPackPurchased: "Year-End Pack purchased! All three skins were added to your collection.",
+    yearEndPackInsufficient: "You need 1,000 diamonds to buy the Year-End Pack.",
+    yearEndPackConfirm: "Buy the Year-End Pack for 1,000 diamonds?",
     gameVersion: "Game version",
+    scheduledUpdateKicker: "CHRISTMAS UPDATE · VERSION 1.1",
+    scheduledUpdateTitle: "Game update in progress",
+    scheduledUpdateCopy: "We're preparing the Neon Pass and Christmas content. Game access will return when maintenance is complete.",
+    scheduledUpdateWindow: "Maintenance: Nov 30, 11 PM – Dec 1, 2 AM (Brasilia time).",
+    scheduledUpdateCountdown: "Expected return in",
     masterPanel: "Master panel",
     masterPanelHint: "Restricted to the account that administers the game.",
     localMigrationCountdown: "Migrate your account to Firebase within {time}. After the deadline, this account's local data will be deleted.",
@@ -474,6 +522,7 @@ const translations = {
     refreshBanned: "Refresh list", noBannedPlayers: "No banned accounts.",
     adminAlreadyActive: "Admin mode is already active on another device.",
     eventsEmpty: "No events are available right now.", eventStartsIn: "Starts in", eventEndsIn: "Ends in",
+    eventDateRange: "Starts: {start} · Ends: {end}",
     viewEvent: "View event", eventActive: "Event active", eventUpcoming: "Coming soon",
     eventLocked: "Scheduled event", eventPhase: "Phase {number}", eventDates: "{start} to {end}",
     eventScoreTargets: "Score targets", eventTargetReached: "Completed", eventTargetPending: "Pending",
@@ -556,6 +605,12 @@ const translations = {
     profileNoBadges: "No badges earned yet.",
     equipBadge: "Equip", unequipBadge: "Remove",
     messages: "Messages", rewards: "Rewards", specialPackages: "Special packages",
+    yearEndPack: "Year-End Pack", yearEndPackKicker: "SPECIAL EDITION · 2027",
+    yearEndPackDates: "Available December 1 through December 31",
+    patchMessageUpcomingTitle: "Christmas update 1.1 is coming",
+    patchMessageUpcomingBody: "The Christmas 1.1 update arrives December 1 with the Neon Pass and Christmas events.",
+    patchMessageReleasedTitle: "Christmas update 1.1 is here",
+    patchMessageReleasedBody: "Update 1.1 has arrived with the Neon Pass, Christmas events, and the Year-End Pack.",
     promoCode: "Promo code", redeemCode: "Redeem code",
     promoCodeInvalid: "This code is invalid or inactive.", promoCodeUsed: "This code has already been redeemed on this account.",
     promoCodeSuccess: "Code redeemed! Your reward is waiting in the inbox.",
@@ -1498,6 +1553,48 @@ function findAddedVaultItems(previousItems, nextItems) {
     .filter((entry) => entry.added > 0);
 }
 
+function updatePatchAnnouncement(messages, now = Date.now()) {
+  const released = now >= GAME_PATCH_RELEASE_AT;
+  const titleKey = released ? "patchMessageReleasedTitle" : "patchMessageUpcomingTitle";
+  const bodyKey = released ? "patchMessageReleasedBody" : "patchMessageUpcomingBody";
+  const announcement = {
+    id: "christmas-update-1-1",
+    title: {
+      "pt-BR": translations["pt-BR"][titleKey],
+      en: translations.en[titleKey]
+    },
+    body: {
+      "pt-BR": translations["pt-BR"][bodyKey],
+      en: translations.en[bodyKey]
+    }
+  };
+  const index = messages.findIndex((message) => message.id === announcement.id);
+  if (index < 0) {
+    return [...messages, { ...announcement, createdAt: now, read: false }].slice(-100);
+  }
+  const current = messages[index];
+  if (JSON.stringify(current.title) === JSON.stringify(announcement.title) &&
+    JSON.stringify(current.body) === JSON.stringify(announcement.body)) return messages;
+  const updated = messages.slice();
+  updated[index] = { ...current, ...announcement };
+  return updated;
+}
+
+function updateReleaseUi() {
+  const released = Date.now() >= GAME_PATCH_RELEASE_AT;
+  const version = $("#game-version");
+  if (version) version.textContent = released ? GAME_VERSION_AFTER_PATCH : GAME_VERSION_BEFORE_PATCH;
+  if (!account) return;
+  const messages = updatePatchAnnouncement(account.inbox.messages);
+  if (messages === account.inbox.messages) return;
+  try {
+    persistAccount({ ...account, inbox: { ...account.inbox, messages } });
+    if (!$("#screen-inbox").hidden) renderInbox();
+  } catch (error) {
+    showToast(error.message);
+  }
+}
+
 function normalizeAccount(nextAccount) {
   const savedUpgrades = nextAccount.upgrades && typeof nextAccount.upgrades === "object" ? nextAccount.upgrades : {};
   const upgrades = Object.fromEntries(["damage", "hull", "shield"].map((type) => [
@@ -1512,12 +1609,13 @@ function normalizeAccount(nextAccount) {
     return [type, upgrades[type] >= MAX_UPGRADE_LEVEL ? null : validPrice ? savedPrices[type] : 100];
   }));
   const savedInbox = nextAccount.inbox && typeof nextAccount.inbox === "object" ? nextAccount.inbox : {};
-  const messages = Array.isArray(savedInbox.messages) ? savedInbox.messages
+  const savedMessages = Array.isArray(savedInbox.messages) ? savedInbox.messages
     .filter((message) => message && typeof message.id === "string" &&
       typeof message.title === "object" && typeof message.body === "object" &&
       Number.isSafeInteger(message.createdAt) && Number.isFinite(new Date(message.createdAt).getTime()))
     .map((message) => ({ ...message, read: message.read === true }))
     .slice(-100) : [];
+  const messages = updatePatchAnnouncement(savedMessages);
   const rewards = Array.isArray(savedInbox.rewards) ? savedInbox.rewards
     .filter((reward) => reward && typeof reward.id === "string" &&
       ["coins", "diamonds", "skin"].includes(reward.type) &&
@@ -2437,10 +2535,39 @@ function renderStore() {
   renderSpecialLootBox();
   $("#buy-luck-drop").textContent = `${t("buy")} · ${storeData.luckDrop.priceCoins.toLocaleString(language)}`;
   $("#buy-luck-drop").disabled = coins < storeData.luckDrop.priceCoins;
+  const yearEndPack = storeData.yearEndPack;
+  const yearEndAvailable = yearEndPackIsActive() &&
+    !yearEndPack.items.every((item) => ownedSkins.has(item.skinId));
+  $("#year-end-pack-card").hidden = !yearEndAvailable;
+  $("#store-empty").hidden = (account.welcomeOffer.available && !account.welcomeOffer.purchased) || yearEndAvailable;
+  if (yearEndAvailable) {
+    const dateFormat = new Intl.DateTimeFormat(language, { dateStyle: "medium" });
+    $("#year-end-pack-lineup").replaceChildren(...yearEndPack.items.map((item) => {
+      const skin = skinData.categories[item.category]?.find((entry) => entry.id === item.skinId);
+      if (!skin) throw new Error(`Skin de pacote não encontrada: ${item.skinId}.`);
+      const reward = document.createElement("div");
+      reward.className = "year-end-pack-item";
+      const visual = document.createElement("span");
+      visual.className = `skin-visual ${skin.shape}`;
+      visual.style.setProperty("--skin-color", skin.color);
+      visual.style.setProperty("--accent-color", skin.accentColor || skin.color);
+      if (item.skinId === "shield-new-era") {
+        visual.dataset.inscription = language === "pt-BR" ? "NOVA ERA" : "NEW ERA";
+      }
+      visual.setAttribute("aria-hidden", "true");
+      const name = document.createElement("span");
+      name.textContent = skin.name[language];
+      reward.append(visual, name);
+      return reward;
+    }));
+    $("#buy-year-end-pack").disabled = account.diamonds < yearEndPack.priceDiamonds;
+    $("#buy-year-end-pack").textContent =
+      `${t("yearEndPackBuy")} · ${yearEndPack.priceDiamonds.toLocaleString(language)} ${t("diamonds")}`;
+    $("#year-end-pack-dates").textContent = `${dateFormat.format(timestamp(yearEndPack.startsAt))} – ${dateFormat.format(timestamp(yearEndPack.endsAt) - 1)}`;
+  }
   const offer = account.welcomeOffer;
   const available = offer.available && !offer.purchased;
   $("#welcome-banner").hidden = !available;
-  $("#store-empty").hidden = available;
   if (!available) {
     $("#offer-countdown").textContent = "";
     return;
@@ -2468,6 +2595,11 @@ function renderStore() {
     return reward;
   }));
   renderOfferCountdown();
+}
+
+function yearEndPackIsActive(now = Date.now()) {
+  const pack = storeData?.yearEndPack;
+  return Boolean(pack && now >= timestamp(pack.startsAt) && now < timestamp(pack.endsAt));
 }
 
 function vaultItemName(item) {
@@ -2905,6 +3037,8 @@ function renderEvents() {
     return;
   }
   list.replaceChildren(...events.map((event) => {
+    const startsAt = timestamp(event.startsAt);
+    const endsAt = timestamp(event.endsAt);
     const locked = event.startsAt > now && event.scheduledDaysBefore > 0;
     const card = document.createElement("article");
     card.className = "event-list-card";
@@ -2914,14 +3048,20 @@ function renderEvents() {
     title.textContent = `${locked ? "🔒 " : ""}${localizedText(event.title)}`;
     const description = document.createElement("p");
     description.textContent = localizedText(event.description);
+    const dates = document.createElement("small");
+    dates.className = "event-date-range";
+    const dateFormat = new Intl.DateTimeFormat(language, { dateStyle: "medium", timeStyle: "short" });
+    dates.textContent = t("eventDateRange")
+      .replace("{start}", dateFormat.format(startsAt))
+      .replace("{end}", dateFormat.format(endsAt));
     const timer = document.createElement("small");
     const active = event.startsAt <= now;
     timer.className = active ? "event-active" : "event-upcoming";
     timer.dataset.eventCountdown = "";
-    timer.dataset.startsAt = String(Date.parse(event.startsAt));
-    timer.dataset.endsAt = String(Date.parse(event.endsAt));
-    timer.textContent = `${t(active ? "eventActive" : "eventUpcoming")} · ${t(active ? "eventEndsIn" : "eventStartsIn")} ${formatDuration(Math.max(0, Date.parse((active ? event.endsAt : event.startsAt)) - now))}`;
-    copy.append(title, description, timer);
+    timer.dataset.startsAt = String(startsAt);
+    timer.dataset.endsAt = String(endsAt);
+    timer.textContent = `${t(active ? "eventActive" : "eventUpcoming")} · ${t(active ? "eventEndsIn" : "eventStartsIn")} ${formatDuration(Math.max(0, (active ? endsAt : startsAt) - now))}`;
+    copy.append(title, description, dates, timer);
     const button = document.createElement("button");
     button.className = "neon-button cyan";
     button.type = "button";
@@ -2950,6 +3090,10 @@ function updateEventCountdown() {
   const isActive = activeEventCountdown.startsAt === null || activeEventCountdown.startsAt <= now;
   const targetAt = isActive ? activeEventCountdown.endsAt : activeEventCountdown.startsAt;
   $("#event-countdown").textContent = `${t(isActive ? "eventEndsIn" : "eventStartsIn")} ${formatDuration(Math.max(0, targetAt - now))}`;
+}
+
+function timestamp(value) {
+  return Number.isFinite(value) ? value : Date.parse(value);
 }
 
 function recordBadge(nextAccount, badgeId, earnedAt = Date.now()) {
@@ -3030,6 +3174,11 @@ function renderBadges() {
   grid.replaceChildren(...badgeData.badges.map((badge) => {
     const earnedAt = account?.badges?.[badge.id];
     const rarity = skinData.rarities[badge.rarity];
+    const target = ACCUMULATION_BADGE_TARGETS[badge.id];
+    const current = target
+      ? skinCategories.reduce((total, category) => total + skinData.categories[category]
+        .filter((skin) => skin.rarity === badge.rarity && ownedSkins.has(skin.id)).length, 0)
+      : 0;
     const secretHidden = badge.secret === true && !earnedAt;
     const badgeName = secretHidden ? t("secretBadge") : localizedText(badge.name);
     const button = document.createElement("button");
@@ -3050,6 +3199,17 @@ function renderBadges() {
     lock.textContent = earnedAt ? "✓" : "🔒";
     lock.setAttribute("aria-hidden", "true");
     button.append(icon, title, rarityLabel, lock);
+    if (target) {
+      const progress = document.createElement("progress");
+      progress.className = "badge-progress";
+      progress.max = target;
+      progress.value = Math.min(current, target);
+      progress.setAttribute("aria-label", `${progress.value} / ${target}`);
+      const progressCopy = document.createElement("small");
+      progressCopy.className = "badge-progress-copy";
+      progressCopy.textContent = `${progress.value} / ${target}`;
+      button.append(progress, progressCopy);
+    }
     return button;
   }));
   renderMedals();
@@ -3762,7 +3922,7 @@ function renderInbox() {
     .map((request) => createFriendRequestCard(request, true));
   const messageCards = entries.slice().reverse().map((entry) => {
     const card = document.createElement("article");
-    card.className = `inbox-entry${activeInboxTab === "messages" && !entry.read ? " unread" : ""}`;
+    card.className = `inbox-entry${activeInboxTab === "messages" && !entry.read ? " unread" : ""}${entry.id === "christmas-update-1-1" ? " christmas-update-message" : ""}`;
     const title = document.createElement("h3");
     const copy = document.createElement("p");
     if (activeInboxTab === "messages") {
@@ -3885,6 +4045,7 @@ function getLuckDropEligibleSkins(rarity) {
   const excludedSkinIds = getPassAndEventSkinIds();
   return skinCategories.flatMap((category) => skinData.categories[category])
     .filter((skin) => skin.rarity === rarity &&
+      (!skin.availableFrom || Date.now() >= timestamp(skin.availableFrom)) &&
       !ownedSkins.has(skin.id) &&
       !welcomeSkinIds.has(skin.id) &&
       !excludedSkinIds.has(skin.id) &&
@@ -4373,6 +4534,51 @@ function purchaseDiamondSkin() {
   } catch (error) {
     $("#diamond-skin-purchase-error").textContent = error.message;
     button.disabled = false;
+  }
+}
+
+function openYearEndPackPurchase() {
+  const pack = storeData?.yearEndPack;
+  if (!account || !pack) return;
+  if (!yearEndPackIsActive()) {
+    showToast(t("yearEndPackUnavailable"));
+    return;
+  }
+  if (pack.items.every((item) => ownedSkins.has(item.skinId))) {
+    showToast(t("yearEndPackOwned"));
+    return;
+  }
+  $("#year-end-pack-balance").textContent = formatCurrencyBalance(account.diamonds);
+  $("#year-end-pack-cost").textContent = `${pack.priceDiamonds.toLocaleString(language)} ${t("diamonds")}`;
+  $("#year-end-pack-after").textContent =
+    `${Math.max(0, account.diamonds - pack.priceDiamonds).toLocaleString(language)} ${t("diamonds")}`;
+  $("#year-end-pack-error").textContent =
+    account.diamonds < pack.priceDiamonds ? t("yearEndPackInsufficient") : "";
+  $("#confirm-year-end-pack").disabled = account.diamonds < pack.priceDiamonds;
+  $("#year-end-pack-purchase-dialog").showModal();
+}
+
+function purchaseYearEndPack() {
+  const pack = storeData?.yearEndPack;
+  if (!account || !pack) return;
+  const button = $("#confirm-year-end-pack");
+  button.disabled = true;
+  try {
+    if (!yearEndPackIsActive()) throw new Error(t("yearEndPackUnavailable"));
+    if (pack.items.every((item) => ownedSkins.has(item.skinId))) throw new Error(t("yearEndPackOwned"));
+    if (account.diamonds < pack.priceDiamonds) throw new Error(t("yearEndPackInsufficient"));
+    const updatedAccount = recordBadge({
+      ...account,
+      diamonds: account.diamonds - pack.priceDiamonds,
+      ownedSkins: [...new Set([...account.ownedSkins, ...pack.items.map((item) => item.skinId)])]
+    }, "first-diamond-purchase");
+    persistAccount(updatedAccount);
+    $("#year-end-pack-purchase-dialog").close();
+    showToast(t("yearEndPackPurchased"));
+    renderStore();
+  } catch (error) {
+    $("#year-end-pack-error").textContent = error.message;
+    button.disabled = account.diamonds < pack.priceDiamonds;
   }
 }
 
@@ -4871,13 +5077,14 @@ function validateSkinData(data) {
     }
     for (const skin of data.categories[category]) {
       const validShapes = {
-        ship: ["triangle", "triangle-wide", "diamond", "void-neon", "christmas-ornament", "white-neon", "christmas-tree", "star", "fire-orb", "ice-crystal", "frost-crystal", "void-orb", "explosive-orb"],
-        shield: ["circle", "double-circle", "hexagon", "petal-ring", "gold-pulse", "christmas-lights", "star-points", "eclipse", "frost-ring"],
-        shot: ["line", "line-thin", "line-wide", "double-line", "star", "candy-cane", "led", "frost-shard"]
+        ship: ["triangle", "triangle-wide", "diamond", "void-neon", "christmas-ornament", "white-neon", "christmas-tree", "star", "fire-orb", "ice-crystal", "frost-crystal", "void-orb", "explosive-orb", "christmas-diamond", "new-year-orb"],
+        shield: ["circle", "double-circle", "hexagon", "petal-ring", "gold-pulse", "christmas-lights", "star-points", "eclipse", "frost-ring", "new-era-ring"],
+        shot: ["line", "line-thin", "line-wide", "double-line", "star", "candy-cane", "led", "frost-shard", "fireworks"]
       };
       if (!skin.id || ids.has(skin.id) || !data.rarities[skin.rarity] || !skin.color ||
         !validShapes[category].includes(skin.shape) || !skin.name?.["pt-BR"] || !skin.name?.en ||
-        !skin.description?.["pt-BR"] || !skin.description?.en) {
+        !skin.description?.["pt-BR"] || !skin.description?.en ||
+        (skin.availableFrom !== undefined && !Number.isFinite(Date.parse(skin.availableFrom)))) {
         throw new Error(`Skin inválida ou ID repetido: ${skin.id || "(sem ID)"}.`);
       }
       ids.add(skin.id);
@@ -5136,12 +5343,30 @@ function validatePromoCodeData(data, skinCatalog) {
 function validateStoreData(data, skinCatalog) {
   const luckDrop = data?.luckDrop;
   const specialLootBox = data?.specialLootBox;
+  const yearEndPack = data?.yearEndPack;
   const rarityOrder = ["common", "uncommon", "rare", "epic", "legendary"];
   if (!data?.welcomePackage?.items?.length || !luckDrop ||
     !Number.isSafeInteger(luckDrop.priceCoins) || luckDrop.priceCoins <= 0 ||
     !luckDrop.rarityOdds || !luckDrop.coinRewards ||
     !Array.isArray(data.diamondPackages) || data.diamondPackages.length !== 5) {
     throw new Error("O arquivo da loja está incompleto.");
+  }
+  const yearEndStart = timestamp(yearEndPack?.startsAt);
+  const yearEndEnd = timestamp(yearEndPack?.endsAt);
+  const expectedYearEndItems = [
+    { category: "ship", skinId: "ship-year-end-2027" },
+    { category: "shield", skinId: "shield-new-era" },
+    { category: "shot", skinId: "shot-fireworks" }
+  ];
+  if (yearEndPack?.title?.["pt-BR"] !== "Pacote Fim de Ano" ||
+    !Number.isSafeInteger(yearEndPack?.priceDiamonds) || yearEndPack.priceDiamonds !== 1000 ||
+    yearEndStart !== GAME_PATCH_RELEASE_AT ||
+    yearEndEnd !== Date.parse("2027-01-01T00:00:00-03:00") ||
+    !Array.isArray(yearEndPack?.items) ||
+    JSON.stringify(yearEndPack.items) !== JSON.stringify(expectedYearEndItems) ||
+    yearEndPack.items.some((item) =>
+      !skinCatalog.categories[item.category]?.some((skin) => skin.id === item.skinId))) {
+    throw new Error("O Pacote Fim de Ano deve incluir as três skins, preço e datas configurados corretamente.");
   }
   const totalOdds = rarityOrder.reduce((total, rarity) => {
     const odds = luckDrop.rarityOdds[rarity];
@@ -5473,7 +5698,7 @@ function grantBattlePassRewardsThrough(nextAccount, track, targetLevel) {
 }
 
 function collectBattlePassToken() {
-  if (!account || account.battlePass.level >= battlePassData.levels.length) return false;
+  if (!canCollectPassTokens()) return false;
   const currentLevel = account.battlePass.level;
   const tokens = account.battlePass.tokens + 1;
   const required = battlePassData.levelRequirements[currentLevel - 1];
@@ -5493,23 +5718,29 @@ function collectBattlePassToken() {
       updatedAccount = applyBattlePassRewardsToLevel(updatedAccount, nextLevel, "premium");
     }
   }
+  let gainedVaultItem = null;
   try {
     const previousVaultItems = account.vaultItems;
     persistAccount(updatedAccount);
-    const gainedVaultItem = findAddedVaultItem(previousVaultItems, account.vaultItems);
-    if (gainedVaultItem) promptVaultAcquisition(gainedVaultItem.item, 1);
+    gainedVaultItem = findAddedVaultItem(previousVaultItems, account.vaultItems);
   } catch (error) {
     showToast(error.message);
     return false;
   }
   if (levelUp) {
-    showToast(t("battlePassLevelUp").replace("{level}", String(nextLevel)));
+    const notice = gainedVaultItem ? "battlePassLevelUpWithDrop" : "battlePassLevelUp";
+    showToast(t(notice).replace("{level}", String(nextLevel)));
     requestAnimationFrame(() => {
       const card = $(`[data-pass-level="${nextLevel}"]`);
       card?.classList.add("level-up");
     });
   }
   return true;
+}
+
+function canCollectPassTokens(now = Date.now()) {
+  return Boolean(account && battlePassData && now >= battlePassData.visibleFrom &&
+    account.battlePass.level < battlePassData.levels.length);
 }
 
 function collectFrostEventToken() {
@@ -5609,6 +5840,8 @@ function renderSkins() {
       ? ` data-tree-level="${account.battlePass.treeLevel || 1}"`
       : skin.id === "shield-christmas-lights"
         ? ` data-lights-mode="${account.battlePass.lightsMode}"`
+        : skin.id === "shield-new-era"
+          ? ` data-inscription="${language === "pt-BR" ? "NOVA ERA" : "NEW ERA"}"`
         : "";
     return `<button class="skin-card skin-card-layout rarity-${skin.rarity}${selected ? " selected" : ""}${skin.id === "ship-void-neon" ? " skin-card-void-neon" : ""}" type="button" data-skin-id="${escapeHtml(skin.id)}" style="--rarity-color:${escapeHtml(rarity.color)};--skin-color:${escapeHtml(skinColor)};--accent-color:${escapeHtml(skin.accentColor || skinColor)};--skin-opacity:${skin.opacity || 1}" aria-pressed="${selected}"${available && eligible ? "" : " disabled"}>
       <span class="skin-card-copy"><strong>${escapeHtml(skin.name[language])}</strong><span>${escapeHtml(skin.description[language])}</span><small>${escapeHtml(t("rarity"))}: ${escapeHtml(rarity[language])}</small>${trialCopy}${attributeCopy}${ornamentCopy}</span>
@@ -5713,8 +5946,8 @@ function showEvent(eventId) {
   );
   if (listedEvent) {
     activeEventCountdown = {
-      startsAt: Date.parse(listedEvent.startsAt),
-      endsAt: Date.parse(listedEvent.endsAt)
+      startsAt: timestamp(listedEvent.startsAt),
+      endsAt: timestamp(listedEvent.endsAt)
     };
     $("#event-title").textContent = localizedText(listedEvent.title);
     $("#event-description").textContent = localizedText(listedEvent.description);
@@ -5734,7 +5967,7 @@ function showEvent(eventId) {
   $("#event-shop-panel").hidden = true;
   $("#event-progress").hidden = true;
   $("#play-event-button").hidden = true;
-  activeEventCountdown = { startsAt: null, endsAt: Date.parse(event.endsAt) };
+  activeEventCountdown = { startsAt: null, endsAt: timestamp(event.endsAt) };
   $("#event-title").textContent = event.title[language];
   $("#event-description").textContent = event.description[language];
   $("#event-back").dataset.screen = "skins";
@@ -5784,6 +6017,53 @@ function formatDuration(milliseconds) {
   return [hours, minutes, seconds].map((value) => String(value).padStart(2, "0")).join(":");
 }
 
+let scheduledUpdateTimeout = 0;
+let scheduledUpdateCountdown = 0;
+
+function isScheduledUpdateActive(now = Date.now()) {
+  return now >= SCHEDULED_UPDATE_START_AT && now < SCHEDULED_UPDATE_END_AT;
+}
+
+function updateScheduledUpdateCountdown() {
+  $("#scheduled-update-countdown").textContent = formatDuration(
+    Math.max(0, SCHEDULED_UPDATE_END_AT - Date.now())
+  );
+}
+
+function updateScheduledUpdateState() {
+  const dialog = $("#scheduled-update-dialog");
+  if (isScheduledUpdateActive()) {
+    if (!dialog.open) {
+      if (game.running) showGameOverlay("paused");
+      dialog.showModal();
+    }
+    updateScheduledUpdateCountdown();
+    if (!scheduledUpdateCountdown) {
+      scheduledUpdateCountdown = setInterval(updateScheduledUpdateCountdown, 1000);
+    }
+    return;
+  }
+  if (dialog.open) dialog.close();
+  if (scheduledUpdateCountdown) {
+    clearInterval(scheduledUpdateCountdown);
+    scheduledUpdateCountdown = 0;
+  }
+}
+
+function scheduleScheduledUpdate() {
+  if (scheduledUpdateTimeout) clearTimeout(scheduledUpdateTimeout);
+  updateScheduledUpdateState();
+  const now = Date.now();
+  const nextTransition = now < SCHEDULED_UPDATE_START_AT
+    ? SCHEDULED_UPDATE_START_AT
+    : now < SCHEDULED_UPDATE_END_AT
+      ? SCHEDULED_UPDATE_END_AT
+      : 0;
+  if (nextTransition) {
+    scheduledUpdateTimeout = setTimeout(scheduleScheduledUpdate, Math.max(1, nextTransition - now));
+  }
+}
+
 function escapeHtml(value) {
   return value.replace(/[&<>"']/g, (character) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -5791,6 +6071,7 @@ function escapeHtml(value) {
 }
 
 function showScreen(name) {
+  if (isScheduledUpdateActive()) return;
   if (name === "admin" && (!account?.adminMode || !adminSessionToken)) return;
   if (name === "adm" && !account?.admEnabled) return;
   if (name === "friends" && !account?.cloudUid) {
@@ -6648,6 +6929,7 @@ function confirmStartingSkill() {
 }
 
 async function startGame(eventId = null, startingAbilityId = null) {
+  if (isScheduledUpdateActive()) return;
   if (!account) {
     requireAuthentication();
     return;
@@ -6863,10 +7145,13 @@ function abandonRun() {
     }
   }
   game.running = false;
+  game.overlayMode = null;
   game.finalized = true;
   game.runMissionProgress = {};
   cancelAnimationFrame(game.animationId);
   $("#game-overlay").hidden = true;
+  $("#settings-return-to-game").hidden = true;
+  $("#settings-back-button").hidden = false;
   showScreen("home");
   showToast(t(eventRun ? "eventProgressSaved" : "abandoned"));
 }
@@ -6940,7 +7225,7 @@ function updateGame(delta) {
     ? eventData.events.find((event) => event.id === FROST_TOKEN_EVENT_ID &&
       event.startsAt <= Date.now() && event.endsAt > Date.now())
     : null;
-  if (frostTokenEvent || account.battlePass.level < battlePassData.levels.length) {
+  if (frostTokenEvent || canCollectPassTokens()) {
     game.passTokenElapsed += delta;
     const tokenInterval = frostTokenEvent?.tokenIntervalSeconds || battlePassData.tokenIntervalSeconds;
     if (game.passTokenElapsed >= tokenInterval) {
@@ -6964,19 +7249,23 @@ function updateGame(delta) {
       game.shotElapsed %= shotInterval;
       playSound("shoot");
       const lanes = game.elapsed < game.tripleShotUntil ? [-10, 0, 10] : [0];
+      const fireworkShot = selectedSkins.shot === "shot-fireworks";
       for (const lane of lanes) {
         const ornamentStage = selectedSkins.ship === "ship-christmas-ornament"
           ? christmasOrnamentStage(currentChristmasScore())
           : 0;
-        game.bullets.push({
-          x: game.player.x + lane,
-          y: game.player.y - 17,
-          speed: 460,
-          damage: Math.max(1, upgradeValue("damage") + (selectedSkins.shot === "shot-double-gold" ? 1 : 0) +
-            (selectedSkins.ship === "ship-special-ice" ? 3 : 0) -
-            (selectedSkins.shot === "shot-frost-race" ? 1 : 0)) *
-            (1 + ornamentStage / 100)
-        });
+        for (const shotOffset of (fireworkShot ? [-5, 5] : [0])) {
+          game.bullets.push({
+            x: game.player.x + lane + shotOffset,
+            y: game.player.y - 17,
+            speed: 460,
+            firework: fireworkShot,
+            damage: Math.max(1, upgradeValue("damage") + (selectedSkins.shot === "shot-double-gold" ? 1 : 0) +
+              (selectedSkins.ship === "ship-special-ice" ? 3 : 0) -
+              (selectedSkins.shot === "shot-frost-race" ? 1 : 0)) *
+              (1 + ornamentStage / 100)
+          });
+        }
       }
     }
   }
@@ -7010,7 +7299,8 @@ function updateGame(delta) {
       Math.abs(bullet.x - game.boss.x) < 42 && Math.abs(bullet.y - game.boss.y) < 37) {
       game.boss.health -= bullet.damage;
       game.bullets.splice(bulletIndex, 1);
-      burst(bullet.x, bullet.y);
+      if (bullet.firework) fireworkBurst(bullet.x, bullet.y);
+      else burst(bullet.x, bullet.y);
       if (game.boss.health <= 0) finishBoss();
       else renderBossHud();
       continue;
@@ -7022,7 +7312,8 @@ function updateGame(delta) {
       const guardian = game.boss.guards[guardianIndex];
       guardian.health -= bullet.damage;
       game.bullets.splice(bulletIndex, 1);
-      burst(bullet.x, bullet.y);
+      if (bullet.firework) fireworkBurst(bullet.x, bullet.y);
+      else burst(bullet.x, bullet.y);
       if (guardian.health <= 0) {
         game.boss.guards.splice(guardianIndex, 1);
         game.kills += 1;
@@ -7042,6 +7333,7 @@ function updateGame(delta) {
       const enemy = game.enemies[enemyIndex];
       enemy.health -= bullet.damage;
       game.bullets.splice(bulletIndex, 1);
+      if (bullet.firework) fireworkBurst(bullet.x, bullet.y);
       if (enemy.health <= 0) {
         game.enemies.splice(enemyIndex, 1);
         game.kills += 1;
@@ -7089,9 +7381,8 @@ function updateGame(delta) {
     }
     if (Math.abs(powerUp.x - game.player.x) < 23 && Math.abs(powerUp.y - game.player.y) < 25) {
       if (powerUp.type === "pass-token") {
-        const collected = collectBattlePassToken();
+        collectBattlePassToken();
         game.powerUps.splice(index, 1);
-        if (collected) showToast(t("battlePassTokens"));
         continue;
       }
       if (powerUp.type === "frost-token") {
@@ -7116,7 +7407,7 @@ function updateGame(delta) {
     star.y += star.speed * delta;
     if (star.y > canvas.height) { star.y = 0; star.x = Math.random() * canvas.width; }
   });
-  const particleLimit = settings.quality === "high" ? 140 : settings.quality === "medium" ? 45 : 0;
+  const particleLimit = settings.quality === "high" ? 140 : settings.quality === "medium" ? 45 : 8;
   game.particles = game.particles.filter((particle) => {
     particle.x += particle.vx * delta;
     particle.y += particle.vy * delta;
@@ -7205,6 +7496,37 @@ function drawGame() {
     context.moveTo(game.player.x - 8, game.player.y - 3);
     context.lineTo(game.player.x + 8, game.player.y + 5);
     context.stroke();
+  } else if (shipSkin.shape === "christmas-diamond") {
+    context.fillStyle = shipSkin.color;
+    context.beginPath();
+    context.moveTo(game.player.x, game.player.y - 17);
+    context.lineTo(game.player.x + 12, game.player.y);
+    context.lineTo(game.player.x, game.player.y + 17);
+    context.lineTo(game.player.x - 12, game.player.y);
+    context.closePath();
+    context.fill();
+    context.strokeStyle = shipSkin.accentColor;
+    context.stroke();
+    context.beginPath();
+    context.moveTo(game.player.x - 7, game.player.y - 7);
+    context.lineTo(game.player.x + 7, game.player.y + 7);
+    context.stroke();
+  } else if (shipSkin.shape === "new-year-orb") {
+    context.fillStyle = shipSkin.color;
+    context.shadowColor = shipSkin.color;
+    context.shadowBlur = settings.quality === "minimum" ? 0 : 13;
+    context.beginPath();
+    context.arc(game.player.x, game.player.y, 14, 0, Math.PI * 2);
+    context.fill();
+    context.shadowBlur = 0;
+    context.strokeStyle = shipSkin.accentColor;
+    context.lineWidth = 1.5;
+    context.stroke();
+    context.font = "6px monospace";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.lineWidth = 0.6;
+    context.strokeText("2027", game.player.x, game.player.y + 1);
   } else if (shipSkin.shape === "void-orb") {
     context.fillStyle = shipSkin.color;
     context.beginPath();
@@ -7352,6 +7674,17 @@ function drawGame() {
   context.shadowBlur = settings.quality === "minimum" ? 0 : 9;
   context.lineCap = "round";
   for (const bullet of game.bullets) {
+    if (bullet.firework || shotSkin.shape === "fireworks") {
+      context.save();
+      context.fillStyle = shotSkin.color;
+      context.shadowColor = shotSkin.accentColor || "#ffd45c";
+      context.shadowBlur = settings.quality === "minimum" ? 0 : 10;
+      context.beginPath();
+      context.arc(bullet.x, bullet.y - 3, 3, 0, Math.PI * 2);
+      context.fill();
+      context.restore();
+      continue;
+    }
     if (shotSkin.shape === "led") {
       context.fillStyle = shotSkin.color;
       for (let point = 0; point < 3; point++) {
@@ -7602,6 +7935,39 @@ function drawShield() {
   const shieldSkin = selectedSkin("shield");
   context.strokeStyle = shieldSkin.color;
   context.shadowColor = shieldSkin.color;
+  if (shieldSkin.shape === "new-era-ring") {
+    const inscription = language === "pt-BR" ? "NOVA ERA" : "NEW ERA";
+    context.save();
+    context.lineWidth = 2;
+    context.strokeStyle = shieldSkin.accentColor;
+    context.shadowColor = shieldSkin.accentColor;
+    context.shadowBlur = settings.quality === "minimum" ? 0 : 10;
+    context.beginPath();
+    context.arc(game.player.x, game.player.y, 26, 0, Math.PI * 2);
+    context.stroke();
+    context.strokeStyle = shieldSkin.color;
+    context.shadowColor = shieldSkin.color;
+    context.shadowBlur = settings.quality === "minimum" ? 0 : 8;
+    context.beginPath();
+    context.arc(game.player.x, game.player.y, 21, 0, Math.PI * 2);
+    context.stroke();
+    context.font = "5px 'Press Start 2P', monospace";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    for (let index = 0; index < inscription.length; index++) {
+      const angle = -Math.PI / 2 + Math.PI * 2 * index / inscription.length;
+      context.save();
+      context.translate(
+        game.player.x + Math.cos(angle) * 23.5,
+        game.player.y + Math.sin(angle) * 23.5
+      );
+      context.rotate(angle + Math.PI / 2);
+      context.fillText(inscription[index], 0, 0);
+      context.restore();
+    }
+    context.restore();
+    return;
+  }
   if (shieldSkin.shape === "frost-ring") {
     context.shadowBlur = settings.quality === "minimum" ? 0 : 8;
     context.lineWidth = 2;
@@ -7731,6 +8097,25 @@ function burst(x, y) {
   }
 }
 
+function fireworkBurst(x, y) {
+  const amount = settings.quality === "high" ? 28 : settings.quality === "medium" ? 14 : 6;
+  const colors = ["#31eaff", "#ff536b", "#fff4e8", "#ffd45c"];
+  for (let index = 0; index < amount; index++) {
+    const angle = Math.PI * 2 * index / amount + Math.random() * 0.18;
+    const speed = 45 + Math.random() * 125;
+    const life = 0.4 + Math.random() * 0.45;
+    game.particles.push({
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life,
+      maxLife: life,
+      color: colors[index % colors.length]
+    });
+  }
+}
+
 function clamp(value, minimum, maximum) {
   return Math.max(minimum, Math.min(maximum, value));
 }
@@ -7786,7 +8171,7 @@ function runDebugChecks() {
     ["Passe Neon possui 40 níveis, custa 450 diamantes e solta fichas a cada 15 segundos",
       battlePassData?.levels.length === 40 && battlePassData.priceDiamonds === 450 &&
       battlePassData.tokenIntervalSeconds === 15 &&
-      battlePassData.visibleFrom === Date.parse("2026-11-30T00:00:00-03:00")],
+      battlePassData.visibleFrom === GAME_PATCH_RELEASE_AT],
     ["Código DEPURATIONMODE libera o painel de depuração",
       Boolean(promoCodeData?.codes.some((promo) =>
         promo.code === "DEPURATIONMODE" && promo.unlockFeatures?.includes("debug")))],
@@ -7806,6 +8191,11 @@ function runDebugChecks() {
       specialBox?.skinIds?.length === 4 && specialBox.skinOdds === 3.1 &&
       Math.abs(specialBoxOdds - 100) < 0.000001 &&
       specialBox?.coinRewards?.find((reward) => reward.amount === 100000)?.odds === 0.3],
+    ["Pacote Fim de Ano custa 1.000 diamantes e tem três skins",
+      storeData?.yearEndPack?.priceDiamonds === 1000 &&
+      storeData.yearEndPack.items.length === 3 &&
+      yearEndPackIsActive(Date.parse("2026-12-01T12:00:00-03:00")) &&
+      !yearEndPackIsActive(Date.parse("2027-01-01T00:00:00-03:00"))],
     ["Habilidades das naves especiais têm tempos e custos configurados",
       SPECIAL_SHIP_ABILITIES["ship-special-flame"].duration === 190 &&
       SPECIAL_SHIP_ABILITIES["ship-special-flame"].cost === 4 &&
@@ -7858,6 +8248,8 @@ function runDebugChecks() {
 
 async function initialize() {
   loadSettings();
+  $("#scheduled-update-dialog").addEventListener("cancel", (event) => event.preventDefault());
+  scheduleScheduledUpdate();
   try {
     const [missionResponse, skinResponse, storeResponse, eventResponse, badgeResponse, promoCodeResponse, battlePassResponse] = await Promise.all([
       fetch("data/missions.json"),
@@ -7936,8 +8328,10 @@ async function initialize() {
     }, 60 * 1000);
     setInterval(renderEvents, 60000);
     setInterval(updateEventCountdown, 1000);
-    setInterval(renderSpecialLootBox, 60000);
+    setInterval(renderStore, 60000);
     setInterval(updateBattlePassVisibility, 60000);
+    updateReleaseUi();
+    setInterval(updateReleaseUi, 60000);
     offerTimer = setInterval(renderOfferCountdown, 1000);
   } catch (error) {
     $("#mission-list").textContent = `Não foi possível carregar as missões: ${error.message} `;
@@ -8312,6 +8706,9 @@ document.addEventListener("click", (event) => {
     $("#store-loot-boxes").hidden = target.dataset.storeTab !== "loot-boxes";
   }
   if (target.dataset.specialBoxSpin) openSpecialLootSpin(Number(target.dataset.specialBoxSpin));
+  if (target.id === "buy-year-end-pack") openYearEndPackPurchase();
+  if (target.id === "confirm-year-end-pack") purchaseYearEndPack();
+  if (target.id === "cancel-year-end-pack") $("#year-end-pack-purchase-dialog").close();
   if (target.dataset.friendProfile) void openPublicProfile(target.dataset.friendProfile);
   if (target.dataset.removeFriend) void removeFriendFromUi(target.dataset.removeFriend);
   if (target.dataset.friendRequestAction) {
@@ -8806,6 +9203,7 @@ $("#reset-progress").addEventListener("click", () => {
 });
 
 document.addEventListener("keydown", (event) => {
+  if (isScheduledUpdateActive()) return;
   if (event.code === "KeyH" && game.running) {
     const target = event.target;
     if (target instanceof HTMLElement &&

@@ -26,6 +26,33 @@
       }
     ]
   },
+  "yearEndPack": {
+    "title": {
+      "pt-BR": "Pacote Fim de Ano",
+      "en": "Year-End Pack"
+    },
+    "description": {
+      "pt-BR": "Celebre a chegada de 2027 com uma nave, um escudo e disparos de fogos de artifício.",
+      "en": "Celebrate the arrival of 2027 with a ship, shield, and firework shots."
+    },
+    "startsAt": "2026-12-01T00:00:00-03:00",
+    "endsAt": "2027-01-01T00:00:00-03:00",
+    "priceDiamonds": 1000,
+    "items": [
+      {
+        "category": "ship",
+        "skinId": "ship-year-end-2027"
+      },
+      {
+        "category": "shield",
+        "skinId": "shield-new-era"
+      },
+      {
+        "category": "shot",
+        "skinId": "shot-fireworks"
+      }
+    ]
+  },
   "luckDrop": {
     "priceCoins": 1000,
     "rarityOdds": {

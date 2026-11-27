@@ -470,6 +470,37 @@
           "pt-BR": "Cristal de gelo translúcido, com disparos um pouco mais lentos.",
           "en": "A translucent ice crystal with slightly slower shots."
         }
+      },
+      {
+        "id": "ship-christmas-diamond",
+        "rarity": "common",
+        "availableFrom": "2026-12-01T00:00:00-03:00",
+        "color": "#ef3340",
+        "accentColor": "#f8fbff",
+        "shape": "christmas-diamond",
+        "name": {
+          "pt-BR": "Losango Natalino",
+          "en": "Christmas Diamond"
+        },
+        "description": {
+          "pt-BR": "Um losango natalino vermelho e branco com brilho neon.",
+          "en": "A red-and-white Christmas diamond with a neon glow."
+        }
+      },
+      {
+        "id": "ship-year-end-2027",
+        "rarity": "epic",
+        "color": "#31eaff",
+        "accentColor": "#ffd45c",
+        "shape": "new-year-orb",
+        "name": {
+          "pt-BR": "Esfera 2027",
+          "en": "2027 Orb"
+        },
+        "description": {
+          "pt-BR": "Uma esfera azul neon com os números 2027 em contorno dourado.",
+          "en": "A neon-blue sphere with 2027 in a golden outline."
+        }
       }
     ],
     "shield": [
@@ -820,6 +851,21 @@
           "pt-BR": "Um anel de gelo translúcido com proteção reduzida.",
           "en": "A translucent ice ring with reduced protection."
         }
+      },
+      {
+        "id": "shield-new-era",
+        "rarity": "epic",
+        "color": "#ffd45c",
+        "accentColor": "#31eaff",
+        "shape": "new-era-ring",
+        "name": {
+          "pt-BR": "Nova Era",
+          "en": "New Era"
+        },
+        "description": {
+          "pt-BR": "As palavras Nova Era formam um círculo neon ao redor da nave.",
+          "en": "The words New Era form a neon circle around the ship."
+        }
       }
     ],
     "shot": [
@@ -1042,6 +1088,21 @@
         "description": {
           "pt-BR": "Estilhaços de gelo translúcidos que causam um pouco menos de dano.",
           "en": "Translucent ice shards that deal slightly less damage."
+        }
+      },
+      {
+        "id": "shot-fireworks",
+        "rarity": "epic",
+        "color": "#ff536b",
+        "accentColor": "#ffd45c",
+        "shape": "fireworks",
+        "name": {
+          "pt-BR": "Fogos de Artifício",
+          "en": "Firework Shots"
+        },
+        "description": {
+          "pt-BR": "Dispara dois projéteis que explodem em partículas coloridas ao atingir um inimigo.",
+          "en": "Fires two projectiles that burst into colorful particles when they hit an enemy."
         }
       }
     ]

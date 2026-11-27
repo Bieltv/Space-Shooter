@@ -1,6 +1,6 @@
 {
   "id": "neon-pass-2026",
-  "visibleFrom": "2026-11-30T00:00:00-03:00",
+  "visibleFrom": "2026-12-01T00:00:00-03:00",
   "priceDiamonds": 450,
   "tokenIntervalSeconds": 15,
   "levelRequirements": [
