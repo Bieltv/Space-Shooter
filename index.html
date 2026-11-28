@@ -14,10 +14,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=38">
+  <link rel="stylesheet" href="css/style.css?v=39">
   <script defer src="js/config.js"></script>
   <script defer src="js/weekly-competition.js"></script>
-  <script defer src="js/app.js?v=49"></script>
+  <script defer src="js/app.js?v=50"></script>
 </head>
 
 <body>
@@ -189,6 +189,8 @@
           <button class="neon-button muted" data-action="exit" data-i18n="exit">Sair</button>
         </nav>
         <p class="control-hint" data-i18n="homeHint">Mova o mouse ou toque para mover · Tiro automático</p>
+        <button class="small-button tutorial-launch-button" type="button" data-action="tutorial"
+          data-i18n="tutorialReplay">Ver tutorial</button>
       </div>
     </section>
 
@@ -272,13 +274,6 @@
           <button class="small-button" id="open-cloud-migration" type="button" data-i18n="cloudMigrationButton">Migrar
             para a nuvem</button>
           <p class="inline-status migration-deadline-notice" id="cloud-migration-notice" hidden></p>
-        </div>
-        <div class="setting-row">
-          <div>
-            <h3 data-i18n="evolution">Evolução</h3>
-            <p data-i18n="evolutionsHint">Melhore sua nave até o nível 10 usando moedas.</p>
-          </div>
-          <button class="small-button" data-screen="evolution" data-i18n="evolution">Evolução</button>
         </div>
         <div class="setting-row" id="leaderboard-settings" hidden>
           <div>
@@ -1023,6 +1018,27 @@
     </div>
   </dialog>
 
+  <dialog class="game-dialog tutorial-dialog" id="tutorial-dialog" aria-labelledby="tutorial-title">
+    <div class="dialog-panel tutorial-panel">
+      <p class="eyebrow" data-i18n="tutorialKicker">PRIMEIROS PASSOS</p>
+      <h2 id="tutorial-title" data-i18n="tutorialTitle">Como jogar</h2>
+      <p class="tutorial-step-count" id="tutorial-step-count" aria-live="polite"></p>
+      <section class="tutorial-step-card" aria-live="polite" aria-atomic="true">
+        <span class="tutorial-step-icon" id="tutorial-step-icon" aria-hidden="true">👆</span>
+        <h3 id="tutorial-step-heading"></h3>
+        <p id="tutorial-step-copy"></p>
+      </section>
+      <progress class="tutorial-progress" id="tutorial-progress" max="5" value="1"
+        data-i18n-aria-label="tutorialProgress"></progress>
+      <div class="dialog-actions tutorial-actions">
+        <button class="neon-button muted" id="tutorial-skip" type="button" data-i18n="tutorialSkip">Pular tutorial</button>
+        <button class="neon-button muted" id="tutorial-previous" type="button" data-i18n="tutorialPrevious">Anterior</button>
+        <button class="neon-button cyan" id="tutorial-next" type="button" data-i18n="tutorialNext">Próximo</button>
+        <button class="neon-button pink" id="tutorial-finish" type="button" data-i18n="tutorialContinue">Continuar</button>
+      </div>
+    </div>
+  </dialog>
+
   <dialog class="game-dialog" id="battle-pass-purchase-dialog" aria-labelledby="battle-pass-purchase-title">
     <div class="dialog-panel">
       <p class="eyebrow" data-i18n="purchaseConfirmation">CONFIRMAR COMPRA</p>
@@ -1289,6 +1305,7 @@
         <h3 data-i18n="releaseNotesAdded">Novo conteúdo</h3>
         <ul>
           <li data-i18n="releaseNotesLoginEvent">Evento Login NEON com 15 recompensas e emblema Nova Era.</li>
+          <li data-i18n="releaseNotesTutorial">Tutorial guiado para apresentar os controles e sistemas da partida.</li>
           <li data-i18n="releaseNotesPass">Passe do Néon, eventos de dezembro e oferta de pré-venda.</li>
           <li data-i18n="releaseNotesShop">Skins básicas por Neon-moedas e compras de caixas em lote.</li>
         </ul>

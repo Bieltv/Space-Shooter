@@ -85,6 +85,7 @@ Os catálogos de skins, loja, moedas, eventos e missões permanecem nos JSON pú
 - Execute `node --test worker\index.test.mjs worker\features.test.mjs` para verificar as sessões administrativas e os fluxos/catálogos relacionados.
 - Mover a nave: mouse ou toque dentro da área de jogo.
 - Atirar: automático, a cada 500 ms. Pausar: Esc.
+- Na primeira tentativa de jogar, um tutorial guiado explica movimentação, tiro automático, power-ups e HUD. Pule-o ou avance pelos passos; use **Ver tutorial** na tela inicial para rever quando quiser.
 - Ative a habilidade das skins especiais pelo botão na tela ou pela tecla H. Chama: começa com uma vida a menos; após 190 s, custa quatro vidas e atinge até 100 inimigos ou causa 75% da vida máxima do chefe. Gelo: começa com quatro vidas a menos, adiciona três de dano e congela inimigos/chefe por 50 s após carregar por 120 s; requer evolução de vida acima de quatro. Círculo Negro: disponível após dois chefes, custa duas vidas, concede 40 s de invulnerabilidade e recarrega em 30 s. Explosiva: após 200 s, custa uma vida e atinge até 100 inimigos ou causa 50% da vida máxima do chefe; a quantidade de usos depende das vidas restantes, sem limite artificial por partida.
 - Na pausa, abra Configurações e use **Voltar para a partida** para retomar depois.
 - A partida tem três vidas, inimigos quadrados que valem 50 pontos e power-ups de escudo e tiro triplo.

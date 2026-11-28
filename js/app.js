@@ -111,6 +111,15 @@ const translations = {
     lightsPreview: "Prévia da animação selecionada",
     insufficientDiamonds: "Diamantes insuficientes para esta evolução.",
     homeHint: "Mova o mouse ou toque para mover · Tiro automático", menuLabel: "MENU",
+    tutorialReplay: "Ver tutorial", tutorialKicker: "PRIMEIROS PASSOS", tutorialTitle: "Como jogar",
+    tutorialProgress: "Progresso do tutorial", tutorialStepCount: "Passo {current} de {total}",
+    tutorialMovementTitle: "Mova sua nave", tutorialMovementCopy: "Mova o mouse ou arraste o dedo sobre a área da partida para controlar a nave.",
+    tutorialShootingTitle: "O tiro é automático", tutorialShootingCopy: "A nave dispara sozinha a cada meio segundo. Posicione-se para acertar os inimigos e ganhar pontos.",
+    tutorialPowerupsTitle: "Colete power-ups", tutorialPowerupsCopy: "Alguns inimigos deixam power-ups. Encoste neles para ativar efeitos como escudo ou tiro triplo.",
+    tutorialHudTitle: "Acompanhe a partida", tutorialHudCopy: "Veja seus pontos e vidas no HUD. Quando um efeito temporário estiver ativo, o tempo restante também aparece ali.",
+    tutorialPauseTitle: "Pause quando precisar", tutorialPauseCopy: "Use o botão Pausar para abrir as opções da partida. Se sua nave tiver habilidade especial, use o botão H ou a tecla H no computador.",
+    tutorialPrevious: "Anterior", tutorialNext: "Próximo", tutorialSkip: "Pular tutorial",
+    tutorialContinue: "Continuar", tutorialDone: "Concluir",
     graphics: "Gráficos", graphicsHint: "Define a quantidade de partículas e efeitos animados.",
     minimum: "Mínimo", medium: "Médio", high: "Alto", language: "Idioma",
     languageHint: "Escolha o idioma da interface.", back: "Voltar", skinsHint: "Escolha visuais para nave, escudo e tiro.",
@@ -124,6 +133,7 @@ const translations = {
     releaseNotesTitle: "Novidades da atualização", releaseNotesAdded: "Novo conteúdo",
     releaseNotesFixed: "Correções e melhorias",
     releaseNotesLoginEvent: "Evento Login NEON com 15 recompensas e emblema Nova Era.",
+    releaseNotesTutorial: "Tutorial guiado para apresentar os controles e sistemas da partida.",
     releaseNotesPass: "Passe do Néon, eventos de dezembro e oferta de pré-venda.",
     releaseNotesShop: "Skins básicas por Neon-moedas e compras de caixas em lote.",
     releaseNotesMobile: "Menu mobile recolhível e HUD da partida com vidas e tempo do escudo.",
@@ -527,6 +537,15 @@ const translations = {
     lightsPreview: "Preview selected animation",
     insufficientDiamonds: "Not enough diamonds for this evolution.",
     homeHint: "Move the mouse or touch to move · Auto-fire", menuLabel: "MENU",
+    tutorialReplay: "View tutorial", tutorialKicker: "GETTING STARTED", tutorialTitle: "How to play",
+    tutorialProgress: "Tutorial progress", tutorialStepCount: "Step {current} of {total}",
+    tutorialMovementTitle: "Move your ship", tutorialMovementCopy: "Move the mouse or drag your finger over the play area to steer your ship.",
+    tutorialShootingTitle: "Shooting is automatic", tutorialShootingCopy: "Your ship fires every half-second. Position yourself to hit enemies and earn points.",
+    tutorialPowerupsTitle: "Collect power-ups", tutorialPowerupsCopy: "Some enemies drop power-ups. Touch them to activate effects such as a shield or triple shot.",
+    tutorialHudTitle: "Follow the match", tutorialHudCopy: "Your score and lives appear in the HUD. When a temporary effect is active, its remaining time appears there too.",
+    tutorialPauseTitle: "Pause when needed", tutorialPauseCopy: "Use the Pause button to open match options. If your ship has a special ability, use the H button or press H on a computer.",
+    tutorialPrevious: "Previous", tutorialNext: "Next", tutorialSkip: "Skip tutorial",
+    tutorialContinue: "Continue", tutorialDone: "Finish",
     graphics: "Graphics", graphicsHint: "Controls the amount of particles and animated effects.",
     minimum: "Low", medium: "Medium", high: "High", language: "Language",
     languageHint: "Choose the interface language.", back: "Back", skinsHint: "Choose ship, shield, and shot visuals.",
@@ -540,6 +559,7 @@ const translations = {
     releaseNotesTitle: "Update highlights", releaseNotesAdded: "New content",
     releaseNotesFixed: "Fixes and improvements",
     releaseNotesLoginEvent: "NEON Login event with 15 rewards and the New Era badge.",
+    releaseNotesTutorial: "A guided tutorial introduces match controls and systems.",
     releaseNotesPass: "Neon Pass, December events, and the presale offer.",
     releaseNotesShop: "Basic Neon Coin skins and bulk loot-box purchases.",
     releaseNotesMobile: "Collapsible mobile menu and match HUD with lives and shield timer.",
@@ -856,6 +876,7 @@ const translations = {
 
 const STORAGE_KEYS = {
   settings: "neonVoid.settings",
+  tutorial: "neonVoid.tutorial",
   missions: "neonVoid.missions",
   accounts: "neonVoid.accounts",
   activeAccount: "neonVoid.activeAccount",
@@ -890,6 +911,13 @@ const STARTING_ABILITIES = [
   { id: "triple", title: "abilityTripleShot", description: "abilityTripleShotHint", duration: 30 },
   { id: "shield", title: "abilityShield", description: "abilityShieldHint", duration: 45 },
   { id: "extra-lives", title: "abilityExtraLives", description: "abilityExtraLivesHint", duration: 120 }
+];
+const TUTORIAL_STEPS = [
+  { icon: "👆", title: "tutorialMovementTitle", description: "tutorialMovementCopy" },
+  { icon: "✦", title: "tutorialShootingTitle", description: "tutorialShootingCopy" },
+  { icon: "◇", title: "tutorialPowerupsTitle", description: "tutorialPowerupsCopy" },
+  { icon: "♥", title: "tutorialHudTitle", description: "tutorialHudCopy" },
+  { icon: "Ⅱ", title: "tutorialPauseTitle", description: "tutorialPauseCopy" }
 ];
 const SPECIAL_SHIP_ABILITIES = {
   "ship-special-flame": { id: "flame", duration: 190, cost: 4, icon: "🔥", color: "#ff7138" },
@@ -928,6 +956,8 @@ let promoCodeData;
 let battlePassData;
 let missionState = { cycle: 0, progress: {}, expiresAt: null };
 let settings = { quality: "high", language: "pt-BR", missionPopups: true, soundEffects: true, goldShieldRotates: false, canvasMode: "windowed" };
+let tutorialStep = 0;
+let tutorialContinuation = null;
 let selectedSkins = { ...defaultSkins };
 let ownedSkins = new Set(Object.values(defaultSkins));
 let account = null;
@@ -1106,6 +1136,7 @@ function applyTranslations() {
   renderOwnProfile();
   if (game.overlayMode === "paused") renderPauseMissions();
   if (game.overlayMode) showGameOverlay(game.overlayMode);
+  if ($("#tutorial-dialog").open) renderTutorialStep();
   if (!$("#screen-starting-skills").hidden) renderStartingSkills();
   if (!$("#screen-leaderboard").hidden) void loadLeaderboard(activeLeaderboardScope);
 }
@@ -7602,6 +7633,51 @@ function isPlayableEvent(event) {
     (event.gameMode === "frost-tokens" || event.phases?.length));
 }
 
+function tutorialStorageKey() {
+  return account?.id ? `${STORAGE_KEYS.tutorial}.${account.id}` : null;
+}
+
+function hasSeenTutorial() {
+  const key = tutorialStorageKey();
+  return key ? loadStored(key, false) === true : false;
+}
+
+function renderTutorialStep() {
+  const step = TUTORIAL_STEPS[tutorialStep];
+  $("#tutorial-step-icon").textContent = step.icon;
+  $("#tutorial-step-heading").textContent = t(step.title);
+  $("#tutorial-step-copy").textContent = t(step.description);
+  $("#tutorial-step-count").textContent = t("tutorialStepCount")
+    .replace("{current}", String(tutorialStep + 1))
+    .replace("{total}", String(TUTORIAL_STEPS.length));
+  $("#tutorial-progress").value = tutorialStep + 1;
+  $("#tutorial-progress").setAttribute("aria-valuetext", $("#tutorial-step-count").textContent);
+  $("#tutorial-previous").hidden = tutorialStep === 0;
+  $("#tutorial-next").hidden = tutorialStep === TUTORIAL_STEPS.length - 1;
+  $("#tutorial-finish").hidden = tutorialStep !== TUTORIAL_STEPS.length - 1;
+  $("#tutorial-finish").textContent = t(tutorialContinuation ? "tutorialContinue" : "tutorialDone");
+}
+
+function openTutorial(onComplete = null) {
+  if (!account) {
+    requireAuthentication();
+    return;
+  }
+  tutorialStep = 0;
+  tutorialContinuation = onComplete;
+  renderTutorialStep();
+  $("#tutorial-dialog").showModal();
+}
+
+function completeTutorial() {
+  const continuation = tutorialContinuation;
+  const key = tutorialStorageKey();
+  tutorialContinuation = null;
+  if (key) saveStored(key, true);
+  $("#tutorial-dialog").close();
+  if (continuation) continuation();
+}
+
 function openStartingSkills(eventId = null) {
   if (!account) {
     requireAuthentication();
@@ -7610,6 +7686,10 @@ function openStartingSkills(eventId = null) {
   const selectedEvent = eventId ? eventData.events.find((event) => event.id === eventId) : null;
   if (eventId && !isPlayableEvent(selectedEvent)) {
     showToast(t("eventNotAvailable"));
+    return;
+  }
+  if (!hasSeenTutorial()) {
+    openTutorial(() => openStartingSkills(eventId));
     return;
   }
   if (!hasAnyStartingAbilityCharges()) {
@@ -9584,6 +9664,7 @@ document.addEventListener("click", (event) => {
     showScreen(target.dataset.screen);
   }
   if (target.dataset.action === "play") openStartingSkills();
+  if (target.dataset.action === "tutorial") openTutorial();
   if (target.dataset.action === "exit") showToast(t("exitNotice"));
   if (target.dataset.quality) {
     settings.quality = target.dataset.quality;
@@ -9749,6 +9830,20 @@ $("#logout-button").addEventListener("click", async () => {
 $("#confirm-purchase").addEventListener("click", () => void purchaseWelcomePack());
 $("#cancel-purchase").addEventListener("click", () => $("#purchase-dialog").close());
 $("#cancel-starting-skill-confirm").addEventListener("click", () => $("#starting-skill-dialog").close());
+$("#tutorial-dialog").addEventListener("cancel", (event) => {
+  event.preventDefault();
+  completeTutorial();
+});
+$("#tutorial-skip").addEventListener("click", completeTutorial);
+$("#tutorial-previous").addEventListener("click", () => {
+  tutorialStep = Math.max(0, tutorialStep - 1);
+  renderTutorialStep();
+});
+$("#tutorial-next").addEventListener("click", () => {
+  tutorialStep = Math.min(TUTORIAL_STEPS.length - 1, tutorialStep + 1);
+  renderTutorialStep();
+});
+$("#tutorial-finish").addEventListener("click", completeTutorial);
 $("#skip-starting-skill").addEventListener("click", () => {
   const eventId = pendingStartEventId;
   pendingStartEventId = null;

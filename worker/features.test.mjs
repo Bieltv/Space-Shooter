@@ -926,6 +926,50 @@ test("Login NEON button is home-only and pinned near the upper-left corner", () 
   assert.match(html, /id="login-event-side-button"[^>]+data-screen="login-event"/);
 });
 
+test("first play offers a guided tutorial and settings omit the duplicate evolution shortcut", () => {
+  const settingsStart = html.indexOf('<section class="screen" id="screen-settings"');
+  const settingsEnd = html.indexOf("</section>", settingsStart);
+  const settingsMarkup = html.slice(settingsStart, settingsEnd);
+  assert.doesNotMatch(settingsMarkup, /data-screen="evolution"/);
+  assert.match(html, /<button[^>]+data-screen="evolution"[^>]+data-i18n="evolution">Evolução<\/button>/);
+  assert.match(html, /id="tutorial-dialog"/);
+  assert.match(html, /id="tutorial-skip"/);
+  assert.match(html, /id="tutorial-next"/);
+  assert.match(html, /data-action="tutorial"[^>]+data-i18n="tutorialReplay"/);
+
+  const start = app.indexOf("function openStartingSkills(");
+  const end = app.indexOf("\nfunction renderStartingSkills(", start);
+  const source = app.slice(start, end);
+  const calls = [];
+  let tutorialSeen = false;
+  let continueTutorial;
+  const context = {
+    account: { id: "tutorial-test" },
+    eventData: { events: [] },
+    hasSeenTutorial: () => tutorialSeen,
+    openTutorial(callback) {
+      calls.push("tutorial");
+      tutorialSeen = true;
+      continueTutorial = callback;
+    },
+    hasAnyStartingAbilityCharges: () => false,
+    startGame: (eventId) => calls.push(["start", eventId]),
+    isPlayableEvent: () => true,
+    requireAuthentication() {},
+    showToast() {},
+    t: (key) => key
+  };
+  runInNewContext(`${source}\nglobalThis.openStartingSkills = openStartingSkills;`, context);
+  context.openStartingSkills();
+  assert.deepEqual(calls, ["tutorial"]);
+  continueTutorial();
+  assert.deepEqual(calls, ["tutorial", ["start", null]]);
+
+  tutorialSeen = true;
+  context.openStartingSkills();
+  assert.deepEqual(calls, ["tutorial", ["start", null], ["start", null]]);
+});
+
 test("high-quality particles are capped and updated without replacing the array each frame", () => {
   const particleSource = app.slice(
     app.indexOf("function updateGameParticles("),
