@@ -55,6 +55,7 @@
   },
   "luckDrop": {
     "priceCoins": 1000,
+    "multiSpinMax": 50,
     "rarityOdds": {
       "common": 58.6,
       "uncommon": 25,
@@ -78,7 +79,8 @@
     },
     "startsAt": "2026-12-08T00:00:00-03:00",
     "endsAt": "2026-12-25T00:00:00-03:00",
-    "priceDiamonds": 1000,
+    "priceDiamonds": 600,
+    "multiSpinMax": 50,
     "skinOdds": 3.1,
     "skinIds": [
       "ship-special-flame",
@@ -119,5 +121,61 @@
     { "id": "neon-pink-ship", "category": "ship", "skinId": "ship-neon-pink", "priceDiamonds": 750 },
     { "id": "graphite-shield", "category": "shield", "skinId": "shield-gray-dark", "priceDiamonds": 450 },
     { "id": "led-shot", "category": "shot", "skinId": "shot-led", "priceDiamonds": 500 }
-  ]
+  ],
+  "coinSkinBasePrices": {
+    "ship": 1000,
+    "shield": 750,
+    "shot": 500
+  },
+  "coinSkinRarityIncreasePercent": {
+    "common": 5,
+    "uncommon": 1,
+    "rare": 7,
+    "epic": 12,
+    "legendary": 21
+  },
+  "passPresale": {
+    "startsAt": "2026-11-30T00:00:00-03:00",
+    "endsAt": "2026-12-01T00:00:00-03:00",
+    "priceDiamonds": 750,
+    "diamondReward": 300,
+    "coinReward": 10000,
+    "level": 15,
+    "badgeId": "pre-pass-2026",
+    "skinId": "ship-prepass-white"
+  },
+  "neonLoginEvent": {
+    "startsAt": "2026-12-01T00:00:00-03:00",
+    "endsAt": "2026-12-21T00:00:00-03:00",
+    "maxRewards": 15,
+    "rewards": [
+      { "day": 1, "type": "coins", "amount": 1000 },
+      { "day": 2, "type": "diamonds", "amount": 50 },
+      { "day": 3, "type": "coins", "amount": 1500 },
+      { "day": 4, "type": "vault-item", "itemType": "luck-day-drop" },
+      { "day": 5, "type": "coins", "amount": 2000 },
+      { "day": 6, "type": "vault-item", "itemType": "luck-day-drop" },
+      { "day": 7, "type": "coins", "amount": 2500 },
+      { "day": 8, "type": "vault-item", "itemType": "luck-day-drop" },
+      { "day": 9, "type": "vault-item", "itemType": "luck-day-drop" },
+      { "day": 10, "type": "coins", "amount": 3000 },
+      { "day": 11, "type": "vault-item", "itemType": "luck-day-drop" },
+      { "day": 12, "type": "coins", "amount": 5000 },
+      { "day": 13, "type": "vault-item", "itemType": "luck-day-drop" },
+      { "day": 14, "type": "vault-item", "itemType": "luck-day-drop" },
+      { "day": 15, "type": "badge", "badgeId": "new-era" }
+    ],
+    "luckDayRewards": [
+      { "type": "coins", "amount": 100, "odds": 48 },
+      { "type": "coins", "amount": 1000, "odds": 25 },
+      { "type": "coins", "amount": 10000, "odds": 5 },
+      { "type": "coins", "amount": 100000, "odds": 0.5 },
+      { "type": "diamonds", "amount": 100, "odds": 13 },
+      { "type": "diamonds", "amount": 500, "odds": 4 },
+      { "type": "diamonds", "amount": 700, "odds": 2 },
+      { "type": "diamonds", "amount": 900, "odds": 1.2 },
+      { "type": "diamonds", "amount": 1500, "odds": 1 },
+      { "type": "diamonds", "amount": 10000, "odds": 0.3 }
+    ]
+  }
 }

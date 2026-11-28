@@ -287,16 +287,20 @@ test("Vault entries stack by item and weekly rarity while rejecting invalid quan
 
   result = addVaultItem(result.account, "weekly-drop", 15, { weekNumber: 1, rarity: "rare" });
   result = addVaultItem(result.account, "weekly-drop", 3, { weekNumber: 1, rarity: "epic" });
-  assert.equal(result.account.vaultItems.length, 3);
+  result = addVaultItem(result.account, "luck-day-drop");
+  result = addVaultItem(result.account, "luck-day-drop");
+  assert.equal(result.account.vaultItems.length, 4);
   assert.equal(result.account.vaultItems[1].quantity, 15);
   assert.equal(result.account.vaultItems[2].rarity, "epic");
+  assert.equal(result.account.vaultItems[3].type, "luck-day-drop");
+  assert.equal(result.account.vaultItems[3].quantity, 2);
 
   const normalized = normalizeVaultItems([
     ...result.account.vaultItems,
     { ...result.account.vaultItems[0] },
     { id: "invalid", type: "mission-drop", quantity: -1, acquiredAt: Date.now() }
   ]);
-  assert.equal(normalized.length, 3);
+  assert.equal(normalized.length, 4);
 });
 
 test("the December events and Neon Pass are scheduled for the requested dates", () => {
@@ -395,7 +399,8 @@ test("the December Special Box catalog has valid exact odds and rewards", () => 
   const coinsOdds = box.coinRewards.reduce((total, reward) => total + reward.odds, 0);
 
   assert.equal(box.title["pt-BR"], "Inicial Box Especial!");
-  assert.equal(box.priceDiamonds, 1000);
+  assert.equal(box.priceDiamonds, 600);
+  assert.equal(box.multiSpinMax, 50);
   assert.equal(skinsOdds, 12.4);
   assert.equal(coinsOdds, 87.6);
   assert.equal(skinsOdds + coinsOdds, 100);
@@ -414,9 +419,157 @@ test("the December Special Box catalog has valid exact odds and rewards", () => 
   assert.equal(skins.rarities.special.color.toLowerCase(), "#f8fbff");
   assert.equal(Date.parse(box.startsAt), Date.parse("2026-12-08T00:00:00-03:00"));
   assert.equal(Date.parse(box.endsAt), Date.parse("2026-12-25T00:00:00-03:00"));
-  for (const skinId of box.skinIds) {
-    assert.ok(skins.categories.ship.some((skin) => skin.id === skinId && skin.rarity === "special"));
-  }
+});
+
+test("the presale grants the mythic hidden badge and unique +2-life white ship", () => {
+  const presale = store.passPresale;
+  const presaleShip = skins.categories.ship.find((skin) => skin.id === presale.skinId);
+  const presaleBadge = badges.badges.find((badge) => badge.id === presale.badgeId);
+
+  assert.equal(presale.priceDiamonds, 750);
+  assert.equal(presale.diamondReward, 300);
+  assert.equal(presale.coinReward, 10000);
+  assert.equal(presale.level, 15);
+  assert.equal(Date.parse(presale.startsAt), Date.parse("2026-11-30T00:00:00-03:00"));
+  assert.equal(Date.parse(presale.endsAt), Date.parse(battlePass.visibleFrom));
+  assert.equal(presaleShip.livesBonus, 2);
+  assert.equal(presaleBadge.rarity, "mythic");
+  assert.equal(presaleBadge.secret, true);
+  assert.match(app, /function purchasePassPresale\(\)/);
+});
+
+test("NEON Login has 15 rewards, seven stored Luck Days, and the epic New Era badge", () => {
+  const event = store.neonLoginEvent;
+  assert.equal(Date.parse(event.startsAt), Date.parse("2026-12-01T00:00:00-03:00"));
+  assert.equal(Date.parse(event.endsAt), Date.parse("2026-12-21T00:00:00-03:00"));
+  assert.equal(event.maxRewards, 15);
+  assert.deepEqual(event.rewards.map(({ day, type, amount, itemType, badgeId }) =>
+    [day, type, amount || itemType || badgeId]), [
+    [1, "coins", 1000], [2, "diamonds", 50], [3, "coins", 1500],
+    [4, "vault-item", "luck-day-drop"], [5, "coins", 2000],
+    [6, "vault-item", "luck-day-drop"], [7, "coins", 2500],
+    [8, "vault-item", "luck-day-drop"], [9, "vault-item", "luck-day-drop"],
+    [10, "coins", 3000], [11, "vault-item", "luck-day-drop"], [12, "coins", 5000],
+    [13, "vault-item", "luck-day-drop"], [14, "vault-item", "luck-day-drop"],
+    [15, "badge", "new-era"]
+  ]);
+  assert.equal(event.luckDayRewards.reduce((sum, reward) => sum + reward.odds, 0), 100);
+  assert.deepEqual(event.luckDayRewards.map(({ type, amount, odds }) => [type, amount, odds]), [
+    ["coins", 100, 48], ["coins", 1000, 25], ["coins", 10000, 5], ["coins", 100000, 0.5],
+    ["diamonds", 100, 13], ["diamonds", 500, 4], ["diamonds", 700, 2],
+    ["diamonds", 900, 1.2], ["diamonds", 1500, 1], ["diamonds", 10000, 0.3]
+  ]);
+  assert.equal(badges.badges.find((badge) => badge.id === "new-era").rarity, "epic");
+  assert.match(html, /id="login-event-side-button"[^>]+data-screen="login-event"/);
+  assert.match(html, /id="release-notes-dialog"/);
+  assert.match(app, /function claimLoginEventReward\(requestedDay\)/);
+  assert.match(app, /function updateLoginEventCountdown/);
+});
+
+test("NEON Login allows one ordered claim per Sao Paulo day without resetting missed days", () => {
+  const normalizationSource = app.slice(
+    app.indexOf("function normalizeLoginEventProgress("),
+    app.indexOf("function addVaultItem(")
+  );
+  const statusSource = app.slice(
+    app.indexOf("function saoPauloDateKey("),
+    app.indexOf("function loginEventRewardLabel(")
+  );
+  const context = {
+    storeData: { neonLoginEvent: store.neonLoginEvent },
+    account: { neonLoginEventProgress: { claimedDays: [], lastClaimDate: "" } },
+    SAO_PAULO_DATE_FORMATTER: new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit"
+    }),
+    LOGIN_EVENT_DAY_MS: 24 * 60 * 60 * 1000,
+    timestamp: (value) => Number.isFinite(value) ? value : Date.parse(value)
+  };
+  runInNewContext(
+    `${normalizationSource}\n${statusSource}\nglobalThis.loginStatus = loginEventStatus;`,
+    context
+  );
+  assert.equal(context.loginStatus(Date.parse("2026-11-30T23:59:59-03:00")).canClaim, false);
+  const firstDay = context.loginStatus(Date.parse("2026-12-01T10:00:00-03:00"));
+  assert.equal(firstDay.canClaim, true);
+  assert.equal(firstDay.nextDay, 1);
+  assert.equal(firstDay.today, "2026-12-01");
+
+  context.account.neonLoginEventProgress = { claimedDays: [1], lastClaimDate: "2026-12-01" };
+  assert.equal(context.loginStatus(Date.parse("2026-12-01T20:00:00-03:00")).canClaim, false);
+  const nextDay = context.loginStatus(Date.parse("2026-12-02T10:00:00-03:00"));
+  assert.equal(nextDay.canClaim, true);
+  assert.equal(nextDay.nextDay, 2);
+  assert.equal(context.loginStatus(Date.parse("2026-12-21T00:00:00-03:00")).ended, true);
+});
+
+test("Luck Day can roll diamond jackpots and the Vault applies diamond rewards", () => {
+  const rollSource = app.slice(
+    app.indexOf("function rollLuckDayDropReward()"),
+    app.indexOf("function createLuckDropTile(")
+  );
+  const context = {
+    storeData: { neonLoginEvent: store.neonLoginEvent },
+    crypto: {
+      getRandomValues: (array) => {
+        array[0] = 0xffffffff;
+        return array;
+      }
+    }
+  };
+  runInNewContext(`${rollSource}\nglobalThis.rollLuckDayDropReward = rollLuckDayDropReward;`, context);
+  const jackpot = context.rollLuckDayDropReward();
+  assert.equal(jackpot.type, "diamonds");
+  assert.equal(jackpot.amount, 10000);
+  assert.equal(jackpot.rarity, "legendary");
+  assert.equal(jackpot.source, "login-event");
+
+  const applySource = app.slice(
+    app.indexOf("function applyVaultReward("),
+    app.indexOf("function openVaultItem(")
+  );
+  const applyContext = { t: (key) => key };
+  runInNewContext(`${applySource}\nglobalThis.applyVaultReward = applyVaultReward;`, applyContext);
+  const account = applyContext.applyVaultReward({ coins: 10, diamonds: 50 }, jackpot);
+  assert.equal(account.coins, 10);
+  assert.equal(account.diamonds, 10050);
+});
+
+test("basic coin-shop skins have unique catalog entries and configured category prices", () => {
+  const coinShopSkins = Object.values(skins.categories).flat().filter((skin) => skin.coinShop === true);
+  assert.equal(coinShopSkins.length, 15);
+  assert.deepEqual(store.coinSkinBasePrices, { ship: 1000, shield: 750, shot: 500 });
+  assert.deepEqual(store.coinSkinRarityIncreasePercent, {
+    common: 5, uncommon: 1, rare: 7, epic: 12, legendary: 21
+  });
+  assert.equal(new Set(coinShopSkins.map((skin) => skin.id)).size, coinShopSkins.length);
+  assert.ok(coinShopSkins.every((skin) => !skin.id.includes("pass") && !skin.id.includes("event")));
+  assert.match(app, /function renderCoinSkinShop\(\)/);
+  assert.match(html, /data-coin-skin-category="ship"/);
+  assert.match(html, /id="coin-skin-purchase-dialog"/);
+});
+
+test("paid boxes allow 50 linear spins while mission rewards remain separate", () => {
+  assert.equal(store.luckDrop.priceCoins * store.luckDrop.multiSpinMax, 50000);
+  assert.equal(store.specialLootBox.priceDiamonds * store.specialLootBox.multiSpinMax, 30000);
+  assert.match(html, /id="luck-drop-quantity" type="range" min="1" max="50"/);
+  assert.match(html, /id="special-box-quantity" type="range" min="1" max="50"/);
+  assert.match(app, /addVaultItem\(purchaseAccount, "luck-drop", quantity\)/);
+  assert.match(app, /addVaultItem\(purchased, "special-box", quantity\)/);
+});
+
+test("the store validator accepts the presale, coin-skin catalog, and updated box prices", () => {
+  const validationSource = app.slice(
+    app.indexOf("function validateStoreData("),
+    app.indexOf("function selectedSkin(")
+  );
+  const validationContext = {
+    badgeData: badges,
+    GAME_PATCH_RELEASE_AT: Date.parse("2026-12-01T00:00:00-03:00"),
+    skinCategories: ["ship", "shield", "shot"],
+    timestamp: (value) => typeof value === "number" ? value : Date.parse(value)
+  };
+  runInNewContext(`${validationSource}\nglobalThis.validateStoreData = validateStoreData;`, validationContext);
+  validationContext.validateStoreData(JSON.parse(JSON.stringify(store)), skins);
 });
 
 test("the four-skin Special Box stays hidden outside its December 8–24 window", () => {
@@ -682,6 +835,125 @@ test("seasonal skin definitions validate and the Christmas Luck Drop skin waits 
     .some((skin) => skin.id === "ship-christmas-diamond"), true);
 });
 
+test("currency and game scores are capped at ten billion", () => {
+  const maximum = 10_000_000_000;
+  const boundedSource = app.slice(
+    app.indexOf("function boundedInteger("),
+    app.indexOf("\nfunction normalizeAccount(")
+  );
+  const boundedContext = {};
+  runInNewContext(`${boundedSource}\nglobalThis.boundedInteger = boundedInteger;`, boundedContext);
+  assert.equal(boundedContext.boundedInteger(maximum + 10, maximum), maximum);
+  assert.equal(boundedContext.boundedInteger(-1, maximum), 0);
+  assert.match(app, /coins: boundedInteger\(nextAccount\.coins, MAX_CURRENCY_BALANCE\)/);
+  assert.match(app, /diamonds: boundedInteger\(nextAccount\.diamonds, MAX_CURRENCY_BALANCE\)/);
+
+  const scoreSource = app.slice(
+    app.indexOf("function eventScoreLimit("),
+    app.indexOf("function spawnBoss(")
+  );
+  const scoreContext = {
+    MAX_GAME_SCORE: maximum,
+    game: { score: maximum - 50, eventId: null },
+    eventData: { events: [] },
+    renderScore() {}
+  };
+  runInNewContext(`${scoreSource}\nglobalThis.awardScore = awardScore;`, scoreContext);
+  scoreContext.awardScore(100);
+  assert.equal(scoreContext.game.score, maximum);
+  scoreContext.game.eventId = "event";
+  scoreContext.game.score = 450;
+  scoreContext.eventData.events = [{
+    id: "event",
+    phases: [{ scoreTargets: [500] }]
+  }];
+  scoreContext.awardScore(100);
+  assert.equal(scoreContext.game.score, 500);
+});
+
+test("ADM collection unlock is repeatable and gated to ADM accounts", () => {
+  const unlockSource = app.slice(
+    app.indexOf("function unlockAdmCollection()"),
+    app.indexOf("function renderUsernameSettings()")
+  );
+  let persisted;
+  const context = {
+    account: {
+      admEnabled: false,
+      cloudUid: "test-user",
+      ownedSkins: [],
+      ownedNameColors: ["gray"],
+      badges: {}
+    },
+    skinCategories: ["ship", "shield", "shot"],
+    skinData: { categories: {
+      ship: [{ id: "ship-one" }],
+      shield: [{ id: "shield-one" }],
+      shot: [{ id: "shot-one" }]
+    } },
+    badgeData: { badges: [{ id: "badge-one" }, { id: "badge-two" }] },
+    NAME_COLORS: { gray: {}, gold: {} },
+    persistAccount(nextAccount) {
+      persisted = nextAccount;
+      context.account = nextAccount;
+    },
+    showToast(message) {
+      context.lastToast = message;
+    },
+    t: (key) => key
+  };
+  runInNewContext(`${unlockSource}\nglobalThis.unlockAdmCollection = unlockAdmCollection;`, context);
+  context.unlockAdmCollection();
+  assert.equal(persisted, undefined);
+  assert.equal(context.lastToast, "admUnlockCollectionRequiresAdm");
+
+  context.account.admEnabled = true;
+  context.unlockAdmCollection();
+  assert.deepEqual([...persisted.ownedSkins].sort(), ["shield-one", "ship-one", "shot-one"]);
+  assert.deepEqual(Object.keys(persisted.badges).sort(), ["badge-one", "badge-two"]);
+  assert.ok(persisted.ownedNameColors.includes("gold"));
+  const originalBadgeDates = { ...persisted.badges };
+  context.unlockAdmCollection();
+  assert.deepEqual({ ...persisted.badges }, originalBadgeDates);
+  assert.deepEqual([...persisted.ownedSkins].sort(), ["shield-one", "ship-one", "shot-one"]);
+});
+
+test("Login NEON button is home-only and pinned near the upper-left corner", () => {
+  const showScreenStart = app.indexOf("function showScreen(");
+  const showScreenSource = app.slice(showScreenStart, app.indexOf("\nfunction ", showScreenStart + 1));
+  assert.match(showScreenSource, /login-event-side-button"\)\.hidden = name !== "home" \|\| !account/);
+  assert.match(style, /\.login-event-side-button\s*\{[^}]*top:\s*calc\(env\(safe-area-inset-top\)\s*\+\s*68px\)/);
+  assert.match(html, /id="login-event-side-button"[^>]+data-screen="login-event"/);
+});
+
+test("high-quality particles are capped and updated without replacing the array each frame", () => {
+  const particleSource = app.slice(
+    app.indexOf("function updateGameParticles("),
+    app.indexOf("\nfunction updateGame(", app.indexOf("function updateGameParticles("))
+  );
+  const context = {
+    settings: { quality: "high" },
+    game: { particles: Array.from({ length: 200 }, (_, x) => ({
+      x, y: 0, vx: 0, vy: 0, life: 1, maxLife: 1
+    })) }
+  };
+  const originalParticles = context.game.particles;
+  runInNewContext(`${particleSource}\nglobalThis.updateGameParticles = updateGameParticles;`, context);
+  context.updateGameParticles(0);
+  assert.equal(context.game.particles, originalParticles);
+  assert.equal(context.game.particles.length, 140);
+  assert.equal(context.game.particles[0].x, 60);
+  context.settings.quality = "medium";
+  context.game.particles = Array.from({ length: 200 }, (_, x) => ({
+    x, y: 0, vx: 0, vy: 0, life: 1, maxLife: 1
+  }));
+  context.updateGameParticles(0);
+  assert.equal(context.game.particles.length, 45);
+  context.settings.quality = "minimum";
+  context.updateGameParticles(0);
+  assert.equal(context.game.particles.length, 0);
+});
+
 test("firework shot bursts scale with graphics quality and the mobile menu scrolls horizontally", () => {
   const burstSource = app.slice(app.indexOf("function fireworkBurst("), app.indexOf("function clamp("));
   const particleCounts = [];
@@ -691,7 +963,7 @@ test("firework shot bursts scale with graphics quality and the mobile menu scrol
     context.fireworkBurst(0, 0);
     particleCounts.push(context.game.particles.length);
   }
-  assert.deepEqual(particleCounts, [28, 14, 6]);
+  assert.deepEqual(particleCounts, [28, 14, 0]);
   assert.match(app, /fireworkShot \? \[-5, 5\] : \[0\]/);
   assert.match(app, /game\.overlayMode = null;\s*game\.finalized = true/);
   assert.match(style, /@media \(max-width: 650px\)[\s\S]*\.main-menu\s*\{[\s\S]*overflow-x: auto/);

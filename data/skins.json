@@ -29,6 +29,11 @@
       "pt-BR": "Especial",
       "en": "Special",
       "color": "#f8fbff"
+    },
+    "mythic": {
+      "pt-BR": "Mítica",
+      "en": "Mythic",
+      "color": "#ffffff"
     }
   },
   "categories": {
@@ -501,6 +506,71 @@
           "pt-BR": "Uma esfera azul neon com os números 2027 em contorno dourado.",
           "en": "A neon-blue sphere with 2027 in a golden outline."
         }
+      },
+      {
+        "id": "ship-prepass-white",
+        "rarity": "legendary",
+        "color": "#ffffff",
+        "accentColor": "#d9f5ff",
+        "shape": "white-neon",
+        "livesBonus": 2,
+        "attributes": {
+          "pt-BR": "+2 vidas",
+          "en": "+2 lives"
+        },
+        "name": {
+          "pt-BR": "Aurora Branca",
+          "en": "White Aurora"
+        },
+        "description": {
+          "pt-BR": "Uma nave branca exclusiva da pré-venda do Passe, que concede duas vidas adicionais.",
+          "en": "A white ship exclusive to the Pass presale that grants two extra lives."
+        }
+      },
+      {
+        "id": "ship-mint",
+        "rarity": "common",
+        "color": "#32d1a0",
+        "shape": "triangle",
+        "coinShop": true,
+        "name": { "pt-BR": "Menta", "en": "Mint" },
+        "description": { "pt-BR": "Uma nave simples em verde menta.", "en": "A simple mint-green ship." }
+      },
+      {
+        "id": "ship-rose",
+        "rarity": "uncommon",
+        "color": "#ef6a8c",
+        "shape": "triangle-wide",
+        "coinShop": true,
+        "name": { "pt-BR": "Rosa Solar", "en": "Solar Rose" },
+        "description": { "pt-BR": "Uma nave simples em rosa intenso.", "en": "A simple vivid-pink ship." }
+      },
+      {
+        "id": "ship-violet",
+        "rarity": "rare",
+        "color": "#8b5cf6",
+        "shape": "diamond",
+        "coinShop": true,
+        "name": { "pt-BR": "Violeta", "en": "Violet" },
+        "description": { "pt-BR": "Uma nave simples em violeta.", "en": "A simple violet ship." }
+      },
+      {
+        "id": "ship-crimson",
+        "rarity": "epic",
+        "color": "#e8415b",
+        "shape": "triangle",
+        "coinShop": true,
+        "name": { "pt-BR": "Carmesim", "en": "Crimson" },
+        "description": { "pt-BR": "Uma nave simples em carmesim.", "en": "A simple crimson ship." }
+      },
+      {
+        "id": "ship-orchid",
+        "rarity": "legendary",
+        "color": "#cf5ae8",
+        "shape": "triangle-wide",
+        "coinShop": true,
+        "name": { "pt-BR": "Orquídea", "en": "Orchid" },
+        "description": { "pt-BR": "Uma nave simples em orquídea.", "en": "A simple orchid ship." }
       }
     ],
     "shield": [
@@ -866,6 +936,51 @@
           "pt-BR": "As palavras Nova Era formam um círculo neon ao redor da nave.",
           "en": "The words New Era form a neon circle around the ship."
         }
+      },
+      {
+        "id": "shield-aqua",
+        "rarity": "common",
+        "color": "#00c9a7",
+        "shape": "circle",
+        "coinShop": true,
+        "name": { "pt-BR": "Aqua", "en": "Aqua" },
+        "description": { "pt-BR": "Um escudo simples em verde-água.", "en": "A simple aqua shield." }
+      },
+      {
+        "id": "shield-rose",
+        "rarity": "uncommon",
+        "color": "#ff78b7",
+        "shape": "double-circle",
+        "coinShop": true,
+        "name": { "pt-BR": "Rosa", "en": "Rose" },
+        "description": { "pt-BR": "Um escudo simples em rosa.", "en": "A simple rose-pink shield." }
+      },
+      {
+        "id": "shield-amethyst",
+        "rarity": "rare",
+        "color": "#9b59b6",
+        "shape": "hexagon",
+        "coinShop": true,
+        "name": { "pt-BR": "Ametista", "en": "Amethyst" },
+        "description": { "pt-BR": "Um escudo simples em ametista.", "en": "A simple amethyst shield." }
+      },
+      {
+        "id": "shield-ruby",
+        "rarity": "epic",
+        "color": "#e74c3c",
+        "shape": "circle",
+        "coinShop": true,
+        "name": { "pt-BR": "Rubi", "en": "Ruby" },
+        "description": { "pt-BR": "Um escudo simples em vermelho-rubi.", "en": "A simple ruby-red shield." }
+      },
+      {
+        "id": "shield-lime",
+        "rarity": "legendary",
+        "color": "#a3d900",
+        "shape": "double-circle",
+        "coinShop": true,
+        "name": { "pt-BR": "Lima", "en": "Lime" },
+        "description": { "pt-BR": "Um escudo simples em verde-lima.", "en": "A simple lime-green shield." }
       }
     ],
     "shot": [
@@ -1104,6 +1219,51 @@
           "pt-BR": "Dispara dois projéteis que explodem em partículas coloridas ao atingir um inimigo.",
           "en": "Fires two projectiles that burst into colorful particles when they hit an enemy."
         }
+      },
+      {
+        "id": "shot-aqua",
+        "rarity": "common",
+        "color": "#28c6d8",
+        "shape": "line",
+        "coinShop": true,
+        "name": { "pt-BR": "Aqua", "en": "Aqua" },
+        "description": { "pt-BR": "Um disparo simples em verde-água.", "en": "A simple aqua shot." }
+      },
+      {
+        "id": "shot-rose",
+        "rarity": "uncommon",
+        "color": "#ff5c8a",
+        "shape": "line-thin",
+        "coinShop": true,
+        "name": { "pt-BR": "Rosa", "en": "Rose" },
+        "description": { "pt-BR": "Um disparo simples em rosa.", "en": "A simple rose-pink shot." }
+      },
+      {
+        "id": "shot-violet",
+        "rarity": "rare",
+        "color": "#7c6cff",
+        "shape": "line-wide",
+        "coinShop": true,
+        "name": { "pt-BR": "Violeta", "en": "Violet" },
+        "description": { "pt-BR": "Um disparo simples em violeta.", "en": "A simple violet shot." }
+      },
+      {
+        "id": "shot-scarlet",
+        "rarity": "epic",
+        "color": "#ff3f3f",
+        "shape": "double-line",
+        "coinShop": true,
+        "name": { "pt-BR": "Escarlate", "en": "Scarlet" },
+        "description": { "pt-BR": "Um disparo simples em escarlate.", "en": "A simple scarlet shot." }
+      },
+      {
+        "id": "shot-amber",
+        "rarity": "legendary",
+        "color": "#ff9f1c",
+        "shape": "line-wide",
+        "coinShop": true,
+        "name": { "pt-BR": "Âmbar", "en": "Amber" },
+        "description": { "pt-BR": "Um disparo simples em âmbar.", "en": "A simple amber shot." }
       }
     ]
   }

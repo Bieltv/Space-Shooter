@@ -3,6 +3,14 @@ const SCHEDULED_UPDATE_START_AT = Date.parse("2026-11-30T23:00:00-03:00");
 const SCHEDULED_UPDATE_END_AT = Date.parse("2026-12-01T02:00:00-03:00");
 const GAME_VERSION_BEFORE_PATCH = "1.0.15";
 const GAME_VERSION_AFTER_PATCH = "1.1";
+const SAO_PAULO_TIME_ZONE = "America/Sao_Paulo";
+const SAO_PAULO_DATE_FORMATTER = new Intl.DateTimeFormat("en-US", {
+  timeZone: SAO_PAULO_TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit"
+});
+const LOGIN_EVENT_DAY_MS = 24 * 60 * 60 * 1000;
 const ACCUMULATION_BADGE_TARGETS = {
   "collect-10-epic": 10,
   "collect-5-legendary": 5,
@@ -13,7 +21,8 @@ const ACCUMULATION_BADGE_TARGETS = {
 
 const translations = {
   "pt-BR": {
-    debug: "Depuração", tagline: "UM SHOOTER DE OUTRA GALÁXIA", subtitle: "O vazio está chamando. Você vai responder?",
+    debug: "Depuração", menuOpen: "Abrir menu", menuClose: "Fechar menu",
+    tagline: "UM SHOOTER DE OUTRA GALÁXIA", subtitle: "O vazio está chamando. Você vai responder?",
     play: "Jogar", settings: "Configurações", skins: "Skins", store: "Loja", missions: "Missões", evolution: "Evolução", battlePass: "Passe do Néon", exit: "Sair",
     battlePassHint: "Colete fichas que caem durante as partidas para avançar até o nível 40.",
     battlePassUnavailable: "O Passe do Néon estará disponível em 1º de dezembro.",
@@ -55,10 +64,13 @@ const translations = {
     vaultAcquireTitle: "Item recebido", vaultAcquireCopy: "Você recebeu {item}. Quer abrir agora ou guardar no Cofre?",
     vaultResultsTitle: "Recompensas recebidas", vaultWeeklyDrop: "Luck semanal {week}",
     vaultLuckDrop: "Luck Drop", vaultMissionDrop: "Luck Drop de missão",
+    vaultLuckDayDrop: "Luck Day",
     vaultPassDrop: "Luck Drop do Passe", vaultSpecialBox: "Caixa Especial",
     vaultWelcomePack: "Pacote Inicial", vaultUnknownRarity: "Raridade definida ao abrir",
     vaultPackContents: "Conteúdo do pacote", vaultDrawOdds: "Possíveis recompensas", vaultSkinPreview: "Skin: {name}",
-    vaultCoinsPreview: "+{amount} Neon-moedas", vaultChargesPreview: "{amount} carga(s) de habilidade",
+    vaultCoinsPreview: "+{amount} Neon-moedas", vaultDiamondsPreview: "+{amount} diamantes",
+    vaultOddsPreview: "{odds}% de chance",
+    vaultChargesPreview: "{amount} carga(s) de habilidade",
     vaultItemCount: "X{amount}", vaultSpecialBoxUnavailable: "A Caixa Especial não está disponível agora.",
     dropInfo: "Informações", dropInfoTitle: "Conteúdo e chances",
     missionDropSection: "Luck Drop das missões", paidDropSection: "Luck Drop da loja",
@@ -108,10 +120,44 @@ const translations = {
     missionPopups: "Avisos de missão", missionPopupsHint: "Exibe um aviso quando uma missão for concluída.", enabled: "Ativado",
     coins: "Neon-moedas", diamonds: "Diamantes", moneyVoid: "Money-Void", walletBalance: "CARTEIRA", score: "Pontos", lives: "Vidas", pause: "Pausar", resume: "Continuar",
     inbox: "Caixa de entrada", events: "Eventos", eventsHint: "Confira os eventos ativos e os próximos eventos.",
+    releaseNotes: "Novidades", releaseNotesKicker: "ATUALIZAÇÃO 1.1",
+    releaseNotesTitle: "Novidades da atualização", releaseNotesAdded: "Novo conteúdo",
+    releaseNotesFixed: "Correções e melhorias",
+    releaseNotesLoginEvent: "Evento Login NEON com 15 recompensas e emblema Nova Era.",
+    releaseNotesPass: "Passe do Néon, eventos de dezembro e oferta de pré-venda.",
+    releaseNotesShop: "Skins básicas por Neon-moedas e compras de caixas em lote.",
+    releaseNotesMobile: "Menu mobile recolhível e HUD da partida com vidas e tempo do escudo.",
+    releaseNotesVault: "Caixas de recompensa podem ficar guardadas no Cofre para abrir depois.",
+    loginEventTitle: "Login NEON", loginEventKicker: "EVENTO DE LOGIN",
+    loginEventHint: "Entre em dias diferentes para resgatar até 15 recompensas entre 1 e 20 de dezembro. Não precisa manter uma sequência.",
+    loginEventStartsIn: "O evento começa em {time}.",
+    loginEventEndsIn: "O evento termina em {time}.",
+    loginEventAvailableToday: "Sua recompensa de hoje está disponível!",
+    loginEventNextClaim: "Próximo resgate disponível em {time}.",
+    loginEventCompleted: "Você resgatou todas as recompensas do evento!",
+    loginEventClosed: "O evento Login NEON terminou.",
+    loginEventProgress: "Recompensas resgatadas: {claimed} / {total}",
+    loginEventDay: "Dia {day}", loginEventClaim: "Resgatar",
+    loginEventClaimed: "Resgatada",
+    loginEventLocked: "Resgate anterior necessário",
+    loginEventClaimToday: "Volte amanhã para resgatar a próxima recompensa.",
+    loginEventClaimedToast: "Recompensa do Login NEON resgatada!",
+    loginEventRewardError: "Este resgate não está disponível agora.",
+    loginEventRewardCoins: "{amount} Neon-moedas",
+    loginEventRewardDiamonds: "{amount} diamantes",
+    loginEventRewardLuckDay: "Luck Day · guardada no Cofre",
+    loginEventRewardBadge: "Emblema {name}",
+    loginEventBadgeUnknown: "Nova Era",
+    luckDayDropResult: "Luck Day: +{amount} diamantes.",
     adminMode: "Modo ADM", adminPanel: "Painel administrativo", adminRequestSite: "Solicitar acesso ADM",
     admMode: "Modo ADM", admAccount: "Conta ADM",
     admDescription: "Sua conta tem saldo infinito e pode presentear amigos.",
     admInfiniteWallet: "Neon-moedas e diamantes: infinitos",
+    admUnlockCollection: "Liberar coleção completa",
+    admUnlockCollectionHint: "Desbloqueia todas as skins, emblemas e cores de nome sem alterar níveis, partidas, moedas ou diamantes.",
+    admUnlockCollectionSuccess: "Coleção completa liberada.",
+    admUnlockCollectionRequiresAdm: "Este recurso só está disponível no Modo ADM.",
+    admUnlockCollectionUnavailable: "Os catálogos do jogo ainda não foram carregados.",
     admGiftFree: "Grátis",
     admPassGiftLimit: "Passes presenteados: {sent} / 10",
     admResourceGiftLimits: "Limite por presente: 10.000 Neon-moedas ou 1.000 diamantes.",
@@ -247,7 +293,7 @@ const translations = {
     patchMessageUpcomingTitle: "Atualização de Natal 1.1 a caminho",
     patchMessageUpcomingBody: "Em 1º de dezembro chega a atualização de Natal 1.1, com o Passe do Néon e os eventos natalinos.",
     patchMessageReleasedTitle: "Atualização de Natal 1.1 disponível",
-    patchMessageReleasedBody: "A atualização 1.1 chegou com o Passe do Néon, eventos de Natal e o Pacote Fim de Ano.",
+    patchMessageReleasedBody: "A atualização 1.1 chegou com o Login NEON, o Passe do Néon, eventos de Natal e o Pacote Fim de Ano.",
     promoCode: "Código promocional", redeemCode: "Resgatar código",
     promoCodeInvalid: "Código inválido ou inativo.", promoCodeUsed: "Este código já foi resgatado nesta conta.",
     promoCodeSuccess: "Código resgatado! Sua recompensa está na caixa de entrada.",
@@ -264,6 +310,8 @@ const translations = {
     luckDropLabel: "CAIXA DA SORTE", luckDropTitle: "Luck Drop", luckDropHint: "Gire para receber uma skin inédita ou Neon-moedas. Sem duplicatas.",
     luckDropOdds: "A skin lendária Vazio Neon tem 1,4% de chance.", buyLuckDrop: "Comprar · 1.000",
     luckDropConfirmTitle: "Girar Luck Drop?", luckDropConfirmHint: "Quer mesmo girar a Luck Drop?",
+    spinQuantity: "Quantidade de giros", spinLuckDropMultiple: "Comprar {quantity} giros · {amount} moedas",
+    specialBoxSpinTotal: "Comprar {quantity} caixas · {amount} diamantes",
     luckDropPrice: "Preço", spinLuckDrop: "Girar · {amount}",
     luckDropOpened: "Luck Drop aberta!", luckDropSpinning: "Girando a Luck Drop...",
     luckDropInboxHint: "A recompensa será adicionada à sua conta.",
@@ -286,6 +334,19 @@ const translations = {
     diamondPurchaseTitle: "Comprar {amount} diamantes?", diamondsPurchased: "Diamantes adicionados à carteira!",
     insufficientMoneyVoid: "Você não tem Money-Void suficiente para comprar este pacote.",
     luckDropInsufficientCoins: "Você precisa de 1.000 Neon-moedas para abrir um Luck Drop.",
+    coinSkinShop: "Skins básicas", coinSkinShopHint: "Skins simples por Neon-moedas, organizadas por categoria e raridade.",
+    coinSkinBuy: "Comprar · {amount} moedas", coinSkinOwned: "Na coleção",
+    coinSkinPurchaseFailed: "Não foi possível comprar esta skin.",
+    passPresaleKicker: "PRÉ-VENDA · ÚLTIMAS 24 HORAS",
+    passPresaleTitle: "Pré-venda do Passe do Néon",
+    passPresaleCopy: "Passe Ouro e 15 níveis liberados, com uma nave branca e emblema Mítico exclusivos.",
+    passPresaleReward: "Inclui +300 diamantes e 10.000 Neon-moedas.",
+    passPresaleBuy: "Comprar pré-venda · 750 diamantes",
+    passPresaleUnavailable: "A pré-venda fica disponível nas últimas 24 horas antes da abertura do Passe.",
+    passPresalePurchased: "Pré-venda resgatada: Passe Ouro, 15 níveis e itens concedidos!",
+    passPresaleAlreadyPurchased: "A pré-venda do Passe já foi adquirida.",
+    passPresaleInsufficient: "Você precisa de 750 diamantes para a pré-venda.",
+    shieldTime: "Tempo do escudo",
     rewardBalanceError: "O saldo máximo foi atingido; a recompensa não pôde ser aplicada.",
     restart: "Jogar novamente", mainMenu: "Menu principal", giveUp: "Desistir e voltar ao menu",
     pauseSettings: "Configurações", returnToGame: "Voltar para a partida",
@@ -376,7 +437,8 @@ const translations = {
     checkPassed: "OK", checkFailed: "FALHOU"
   },
   en: {
-    debug: "Debug", tagline: "A SHOOTER FROM ANOTHER GALAXY", subtitle: "The void is calling. Will you answer?",
+    debug: "Debug", menuOpen: "Open menu", menuClose: "Close menu",
+    tagline: "A SHOOTER FROM ANOTHER GALAXY", subtitle: "The void is calling. Will you answer?",
     play: "Play", settings: "Settings", skins: "Skins", store: "Store", missions: "Missions", evolution: "Upgrades", battlePass: "Neon Pass", exit: "Exit",
     battlePassHint: "Collect tokens that fall during matches to advance to level 40.",
     battlePassUnavailable: "The Neon Pass will be available on December 1.",
@@ -418,10 +480,13 @@ const translations = {
     vaultAcquireTitle: "Item received", vaultAcquireCopy: "You received {item}. Open it now or save it in the Vault?",
     vaultResultsTitle: "Rewards received", vaultWeeklyDrop: "Weekly Luck {week}",
     vaultLuckDrop: "Luck Drop", vaultMissionDrop: "Mission Luck Drop",
+    vaultLuckDayDrop: "Luck Day",
     vaultPassDrop: "Pass Luck Drop", vaultSpecialBox: "Special Box",
     vaultWelcomePack: "Starter Pack", vaultUnknownRarity: "Rarity determined when opened",
     vaultPackContents: "Pack contents", vaultDrawOdds: "Possible rewards", vaultSkinPreview: "Skin: {name}",
-    vaultCoinsPreview: "+{amount} Neon Coins", vaultChargesPreview: "{amount} ability charge(s)",
+    vaultCoinsPreview: "+{amount} Neon Coins", vaultDiamondsPreview: "+{amount} diamonds",
+    vaultOddsPreview: "{odds}% chance",
+    vaultChargesPreview: "{amount} ability charge(s)",
     vaultItemCount: "X{amount}", vaultSpecialBoxUnavailable: "The Special Box is not available right now.",
     dropInfo: "Odds", dropInfoTitle: "Contents and odds",
     missionDropSection: "Mission Luck Drop", paidDropSection: "Store Luck Drop",
@@ -471,10 +536,44 @@ const translations = {
     missionPopups: "Mission notifications", missionPopupsHint: "Show a message when a mission is completed.", enabled: "Enabled",
     coins: "Neon Coins", diamonds: "Diamonds", moneyVoid: "Money-Void", walletBalance: "WALLET", score: "Score", lives: "Lives", pause: "Pause", resume: "Resume",
     inbox: "Inbox", events: "Events", eventsHint: "Browse active and upcoming events.",
+    releaseNotes: "What's New", releaseNotesKicker: "UPDATE 1.1",
+    releaseNotesTitle: "Update highlights", releaseNotesAdded: "New content",
+    releaseNotesFixed: "Fixes and improvements",
+    releaseNotesLoginEvent: "NEON Login event with 15 rewards and the New Era badge.",
+    releaseNotesPass: "Neon Pass, December events, and the presale offer.",
+    releaseNotesShop: "Basic Neon Coin skins and bulk loot-box purchases.",
+    releaseNotesMobile: "Collapsible mobile menu and match HUD with lives and shield timer.",
+    releaseNotesVault: "Save reward boxes in the Vault and open them later.",
+    loginEventTitle: "NEON Login", loginEventKicker: "LOGIN EVENT",
+    loginEventHint: "Log in on different days to claim up to 15 rewards between December 1 and 20. No streak required.",
+    loginEventStartsIn: "The event starts in {time}.",
+    loginEventEndsIn: "The event ends in {time}.",
+    loginEventAvailableToday: "Today's reward is ready to claim!",
+    loginEventNextClaim: "Your next claim is available in {time}.",
+    loginEventCompleted: "You claimed all rewards in this event!",
+    loginEventClosed: "The NEON Login event has ended.",
+    loginEventProgress: "Rewards claimed: {claimed} / {total}",
+    loginEventDay: "Day {day}", loginEventClaim: "Claim",
+    loginEventClaimed: "Claimed",
+    loginEventLocked: "Claim the previous reward first",
+    loginEventClaimToday: "Come back tomorrow to claim your next reward.",
+    loginEventClaimedToast: "NEON Login reward claimed!",
+    loginEventRewardError: "This reward cannot be claimed right now.",
+    loginEventRewardCoins: "{amount} Neon Coins",
+    loginEventRewardDiamonds: "{amount} diamonds",
+    loginEventRewardLuckDay: "Luck Day · saved in the Vault",
+    loginEventRewardBadge: "{name} badge",
+    loginEventBadgeUnknown: "New Era",
+    luckDayDropResult: "Luck Day: +{amount} diamonds.",
     adminMode: "Admin mode", adminPanel: "Admin panel", adminRequestSite: "Request admin access",
     admMode: "Admin mode", admAccount: "Admin account",
     admDescription: "Your account has an infinite balance and can gift friends.",
     admInfiniteWallet: "Neon Coins and diamonds: unlimited",
+    admUnlockCollection: "Unlock full collection",
+    admUnlockCollectionHint: "Unlocks every skin, badge, and name color without changing levels, matches, coins, or diamonds.",
+    admUnlockCollectionSuccess: "Full collection unlocked.",
+    admUnlockCollectionRequiresAdm: "This feature is only available in ADM mode.",
+    admUnlockCollectionUnavailable: "The game catalogs have not loaded yet.",
     admGiftFree: "Free",
     admPassGiftLimit: "Passes gifted: {sent} / 10",
     admResourceGiftLimits: "Gift limit: 10,000 Neon Coins or 1,000 diamonds.",
@@ -610,7 +709,7 @@ const translations = {
     patchMessageUpcomingTitle: "Christmas update 1.1 is coming",
     patchMessageUpcomingBody: "The Christmas 1.1 update arrives December 1 with the Neon Pass and Christmas events.",
     patchMessageReleasedTitle: "Christmas update 1.1 is here",
-    patchMessageReleasedBody: "Update 1.1 has arrived with the Neon Pass, Christmas events, and the Year-End Pack.",
+    patchMessageReleasedBody: "Update 1.1 has arrived with NEON Login, the Neon Pass, Christmas events, and the Year-End Pack.",
     promoCode: "Promo code", redeemCode: "Redeem code",
     promoCodeInvalid: "This code is invalid or inactive.", promoCodeUsed: "This code has already been redeemed on this account.",
     promoCodeSuccess: "Code redeemed! Your reward is waiting in the inbox.",
@@ -627,6 +726,8 @@ const translations = {
     luckDropLabel: "LUCK BOX", luckDropTitle: "Luck Drop", luckDropHint: "Spin to receive a new skin or Neon Coins. No duplicates.",
     luckDropOdds: "The legendary Neon Void skin has a 1.4% chance.", buyLuckDrop: "Buy · 1,000",
     luckDropConfirmTitle: "Spin the Luck Drop?", luckDropConfirmHint: "Are you sure you want to spin the Luck Drop?",
+    spinQuantity: "Number of spins", spinLuckDropMultiple: "Buy {quantity} spins · {amount} coins",
+    specialBoxSpinTotal: "Buy {quantity} boxes · {amount} diamonds",
     luckDropPrice: "Price", spinLuckDrop: "Spin · {amount}",
     luckDropOpened: "Luck Drop opened!", luckDropSpinning: "Luck Drop is spinning...",
     luckDropInboxHint: "The reward will be added to your account.",
@@ -649,6 +750,19 @@ const translations = {
     diamondPurchaseTitle: "Buy {amount} diamonds?", diamondsPurchased: "Diamonds added to your wallet!",
     insufficientMoneyVoid: "You don't have enough Money-Void to buy this pack.",
     luckDropInsufficientCoins: "You need 1,000 Neon Coins to open a Luck Drop.",
+    coinSkinShop: "Basic skins", coinSkinShopHint: "Simple skins for Neon Coins, organized by category and rarity.",
+    coinSkinBuy: "Buy · {amount} coins", coinSkinOwned: "In collection",
+    coinSkinPurchaseFailed: "Unable to purchase this skin.",
+    passPresaleKicker: "PRESALE · LAST 24 HOURS",
+    passPresaleTitle: "Neon Pass Presale",
+    passPresaleCopy: "Gold Pass and 15 unlocked levels, with an exclusive white ship and Mythic badge.",
+    passPresaleReward: "Includes +300 diamonds and 10,000 Neon Coins.",
+    passPresaleBuy: "Buy presale · 750 diamonds",
+    passPresaleUnavailable: "The presale is available during the final 24 hours before the Pass opens.",
+    passPresalePurchased: "Presale redeemed: Gold Pass, 15 levels, and items granted!",
+    passPresaleAlreadyPurchased: "The Pass presale has already been purchased.",
+    passPresaleInsufficient: "You need 750 diamonds for the presale.",
+    shieldTime: "Shield time",
     rewardBalanceError: "The balance limit was reached; the reward could not be applied.",
     restart: "Play again", mainMenu: "Main menu", giveUp: "Give up and return to menu",
     pauseSettings: "Settings", returnToGame: "Return to game",
@@ -757,7 +871,9 @@ const ACCURACY_REWARD_MONEY_VOID = 100;
 const SHOT_INTERVAL_MS = 500;
 const INITIAL_LIVES = 3;
 const MAX_UPGRADE_LEVEL = 10;
-const ADM_BALANCE = Number.MAX_SAFE_INTEGER - 1_000_000;
+const MAX_CURRENCY_BALANCE = 10_000_000_000;
+const MAX_GAME_SCORE = 10_000_000_000;
+const ADM_BALANCE = MAX_CURRENCY_BALANCE;
 const BOSS_INTERVAL_SECONDS = 60;
 const FROST_TOKEN_EVENT_ID = "corrida-tokens-geada-2026";
 const BOSS_MAX_HEALTH = 150;
@@ -832,6 +948,7 @@ let coins = 0;
 let diamonds = 0;
 let moneyVoid = 0;
 let activeSkinCategory = "ship";
+let activeCoinSkinCategory = "ship";
 let selectedBadgeId = null;
 let selectedVaultItemId = null;
 let pendingVaultAcquisition = null;
@@ -851,6 +968,8 @@ let activePublicProfile = null;
 let activeFriendGiftUid = null;
 let activeFriendResourceGiftUid = null;
 let pendingSpecialLootQuantity = 0;
+let pendingLuckDropQuantity = 1;
+let pendingCoinSkinId = null;
 let activeEventCountdown = null;
 let weeklyCompetitionAdvancePromise = null;
 let weeklyLeaderboardRefreshPromise = null;
@@ -866,6 +985,7 @@ let accuracyAttemptActive = false;
 let accuracyAttemptTimer;
 let toastTimeout;
 let offerTimer;
+let passPresaleTimeout;
 let bossAlertTimeout;
 let luckSpinTimeout;
 let luckTickTimer;
@@ -977,6 +1097,7 @@ function applyTranslations() {
   renderVault();
   renderEvents();
   renderBadges();
+  renderLoginEvent();
   renderBattlePass();
   updateBattlePassVisibility();
   renderDiamondPackages();
@@ -1478,7 +1599,7 @@ function trimInboxRewards(rewards) {
 }
 
 const VAULT_ITEM_TYPES = new Set([
-  "luck-drop", "mission-drop", "pass-drop", "weekly-drop", "special-box", "welcome-pack"
+  "luck-drop", "luck-day-drop", "mission-drop", "pass-drop", "weekly-drop", "special-box", "welcome-pack"
 ]);
 const VAULT_RARITIES = new Set(["common", "uncommon", "rare", "epic", "legendary"]);
 
@@ -1505,6 +1626,20 @@ function normalizeVaultItems(savedItems) {
         ? { rarity: item.rarity }
         : {})
     }));
+}
+
+function normalizeLoginEventProgress(savedProgress) {
+  const maxRewards = storeData?.neonLoginEvent?.maxRewards || 15;
+  const savedDays = new Set(Array.isArray(savedProgress?.claimedDays)
+    ? savedProgress.claimedDays.filter((day) => Number.isSafeInteger(day) && day >= 1 && day <= maxRewards)
+    : []);
+  const claimedDays = [];
+  for (let day = 1; day <= maxRewards && savedDays.has(day); day += 1) claimedDays.push(day);
+  const lastClaimDate = typeof savedProgress?.lastClaimDate === "string" &&
+    /^\d{4}-\d{2}-\d{2}$/.test(savedProgress.lastClaimDate)
+    ? savedProgress.lastClaimDate
+    : "";
+  return { claimedDays, lastClaimDate };
 }
 
 function addVaultItem(nextAccount, type, quantity = 1, details = {}) {
@@ -1580,19 +1715,34 @@ function updatePatchAnnouncement(messages, now = Date.now()) {
   return updated;
 }
 
+function maybeShowReleaseNotes() {
+  const dialog = $("#release-notes-dialog");
+  if (!account || Date.now() < GAME_PATCH_RELEASE_AT || isScheduledUpdateActive() ||
+    account.releaseNotesSeenVersion === GAME_VERSION_AFTER_PATCH || dialog.open) return;
+  dialog.showModal();
+}
+
 function updateReleaseUi() {
   const released = Date.now() >= GAME_PATCH_RELEASE_AT;
   const version = $("#game-version");
+  const notesButton = $("#release-notes-quick-button");
   if (version) version.textContent = released ? GAME_VERSION_AFTER_PATCH : GAME_VERSION_BEFORE_PATCH;
+  if (notesButton) notesButton.hidden = !released || isScheduledUpdateActive();
   if (!account) return;
   const messages = updatePatchAnnouncement(account.inbox.messages);
-  if (messages === account.inbox.messages) return;
-  try {
-    persistAccount({ ...account, inbox: { ...account.inbox, messages } });
-    if (!$("#screen-inbox").hidden) renderInbox();
-  } catch (error) {
-    showToast(error.message);
+  if (messages !== account.inbox.messages) {
+    try {
+      persistAccount({ ...account, inbox: { ...account.inbox, messages } });
+      if (!$("#screen-inbox").hidden) renderInbox();
+    } catch (error) {
+      showToast(error.message);
+    }
   }
+  maybeShowReleaseNotes();
+}
+
+function boundedInteger(value, maximum) {
+  return Number.isSafeInteger(value) && value >= 0 ? Math.min(value, maximum) : 0;
 }
 
 function normalizeAccount(nextAccount) {
@@ -1637,7 +1787,8 @@ function normalizeAccount(nextAccount) {
     : {};
   const eventProgress = nextAccount.eventProgress && typeof nextAccount.eventProgress === "object"
     ? Object.fromEntries(Object.entries(nextAccount.eventProgress)
-      .filter(([eventId, score]) => typeof eventId === "string" && Number.isSafeInteger(score) && score >= 0))
+      .filter(([eventId, score]) => typeof eventId === "string" && Number.isSafeInteger(score) && score >= 0)
+      .map(([eventId, score]) => [eventId, boundedInteger(score, MAX_GAME_SCORE)]))
     : {};
   const savedFrostTokenRace = nextAccount.frostTokenRace && typeof nextAccount.frostTokenRace === "object"
     ? nextAccount.frostTokenRace
@@ -1671,7 +1822,12 @@ function normalizeAccount(nextAccount) {
     ? nextAccount.weeklyHistory.filter((week) => week && /^\d{4}-\d{2}-\d{2}$/.test(week.weekId) &&
       Number.isSafeInteger(week.score) && week.score >= 0 &&
       Array.isArray(week.aiScores) &&
-      week.aiScores.every((score) => Number.isSafeInteger(score) && score >= 0)).slice(-8)
+      week.aiScores.every((score) => Number.isSafeInteger(score) && score >= 0))
+      .map((week) => ({
+        ...week,
+        score: boundedInteger(week.score, MAX_GAME_SCORE),
+        aiScores: week.aiScores.map((score) => boundedInteger(score, MAX_GAME_SCORE))
+      })).slice(-8)
     : [];
   const settledWeeks = Array.isArray(nextAccount.settledWeeks)
     ? [...new Set(nextAccount.settledWeeks.filter((weekId) => /^\d{4}-\d{2}-\d{2}$/.test(weekId)))].slice(-8)
@@ -1701,7 +1857,8 @@ function normalizeAccount(nextAccount) {
     ...DEFAULT_NAME_COLORS,
     ...(Array.isArray(nextAccount.ownedNameColors)
       ? nextAccount.ownedNameColors.filter((color) =>
-        Object.hasOwn(NAME_COLORS, color) && color !== "gold")
+        Object.hasOwn(NAME_COLORS, color) &&
+        (color !== "gold" || nextAccount.admEnabled === true))
       : [])
   ]);
   if (savedBattlePass?.premium === true &&
@@ -1779,8 +1936,9 @@ function normalizeAccount(nextAccount) {
       ? nextAccount.migrationDeadlineAt
       : 0,
     debugEnabled: nextAccount.debugEnabled === true,
-    coins: Number.isSafeInteger(nextAccount.coins) && nextAccount.coins >= 0 ? nextAccount.coins : 0,
-    diamonds: Number.isSafeInteger(nextAccount.diamonds) && nextAccount.diamonds >= 0 ? nextAccount.diamonds : 0,
+    coins: boundedInteger(nextAccount.coins, MAX_CURRENCY_BALANCE),
+    diamonds: boundedInteger(nextAccount.diamonds, MAX_CURRENCY_BALANCE),
+    bestScore: boundedInteger(nextAccount.bestScore, MAX_GAME_SCORE),
     friendPassGiftCount: Number.isSafeInteger(nextAccount.friendPassGiftCount) && nextAccount.friendPassGiftCount >= 0
       ? nextAccount.friendPassGiftCount
       : 0,
@@ -1817,12 +1975,10 @@ function normalizeAccount(nextAccount) {
       : 0,
     weeklyCompetition: {
       weekId: /^\d{4}-\d{2}-\d{2}$/.test(weeklyCompetition.weekId) ? weeklyCompetition.weekId : "",
-      score: Number.isSafeInteger(weeklyCompetition.score) && weeklyCompetition.score >= 0
-        ? weeklyCompetition.score
-        : 0,
+      score: boundedInteger(weeklyCompetition.score, MAX_GAME_SCORE),
       aiScores: Array.isArray(weeklyCompetition.aiScores) &&
         weeklyCompetition.aiScores.every((score) => Number.isSafeInteger(score) && score >= 0)
-        ? weeklyCompetition.aiScores.slice(0, 5)
+        ? weeklyCompetition.aiScores.slice(0, 5).map((score) => boundedInteger(score, MAX_GAME_SCORE))
         : []
     },
     weeklyHistory,
@@ -1838,6 +1994,11 @@ function normalizeAccount(nextAccount) {
         ? savedWelcomeOffer.expiresAt
         : 0
     },
+    passPresalePurchased: nextAccount.passPresalePurchased === true,
+    releaseNotesSeenVersion: nextAccount.releaseNotesSeenVersion === GAME_VERSION_AFTER_PATCH
+      ? GAME_VERSION_AFTER_PATCH
+      : "",
+    neonLoginEventProgress: normalizeLoginEventProgress(nextAccount.neonLoginEventProgress),
     accuracyGame: {
       nextAvailableAt: Number.isSafeInteger(accuracyGame.nextAvailableAt) && accuracyGame.nextAvailableAt > 0
         ? accuracyGame.nextAvailableAt
@@ -2118,9 +2279,10 @@ function persistAccount(nextAccount) {
   const accounts = readAccounts();
   const index = accounts.findIndex((entry) => entry.id === nextAccount.id);
   if (index < 0) throw new Error(t("invalidCredentials"));
-  accounts[index] = nextAccount;
+  const boundedAccount = normalizeAccount(nextAccount);
+  accounts[index] = boundedAccount;
   writeAccounts(accounts);
-  updateAccount(nextAccount);
+  updateAccount(boundedAccount);
   scheduleCloudSync();
 }
 
@@ -2150,6 +2312,7 @@ function updateAccount(nextAccount) {
   $("#leaderboard-button").hidden = false;
   $("#vault-button").hidden = false;
   $("#vault-quick-button").hidden = false;
+  $("#login-event-side-button").hidden = !$("#screen-home").classList.contains("active");
   $("#leaderboard-settings").hidden = false;
   $("#leaderboard-region").value = account.region || "";
   $("#leaderboard-opt-in").checked = account.leaderboardOptIn === true;
@@ -2205,6 +2368,8 @@ function updateAccount(nextAccount) {
   renderOwnProfile();
   renderBattlePass();
   updateBattlePassVisibility();
+  renderLoginEvent();
+  maybeShowReleaseNotes();
   if (accountChanged) scheduleCloudSync();
 }
 
@@ -2230,6 +2395,7 @@ function requireAuthentication() {
   $("#auth-gate").hidden = false;
   if ($("#purchase-dialog").open) $("#purchase-dialog").close();
   $("#logout-button").hidden = true;
+  $("#login-event-side-button").hidden = true;
   $("#admin-quick-button").hidden = true;
   $("#adm-quick-button").hidden = true;
   $("#admin-player-actions").hidden = true;
@@ -2291,7 +2457,8 @@ function renderScore(animate = true) {
 function renderLives() {
   $("#lives-value").textContent = String(game.lives);
   $("#life-bars").setAttribute("aria-label", `${game.lives} ${t("lives").toLowerCase()}`);
-  const maximumLives = upgradeValue("hull") + (game.extraLivesUntil > game.elapsed ? 2 : 0);
+  const maximumLives = upgradeValue("hull") + (selectedSkin("ship").livesBonus || 0) +
+    (game.extraLivesUntil > game.elapsed ? 2 : 0);
   $("#life-bars").dataset.lifeCount = String(maximumLives);
   $("#life-bars").replaceChildren(...Array.from({ length: maximumLives }, (_, index) => {
     const segment = document.createElement("i");
@@ -2363,14 +2530,14 @@ function showBossAlert() {
 
 function eventScoreLimit(event) {
   const maximum = event?.phases?.at(-1)?.scoreTargets?.at(-1);
-  return Number.isSafeInteger(maximum) ? maximum : Infinity;
+  return Number.isSafeInteger(maximum) ? Math.min(maximum, MAX_GAME_SCORE) : MAX_GAME_SCORE;
 }
 
 function awardScore(points) {
   const event = game.eventId
     ? eventData.events.find((entry) => entry.id === game.eventId)
     : null;
-  game.score = Math.min(game.score + points, eventScoreLimit(event));
+  game.score = Math.min(game.score + points, MAX_GAME_SCORE, eventScoreLimit(event));
   renderScore();
 }
 
@@ -2533,13 +2700,19 @@ function renderStore() {
   if (!storeData || !account) return;
   renderStartingSkillShop();
   renderSpecialLootBox();
+  renderCoinSkinShop();
+  renderPassPresale();
+  schedulePassPresaleRerender();
   $("#buy-luck-drop").textContent = `${t("buy")} · ${storeData.luckDrop.priceCoins.toLocaleString(language)}`;
   $("#buy-luck-drop").disabled = coins < storeData.luckDrop.priceCoins;
   const yearEndPack = storeData.yearEndPack;
   const yearEndAvailable = yearEndPackIsActive() &&
     !yearEndPack.items.every((item) => ownedSkins.has(item.skinId));
+  const passPresaleAvailable = passPresaleIsActive() &&
+    !account.passPresalePurchased && !account.battlePass.premium;
   $("#year-end-pack-card").hidden = !yearEndAvailable;
-  $("#store-empty").hidden = (account.welcomeOffer.available && !account.welcomeOffer.purchased) || yearEndAvailable;
+  $("#store-empty").hidden = (account.welcomeOffer.available && !account.welcomeOffer.purchased) ||
+    yearEndAvailable || passPresaleAvailable;
   if (yearEndAvailable) {
     const dateFormat = new Intl.DateTimeFormat(language, { dateStyle: "medium" });
     $("#year-end-pack-lineup").replaceChildren(...yearEndPack.items.map((item) => {
@@ -2597,6 +2770,199 @@ function renderStore() {
   renderOfferCountdown();
 }
 
+function coinSkinPrice(category, skin) {
+  const basePrice = storeData?.coinSkinBasePrices?.[category];
+  const increasePercent = storeData?.coinSkinRarityIncreasePercent?.[skin.rarity];
+  if (!Number.isSafeInteger(basePrice) || !Number.isFinite(increasePercent)) {
+    throw new Error(`Preço de skin inválido: ${skin.id}.`);
+  }
+  return Math.round(basePrice * (1 + increasePercent / 100));
+}
+
+function renderCoinSkinShop() {
+  const grid = $("#coin-skin-grid");
+  if (!grid || !skinData || !account || !storeData) return;
+  $$("[data-coin-skin-category]").forEach((tab) => {
+    const selected = tab.dataset.coinSkinCategory === activeCoinSkinCategory;
+    tab.setAttribute("aria-selected", String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+  });
+  const skins = skinData.categories[activeCoinSkinCategory].filter((skin) => skin.coinShop === true);
+  grid.replaceChildren(...skins.map((skin) => {
+    const card = document.createElement("article");
+    card.className = "coin-skin-card";
+    const visual = document.createElement("span");
+    visual.className = `skin-visual ${skin.shape}`;
+    visual.style.setProperty("--skin-color", skin.color);
+    visual.style.setProperty("--accent-color", skin.accentColor || skin.color);
+    visual.setAttribute("aria-hidden", "true");
+    const name = document.createElement("strong");
+    name.textContent = localizedText(skin.name);
+    const rarity = document.createElement("small");
+    rarity.textContent = localizedText(skinData.rarities[skin.rarity]);
+    rarity.style.color = skinData.rarities[skin.rarity].color;
+    const price = coinSkinPrice(activeCoinSkinCategory, skin);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "small-button";
+    button.dataset.coinSkinId = skin.id;
+    const owned = ownedSkins.has(skin.id);
+    button.textContent = owned
+      ? t("coinSkinOwned")
+      : t("coinSkinBuy").replace("{amount}", price.toLocaleString(language));
+    button.disabled = owned || coins < price;
+    card.append(visual, name, rarity, button);
+    return card;
+  }));
+}
+
+function renderPassPresale() {
+  const offer = storeData?.passPresale;
+  const card = $("#pass-presale-card");
+  if (!card || !offer || !account) return;
+  const active = passPresaleIsActive() && !account.passPresalePurchased && !account.battlePass.premium;
+  card.hidden = !active;
+  if (!active) return;
+  const skin = skinData.categories.ship.find((entry) => entry.id === offer.skinId);
+  const badge = badgeData.badges.find((entry) => entry.id === offer.badgeId);
+  if (!skin || !badge) throw new Error("Os itens da pré-venda do Passe não foram encontrados.");
+  const ship = document.createElement("span");
+  ship.textContent = `${localizedText(skin.name)} · ${localizedText(skin.attributes)}`;
+  const emblem = document.createElement("span");
+  emblem.textContent = `${localizedText(badge.name)} · ${localizedText(skinData.rarities[badge.rarity])}`;
+  const level = document.createElement("span");
+  level.textContent = `${t("battlePassPremium")} · ${offer.level} níveis`;
+  $("#pass-presale-lineup").replaceChildren(ship, emblem, level);
+  $("#pass-presale-reward").textContent = t("passPresaleReward");
+  $("#buy-pass-presale").textContent =
+    `${t("passPresaleBuy")} · ${offer.priceDiamonds.toLocaleString(language)} ${t("diamonds")}`;
+  $("#buy-pass-presale").disabled = account.diamonds < offer.priceDiamonds;
+}
+
+function passPresaleIsActive(now = Date.now()) {
+  const offer = storeData?.passPresale;
+  return Boolean(offer && now >= timestamp(offer.startsAt) && now < timestamp(offer.endsAt));
+}
+
+function schedulePassPresaleRerender() {
+  clearTimeout(passPresaleTimeout);
+  const offer = storeData?.passPresale;
+  if (!offer || !account) return;
+  const now = Date.now();
+  const nextBoundary = [timestamp(offer.startsAt), timestamp(offer.endsAt)]
+    .find((boundary) => boundary > now);
+  if (nextBoundary) {
+    passPresaleTimeout = setTimeout(() => renderStore(), nextBoundary - now + 50);
+  }
+}
+
+function openCoinSkinPurchase(skinId) {
+  const skin = skinData.categories[activeCoinSkinCategory].find((entry) =>
+    entry.id === skinId && entry.coinShop === true);
+  if (!skin || !account || ownedSkins.has(skin.id)) return;
+  const price = coinSkinPrice(activeCoinSkinCategory, skin);
+  pendingCoinSkinId = skin.id;
+  $("#coin-skin-purchase-title").textContent = localizedText(skin.name);
+  $("#coin-skin-purchase-balance").textContent = formatCurrencyBalance(account.coins);
+  $("#coin-skin-purchase-cost").textContent = `${price.toLocaleString(language)} ${t("coins")}`;
+  $("#coin-skin-purchase-after").textContent =
+    `${Math.max(0, account.coins - price).toLocaleString(language)} ${t("coins")}`;
+  $("#coin-skin-purchase-error").textContent = account.coins < price ? t("insufficientCoins") : "";
+  $("#confirm-coin-skin-purchase").disabled = account.coins < price;
+  $("#coin-skin-purchase-dialog").showModal();
+}
+
+function purchaseCoinSkin() {
+  const skin = skinData.categories[activeCoinSkinCategory].find((entry) =>
+    entry.id === pendingCoinSkinId && entry.coinShop === true);
+  const button = $("#confirm-coin-skin-purchase");
+  if (!skin || !account) return;
+  button.disabled = true;
+  try {
+    if (ownedSkins.has(skin.id)) throw new Error(t("coinSkinOwned"));
+    const price = coinSkinPrice(activeCoinSkinCategory, skin);
+    if (coins < price) throw new Error(t("insufficientCoins"));
+    const nextAccount = recordBadge({
+      ...account,
+      coins: account.admEnabled ? ADM_BALANCE : account.coins - price,
+      ownedSkins: [...account.ownedSkins, skin.id]
+    }, "first-coin-purchase");
+    persistAccount(nextAccount);
+    recordMissionMetric("coinsSpent", price);
+    pendingCoinSkinId = null;
+    $("#coin-skin-purchase-dialog").close();
+    renderStore();
+  } catch (error) {
+    $("#coin-skin-purchase-error").textContent = error.message || t("coinSkinPurchaseFailed");
+    button.disabled = coins < coinSkinPrice(activeCoinSkinCategory, skin);
+  }
+}
+
+function openPassPresalePurchase() {
+  const offer = storeData?.passPresale;
+  if (!offer || !account) return;
+  if (!passPresaleIsActive()) {
+    showToast(t("passPresaleUnavailable"));
+    return;
+  }
+  if (account.passPresalePurchased) {
+    showToast(t("passPresaleAlreadyPurchased"));
+    return;
+  }
+  $("#pass-presale-purchase-balance").textContent = formatCurrencyBalance(account.diamonds);
+  $("#pass-presale-purchase-cost").textContent = `${offer.priceDiamonds.toLocaleString(language)} ${t("diamonds")}`;
+  $("#pass-presale-purchase-after").textContent =
+    `${Math.max(0, account.diamonds - offer.priceDiamonds + offer.diamondReward).toLocaleString(language)} ${t("diamonds")}`;
+  $("#pass-presale-purchase-error").textContent =
+    account.diamonds < offer.priceDiamonds ? t("passPresaleInsufficient") : "";
+  $("#confirm-pass-presale").disabled = account.diamonds < offer.priceDiamonds;
+  $("#pass-presale-purchase-dialog").showModal();
+}
+
+function purchasePassPresale() {
+  const offer = storeData?.passPresale;
+  const button = $("#confirm-pass-presale");
+  if (!offer || !account) return;
+  button.disabled = true;
+  $("#pass-presale-purchase-error").textContent = "";
+  try {
+    if (!passPresaleIsActive()) throw new Error(t("passPresaleUnavailable"));
+    if (account.passPresalePurchased) throw new Error(t("passPresaleAlreadyPurchased"));
+    if (account.diamonds < offer.priceDiamonds) throw new Error(t("passPresaleInsufficient"));
+    const level = Math.min(offer.level, battlePassData.levels.length);
+    const skin = skinData.categories.ship.find((entry) => entry.id === offer.skinId);
+    if (!skin || !badgeData.badges.some((entry) => entry.id === offer.badgeId)) {
+      throw new Error("Os itens da pré-venda do Passe não foram encontrados.");
+    }
+    let updated = {
+      ...account,
+      diamonds: account.admEnabled
+        ? ADM_BALANCE
+        : account.diamonds - offer.priceDiamonds + offer.diamondReward,
+      coins: account.admEnabled ? ADM_BALANCE : account.coins + offer.coinReward,
+      ownedSkins: account.ownedSkins.includes(skin.id) ? [...account.ownedSkins] : [...account.ownedSkins, skin.id],
+      passPresalePurchased: true,
+      battlePass: {
+        ...account.battlePass,
+        level: Math.max(account.battlePass.level, level),
+        tokens: 0,
+        premium: true
+      }
+    };
+    updated = grantBattlePassRewardsThrough(updated, "free", level);
+    updated = grantBattlePassRewardsThrough(updated, "premium", level);
+    updated = recordBadge(updated, offer.badgeId);
+    updated = recordBadge(updated, "first-diamond-purchase");
+    persistAccount(updated);
+    $("#pass-presale-purchase-dialog").close();
+    showToast(t("passPresalePurchased"));
+    renderStore();
+  } catch (error) {
+    $("#pass-presale-purchase-error").textContent = error.message;
+    button.disabled = account.diamonds < offer.priceDiamonds;
+  }
+}
+
 function yearEndPackIsActive(now = Date.now()) {
   const pack = storeData?.yearEndPack;
   return Boolean(pack && now >= timestamp(pack.startsAt) && now < timestamp(pack.endsAt));
@@ -2608,6 +2974,7 @@ function vaultItemName(item) {
   }
   const keys = {
     "luck-drop": "vaultLuckDrop",
+    "luck-day-drop": "vaultLuckDayDrop",
     "mission-drop": "vaultMissionDrop",
     "pass-drop": "vaultPassDrop",
     "special-box": "vaultSpecialBox",
@@ -2626,10 +2993,11 @@ function vaultItemRarity(item) {
     return localizedText(skinData.rarities.special);
   }
   if (item.type === "welcome-pack") return t("vaultPackContents");
+  if (item.type === "luck-day-drop") return t("loginEventKicker");
   return t("vaultUnknownRarity");
 }
 
-function createVaultPreviewCard({ skinId, rarity, text, symbol }) {
+function createVaultPreviewCard({ skinId, rarity, text, symbol, odds }) {
   const card = document.createElement("article");
   card.className = "vault-preview-card";
   const visual = document.createElement("span");
@@ -2648,7 +3016,9 @@ function createVaultPreviewCard({ skinId, rarity, text, symbol }) {
     : text;
   card.style.setProperty("--vault-accent", skinData?.rarities[rarity]?.color || "var(--cyan)");
   const tier = document.createElement("small");
-  tier.textContent = skinData?.rarities[rarity]
+  tier.textContent = Number.isFinite(odds)
+    ? t("vaultOddsPreview").replace("{odds}", odds.toLocaleString(language))
+    : skinData?.rarities[rarity]
     ? localizedText(skinData.rarities[rarity])
     : "";
   card.append(visual, label, tier);
@@ -2668,6 +3038,13 @@ function vaultPreviewCards(item) {
     text: t("vaultCoinsPreview").replace("{amount}", amount.toLocaleString(language)),
     symbol: "N"
   });
+  const addLoginRewardPreview = (reward) => cards.push({
+    rarity: "common",
+    text: t(reward.type === "diamonds" ? "vaultDiamondsPreview" : "vaultCoinsPreview")
+      .replace("{amount}", reward.amount.toLocaleString(language)),
+    symbol: reward.type === "diamonds" ? "◇" : "N",
+    odds: reward.odds
+  });
   if (item.type === "welcome-pack") {
     for (const reward of storeData?.welcomePackage.items || []) {
       const skin = findSkin(reward.skinId);
@@ -2679,6 +3056,10 @@ function vaultPreviewCards(item) {
       if (skin) addSkin(skin, "special");
     }
     for (const reward of storeData?.specialLootBox.coinRewards || []) addCoins(reward.amount);
+  } else if (item.type === "luck-day-drop") {
+    for (const reward of storeData?.neonLoginEvent?.luckDayRewards || []) {
+      addLoginRewardPreview(reward);
+    }
   } else if (item.type === "mission-drop") {
     for (const amount of [1, 3, 5, 7]) {
       cards.push({
@@ -2724,7 +3105,9 @@ function renderVault() {
     button.setAttribute("aria-pressed", String(item.id === selectedId));
     const visual = document.createElement("span");
     visual.className = "vault-item-visual";
-    visual.textContent = item.type === "welcome-pack" ? "★" : item.type === "special-box" ? "✦" : "◇";
+    visual.textContent = item.type === "welcome-pack" ? "★"
+      : item.type === "special-box" ? "✦"
+        : item.type === "luck-day-drop" ? "🎁" : "◇";
     if (item.rarity && skinData?.rarities[item.rarity]) {
       button.style.setProperty("--vault-accent", skinData.rarities[item.rarity].color);
     }
@@ -2764,11 +3147,14 @@ function promptVaultAcquisition(item, quantity = 1) {
     return;
   }
   pendingVaultAcquisition = acquisition;
-  showVaultAcquisitionPrompt(item);
+  showVaultAcquisitionPrompt(item, acquisition.quantity);
 }
 
-function showVaultAcquisitionPrompt(item) {
-  $("#vault-acquire-copy").textContent = t("vaultAcquireCopy").replace("{item}", vaultItemName(item));
+function showVaultAcquisitionPrompt(item, quantity = 1) {
+  const itemName = quantity > 1
+    ? `${vaultItemName(item)} ${t("vaultItemCount").replace("{amount}", String(quantity))}`
+    : vaultItemName(item);
+  $("#vault-acquire-copy").textContent = t("vaultAcquireCopy").replace("{item}", itemName);
   $("#vault-acquire-dialog").showModal();
 }
 
@@ -2781,7 +3167,7 @@ function showNextVaultAcquisition() {
     return;
   }
   pendingVaultAcquisition = next;
-  showVaultAcquisitionPrompt(item);
+  showVaultAcquisitionPrompt(item, next.quantity);
 }
 
 function showVaultResults(item, rewards) {
@@ -2800,6 +3186,9 @@ function removeVaultQuantity(nextAccount, itemId, quantity) {
 function applyVaultReward(nextAccount, reward) {
   if (reward.type === "coins") {
     return { ...nextAccount, coins: nextAccount.coins + reward.amount };
+  }
+  if (reward.type === "diamonds") {
+    return { ...nextAccount, diamonds: nextAccount.diamonds + reward.amount };
   }
   if (reward.type === "charges") {
     const currentCharges = nextAccount.battlePass.startingAbilityCharges[reward.abilityId];
@@ -2831,7 +3220,7 @@ function openVaultItem(itemId, requestedQuantity = 1) {
   if (!account || !Number.isSafeInteger(requestedQuantity) || requestedQuantity < 1) return;
   const item = normalizeVaultItems(account.vaultItems).find((entry) => entry.id === itemId);
   if (!item) return;
-  const quantity = item.type === "special-box"
+  const quantity = ["special-box", "luck-drop"].includes(item.type)
     ? Math.min(item.quantity, requestedQuantity)
     : item.type === "welcome-pack" ? 1 : 1;
   try {
@@ -2847,6 +3236,14 @@ function openVaultItem(itemId, requestedQuantity = 1) {
           sum + (reward.type === "coins" ? reward.amount : 0), 0),
         luckDropsOpened: updated.luckDropsOpened + quantity
       };
+    } else if (item.type === "luck-drop" && quantity > 1) {
+      const owned = new Set(updated.ownedSkins);
+      rewards = Array.from({ length: quantity }, () => rollLuckDropReward(null, owned));
+      for (const reward of rewards) {
+        if (reward.type === "skin") owned.add(reward.skinId);
+        updated = applyVaultReward(updated, reward);
+      }
+      updated.luckDropsOpened += quantity;
     } else if (item.type === "welcome-pack") {
       rewards = (storeData?.welcomePackage.items || []).map((entry) => ({
         type: "skin",
@@ -2863,19 +3260,26 @@ function openVaultItem(itemId, requestedQuantity = 1) {
           ? rollBattlePassDropReward()
           : item.type === "weekly-drop"
             ? rollLuckDropReward(item.rarity)
-            : rollLuckDropReward();
+            : item.type === "luck-day-drop"
+              ? rollLuckDayDropReward()
+              : rollLuckDropReward();
       updated = applyVaultReward(updated, reward);
-      updated.luckDropsOpened += 1;
+      if (item.type !== "luck-day-drop") updated.luckDropsOpened += 1;
       rewards = [reward];
     }
-    if (!Number.isSafeInteger(updated.coins) || !Number.isSafeInteger(updated.luckDropsOpened)) {
+    if (!Number.isSafeInteger(updated.coins) || !Number.isSafeInteger(updated.diamonds) ||
+      !Number.isSafeInteger(updated.luckDropsOpened)) {
       throw new Error(t("rewardBalanceError"));
     }
     updated = removeVaultQuantity(updated, item.id, quantity);
     persistAccount(updated);
-    if (item.type === "luck-drop" || item.type === "mission-drop" ||
-      item.type === "pass-drop" || item.type === "weekly-drop") {
-      const kind = item.type === "mission-drop" ? "mission" : item.type === "pass-drop" ? "pass" : "store";
+    if (item.type === "luck-drop" && quantity > 1) {
+      showVaultResults(item, rewards);
+    } else if (item.type === "luck-drop" || item.type === "luck-day-drop" ||
+      item.type === "mission-drop" || item.type === "pass-drop" || item.type === "weekly-drop") {
+      const kind = item.type === "mission-drop" ? "mission"
+        : item.type === "pass-drop" ? "pass"
+          : item.type === "luck-day-drop" ? "login" : "store";
       $("#luck-drop-result-dialog").showModal();
       startLuckDropSpin(rewards[0], kind);
     } else {
@@ -2916,15 +3320,28 @@ function renderSpecialLootBox() {
   $("#special-box-dates").textContent = t("specialBoxDates");
   const active = specialBoxIsActive();
   $("#special-box-card").hidden = !active;
-  $$("[data-special-box-spin]").forEach((button) => {
-    const quantity = Number(button.dataset.specialBoxSpin);
-    const price = box.priceDiamonds * quantity;
-    button.textContent = t(quantity === 1 ? "spinOne" : "spinTen")
-      .replace("{amount}", price.toLocaleString(language));
-    button.disabled = !account || !active;
-    button.title = !active ? t("specialBoxUnavailable") : "";
-  });
+  const quantityInput = $("#special-box-quantity");
+  quantityInput.max = String(box.multiSpinMax);
+  const quantity = Number(quantityInput.value);
+  const price = box.priceDiamonds * quantity;
+  $("#special-box-quantity-value").textContent = String(quantity);
+  $("#buy-special-box-quantity").textContent = t("specialBoxSpinTotal")
+    .replace("{quantity}", String(quantity))
+    .replace("{amount}", price.toLocaleString(language));
+  $("#buy-special-box-quantity").disabled = !account || !active || account.diamonds < price;
+  $("#buy-special-box-quantity").title = !active ? t("specialBoxUnavailable") : "";
   $("#special-box-status").textContent = active ? "" : t("specialBoxUnavailable");
+}
+
+function updateSpecialLootQuantity() {
+  const input = $("#special-box-quantity");
+  const quantity = Number(input.value);
+  const price = storeData.specialLootBox.priceDiamonds * quantity;
+  $("#special-box-quantity-value").textContent = String(quantity);
+  $("#buy-special-box-quantity").textContent = t("specialBoxSpinTotal")
+    .replace("{quantity}", String(quantity))
+    .replace("{amount}", price.toLocaleString(language));
+  $("#buy-special-box-quantity").disabled = !account || account.diamonds < price || !specialBoxIsActive();
 }
 
 const STARTING_ABILITY_PRICES = { "extra-lives": 500, shield: 400, triple: 300 };
@@ -3076,6 +3493,7 @@ function renderEvents() {
 
 function updateEventCountdown() {
   const now = Date.now();
+  updateLoginEventCountdown(now);
   $$("#events-list [data-event-countdown]").forEach((timer) => {
     const active = Number(timer.dataset.startsAt) <= now;
     const targetAt = Number(active ? timer.dataset.endsAt : timer.dataset.startsAt);
@@ -3090,6 +3508,170 @@ function updateEventCountdown() {
   const isActive = activeEventCountdown.startsAt === null || activeEventCountdown.startsAt <= now;
   const targetAt = isActive ? activeEventCountdown.endsAt : activeEventCountdown.startsAt;
   $("#event-countdown").textContent = `${t(isActive ? "eventEndsIn" : "eventStartsIn")} ${formatDuration(Math.max(0, targetAt - now))}`;
+}
+
+function saoPauloDateKey(now = Date.now()) {
+  const parts = Object.fromEntries(SAO_PAULO_DATE_FORMATTER.formatToParts(new Date(now))
+    .map(({ type, value }) => [type, value]));
+  return `${parts.year}-${parts.month}-${parts.day}`;
+}
+
+function loginEventStatus(now = Date.now()) {
+  const event = storeData?.neonLoginEvent;
+  if (!event) return null;
+  const progress = normalizeLoginEventProgress(account?.neonLoginEventProgress);
+  const today = saoPauloDateKey(now);
+  const claimed = progress.claimedDays.length;
+  const active = now >= timestamp(event.startsAt) && now < timestamp(event.endsAt);
+  const ended = now >= timestamp(event.endsAt);
+  const alreadyClaimedToday = progress.lastClaimDate === today;
+  return {
+    today,
+    claimed,
+    nextDay: claimed + 1,
+    active,
+    ended,
+    alreadyClaimedToday,
+    completed: claimed >= event.maxRewards,
+    canClaim: Boolean(account) && active && claimed < event.maxRewards && !alreadyClaimedToday
+  };
+}
+
+function loginEventRewardLabel(reward) {
+  if (reward.type === "coins") {
+    return t("loginEventRewardCoins").replace("{amount}", reward.amount.toLocaleString(language));
+  }
+  if (reward.type === "diamonds") {
+    return t("loginEventRewardDiamonds").replace("{amount}", reward.amount.toLocaleString(language));
+  }
+  if (reward.type === "vault-item") return t("loginEventRewardLuckDay");
+  if (reward.type === "badge") {
+    const badge = badgeData?.badges.find((entry) => entry.id === reward.badgeId);
+    return t("loginEventRewardBadge")
+      .replace("{name}", localizedText(badge?.name) || t("loginEventBadgeUnknown"));
+  }
+  throw new Error("Recompensa inválida no evento Login NEON.");
+}
+
+function renderLoginEvent() {
+  const event = storeData?.neonLoginEvent;
+  const list = $("#login-event-rewards");
+  if (!event || !list) return;
+  const progress = normalizeLoginEventProgress(account?.neonLoginEventProgress);
+  const status = loginEventStatus();
+  $("#login-event-progress").textContent = t("loginEventProgress")
+    .replace("{claimed}", String(progress.claimedDays.length))
+    .replace("{total}", String(event.maxRewards));
+  list.replaceChildren(...event.rewards.map((reward) => {
+    const card = document.createElement("article");
+    const claimed = progress.claimedDays.includes(reward.day);
+    const current = reward.day === status.nextDay;
+    card.className = `login-event-reward${claimed ? " is-claimed" : current ? " is-current" : " is-locked"}`;
+    const day = document.createElement("strong");
+    day.className = "login-event-day";
+    day.textContent = t("loginEventDay").replace("{day}", String(reward.day));
+    const icon = document.createElement("span");
+    icon.className = "login-event-reward-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = reward.type === "coins" ? "N"
+      : reward.type === "diamonds" ? "◇"
+        : reward.type === "vault-item" ? "🎁" : "✧";
+    const label = document.createElement("span");
+    label.className = "login-event-reward-label";
+    label.textContent = loginEventRewardLabel(reward);
+    card.append(day, icon, label);
+    if (claimed) {
+      const state = document.createElement("small");
+      state.className = "login-event-reward-state";
+      state.textContent = t("loginEventClaimed");
+      card.append(state);
+    } else if (current && status.canClaim) {
+      const claim = document.createElement("button");
+      claim.className = "small-button";
+      claim.type = "button";
+      claim.dataset.loginEventClaim = String(reward.day);
+      claim.textContent = t("loginEventClaim");
+      card.append(claim);
+    } else {
+      const state = document.createElement("small");
+      state.className = "login-event-reward-state";
+      state.textContent = current && status.alreadyClaimedToday
+        ? t("loginEventClaimToday")
+        : t("loginEventLocked");
+      card.append(state);
+    }
+    return card;
+  }));
+  updateLoginEventCountdown();
+}
+
+function updateLoginEventCountdown(now = Date.now()) {
+  const event = storeData?.neonLoginEvent;
+  const countdown = $("#login-event-countdown");
+  if (!event || !countdown) return;
+  const status = loginEventStatus(now);
+  const nextClaim = Date.parse(`${status.today}T00:00:00-03:00`) + LOGIN_EVENT_DAY_MS;
+  countdown.textContent = now < timestamp(event.startsAt)
+    ? t("loginEventStartsIn").replace("{time}", formatDuration(timestamp(event.startsAt) - now))
+    : status.ended
+      ? t("loginEventClosed")
+      : status.completed
+        ? t("loginEventCompleted")
+        : status.alreadyClaimedToday
+          ? t("loginEventNextClaim").replace("{time}", formatDuration(nextClaim - now))
+          : t("loginEventAvailableToday");
+  const indicator = $("#login-event-ready-indicator");
+  if (indicator) indicator.hidden = !status.canClaim;
+}
+
+function claimLoginEventReward(requestedDay) {
+  const event = storeData?.neonLoginEvent;
+  const status = loginEventStatus();
+  if (!account || !event || !status?.canClaim || requestedDay !== status.nextDay) {
+    showToast(t("loginEventRewardError"));
+    return;
+  }
+  const reward = event.rewards.find((entry) => entry.day === requestedDay);
+  if (!reward) {
+    showToast(t("loginEventRewardError"));
+    return;
+  }
+  try {
+    let updated = { ...account };
+    if (reward.type === "coins") {
+      if (!account.admEnabled) {
+        const balance = account.coins + reward.amount;
+        if (!Number.isSafeInteger(balance)) throw new Error(t("rewardBalanceError"));
+        updated.coins = balance;
+      }
+    } else if (reward.type === "diamonds") {
+      if (!account.admEnabled) {
+        const balance = account.diamonds + reward.amount;
+        if (!Number.isSafeInteger(balance)) throw new Error(t("rewardBalanceError"));
+        updated.diamonds = balance;
+      }
+    } else if (reward.type === "vault-item" && reward.itemType === "luck-day-drop") {
+      updated = addVaultItem(updated, "luck-day-drop").account;
+    } else if (reward.type === "badge") {
+      if (!badgeData?.badges.some((badge) => badge.id === reward.badgeId)) {
+        throw new Error(t("loginEventRewardError"));
+      }
+      updated = recordBadge(updated, reward.badgeId);
+    } else {
+      throw new Error(t("loginEventRewardError"));
+    }
+    const progress = normalizeLoginEventProgress(account.neonLoginEventProgress);
+    updated.neonLoginEventProgress = {
+      claimedDays: [...progress.claimedDays, requestedDay],
+      lastClaimDate: status.today
+    };
+    persistAccount(updated);
+    renderLoginEvent();
+    renderVault();
+    showToast(t("loginEventClaimedToast"));
+  } catch (error) {
+    showToast(error.message);
+  }
 }
 
 function timestamp(value) {
@@ -3171,47 +3753,49 @@ function renderBadges() {
   $("#medal-list").hidden = activeCollectionTab !== "medals";
   $("#collection-badges-tab").setAttribute("aria-selected", String(activeCollectionTab === "badges"));
   $("#collection-medals-tab").setAttribute("aria-selected", String(activeCollectionTab === "medals"));
-  grid.replaceChildren(...badgeData.badges.map((badge) => {
-    const earnedAt = account?.badges?.[badge.id];
-    const rarity = skinData.rarities[badge.rarity];
-    const target = ACCUMULATION_BADGE_TARGETS[badge.id];
-    const current = target
-      ? skinCategories.reduce((total, category) => total + skinData.categories[category]
-        .filter((skin) => skin.rarity === badge.rarity && ownedSkins.has(skin.id)).length, 0)
-      : 0;
-    const secretHidden = badge.secret === true && !earnedAt;
-    const badgeName = secretHidden ? t("secretBadge") : localizedText(badge.name);
-    const button = document.createElement("button");
-    button.className = `badge-card rarity-${badge.rarity}${earnedAt ? " badge-earned" : " badge-locked"}${badge.rgb ? " badge-rgb" : ""}`;
-    button.type = "button";
-    button.dataset.badgeId = badge.id;
-    button.style.setProperty("--badge-color", rarity.color);
-    button.setAttribute("aria-label", `${badgeName} · ${earnedAt ? t("badgeEarned").replace("{date}", new Date(earnedAt).toLocaleDateString(language)) : t("badgeLocked")}`);
-    const icon = document.createElement("span");
-    icon.className = "badge-hex";
-    icon.textContent = badge.symbol;
-    const title = document.createElement("strong");
-    title.textContent = badgeName;
-    const rarityLabel = document.createElement("small");
-    rarityLabel.textContent = localizedText(rarity);
-    const lock = document.createElement("span");
-    lock.className = "badge-lock";
-    lock.textContent = earnedAt ? "✓" : "🔒";
-    lock.setAttribute("aria-hidden", "true");
-    button.append(icon, title, rarityLabel, lock);
-    if (target) {
-      const progress = document.createElement("progress");
-      progress.className = "badge-progress";
-      progress.max = target;
-      progress.value = Math.min(current, target);
-      progress.setAttribute("aria-label", `${progress.value} / ${target}`);
-      const progressCopy = document.createElement("small");
-      progressCopy.className = "badge-progress-copy";
-      progressCopy.textContent = `${progress.value} / ${target}`;
-      button.append(progress, progressCopy);
-    }
-    return button;
-  }));
+  grid.replaceChildren(...badgeData.badges
+    .filter((badge) => badge.secret !== true || Boolean(account?.badges?.[badge.id]))
+    .map((badge) => {
+      const earnedAt = account?.badges?.[badge.id];
+      const rarity = skinData.rarities[badge.rarity];
+      const target = ACCUMULATION_BADGE_TARGETS[badge.id];
+      const current = target
+        ? skinCategories.reduce((total, category) => total + skinData.categories[category]
+          .filter((skin) => skin.rarity === badge.rarity && ownedSkins.has(skin.id)).length, 0)
+        : 0;
+      const secretHidden = badge.secret === true && !earnedAt;
+      const badgeName = secretHidden ? t("secretBadge") : localizedText(badge.name);
+      const button = document.createElement("button");
+      button.className = `badge-card rarity-${badge.rarity}${earnedAt ? " badge-earned" : " badge-locked"}${badge.rgb ? " badge-rgb" : ""}`;
+      button.type = "button";
+      button.dataset.badgeId = badge.id;
+      button.style.setProperty("--badge-color", rarity.color);
+      button.setAttribute("aria-label", `${badgeName} · ${earnedAt ? t("badgeEarned").replace("{date}", new Date(earnedAt).toLocaleDateString(language)) : t("badgeLocked")}`);
+      const icon = document.createElement("span");
+      icon.className = "badge-hex";
+      icon.textContent = badge.symbol;
+      const title = document.createElement("strong");
+      title.textContent = badgeName;
+      const rarityLabel = document.createElement("small");
+      rarityLabel.textContent = localizedText(rarity);
+      const lock = document.createElement("span");
+      lock.className = "badge-lock";
+      lock.textContent = earnedAt ? "✓" : "🔒";
+      lock.setAttribute("aria-hidden", "true");
+      button.append(icon, title, rarityLabel, lock);
+      if (target) {
+        const progress = document.createElement("progress");
+        progress.className = "badge-progress";
+        progress.max = target;
+        progress.value = Math.min(current, target);
+        progress.setAttribute("aria-label", `${progress.value} / ${target}`);
+        const progressCopy = document.createElement("small");
+        progressCopy.className = "badge-progress-copy";
+        progressCopy.textContent = `${progress.value} / ${target}`;
+        button.append(progress, progressCopy);
+      }
+      return button;
+    }));
   renderMedals();
   if (selectedBadgeId && $("#badge-detail-dialog").open) renderBadgeDetails(selectedBadgeId);
 }
@@ -3317,7 +3901,9 @@ function renderOwnProfile() {
     status.textContent = account.cloudUid ? t("profileChecking") : t("profileDatabaseRequired");
   }
 
-  grid.replaceChildren(...badgeData.badges.map((badge) => {
+  grid.replaceChildren(...badgeData.badges
+    .filter((badge) => badge.secret !== true || verifiedProfileBadges?.has(badge.id))
+    .map((badge) => {
     const earnedAt = verifiedProfileBadges?.get(badge.id);
     const equipped = equippedBadges.includes(badge.id);
     const locked = !Number.isSafeInteger(earnedAt) || earnedAt <= 0;
@@ -3347,6 +3933,36 @@ function renderAdmScreen() {
   const counter = $("#adm-pass-gift-limit");
   if (!counter || !account) return;
   counter.textContent = t("admPassGiftLimit").replace("{sent}", String(account.admPassGiftCount || 0));
+}
+
+function unlockAdmCollection() {
+  if (!account?.admEnabled || !account.cloudUid) {
+    showToast(t("admUnlockCollectionRequiresAdm"));
+    return;
+  }
+  if (!skinData || !badgeData) {
+    showToast(t("admUnlockCollectionUnavailable"));
+    return;
+  }
+  const unlockedAt = Date.now();
+  const ownedSkins = new Set(account.ownedSkins);
+  skinCategories.flatMap((category) => skinData.categories[category])
+    .forEach((skin) => ownedSkins.add(skin.id));
+  const badges = { ...account.badges };
+  badgeData.badges.forEach((badge) => {
+    if (!badges[badge.id]) badges[badge.id] = unlockedAt;
+  });
+  try {
+    persistAccount({
+      ...account,
+      ownedSkins: [...ownedSkins],
+      ownedNameColors: [...new Set([...account.ownedNameColors, ...Object.keys(NAME_COLORS)])],
+      badges
+    });
+    showToast(t("admUnlockCollectionSuccess"));
+  } catch (error) {
+    showToast(error.message);
+  }
 }
 
 function renderUsernameSettings() {
@@ -4039,14 +4655,14 @@ function findSkin(skinId) {
     .find((skin) => skin.id === skinId);
 }
 
-function getLuckDropEligibleSkins(rarity) {
+function getLuckDropEligibleSkins(rarity, owned = ownedSkins) {
   if (!skinData) return [];
   const welcomeSkinIds = new Set((storeData?.welcomePackage?.items || []).map((item) => item.skinId));
   const excludedSkinIds = getPassAndEventSkinIds();
   return skinCategories.flatMap((category) => skinData.categories[category])
     .filter((skin) => skin.rarity === rarity &&
       (!skin.availableFrom || Date.now() >= timestamp(skin.availableFrom)) &&
-      !ownedSkins.has(skin.id) &&
+      !owned.has(skin.id) &&
       !welcomeSkinIds.has(skin.id) &&
       !excludedSkinIds.has(skin.id) &&
       (rarity !== "legendary" || skin.id === storeData.luckDrop.exclusiveSkinId));
@@ -4088,10 +4704,10 @@ function rollLuckDropRarity() {
   throw new Error("As chances da Luck Drop não incluem a raridade sorteada.");
 }
 
-function rollLuckDropReward(forcedRarity = null) {
+function rollLuckDropReward(forcedRarity = null, owned = ownedSkins) {
   const luckDrop = storeData.luckDrop;
   const rarity = VAULT_RARITIES.has(forcedRarity) ? forcedRarity : rollLuckDropRarity();
-  const eligibleSkins = getLuckDropEligibleSkins(rarity);
+  const eligibleSkins = getLuckDropEligibleSkins(rarity, owned);
   if (eligibleSkins.length) {
     const index = Math.floor(crypto.getRandomValues(new Uint32Array(1))[0] / 0x100000000 * eligibleSkins.length);
     return {
@@ -4132,7 +4748,8 @@ function rollSpecialLootBoxReward(owned) {
 }
 
 function openSpecialLootSpin(quantity) {
-  if (!account || !Number.isSafeInteger(quantity) || ![1, 10].includes(quantity)) return;
+  const maximumQuantity = storeData?.specialLootBox?.multiSpinMax;
+  if (!account || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > maximumQuantity) return;
   if (!specialBoxIsActive()) {
     showToast(t("specialBoxUnavailable"));
     return;
@@ -4162,6 +4779,9 @@ function createSpecialLootResult(reward, index) {
     visual.className = `skin-visual ${skin.shape}`;
     visual.style.setProperty("--skin-color", skin.color);
     visual.style.setProperty("--accent-color", skin.accentColor || skin.color);
+  } else if (reward.type === "diamonds") {
+    visual.className = "luck-spin-coin";
+    visual.textContent = "◇";
   } else {
     visual.className = "luck-spin-coin";
     visual.textContent = "N";
@@ -4169,7 +4789,7 @@ function createSpecialLootResult(reward, index) {
   const name = document.createElement("strong");
   name.textContent = reward.type === "skin"
     ? localizedText(findSkin(reward.skinId).name)
-    : `${reward.amount.toLocaleString(language)} ${t("coins")}`;
+    : `${reward.amount.toLocaleString(language)} ${t(reward.type === "diamonds" ? "diamonds" : "coins")}`;
   const rarity = document.createElement("small");
   rarity.textContent = reward.type === "skin"
     ? localizedText(skinData.rarities[reward.rarity || findSkin(reward.skinId).rarity])
@@ -4189,7 +4809,7 @@ function confirmSpecialLootSpin() {
   try {
     const purchased = {
       ...account,
-      diamonds: account.diamonds - price
+      diamonds: account.admEnabled ? ADM_BALANCE : account.diamonds - price
     };
     const { account: nextAccount, item } = addVaultItem(purchased, "special-box", quantity);
     persistAccount(recordBadge(nextAccount, "first-diamond-purchase"));
@@ -4226,6 +4846,26 @@ function rollMissionLuckDropReward() {
   throw new Error("A Luck Drop de missão não possui uma recompensa para esta chance.");
 }
 
+function rollLuckDayDropReward() {
+  const rewards = storeData?.neonLoginEvent?.luckDayRewards;
+  if (!Array.isArray(rewards) || !rewards.length) {
+    throw new Error("A Luck Day não possui recompensas configuradas.");
+  }
+  const roll = crypto.getRandomValues(new Uint32Array(1))[0] / 0x100000000 * 100;
+  let cumulative = 0;
+  for (const reward of rewards) {
+    cumulative += reward.odds;
+    if (roll < cumulative) {
+      return {
+        ...reward,
+        rarity: reward.odds <= 0.5 ? "legendary" : reward.odds <= 1.2 ? "epic" : "common",
+        source: "login-event"
+      };
+    }
+  }
+  throw new Error("As chances da Luck Day não incluem o resultado sorteado.");
+}
+
 function createLuckDropTile(reward, winner = false) {
   const tile = document.createElement("div");
   tile.className = `luck-spin-tile rarity-${reward.rarity || "common"}${winner ? " winner" : ""}`;
@@ -4241,14 +4881,14 @@ function createLuckDropTile(reward, winner = false) {
     visual.style.setProperty("--skin-color", skin.color);
   } else {
     visual.className = "luck-spin-coin";
-    visual.textContent = "N";
+    visual.textContent = reward.type === "diamonds" ? "◇" : "N";
   }
   const label = document.createElement("strong");
   label.textContent = reward.type === "skin"
     ? localizedText(findSkin(reward.skinId).name)
     : reward.type === "charges"
       ? `${reward.amount} · ${t(STARTING_ABILITIES.find((ability) => ability.id === reward.abilityId).title)}`
-      : `${reward.amount.toLocaleString(language)} ${t("coins")}`;
+      : `${reward.amount.toLocaleString(language)} ${t(reward.type === "diamonds" ? "diamonds" : "coins")}`;
   const tier = document.createElement("small");
   tier.textContent = localizedText(rarity);
   tile.append(visual, label, tier);
@@ -4267,6 +4907,10 @@ function showLuckDropResult(reward) {
     $("#luck-drop-result-copy").textContent = t("missionDropChargesReward")
       .replace("{amount}", String(reward.amount))
       .replace("{ability}", t(ability.title));
+  } else if (reward.type === "diamonds") {
+    visual.textContent = "◇";
+    $("#luck-drop-result-copy").textContent = t("luckDayDropResult")
+      .replace("{amount}", reward.amount.toLocaleString(language));
   } else if (reward.type === "skin") {
     const skin = findSkin(reward.skinId);
     const rarity = skinData.rarities[reward.rarity];
@@ -4288,9 +4932,11 @@ function showLuckDropResult(reward) {
       ? t("missionDropCoinsReward").replace("{amount}", reward.amount.toLocaleString(language))
       : reward.source === "pass"
         ? t("battlePassDropResultCoins").replace("{amount}", reward.amount.toLocaleString(language))
-      : t("luckDropCoinsReward")
-        .replace("{amount}", reward.amount.toLocaleString(language))
-        .replace("{rarity}", localizedText(skinData.rarities[reward.rarity]));
+        : reward.source === "login-event"
+          ? t("loginEventRewardCoins").replace("{amount}", reward.amount.toLocaleString(language))
+          : t("luckDropCoinsReward")
+            .replace("{amount}", reward.amount.toLocaleString(language))
+            .replace("{rarity}", localizedText(skinData.rarities[reward.rarity]));
   }
   $("#luck-drop-result-title").textContent = t("luckDropOpened");
   $("#luck-revealed-result").hidden = false;
@@ -4317,9 +4963,15 @@ function startLuckDropSpin(reward, dropKind = "store") {
       ? ["common", "uncommon", "rare", "epic", "legendary"]
         .flatMap((rarity) => getBattlePassDropEligibleSkins(rarity))
         .map((skin) => ({ type: "skin", skinId: skin.id, rarity: skin.rarity, source: "pass" }))
-    : ["common", "uncommon", "rare", "epic", "legendary"]
-      .flatMap((rarity) => getLuckDropEligibleSkins(rarity))
-      .map((skin) => ({ type: "skin", skinId: skin.id, rarity: skin.rarity }));
+      : dropKind === "login"
+        ? storeData.neonLoginEvent.luckDayRewards.map((reward) => ({
+          ...reward,
+          rarity: reward.odds <= 0.5 ? "legendary" : reward.odds <= 1.2 ? "epic" : "common",
+          source: "login-event"
+        }))
+        : ["common", "uncommon", "rare", "epic", "legendary"]
+          .flatMap((rarity) => getLuckDropEligibleSkins(rarity))
+          .map((skin) => ({ type: "skin", skinId: skin.id, rarity: skin.rarity }));
   if (dropKind === "pass") {
     for (const rarity of ["common", "uncommon", "rare", "epic", "legendary"]) {
       previews.push({
@@ -4329,7 +4981,7 @@ function startLuckDropSpin(reward, dropKind = "store") {
         source: "pass"
       });
     }
-  } else if (dropKind !== "mission") {
+  } else if (dropKind !== "mission" && dropKind !== "login") {
     for (const [rarity, amount] of Object.entries(storeData.luckDrop.coinRewards)) {
       previews.push({ type: "coins", amount, rarity });
     }
@@ -4397,15 +5049,29 @@ function openLuckDrop() {
   $("#luck-drop-confirmation").hidden = false;
   $("#luck-spin-window").hidden = true;
   $("#luck-revealed-result").hidden = true;
-  $("#luck-drop-price").textContent = `${storeData.luckDrop.priceCoins.toLocaleString(language)} ${t("coins")}`;
+  $("#luck-drop-quantity").max = String(storeData.luckDrop.multiSpinMax);
+  $("#luck-drop-quantity").value = "1";
+  updateLuckDropQuantity();
   $("#luck-drop-balance").textContent = `${coins.toLocaleString(language)} ${t("coins")}`;
   $("#close-luck-drop-result").textContent = t("cancel");
   $("#close-luck-drop-result").disabled = false;
-  $("#spin-luck-drop").textContent = t("spinLuckDrop")
-    .replace("{amount}", storeData.luckDrop.priceCoins.toLocaleString(language));
   $("#spin-luck-drop").hidden = false;
   luckSpinInProgress = false;
   $("#luck-drop-result-dialog").showModal();
+}
+
+function updateLuckDropQuantity() {
+  const quantity = Number($("#luck-drop-quantity").value);
+  const price = storeData.luckDrop.priceCoins * quantity;
+  pendingLuckDropQuantity = quantity;
+  $("#luck-drop-quantity-value").textContent = String(quantity);
+  $("#luck-drop-price").textContent = `${price.toLocaleString(language)} ${t("coins")}`;
+  $("#spin-luck-drop").textContent = quantity === 1
+    ? t("spinLuckDrop").replace("{amount}", price.toLocaleString(language))
+    : t("spinLuckDropMultiple")
+      .replace("{quantity}", String(quantity))
+      .replace("{amount}", price.toLocaleString(language));
+  $("#spin-luck-drop").disabled = coins < price;
 }
 
 function openMissionLuckDrop() {
@@ -4465,20 +5131,27 @@ function openLuckDropInfo() {
 
 function confirmLuckDropSpin() {
   if (!account || !storeData?.luckDrop || luckSpinInProgress) return;
-  if (account.coins < storeData.luckDrop.priceCoins) {
+  const quantity = pendingLuckDropQuantity;
+  const price = storeData.luckDrop.priceCoins * quantity;
+  if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > storeData.luckDrop.multiSpinMax) return;
+  if (account.coins < price) {
     $("#luck-drop-result-dialog").close();
     showToast(t("luckDropInsufficientCoins"));
     return;
   }
   try {
-    const purchaseAccount = { ...account, coins: account.coins - storeData.luckDrop.priceCoins };
-    const result = addVaultItem(purchaseAccount, "luck-drop");
+    const purchaseAccount = {
+      ...account,
+      coins: account.admEnabled ? ADM_BALANCE : account.coins - price
+    };
+    const result = addVaultItem(purchaseAccount, "luck-drop", quantity);
     let nextAccount = result.account;
     nextAccount = recordBadge(nextAccount, "first-coin-purchase");
     persistAccount(nextAccount);
-    recordMissionMetric("coinsSpent", storeData.luckDrop.priceCoins);
+    recordMissionMetric("coinsSpent", price);
     $("#luck-drop-result-dialog").close();
-    promptVaultAcquisition(result.item);
+    pendingLuckDropQuantity = 1;
+    promptVaultAcquisition(result.item, quantity);
   } catch (error) {
     showToast(error.message);
   }
@@ -5084,6 +5757,7 @@ function validateSkinData(data) {
       if (!skin.id || ids.has(skin.id) || !data.rarities[skin.rarity] || !skin.color ||
         !validShapes[category].includes(skin.shape) || !skin.name?.["pt-BR"] || !skin.name?.en ||
         !skin.description?.["pt-BR"] || !skin.description?.en ||
+        (skin.livesBonus !== undefined && (!Number.isSafeInteger(skin.livesBonus) || skin.livesBonus < 0)) ||
         (skin.availableFrom !== undefined && !Number.isFinite(Date.parse(skin.availableFrom)))) {
         throw new Error(`Skin inválida ou ID repetido: ${skin.id || "(sem ID)"}.`);
       }
@@ -5285,8 +5959,8 @@ function validateEventData(data) {
 }
 
 function validateBadgeData(data) {
-  if (!Array.isArray(data?.badges) || data.badges.length !== 19) {
-    throw new Error("O catálogo deve conter os dezenove emblemas configurados.");
+  if (!Array.isArray(data?.badges) || data.badges.length !== 21) {
+    throw new Error("O catálogo deve conter os vinte e um emblemas configurados.");
   }
   const ids = new Set();
   for (const badge of data.badges) {
@@ -5347,6 +6021,7 @@ function validateStoreData(data, skinCatalog) {
   const rarityOrder = ["common", "uncommon", "rare", "epic", "legendary"];
   if (!data?.welcomePackage?.items?.length || !luckDrop ||
     !Number.isSafeInteger(luckDrop.priceCoins) || luckDrop.priceCoins <= 0 ||
+    luckDrop.multiSpinMax !== 50 ||
     !luckDrop.rarityOdds || !luckDrop.coinRewards ||
     !Array.isArray(data.diamondPackages) || data.diamondPackages.length !== 5) {
     throw new Error("O arquivo da loja está incompleto.");
@@ -5387,7 +6062,8 @@ function validateStoreData(data, skinCatalog) {
   const specialStart = Date.parse(specialLootBox?.startsAt);
   const specialEnd = Date.parse(specialLootBox?.endsAt);
   if (!specialLootBox || specialLootBox.title?.["pt-BR"] !== "Inicial Box Especial!" ||
-    !Number.isSafeInteger(specialLootBox.priceDiamonds) || specialLootBox.priceDiamonds !== 1000 ||
+    !Number.isSafeInteger(specialLootBox.priceDiamonds) || specialLootBox.priceDiamonds !== 600 ||
+    specialLootBox.multiSpinMax !== 50 ||
     !Array.isArray(specialLootBox.skinIds) || specialLootBox.skinIds.length !== 4 ||
     new Set(specialLootBox.skinIds).size !== 4 || specialLootBox.skinOdds !== 3.1 ||
     Math.abs(specialSkinOdds + specialCoinOdds - 100) > 0.000001 ||
@@ -5453,6 +6129,60 @@ function validateStoreData(data, skinCatalog) {
       throw new Error(`Oferta de skin por diamantes inválida ou repetida: ${offer.id || "(sem ID)"}.`);
     }
     diamondSkinIds.add(offer.id);
+  }
+  const expectedCoinSkinBases = { ship: 1000, shield: 750, shot: 500 };
+  const expectedRarityIncreases = { common: 5, uncommon: 1, rare: 7, epic: 12, legendary: 21 };
+  const presale = data.passPresale;
+  const presaleStart = Date.parse(presale?.startsAt);
+  const presaleEnd = Date.parse(presale?.endsAt);
+  const presaleShip = skinCatalog.categories.ship.find((skin) => skin.id === presale?.skinId);
+  const presaleBadge = badgeData?.badges.find((badge) => badge.id === presale?.badgeId);
+  const coinShopSkins = skinCategories.flatMap((category) =>
+    skinCatalog.categories[category].filter((skin) => skin.coinShop === true));
+  if (JSON.stringify(data.coinSkinBasePrices) !== JSON.stringify(expectedCoinSkinBases) ||
+    JSON.stringify(data.coinSkinRarityIncreasePercent) !== JSON.stringify(expectedRarityIncreases) ||
+    coinShopSkins.length !== 15 ||
+    coinShopSkins.some((skin) => !expectedRarityIncreases[skin.rarity]) ||
+    !presale || presaleStart !== Date.parse("2026-11-30T03:00:00.000Z") ||
+    presaleEnd !== GAME_PATCH_RELEASE_AT || presale.priceDiamonds !== 750 ||
+    presale.diamondReward !== 300 || presale.coinReward !== 10000 || presale.level !== 15 ||
+    !presaleShip || presaleShip.livesBonus !== 2 ||
+    !presaleBadge || presaleBadge.rarity !== "mythic" || presaleBadge.secret !== true) {
+    throw new Error("A pré-venda do Passe ou a loja de skins por moedas está incompleta ou inválida.");
+  }
+  const loginEvent = data.neonLoginEvent;
+  const expectedLoginRewards = [
+    ["coins", 1000], ["diamonds", 50], ["coins", 1500], ["vault-item", "luck-day-drop"],
+    ["coins", 2000], ["vault-item", "luck-day-drop"], ["coins", 2500], ["vault-item", "luck-day-drop"],
+    ["vault-item", "luck-day-drop"], ["coins", 3000], ["vault-item", "luck-day-drop"],
+    ["coins", 5000], ["vault-item", "luck-day-drop"], ["vault-item", "luck-day-drop"],
+    ["badge", "new-era"]
+  ];
+  const expectedLuckDayRewards = [
+    ["coins", 100, 48], ["coins", 1000, 25], ["coins", 10000, 5], ["coins", 100000, 0.5],
+    ["diamonds", 100, 13], ["diamonds", 500, 4], ["diamonds", 700, 2],
+    ["diamonds", 900, 1.2], ["diamonds", 1500, 1], ["diamonds", 10000, 0.3]
+  ];
+  const loginBadge = badgeData?.badges.find((badge) => badge.id === "new-era");
+  const loginOddsTotal = loginEvent?.luckDayRewards?.reduce((total, reward) => total + reward.odds, 0) || 0;
+  if (!loginEvent || timestamp(loginEvent.startsAt) !== GAME_PATCH_RELEASE_AT ||
+    timestamp(loginEvent.endsAt) !== Date.parse("2026-12-21T00:00:00-03:00") ||
+    loginEvent.maxRewards !== 15 || loginEvent.rewards?.length !== expectedLoginRewards.length ||
+    !expectedLoginRewards.every(([type, value], index) => {
+      const reward = loginEvent.rewards[index];
+      return reward.day === index + 1 && reward.type === type &&
+        (type === "coins" || type === "diamonds"
+          ? reward.amount === value
+          : type === "vault-item" ? reward.itemType === value : reward.badgeId === value);
+    }) ||
+    !Array.isArray(loginEvent.luckDayRewards) ||
+    !expectedLuckDayRewards.every(([type, amount, odds], index) => {
+      const reward = loginEvent.luckDayRewards[index];
+      return reward?.type === type && reward.amount === amount && reward.odds === odds;
+    }) ||
+    Math.abs(loginOddsTotal - 100) > 0.000001 ||
+    !loginBadge || loginBadge.rarity !== "epic") {
+    throw new Error("O evento Login NEON precisa de 15 recompensas e uma Luck Day válida.");
   }
 }
 
@@ -6048,6 +6778,7 @@ function updateScheduledUpdateState() {
     clearInterval(scheduledUpdateCountdown);
     scheduledUpdateCountdown = 0;
   }
+  updateReleaseUi();
 }
 
 function scheduleScheduledUpdate() {
@@ -6088,6 +6819,12 @@ function showScreen(name) {
     screen.classList.toggle("active", active);
     screen.hidden = !active;
   });
+  $("#login-event-side-button").hidden = name !== "home" || !account;
+  document.body.classList.toggle("game-screen-active", name === "game");
+  $("#quick-nav").classList.remove("is-open");
+  $("#quick-nav-toggle").setAttribute("aria-expanded", "false");
+  $("#quick-nav-toggle").setAttribute("aria-label", t("menuOpen"));
+  $("#quick-nav-toggle span").textContent = "☰";
   if (name === "settings") {
     const paused = game.overlayMode === "paused";
     $("#settings-return-to-game").hidden = !paused;
@@ -6097,6 +6834,7 @@ function showScreen(name) {
   if (name === "skins") renderSkins();
   if (name === "store") renderStore();
   if (name === "vault") renderVault();
+  if (name === "login-event") renderLoginEvent();
   if (name === "diamonds") renderDiamondPackages();
   if (name === "accuracy") renderAccuracyScreen();
   if (name === "events") renderEvents();
@@ -6991,13 +7729,14 @@ async function startGame(eventId = null, startingAbilityId = null) {
   game.shotElapsed = 0;
   game.eventId = selectedEvent?.id || null;
   game.score = game.eventId
-    ? Math.min(account.eventProgress[game.eventId] || 0, eventScoreLimit(selectedEvent))
+    ? Math.min(account.eventProgress[game.eventId] || 0, MAX_GAME_SCORE, eventScoreLimit(selectedEvent))
     : 0;
   game.runStartingScore = game.score;
   const hullLives = upgradeValue("hull");
+  const shipLivesBonus = selectedSkin("ship").livesBonus || 0;
   const specialLifePenalty = specialAbility?.id === "flame" ? 1 :
     specialAbility?.id === "ice" ? 4 : 0;
-  game.lives = hullLives - specialLifePenalty + (startingAbility?.id === "extra-lives" ? 2 : 0);
+  game.lives = hullLives + shipLivesBonus - specialLifePenalty + (startingAbility?.id === "extra-lives" ? 2 : 0);
   game.kills = 0;
   game.missionSeconds = 0;
   game.nextBossAt = BOSS_INTERVAL_SECONDS;
@@ -7042,6 +7781,8 @@ function updatePowerupStatus() {
   }
   if (game.shieldHits > 0) status.push(`${t("shieldActive")} ${game.shieldHits}`);
   const shieldRemaining = Math.max(0, game.invulnerableUntil - game.elapsed);
+  $("#shield-timer-display").hidden = shieldRemaining <= 0;
+  $("#shield-timer-value").textContent = `${Math.ceil(shieldRemaining)}s`;
   if (shieldRemaining > 0) {
     status.push(t("abilityTimer").replace("{ability}", t("abilityShield")).replace("{seconds}", String(Math.ceil(shieldRemaining))));
   }
@@ -7163,6 +7904,7 @@ function gameFrame(timestamp) {
   game.elapsed += delta;
   updateGame(delta);
   updatePowerupStatus();
+  updateSpecialAbilityStatus();
   drawGame();
   game.animationId = requestAnimationFrame(gameFrame);
 }
@@ -7212,6 +7954,23 @@ function updateBoss(delta) {
     }
   }
   renderBossHud();
+}
+
+function updateGameParticles(delta) {
+  const maximum = settings.quality === "high" ? 140 : settings.quality === "medium" ? 45 : 0;
+  let active = 0;
+  for (const particle of game.particles) {
+    particle.x += particle.vx * delta;
+    particle.y += particle.vy * delta;
+    particle.life -= delta;
+    if (particle.life > 0) game.particles[active++] = particle;
+  }
+  game.particles.length = active;
+  if (active > maximum) {
+    const excess = active - maximum;
+    game.particles.copyWithin(0, excess);
+    game.particles.length = maximum;
+  }
 }
 
 function updateGame(delta) {
@@ -7407,14 +8166,7 @@ function updateGame(delta) {
     star.y += star.speed * delta;
     if (star.y > canvas.height) { star.y = 0; star.x = Math.random() * canvas.width; }
   });
-  const particleLimit = settings.quality === "high" ? 140 : settings.quality === "medium" ? 45 : 8;
-  game.particles = game.particles.filter((particle) => {
-    particle.x += particle.vx * delta;
-    particle.y += particle.vy * delta;
-    particle.life -= delta;
-    return particle.life > 0 && particleLimit > 0;
-  });
-  updateSpecialAbilityStatus();
+  updateGameParticles(delta);
 }
 
 function drawGame() {
@@ -8098,7 +8850,7 @@ function burst(x, y) {
 }
 
 function fireworkBurst(x, y) {
-  const amount = settings.quality === "high" ? 28 : settings.quality === "medium" ? 14 : 6;
+  const amount = settings.quality === "high" ? 28 : settings.quality === "medium" ? 14 : 0;
   const colors = ["#31eaff", "#ff536b", "#fff4e8", "#ffd45c"];
   for (let index = 0; index < amount; index++) {
     const angle = Math.PI * 2 * index / amount + Math.random() * 0.18;
@@ -8152,8 +8904,8 @@ function runDebugChecks() {
         event.milestoneRewards.every((reward) => reward.atScore === 440000 &&
           skinCategories.some((category) => skinData.categories[category].some((skin) =>
             skin.id === reward.skinId && skin.rarity === "epic")))))],
-    ["Catálogo de treze emblemas válido",
-      badgeData?.badges.length === 19 &&
+    ["Catálogo de vinte e um emblemas válido",
+      badgeData?.badges.length === 21 &&
       badgeData.badges.some((badge) => badge.id === "player-beta" && badge.rarity === "legendary")],
     ["Códigos promocionais válidos", Array.isArray(promoCodeData?.codes)],
     ["Idioma suportado", Object.hasOwn(translations, language)],
@@ -8328,6 +9080,7 @@ async function initialize() {
     }, 60 * 1000);
     setInterval(renderEvents, 60000);
     setInterval(updateEventCountdown, 1000);
+    setInterval(updateLoginEventCountdown, 1000);
     setInterval(renderStore, 60000);
     setInterval(updateBattlePassVisibility, 60000);
     updateReleaseUi();
@@ -8688,9 +9441,33 @@ async function saveLeaderboardPreferences() {
 }
 
 document.addEventListener("click", (event) => {
+  const nav = $("#quick-nav");
+  const navToggle = $("#quick-nav-toggle");
+  if (!event.target.closest("#quick-nav, #quick-nav-toggle")) {
+    nav.classList.remove("is-open");
+    navToggle.setAttribute("aria-expanded", "false");
+    navToggle.setAttribute("aria-label", t("menuOpen"));
+    navToggle.querySelector("span").textContent = "☰";
+  }
   const target = event.target.closest("button, a");
   if (!target) return;
   playSound("button");
+  if (target.id === "quick-nav-toggle") {
+    const expanded = navToggle.getAttribute("aria-expanded") !== "true";
+    navToggle.setAttribute("aria-expanded", String(expanded));
+    navToggle.setAttribute("aria-label", t(expanded ? "menuClose" : "menuOpen"));
+    navToggle.querySelector("span").textContent = expanded ? "×" : "☰";
+    nav.classList.toggle("is-open", expanded);
+    return;
+  }
+  if (target.dataset.action === "release-notes") {
+    $("#release-notes-dialog").showModal();
+    return;
+  }
+  if (target.dataset.loginEventClaim) {
+    claimLoginEventReward(Number(target.dataset.loginEventClaim));
+    return;
+  }
   if (target.dataset.authMode) setAuthMode(target.dataset.authMode);
   if (target.hasAttribute("data-faq")) openFaq();
   if (target.dataset.badgeId) openBadgeDetails(target.dataset.badgeId);
@@ -8705,7 +9482,15 @@ document.addEventListener("click", (event) => {
     $("#store-standard-items").hidden = target.dataset.storeTab !== "standard";
     $("#store-loot-boxes").hidden = target.dataset.storeTab !== "loot-boxes";
   }
-  if (target.dataset.specialBoxSpin) openSpecialLootSpin(Number(target.dataset.specialBoxSpin));
+  if (target.dataset.coinSkinCategory) {
+    activeCoinSkinCategory = target.dataset.coinSkinCategory;
+    renderCoinSkinShop();
+  }
+  if (target.dataset.coinSkinId) openCoinSkinPurchase(target.dataset.coinSkinId);
+  if (target.id === "buy-special-box-quantity") {
+    openSpecialLootSpin(Number($("#special-box-quantity").value));
+  }
+  if (target.id === "buy-pass-presale") openPassPresalePurchase();
   if (target.id === "buy-year-end-pack") openYearEndPackPurchase();
   if (target.id === "confirm-year-end-pack") purchaseYearEndPack();
   if (target.id === "cancel-year-end-pack") $("#year-end-pack-purchase-dialog").close();
@@ -8980,9 +9765,18 @@ $("#start-with-selected-skill").addEventListener("click", () => {
 });
 $("#cancel-battle-pass-purchase").addEventListener("click", () => $("#battle-pass-purchase-dialog").close());
 $("#confirm-battle-pass-purchase").addEventListener("click", purchaseBattlePassPremium);
+$("#cancel-pass-presale").addEventListener("click", () => $("#pass-presale-purchase-dialog").close());
+$("#confirm-pass-presale").addEventListener("click", purchasePassPresale);
+$("#cancel-coin-skin-purchase").addEventListener("click", () => {
+  pendingCoinSkinId = null;
+  $("#coin-skin-purchase-dialog").close();
+});
+$("#confirm-coin-skin-purchase").addEventListener("click", purchaseCoinSkin);
 $("#buy-luck-drop").addEventListener("click", openLuckDrop);
 $("#open-mission-drop").addEventListener("click", openMissionLuckDrop);
 $("#spin-luck-drop").addEventListener("click", confirmLuckDropSpin);
+$("#luck-drop-quantity").addEventListener("input", updateLuckDropQuantity);
+$("#special-box-quantity").addEventListener("input", updateSpecialLootQuantity);
 $("#confirm-diamond-purchase").addEventListener("click", purchaseDiamonds);
 $("#cancel-diamond-purchase").addEventListener("click", () => {
   pendingDiamondPackageId = null;
@@ -9041,6 +9835,17 @@ document.addEventListener("change", (event) => {
 $("#close-faq").addEventListener("click", () => $("#faq-dialog").close());
 $("#close-luck-drop-info").addEventListener("click", () => $("#luck-drop-info-dialog").close());
 $("#close-badge-detail").addEventListener("click", () => $("#badge-detail-dialog").close());
+$("#adm-unlock-collection").addEventListener("click", unlockAdmCollection);
+$("#close-release-notes").addEventListener("click", () => $("#release-notes-dialog").close());
+$("#release-notes-dialog").addEventListener("close", () => {
+  if (!account || Date.now() < GAME_PATCH_RELEASE_AT ||
+    account.releaseNotesSeenVersion === GAME_VERSION_AFTER_PATCH) return;
+  try {
+    persistAccount({ ...account, releaseNotesSeenVersion: GAME_VERSION_AFTER_PATCH });
+  } catch (error) {
+    showToast(error.message);
+  }
+});
 $("#open-delete-account").addEventListener("click", () => {
   $("#delete-account-error").textContent = "";
   $("#delete-account-password").value = "";

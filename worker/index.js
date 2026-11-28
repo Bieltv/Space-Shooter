@@ -5,11 +5,17 @@ const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
 const GOOGLE_SCOPE = "https://www.googleapis.com/auth/datastore";
 const MAX_ACCOUNT_BYTES = 600_000;
 const ADMIN_SESSION_TTL_MS = 15 * 60 * 1000;
-const ADM_BALANCE = Number.MAX_SAFE_INTEGER - 1_000_000;
+const MAX_CURRENCY_BALANCE = 10_000_000_000;
+const MAX_GAME_SCORE = 10_000_000_000;
+const ADM_BALANCE = MAX_CURRENCY_BALANCE;
 const PUBLIC_NAME_COLORS = new Set(["black", "white", "gray", "purple", "green", "yellow", "blue", "gold"]);
 
 function jsonResponse(body, status = 200, headers = {}) {
   return new Response(JSON.stringify(body), { status, headers: { ...JSON_HEADERS, ...headers } });
+}
+
+function boundedInteger(value, maximum) {
+  return Number.isSafeInteger(value) && value >= 0 ? Math.min(value, maximum) : 0;
 }
 
 function encodeBase64Url(bytes) {
@@ -191,9 +197,38 @@ function sanitizeGameState(value) {
   delete state.email;
   delete state.admEnabled;
   delete state.admPassGiftCount;
-  if (!Number.isSafeInteger(state.bestScore) || state.bestScore < 0 || state.bestScore > 1_000_000_000) {
-    state.bestScore = 0;
+  state.coins = boundedInteger(state.coins, MAX_CURRENCY_BALANCE);
+  state.diamonds = boundedInteger(state.diamonds, MAX_CURRENCY_BALANCE);
+  state.bestScore = boundedInteger(state.bestScore, MAX_GAME_SCORE);
+  state.eventProgress = state.eventProgress && typeof state.eventProgress === "object" &&
+    !Array.isArray(state.eventProgress)
+    ? Object.fromEntries(Object.entries(state.eventProgress)
+      .filter(([eventId, score]) => typeof eventId === "string" && Number.isSafeInteger(score) && score >= 0)
+      .map(([eventId, score]) => [eventId, boundedInteger(score, MAX_GAME_SCORE)]))
+    : {};
+  if (state.weeklyCompetition && typeof state.weeklyCompetition === "object" &&
+      !Array.isArray(state.weeklyCompetition)) {
+    state.weeklyCompetition = {
+      ...state.weeklyCompetition,
+      score: boundedInteger(state.weeklyCompetition.score, MAX_GAME_SCORE),
+      aiScores: Array.isArray(state.weeklyCompetition.aiScores)
+        ? state.weeklyCompetition.aiScores
+          .filter((score) => Number.isSafeInteger(score) && score >= 0)
+          .slice(0, 5)
+          .map((score) => boundedInteger(score, MAX_GAME_SCORE))
+        : []
+    };
   }
+  state.weeklyHistory = Array.isArray(state.weeklyHistory)
+    ? state.weeklyHistory.filter((week) => week && /^\d{4}-\d{2}-\d{2}$/.test(week.weekId) &&
+      Number.isSafeInteger(week.score) && week.score >= 0 && Array.isArray(week.aiScores) &&
+      week.aiScores.every((score) => Number.isSafeInteger(score) && score >= 0))
+      .map((week) => ({
+        ...week,
+        score: boundedInteger(week.score, MAX_GAME_SCORE),
+        aiScores: week.aiScores.map((score) => boundedInteger(score, MAX_GAME_SCORE))
+      })).slice(-8)
+    : [];
   if (!Array.isArray(state.ownedSkins)) state.ownedSkins = [];
   state.equippedBadges = Array.isArray(state.equippedBadges)
     ? [...new Set(state.equippedBadges.filter((id) => typeof id === "string" && /^[a-z0-9-]{1,60}$/i.test(id)))].slice(0, 3)
@@ -233,7 +268,7 @@ function publicProfile(profile) {
     adminApprovedAt: Number.isSafeInteger(profile.adminApprovedAt) ? profile.adminApprovedAt : null,
     admEnabled: profile.admEnabled === true,
     usernameChangedAt: Number.isSafeInteger(profile.usernameChangedAt) ? profile.usernameChangedAt : 0,
-    bestScore: Number.isSafeInteger(profile.bestScore) ? profile.bestScore : 0,
+    bestScore: boundedInteger(profile.bestScore, MAX_GAME_SCORE),
     badges: profile.badges && typeof profile.badges === "object" ? profile.badges : {},
     equippedBadges: Array.isArray(profile.equippedBadges) ? profile.equippedBadges : [],
     region: typeof profile.region === "string" ? profile.region : "",
@@ -849,7 +884,7 @@ function adminPublicTarget(profile) {
   return {
     uid: profile.uid,
     username: profile.username,
-    bestScore: Number.isSafeInteger(profile.bestScore) ? profile.bestScore : 0,
+    bestScore: boundedInteger(profile.bestScore, MAX_GAME_SCORE),
     banned: profile.banned === true,
     leaderboardOptIn: profile.leaderboardOptIn === true,
     adminRole: ["provisional", "permanent"].includes(profile.adminRole) ? profile.adminRole : null,
@@ -1130,7 +1165,7 @@ async function saveCurrentUser(request, env, uid) {
     state.equippedBadges = equippedBadges;
     const profile = {
       ...current,
-      bestScore: Math.max(current.bestScore || 0, state.bestScore),
+      bestScore: Math.min(MAX_GAME_SCORE, Math.max(current.bestScore || 0, state.bestScore)),
       badges: { ...(current.badges || {}), ...state.badges },
       equippedBadges,
       nameColor: publicNameColor({ nameColor: state.nameColor, state }),
@@ -1273,7 +1308,7 @@ async function listLeaderboard(request, env) {
         : null;
       const score = Number(current?.score ?? historical?.score);
       return Number.isSafeInteger(score) && score > 0
-        ? [{ ...profile, bestScore: score }]
+        ? [{ ...profile, bestScore: boundedInteger(score, MAX_GAME_SCORE) }]
         : [];
     }).sort((left, right) =>
       right.bestScore - left.bestScore || left.username.localeCompare(right.username)

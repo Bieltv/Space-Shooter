@@ -161,6 +161,27 @@
         "pt-BR": "Presenteie amigos com 15 Passes Neon Ouro.",
         "en": "Gift friends 15 Neon Gold Passes."
       }
+    },
+    {
+      "id": "pre-pass-2026",
+      "rarity": "mythic",
+      "symbol": "✦",
+      "secret": true,
+      "name": { "pt-BR": "Pré-Passe 2026", "en": "Pre-Pass 2026" },
+      "description": {
+        "pt-BR": "Concedido a quem adquiriu a pré-venda do Passe do Néon.",
+        "en": "Awarded to players who purchased the Neon Pass presale."
+      }
+    },
+    {
+      "id": "new-era",
+      "rarity": "epic",
+      "symbol": "✧",
+      "name": { "pt-BR": "Nova Era", "en": "New Era" },
+      "description": {
+        "pt-BR": "Concedido por completar o 15º resgate do evento Login NEON.",
+        "en": "Awarded for completing the 15th claim in the NEON Login event."
+      }
     }
   ]
 }

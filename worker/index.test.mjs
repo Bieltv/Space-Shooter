@@ -301,8 +301,8 @@ test("master approval grants provisional access and the sixth distinct gift revo
     assert.equal(activationResult.profile.admEnabled, true);
     assert.ok(activationResult.profile.badges["admin-account"] > 0);
     assert.equal(activationResult.state.admPassGiftCount, 9);
-    assert.equal(activationResult.state.coins, Number.MAX_SAFE_INTEGER - 1_000_000);
-    assert.equal(activationResult.state.diamonds, Number.MAX_SAFE_INTEGER - 1_000_000);
+    assert.equal(activationResult.state.coins, 10_000_000_000);
+    assert.equal(activationResult.state.diamonds, 10_000_000_000);
     assert.equal(profiles.get("alice").profile.adminRole, null);
     assert.equal((await send("/api/adm/activate", "POST", {
       code: env.ADM_ACTIVATION_CODE
@@ -316,8 +316,8 @@ test("master approval grants provisional access and the sixth distinct gift revo
       amount: 10_000
     }, { uid: "alice" });
     assert.equal(admCoinGift.status, 200);
-    assert.equal((await admCoinGift.json()).balance, Number.MAX_SAFE_INTEGER - 1_000_000);
-    assert.equal(profiles.get("alice").profile.state.coins, Number.MAX_SAFE_INTEGER - 1_000_000);
+    assert.equal((await admCoinGift.json()).balance, 10_000_000_000);
+    assert.equal(profiles.get("alice").profile.state.coins, 10_000_000_000);
     assert.equal(profiles.get("recipient-1").profile.state.inbox.rewards.at(-1).amount, 10_000);
     assert.equal((await send("/api/friends/recipient-1/gift", "POST", {
       type: "coins",
@@ -332,8 +332,8 @@ test("master approval grants provisional access and the sixth distinct gift revo
       amount: 1_000
     }, { uid: "alice" });
     assert.equal(admDiamondGift.status, 200);
-    assert.equal((await admDiamondGift.json()).balance, Number.MAX_SAFE_INTEGER - 1_000_000);
-    assert.equal(profiles.get("alice").profile.state.diamonds, Number.MAX_SAFE_INTEGER - 1_000_000);
+    assert.equal((await admDiamondGift.json()).balance, 10_000_000_000);
+    assert.equal(profiles.get("alice").profile.state.diamonds, 10_000_000_000);
     assert.equal(profiles.get("recipient-1").profile.state.inbox.rewards.at(-1).amount, 1_000);
 
     const admPassGift = await send("/api/friends/recipient-2/gift-pass", "POST", {}, { uid: "alice" });
@@ -353,8 +353,8 @@ test("master approval grants provisional access and the sixth distinct gift revo
     }, { uid: "alice" });
     assert.equal(forgedAdmState.status, 200);
     const savedAdmState = (await forgedAdmState.json()).state;
-    assert.equal(savedAdmState.coins, Number.MAX_SAFE_INTEGER - 1_000_000);
-    assert.equal(savedAdmState.diamonds, Number.MAX_SAFE_INTEGER - 1_000_000);
+    assert.equal(savedAdmState.coins, 10_000_000_000);
+    assert.equal(savedAdmState.diamonds, 10_000_000_000);
     assert.equal(savedAdmState.admPassGiftCount, 10);
     assert.equal(profiles.get("alice").profile.admEnabled, true);
     assert.equal((await send("/api/admin/login", "POST", {}, { uid: "alice" })).status, 403);
@@ -557,6 +557,30 @@ test("friends can accept requests, view collections, and gift the premium pass a
     assert.equal(savedRecipientState.inbox.messages.length, 1);
     assert.equal(savedRecipientState.inbox.rewards.length, 1);
     assert.equal(savedRecipientState.inbox.rewards[0].source, "friend-gift");
+
+    const maximum = 10_000_000_000;
+    const cappedSave = await send("/api/me", "PUT", {
+      state: {
+        coins: maximum + 1,
+        diamonds: maximum + 2,
+        bestScore: maximum + 3,
+        eventProgress: { event: maximum + 4 },
+        weeklyCompetition: { weekId: "2026-11-22", score: maximum + 5, aiScores: [maximum + 6] },
+        weeklyHistory: [{ weekId: "2026-11-22", score: maximum + 7, aiScores: [maximum + 8] }],
+        inbox: { messages: [], rewards: [] }
+      }
+    }, "bob");
+    assert.equal(cappedSave.status, 200);
+    const cappedState = (await cappedSave.json()).state;
+    assert.equal(cappedState.coins, maximum);
+    assert.equal(cappedState.diamonds, maximum);
+    assert.equal(cappedState.bestScore, maximum);
+    assert.equal(cappedState.eventProgress.event, maximum);
+    assert.equal(cappedState.weeklyCompetition.score, maximum);
+    assert.equal(cappedState.weeklyCompetition.aiScores[0], maximum);
+    assert.equal(cappedState.weeklyHistory[0].score, maximum);
+    assert.equal(cappedState.weeklyHistory[0].aiScores[0], maximum);
+    assert.equal(profiles.get("bob").profile.bestScore, maximum);
 
     assert.equal((await send("/api/friends/bob/gift-pass", "POST", {}, "alice")).status, 409);
     assert.equal(profiles.get("alice").profile.state.diamonds, 600);

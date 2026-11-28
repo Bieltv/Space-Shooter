@@ -14,10 +14,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=35">
+  <link rel="stylesheet" href="css/style.css?v=38">
   <script defer src="js/config.js"></script>
   <script defer src="js/weekly-competition.js"></script>
-  <script defer src="js/app.js?v=46"></script>
+  <script defer src="js/app.js?v=49"></script>
 </head>
 
 <body>
@@ -40,50 +40,73 @@
     <div class="topbar-actions">
       <button class="debug-toggle" id="debug-toggle" type="button" aria-expanded="false" hidden>◈ <span
           data-i18n="debug">Depuração</span></button>
-      <nav class="quick-nav" aria-label="Acesso rápido">
+      <button class="quick-nav-toggle" id="quick-nav-toggle" type="button" aria-controls="quick-nav"
+        aria-expanded="false" aria-label="Abrir menu" data-i18n-aria-label="menuOpen">
+        <span aria-hidden="true">☰</span>
+      </button>
+      <nav class="quick-nav" id="quick-nav" aria-label="Acesso rápido">
         <button class="quick-nav-button profile-quick-button" type="button" data-screen="profile"
           data-i18n-aria-label="profile" title="Perfil">
           <span aria-hidden="true">◉</span>
+          <span class="quick-nav-label" data-i18n="profile">Perfil</span>
         </button>
         <button class="quick-nav-button" type="button" data-screen="inbox" data-i18n-aria-label="inbox"
           title="Caixa de entrada">
           <span aria-hidden="true">✉</span><span class="quick-nav-badge inbox-badge" id="home-inbox-count"
             hidden></span>
+          <span class="quick-nav-label" data-i18n="inbox">Caixa de entrada</span>
         </button>
         <button class="quick-nav-button" id="vault-quick-button" type="button" data-screen="vault"
           data-i18n-aria-label="vault" title="Cofre" hidden>
           <span aria-hidden="true">▣</span><span class="quick-nav-badge inbox-badge" id="home-vault-count" hidden></span>
+          <span class="quick-nav-label" data-i18n="vault">Cofre</span>
         </button>
         <button class="quick-nav-button friends-quick-button" id="friends-quick-button" type="button"
           data-screen="friends" data-i18n-aria-label="friends" title="Amizades">
           <span aria-hidden="true">♙</span>
+          <span class="quick-nav-label" data-i18n="friends">Amizades</span>
         </button>
         <button class="quick-nav-button event-quick-button" type="button" data-screen="events"
           data-i18n-aria-label="events" title="Eventos">
           <span aria-hidden="true">✦</span><span class="quick-nav-badge inbox-badge" id="home-event-count"
             hidden></span>
+          <span class="quick-nav-label" data-i18n="events">Eventos</span>
+        </button>
+        <button class="quick-nav-button" id="release-notes-quick-button" type="button" data-action="release-notes"
+          data-i18n-aria-label="releaseNotes" title="Novidades" hidden>
+          <span aria-hidden="true">✧</span>
+          <span class="quick-nav-label" data-i18n="releaseNotes">Novidades</span>
         </button>
         <button class="quick-nav-button pass-quick-button" type="button" data-screen="battle-pass"
           data-i18n-aria-label="battlePass" title="Passe do Néon" hidden>
           <span aria-hidden="true">❄</span>
+          <span class="quick-nav-label" data-i18n="battlePass">Passe do Néon</span>
         </button>
         <button class="quick-nav-button badges-quick-button" type="button" data-screen="badges"
           data-i18n-aria-label="badges" title="Emblemas" aria-label="Emblemas">
           <span aria-hidden="true">⬡</span>
+          <span class="quick-nav-label" data-i18n="badges">Emblemas</span>
         </button>
         <button class="quick-nav-button admin-quick-button" id="admin-quick-button" type="button" data-screen="admin"
           data-i18n-aria-label="adminMode" title="Modo ADM" hidden>
           <span aria-hidden="true">◆</span>
+          <span class="quick-nav-label" data-i18n="adminMode">Modo ADM</span>
         </button>
         <button class="quick-nav-button" id="adm-quick-button" type="button" data-screen="adm"
           data-i18n-aria-label="admMode" title="Modo ADM" hidden>
           <span aria-hidden="true">✦</span>
+          <span class="quick-nav-label" data-i18n="admMode">Modo ADM</span>
         </button>
       </nav>
     </div>
   </header>
   <button class="profile-side-button" type="button" data-screen="profile" data-i18n-aria-label="profile" title="Perfil">
     <span aria-hidden="true">◉</span><span data-i18n="profile">Perfil</span>
+  </button>
+  <button class="login-event-side-button" id="login-event-side-button" type="button" data-screen="login-event"
+    data-i18n-aria-label="loginEventTitle" title="Login NEON" hidden>
+    <span aria-hidden="true">🎁</span>
+    <span class="login-event-ready-indicator" id="login-event-ready-indicator" aria-hidden="true" hidden>!</span>
   </button>
 
   <section class="auth-gate" id="auth-gate" aria-labelledby="auth-title">
@@ -166,6 +189,19 @@
           <button class="neon-button muted" data-action="exit" data-i18n="exit">Sair</button>
         </nav>
         <p class="control-hint" data-i18n="homeHint">Mova o mouse ou toque para mover · Tiro automático</p>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-login-event" aria-labelledby="login-event-title" hidden>
+      <div class="panel login-event-panel">
+        <p class="eyebrow" data-i18n="loginEventKicker">EVENTO DE LOGIN</p>
+        <h2 id="login-event-title" data-i18n="loginEventTitle">Login NEON</h2>
+        <p class="section-copy" data-i18n="loginEventHint">Entre em dias diferentes para resgatar até 15 recompensas
+          entre 1 e 20 de dezembro. Não precisa manter uma sequência.</p>
+        <p class="login-event-countdown" id="login-event-countdown" role="timer" aria-live="polite"></p>
+        <p class="login-event-progress" id="login-event-progress" role="status" aria-live="polite"></p>
+        <div class="login-event-rewards" id="login-event-rewards"></div>
+        <button class="neon-button back-button" type="button" data-screen="home" data-i18n="back">Voltar</button>
       </div>
     </section>
 
@@ -501,6 +537,13 @@
           <p id="adm-pass-gift-limit"></p>
           <p data-i18n="admResourceGiftLimits">Limite por presente: 10.000 Neon-moedas ou 1.000 diamantes.</p>
         </div>
+        <section class="adm-collection-unlock" aria-labelledby="adm-unlock-collection-title">
+          <h3 id="adm-unlock-collection-title" data-i18n="admUnlockCollection">Liberar coleção completa</h3>
+          <p data-i18n="admUnlockCollectionHint">Desbloqueia todas as skins, emblemas e cores de nome sem alterar
+            níveis, partidas, moedas ou diamantes.</p>
+          <button class="neon-button cyan" id="adm-unlock-collection" type="button"
+            data-i18n="admUnlockCollection">Liberar coleção completa</button>
+        </section>
         <button class="neon-button back-button" data-screen="home" data-i18n="back">Voltar</button>
       </div>
     </section>
@@ -570,6 +613,27 @@
                 1.000</button>
             </div>
           </article>
+          <article class="store-feature pass-presale-card" id="pass-presale-card" hidden>
+            <div>
+              <span class="banner-kicker" data-i18n="passPresaleKicker">PRÉ-VENDA · ÚLTIMAS 24 HORAS</span>
+              <h3 data-i18n="passPresaleTitle">Pré-venda do Passe do Néon</h3>
+              <p data-i18n="passPresaleCopy">Passe Ouro, 15 níveis, emblema Mítico, nave branca, diamantes e Neon-moedas.</p>
+            </div>
+            <div class="pass-presale-lineup" id="pass-presale-lineup"></div>
+            <p class="pass-presale-reward" id="pass-presale-reward"></p>
+            <button class="neon-button gold-button" id="buy-pass-presale" type="button"
+              data-i18n="passPresaleBuy">Comprar pré-venda</button>
+          </article>
+          <section class="coin-skin-shop" aria-labelledby="coin-skin-shop-title">
+            <h3 class="store-section-title" id="coin-skin-shop-title" data-i18n="coinSkinShop">Skins básicas</h3>
+            <p class="section-copy" data-i18n="coinSkinShopHint">Skins simples por Neon-moedas, organizadas por categoria e raridade.</p>
+            <div class="store-tabs coin-skin-tabs" role="tablist" aria-label="Categorias de skins">
+              <button type="button" role="tab" aria-selected="true" data-coin-skin-category="ship" data-i18n="ship">Nave</button>
+              <button type="button" role="tab" aria-selected="false" data-coin-skin-category="shield" data-i18n="shield">Escudo</button>
+              <button type="button" role="tab" aria-selected="false" data-coin-skin-category="shot" data-i18n="shot">Tiro</button>
+            </div>
+            <div class="coin-skin-grid" id="coin-skin-grid"></div>
+          </section>
           <section class="starting-skill-shop">
             <h3 class="store-section-title" data-i18n="startingSkillShop">Cargas de habilidades iniciais</h3>
             <p class="section-copy" data-i18n="startingSkillShopHint">Compre cargas para escolher uma habilidade antes
@@ -626,10 +690,13 @@
               moedas de 100 a 100.000.</p>
             <p class="special-box-status" id="special-box-status" role="status" aria-live="polite"></p>
             <div class="special-box-actions">
-              <button class="neon-button gold-button" type="button" data-special-box-spin="1" data-i18n="spinOne">Girar
-                x1 · 1.000 diamantes</button>
-              <button class="neon-button pink" type="button" data-special-box-spin="10" data-i18n="spinTen">Girar x10 ·
-                10.000 diamantes</button>
+              <label class="loot-quantity-control" for="special-box-quantity">
+                <span data-i18n="spinQuantity">Quantidade de giros</span>
+                <input id="special-box-quantity" type="range" min="1" max="50" value="1">
+                <strong id="special-box-quantity-value">1</strong>
+              </label>
+              <button class="neon-button gold-button" id="buy-special-box-quantity" type="button"
+                data-i18n="spinOne">Girar x1 · 1.000 diamantes</button>
             </div>
           </article>
         </section>
@@ -805,6 +872,10 @@
           </div>
           <span class="visually-hidden" id="lives-value">3</span>
         </div>
+        <div class="shield-timer" id="shield-timer-display" hidden>
+          <span class="hud-label" data-i18n="shieldTime">Tempo do escudo</span>
+          <strong id="shield-timer-value">0s</strong>
+        </div>
         <span id="powerup-status" aria-live="polite"></span>
         <button class="small-button" id="pause-button" type="button" data-i18n="pause">Pausar</button>
       </div>
@@ -972,6 +1043,42 @@
     </div>
   </dialog>
 
+  <dialog class="game-dialog" id="pass-presale-purchase-dialog" aria-labelledby="pass-presale-purchase-title">
+    <div class="dialog-panel">
+      <p class="eyebrow" data-i18n="purchaseConfirmation">CONFIRMAR COMPRA</p>
+      <h2 id="pass-presale-purchase-title" data-i18n="passPresaleTitle">Pré-venda do Passe do Néon</h2>
+      <div class="purchase-breakdown">
+        <p><span data-i18n="yourBalance">Seu saldo</span><strong id="pass-presale-purchase-balance">0</strong></p>
+        <p><span data-i18n="packageCost">Custo</span><strong id="pass-presale-purchase-cost">750</strong></p>
+        <p class="purchase-remaining"><span data-i18n="balanceAfter">Saldo após comprar</span><strong
+            id="pass-presale-purchase-after">0</strong></p>
+      </div>
+      <p id="pass-presale-purchase-error" class="dialog-error" role="status"></p>
+      <div class="dialog-actions">
+        <button type="button" class="neon-button muted" id="cancel-pass-presale" data-i18n="cancel">Cancelar</button>
+        <button type="button" class="neon-button gold-button" id="confirm-pass-presale" data-i18n="buy">Comprar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="game-dialog" id="coin-skin-purchase-dialog" aria-labelledby="coin-skin-purchase-title">
+    <div class="dialog-panel">
+      <p class="eyebrow" data-i18n="purchaseConfirmation">CONFIRMAR COMPRA</p>
+      <h2 id="coin-skin-purchase-title"></h2>
+      <div class="purchase-breakdown">
+        <p><span data-i18n="yourBalance">Seu saldo</span><strong id="coin-skin-purchase-balance">0</strong></p>
+        <p><span data-i18n="packageCost">Custo</span><strong id="coin-skin-purchase-cost">0</strong></p>
+        <p class="purchase-remaining"><span data-i18n="balanceAfter">Saldo após comprar</span><strong
+            id="coin-skin-purchase-after">0</strong></p>
+      </div>
+      <p id="coin-skin-purchase-error" class="dialog-error" role="status"></p>
+      <div class="dialog-actions">
+        <button type="button" class="neon-button muted" id="cancel-coin-skin-purchase" data-i18n="cancel">Cancelar</button>
+        <button type="button" class="neon-button gold-button" id="confirm-coin-skin-purchase" data-i18n="buy">Comprar</button>
+      </div>
+    </div>
+  </dialog>
+
   <dialog class="game-dialog" id="year-end-pack-purchase-dialog" aria-labelledby="year-end-pack-purchase-title">
     <div class="dialog-panel">
       <p class="eyebrow" data-i18n="yearEndPackKicker">EDIÇÃO ESPECIAL · 2027</p>
@@ -1069,6 +1176,11 @@
             id="luck-drop-price">1.000</strong></p>
         <p class="luck-drop-balance"><span data-i18n="yourBalance">Seu saldo</span><strong
             id="luck-drop-balance">0</strong></p>
+        <label class="loot-quantity-control" for="luck-drop-quantity">
+          <span data-i18n="spinQuantity">Quantidade de giros</span>
+          <input id="luck-drop-quantity" type="range" min="1" max="50" value="1">
+          <strong id="luck-drop-quantity-value">1</strong>
+        </label>
       </div>
       <div class="luck-spin-window" id="luck-spin-window" aria-label="Roleta de recompensas" hidden>
         <span class="luck-spin-marker" aria-hidden="true"></span>
@@ -1169,6 +1281,28 @@
     </div>
   </dialog>
 
+  <dialog class="game-dialog" id="release-notes-dialog" aria-labelledby="release-notes-title">
+    <div class="dialog-panel release-notes-panel">
+      <p class="eyebrow" data-i18n="releaseNotesKicker">ATUALIZAÇÃO 1.1</p>
+      <h2 id="release-notes-title" data-i18n="releaseNotesTitle">Novidades da atualização</h2>
+      <section>
+        <h3 data-i18n="releaseNotesAdded">Novo conteúdo</h3>
+        <ul>
+          <li data-i18n="releaseNotesLoginEvent">Evento Login NEON com 15 recompensas e emblema Nova Era.</li>
+          <li data-i18n="releaseNotesPass">Passe do Néon, eventos de dezembro e oferta de pré-venda.</li>
+          <li data-i18n="releaseNotesShop">Skins básicas por Neon-moedas e compras de caixas em lote.</li>
+        </ul>
+      </section>
+      <section>
+        <h3 data-i18n="releaseNotesFixed">Ajustes e correções</h3>
+        <ul>
+          <li data-i18n="releaseNotesMobile">Menu mobile recolhível e HUD da partida com vidas e tempo do escudo.</li>
+          <li data-i18n="releaseNotesVault">Caixas de recompensa podem ficar guardadas no Cofre para abrir depois.</li>
+        </ul>
+      </section>
+      <button class="neon-button cyan" id="close-release-notes" type="button" data-i18n="close">Fechar</button>
+    </div>
+  </dialog>
 
   <aside class="debug-panel" id="debug-panel" hidden aria-label="Painel de depuração">
     <div class="debug-heading"><strong data-i18n="debugPanel">Painel de depuração</strong><button type="button"
