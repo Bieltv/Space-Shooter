@@ -6,6 +6,18 @@ Jogo estático de tiro vertical em HTML, CSS, JavaScript e JSON. A interface fun
 
 Abra `index.html` em um servidor estático, como a extensão Live Server do VS Code, ou publique a raiz do projeto no GitHub Pages. O jogo carrega os catálogos JSON por `fetch`, então não deve ser aberto usando o protocolo `file://`.
 
+## Publicação agendada no GitHub Pages
+
+O arquivo `.github/workflows/deploy-pages.yml` permite publicar a versão atual do branch `main` automaticamente. A agenda está configurada para todo dia 30 de novembro às 23h em Brasília, antes da manutenção. Como o GitHub Actions usa UTC, a expressão cron correspondente é `0 2 1 12 *`.
+
+1. No GitHub, abra **Settings > Pages**.
+2. Em **Build and deployment**, selecione **GitHub Actions**.
+3. Confirme o workflow em **Actions**. Use **Run workflow** para uma publicação manual.
+4. Antes da data, faça merge ou push da atualização no branch `main`.
+5. O conteúdo publicado pelo workflow deve ser válido no dia; o horário exato de manutenção continua controlado pelas constantes `SCHEDULED_UPDATE_START_AT` e `SCHEDULED_UPDATE_END_AT` em `js/app.js`.
+
+GitHub Actions pode atrasar o início de uma agenda em alguns minutos. Para uma atualização que só deve aparecer em uma data definida, mantenha também as verificações por data no frontend e o serviço worker com uma versão de cache nova.
+
 ## Organização
 
 - `index.html`: telas de conta, menu, configurações, skins, loja, missões, partida e diálogos.
