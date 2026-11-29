@@ -662,6 +662,38 @@ test("the Solar System event has four cumulative phases and grants its badge at 
   assert.equal(finalAccount.badges["jewel-of-the-system"], 1);
 });
 
+test("ADM can preview and equip 2027 Pass and event skins without owning them", () => {
+  const accessSource = app.slice(
+    app.indexOf("function hasSkinAccess("),
+    app.indexOf("function expireSkinTrials(")
+  );
+  const context = {
+    Date,
+    solarSystemBattlePassData: solarPass,
+    eventData: events,
+    storeData: store,
+    skinData: skins,
+    findSkin(skinId) {
+      return Object.values(skins.categories).flat().find((skin) => skin.id === skinId);
+    }
+  };
+  runInNewContext(`${accessSource}\nglobalThis.hasSkinAccess = hasSkinAccess;`, context);
+
+  const adminAccount = { adminMode: true, ownedSkins: [], trialSkinExpiresAt: {} };
+  const previewSkinIds = context.getAdminPreviewSkinIds(adminAccount);
+  for (const skinId of [
+    "ship-mercury", "ship-earth", "shield-earth-moon", "ship-sun",
+    "ship-jupiter", "ship-jupiter-brown-dwarf", "ship-saturn", "ship-venus"
+  ]) {
+    assert.ok(previewSkinIds.has(skinId), `${skinId} should be included in the ADM preview`);
+    assert.equal(context.hasSkinAccess(adminAccount, skinId), true);
+    assert.equal(adminAccount.ownedSkins.includes(skinId), false);
+  }
+  assert.equal(context.hasSkinAccess({ ...adminAccount, adminMode: false }, "ship-jupiter"), false);
+  assert.match(app, /adminPreviewSkinIds\.has\(skin\.id\)/);
+  assert.match(app, /admSeasonSkinPreview/);
+});
+
 test("the store validator accepts the presale, coin-skin catalog, and updated box prices", () => {
   const validationSource = app.slice(
     app.indexOf("function validateStoreData("),

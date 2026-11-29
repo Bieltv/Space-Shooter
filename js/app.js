@@ -177,6 +177,7 @@ const translations = {
     admUnlockCollectionSuccess: "Coleção completa liberada.",
     admUnlockCollectionRequiresAdm: "Este recurso só está disponível no Modo ADM.",
     admUnlockCollectionUnavailable: "Os catálogos do jogo ainda não foram carregados.",
+    admSeasonSkinPreview: "Prévia ADM · não desbloqueia esta skin",
     admGiftFree: "Grátis",
     admPassGiftLimit: "Passes presenteados: {sent} / 10",
     admResourceGiftLimits: "Limite por presente: 10.000 Neon-moedas ou 1.000 diamantes.",
@@ -613,6 +614,7 @@ const translations = {
     admUnlockCollectionSuccess: "Full collection unlocked.",
     admUnlockCollectionRequiresAdm: "This feature is only available in ADM mode.",
     admUnlockCollectionUnavailable: "The game catalogs have not loaded yet.",
+    admSeasonSkinPreview: "ADM preview · does not unlock this skin",
     admGiftFree: "Free",
     admPassGiftLimit: "Passes gifted: {sent} / 10",
     admResourceGiftLimits: "Gift limit: 10,000 Neon Coins or 1,000 diamonds.",
@@ -1948,10 +1950,12 @@ function normalizeAccount(nextAccount) {
     .filter(([skinId, expiresAt]) => BATTLE_PASS_TRIAL_SKIN_IDS.has(skinId) &&
       Number.isSafeInteger(expiresAt) && expiresAt > Date.now()));
   const ownedSkinSet = new Set(ownedSkins);
+  const adminPreviewSkinIds = getAdminPreviewSkinIds(nextAccount);
   const equippedSkins = Object.fromEntries(skinCategories.map((category) => {
     const skinId = nextAccount.equippedSkins?.[category];
     return [category, typeof skinId === "string" &&
-      (skinId === defaultSkins[category] || ownedSkinSet.has(skinId) || trialSkinExpiresAt[skinId] > Date.now())
+      (skinId === defaultSkins[category] || ownedSkinSet.has(skinId) ||
+        trialSkinExpiresAt[skinId] > Date.now() || adminPreviewSkinIds.has(skinId))
       ? skinId
       : defaultSkins[category]];
   }));
@@ -6601,8 +6605,34 @@ function hasSkinAccess(accountData, skinId) {
   return Boolean(accountData && (
     accountData.ownedSkins.includes(skinId) ||
     (Number.isSafeInteger(accountData.trialSkinExpiresAt?.[skinId]) &&
-      accountData.trialSkinExpiresAt[skinId] > Date.now())
+      accountData.trialSkinExpiresAt[skinId] > Date.now()) ||
+    (accountData.adminMode === true && getAdminPreviewSkinIds(accountData).has(skinId))
   ));
+}
+
+function getAdminPreviewSkinIds(accountData = account) {
+  if (accountData?.adminMode !== true) return new Set();
+  const passSkinIds = (solarSystemBattlePassData?.levels || []).flatMap((level) =>
+    ["free", "premium"].flatMap((track) =>
+      (level[track] || []).filter((reward) => reward.type === "skin").map((reward) => reward.skinId)
+    ));
+  const passDropSkinIds = solarSystemBattlePassData?.luckDrop?.skinIds || [];
+  const event = eventData?.events?.find((entry) => entry.id === "joia-do-sistema-2027");
+  const eventSkinIds = [
+    ...(event?.milestoneRewards || []).map((reward) => reward.skinId),
+    ...(event?.shop?.skinOffers || []).map((offer) => offer.skinId)
+  ];
+  const starSetSkinIds = (storeData?.starsDrop?.planetSets || [])
+    .flatMap((set) => set.skinIds || []);
+  const previewSkinIds = new Set([
+    ...passSkinIds,
+    ...passDropSkinIds,
+    ...eventSkinIds,
+    ...starSetSkinIds,
+    "ship-sun-white",
+    "ship-sun-red-giant"
+  ]);
+  return new Set([...previewSkinIds].filter((skinId) => findSkin(skinId)));
 }
 
 function expireSkinTrials() {
@@ -6930,8 +6960,10 @@ function rollBattlePassDropReward() {
 
 function renderSkins() {
   if (!skinData || !account) return;
+  const adminPreviewSkinIds = getAdminPreviewSkinIds(account);
   const list = skinData.categories[activeSkinCategory].filter((skin) =>
-    hasSkinAccess(account, skin.id) || skin.id === storeData?.luckDrop?.exclusiveSkinId
+    hasSkinAccess(account, skin.id) || adminPreviewSkinIds.has(skin.id) ||
+    skin.id === storeData?.luckDrop?.exclusiveSkinId
   );
   const activeEvents = (skinData.events || []).filter((event) =>
     event.category === activeSkinCategory && Number.isFinite(event.endsAt) && event.endsAt > Date.now()
@@ -6947,10 +6979,13 @@ function renderSkins() {
     const selected = selectedSkins[activeSkinCategory] === skin.id;
     const owned = ownedSkins.has(skin.id);
     const available = hasSkinAccess(account, skin.id);
+    const adminPreviewOnly = adminPreviewSkinIds.has(skin.id) && !owned;
     const trialExpiresAt = account.trialSkinExpiresAt?.[skin.id];
-    const trialCopy = !owned && trialExpiresAt > Date.now()
-      ? `<small>${escapeHtml(t("skinTrialUntil").replace("{date}", new Date(trialExpiresAt).toLocaleDateString(language)))}</small>`
-      : "";
+    const trialCopy = adminPreviewOnly
+      ? `<small>${escapeHtml(t("admSeasonSkinPreview"))}</small>`
+      : !owned && trialExpiresAt > Date.now()
+        ? `<small>${escapeHtml(t("skinTrialUntil").replace("{date}", new Date(trialExpiresAt).toLocaleDateString(language)))}</small>`
+        : "";
     const eligible = skin.id !== "ship-special-ice" || upgradeValue("hull") > 4;
     const rarity = skinData.rarities[skin.rarity];
     const ornament = skin.evolutive === true;

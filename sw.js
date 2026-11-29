@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "neon-void-";
-const CACHE_NAME = `${CACHE_PREFIX}v40`;
+const CACHE_NAME = `${CACHE_PREFIX}v41`;
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -10,7 +10,7 @@ const APP_SHELL = [
   "./css/style.css?v=41",
   "./js/config.js",
   "./js/weekly-competition.js",
-  "./js/app.js?v=52",
+  "./js/app.js?v=53",
   "./SITES/site.css",
   "./SITES/request-admin.html",
   "./SITES/request-admin.js",
