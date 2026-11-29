@@ -1301,6 +1301,157 @@ select,
   -webkit-text-stroke: 1px var(--accent-color);
 }
 
+.skin-visual.planet-orb,
+.skin-visual.earth-orb,
+.skin-visual.sun-orb,
+.skin-visual.brown-dwarf,
+.skin-visual.saturn-orb,
+.skin-visual.uranus-orb,
+.skin-visual.neptune-orb {
+  border: 2px solid var(--accent-color);
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, var(--accent-color), var(--skin-color) 54%, #151729 110%);
+  box-shadow: inset -7px -5px 12px rgba(0, 0, 0, .35), 0 0 12px var(--skin-color);
+}
+
+.skin-visual.earth-orb::after {
+  position: absolute;
+  inset: 12px 8px;
+  border-radius: 45% 55% 60% 35%;
+  background: #59d58c;
+  clip-path: polygon(8% 18%, 36% 0, 49% 24%, 39% 48%, 61% 58%, 48% 100%, 22% 78%, 0 52%);
+  content: "";
+}
+
+.skin-visual.sun-orb {
+  box-shadow: inset 0 0 11px #fff3a1, 0 0 16px var(--skin-color);
+}
+
+.skin-visual.brown-dwarf {
+  background: repeating-linear-gradient(0deg, #a85d43 0 6px, #f0b879 7px 9px);
+}
+
+.skin-visual.saturn-orb::after,
+.skin-visual.uranus-orb::after {
+  position: absolute;
+  inset: 18px -8px;
+  border: 2px solid var(--accent-color);
+  border-radius: 50%;
+  content: "";
+}
+
+.skin-visual.uranus-orb::after {
+  transform: rotate(68deg);
+}
+
+.skin-visual.moon-pair::before,
+.skin-visual.moon-pair::after {
+  position: absolute;
+  border: 2px solid var(--accent-color);
+  border-radius: 50%;
+  background: var(--skin-color);
+  content: "";
+}
+
+.skin-visual.moon-pair::before {
+  inset: 8px 19px 8px 3px;
+}
+
+.skin-visual.moon-pair::after {
+  inset: 20px 2px 19px 22px;
+}
+
+.skin-visual.moon-orbit,
+.skin-visual.planet-rings,
+.skin-visual.satellite-ring,
+.skin-visual.planet-glow,
+.skin-visual.solar-crown {
+  border: 2px solid var(--skin-color);
+  border-radius: 50%;
+}
+
+.skin-visual.moon-orbit::after,
+.skin-visual.planet-rings::after {
+  position: absolute;
+  inset: 16px -7px;
+  border: 2px solid var(--accent-color);
+  border-radius: 50%;
+  content: "";
+  transform: rotate(-24deg);
+}
+
+.skin-visual.solar-crown {
+  box-shadow: 0 0 16px var(--skin-color), inset 0 0 10px var(--accent-color);
+}
+
+.skin-visual.satellite-ring::before {
+  position: absolute;
+  inset: -5px;
+  border: 1px dashed var(--accent-color);
+  border-radius: 50%;
+  content: "";
+}
+
+.skin-visual.satellite-ring::after {
+  position: absolute;
+  inset: 20px;
+  border: 2px solid var(--accent-color);
+  background: var(--skin-color);
+  content: "";
+  transform: rotate(45deg);
+}
+
+.skin-visual.planet-glow {
+  box-shadow: 0 0 9px 5px color-mix(in srgb, var(--skin-color), transparent 55%);
+}
+
+.skin-visual.radio-wave,
+.skin-visual.solar-jets,
+.skin-visual.stone,
+.skin-visual.ice-stones,
+.skin-visual.diamond-shot,
+.skin-visual.asteroid {
+  border: 2px solid var(--skin-color);
+  border-radius: 50%;
+}
+
+.skin-visual.radio-wave::before,
+.skin-visual.radio-wave::after {
+  position: absolute;
+  inset: 9px -8px;
+  border: 2px solid var(--accent-color);
+  border-radius: 50%;
+  content: "";
+}
+
+.skin-visual.radio-wave::after {
+  inset: 17px -14px;
+}
+
+.skin-visual.solar-jets::before,
+.skin-visual.solar-jets::after {
+  position: absolute;
+  inset: -12px 13px;
+  border-inline: 2px solid var(--accent-color);
+  content: "";
+}
+
+.skin-visual.solar-jets::after {
+  transform: rotate(45deg);
+}
+
+.skin-visual.stone,
+.skin-visual.ice-stones,
+.skin-visual.diamond-shot,
+.skin-visual.asteroid {
+  clip-path: polygon(50% 0, 76% 18%, 100% 60%, 70% 100%, 25% 82%, 0 36%);
+}
+
+.skin-visual.diamond-shot {
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
 .skin-visual.new-era-ring {
   width: 48px;
   height: 48px;
@@ -2275,31 +2426,88 @@ body[data-quality="minimum"] .rarity-legendary {
 
 .luck-drop-info-list {
   display: grid;
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
   max-height: 55vh;
   margin: 16px 0;
   overflow-y: auto;
 }
 
-.luck-drop-info-section {
+.luck-drop-odds-card {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
   padding: 12px;
   border: 1px solid var(--line);
+  background: rgba(8, 7, 20, .58);
 }
 
-.luck-drop-info-section h3 {
-  margin: 0 0 10px;
-  color: var(--cyan);
+.luck-drop-odds-card > strong {
+  color: var(--text);
   font-size: 8px;
+  line-height: 1.7;
 }
 
-.luck-drop-info-section ul {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding-left: 18px;
-  color: var(--muted);
+.luck-drop-odds-card > small {
+  color: var(--cyan);
   font-size: 7px;
-  line-height: 1.8;
+}
+
+.luck-drop-odds-skins {
+  display: grid;
+  gap: 6px;
+}
+
+.loot-skin-preview-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, .035);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.loot-skin-preview-button:hover,
+.loot-skin-preview-button:focus-visible {
+  border-color: var(--cyan);
+}
+
+.loot-skin-preview-button .skin-visual {
+  flex: 0 0 24px;
+}
+
+.loot-skin-preview-panel {
+  text-align: center;
+}
+
+.loot-skin-preview-visual {
+  display: grid;
+  min-height: 120px;
+  place-items: center;
+  margin: 14px 0;
+  border: 1px solid var(--line);
+  background: radial-gradient(circle, rgba(49, 234, 255, .12), transparent 68%);
+}
+
+.loot-skin-preview-visual .skin-visual {
+  width: 64px;
+  height: 64px;
+}
+
+.loot-skin-preview-rarity {
+  color: var(--mythic, #fff);
+  font-size: 8px;
+  text-transform: uppercase;
+}
+
+.loot-skin-preview-panel .skin-attribute:empty {
+  display: none;
 }
 
 .skin-card-copy .skin-attribute {

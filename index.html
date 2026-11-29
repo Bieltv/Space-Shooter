@@ -621,7 +621,7 @@
               <p class="luck-drop-odds" data-i18n="luckDropOdds">A skin lendária Vazio Neon tem 1,4% de chance.</p>
             </div>
             <div class="luck-drop-actions">
-              <button class="small-button" type="button" data-luck-drop-info data-i18n="dropInfo">Informações</button>
+              <button class="small-button" type="button" data-luck-drop-info="stars" data-i18n="dropInfo">Informações</button>
               <button class="neon-button gold-button" id="buy-luck-drop" type="button" data-i18n="buyLuckDrop">Comprar ·
                 1.000</button>
             </div>
@@ -701,6 +701,8 @@
             <div class="special-skin-lineup" id="special-skin-lineup" aria-label="Skins especiais"></div>
             <p class="special-box-odds" data-i18n="specialBoxOdds">Cada skin especial tem 3,1% de chance. Prêmios em
               moedas de 100 a 100.000.</p>
+            <button class="small-button" type="button" data-luck-drop-info="special-box"
+              data-i18n="dropInfo">Informações</button>
             <p class="special-box-status" id="special-box-status" role="status" aria-live="polite"></p>
             <div class="special-box-actions">
               <label class="loot-quantity-control" for="special-box-quantity">
@@ -841,7 +843,7 @@
         <article class="mission-drop-card">
           <p><span data-i18n="missionDrops">Luck Drops de missão</span>: <strong id="mission-drop-count">0</strong></p>
           <div class="luck-drop-actions">
-            <button class="small-button" type="button" data-luck-drop-info data-i18n="dropInfo">Informações</button>
+            <button class="small-button" type="button" data-luck-drop-info="mission" data-i18n="dropInfo">Informações</button>
             <button class="neon-button gold-button" id="open-mission-drop" type="button" data-i18n="openMissionDrop"
               disabled>Abrir Luck Drop</button>
           </div>
@@ -1238,6 +1240,18 @@
       <h2 id="luck-drop-info-title" data-i18n="dropInfoTitle">Conteúdo e chances</h2>
       <div class="luck-drop-info-list" id="luck-drop-info-list"></div>
       <button type="button" class="neon-button cyan" id="close-luck-drop-info" data-i18n="close">Fechar</button>
+    </div>
+  </dialog>
+
+  <dialog class="game-dialog" id="loot-skin-preview-dialog" aria-labelledby="loot-skin-preview-title">
+    <div class="dialog-panel loot-skin-preview-panel">
+      <p class="eyebrow" data-i18n="skinPreview">PRÉVIA DA SKIN</p>
+      <h2 id="loot-skin-preview-title"></h2>
+      <div class="loot-skin-preview-visual" id="loot-skin-preview-visual" aria-hidden="true"></div>
+      <p class="loot-skin-preview-rarity" id="loot-skin-preview-rarity"></p>
+      <p class="section-copy" id="loot-skin-preview-description"></p>
+      <p class="skin-attribute" id="loot-skin-preview-attribute"></p>
+      <button type="button" class="neon-button cyan" id="close-loot-skin-preview" data-i18n="close">Fechar</button>
     </div>
   </dialog>
 

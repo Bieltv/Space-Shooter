@@ -63,7 +63,7 @@ const translations = {
     vaultOpenNow: "Abrir agora", vaultLater: "Guardar para depois",
     vaultAcquireTitle: "Item recebido", vaultAcquireCopy: "Você recebeu {item}. Quer abrir agora ou guardar no Cofre?",
     vaultResultsTitle: "Recompensas recebidas", vaultWeeklyDrop: "Luck semanal {week}",
-    vaultLuckDrop: "Luck Drop", vaultMissionDrop: "Luck Drop de missão",
+    vaultLuckDrop: "As Estrelas", vaultMissionDrop: "Luck Drop de missão",
     vaultLuckDayDrop: "Luck Day",
     vaultPassDrop: "Luck Drop do Passe", vaultSpecialBox: "Caixa Especial",
     vaultWelcomePack: "Pacote Inicial", vaultUnknownRarity: "Raridade definida ao abrir",
@@ -72,7 +72,8 @@ const translations = {
     vaultOddsPreview: "{odds}% de chance",
     vaultChargesPreview: "{amount} carga(s) de habilidade",
     vaultItemCount: "X{amount}", vaultSpecialBoxUnavailable: "A Caixa Especial não está disponível agora.",
-    dropInfo: "Informações", dropInfoTitle: "Conteúdo e chances",
+    dropInfo: "Informações", dropInfoTitle: "Conteúdo e chances", skinPreview: "PRÉVIA DA SKIN",
+    starsDropTitle: "As Estrelas", specialBoxTitle: "Caixa Especial",
     missionDropSection: "Luck Drop das missões", paidDropSection: "Luck Drop da loja",
     dropOddsSummary: "{reward} · {odds}% de chance",
     dropChargeOdds: "{amount} carga(s) de habilidade (sorteada entre as três habilidades)",
@@ -103,6 +104,8 @@ const translations = {
     abilityTimer: "{ability} · {seconds}s",
     treeEvolution: "Evolução da Árvore de Natal", treeEvolutionHint: "Visualize os três estágios e evolua com diamantes.",
     treeLevel: "Estágio {level}", treeEvolutionBuy: "Evoluir · {amount} diamantes",
+    solarEvolution: "Estágios do Sol", solarEvolutionHint: "Escolha a aparência do Sol desbloqueada no Passe.",
+    solarStageCommon: "Sol comum", solarStageWhite: "Sol superbranco", solarStageRedGiant: "Gigante vermelha",
     treeEvolutionCurrent: "Estágio atual", treeEvolutionComplete: "A árvore já está no estágio máximo.",
     treeEvolutionSuccess: "Árvore de Natal evoluída para o estágio {level}!",
     lightsModeTitle: "Animação do Pisca-Pisca",
@@ -323,8 +326,9 @@ const translations = {
     usernameChangeCloudRequired: "Conecte sua conta à nuvem para mudar o nome.",
     edit: "Editar", save: "Salvar", infinite: "∞",
     promoRewardDetails: "{title} · código {code}.",
-    luckDropLabel: "CAIXA DA SORTE", luckDropTitle: "Luck Drop", luckDropHint: "Gire para receber uma skin inédita ou Neon-moedas. Sem duplicatas.",
-    luckDropOdds: "A skin lendária Vazio Neon tem 1,4% de chance.", buyLuckDrop: "Comprar · 1.000",
+    luckDropLabel: "CAIXA DA SORTE", luckDropTitle: "As Estrelas", luckDropHint: "Gire por conjuntos planetários Míticos, diamantes, moedas ou cargas de habilidade.",
+    luckDropOdds: "Saturno é o conjunto mais raro: 1,1%. Cada resultado planetário entrega o conjunto completo.",
+    buyLuckDrop: "Girar · 1.000",
     luckDropConfirmTitle: "Girar Luck Drop?", luckDropConfirmHint: "Quer mesmo girar a Luck Drop?",
     spinQuantity: "Quantidade de giros", spinLuckDropMultiple: "Comprar {quantity} giros · {amount} moedas",
     specialBoxSpinTotal: "Comprar {quantity} caixas · {amount} diamantes",
@@ -495,7 +499,7 @@ const translations = {
     vaultOpenNow: "Open now", vaultLater: "Save for later",
     vaultAcquireTitle: "Item received", vaultAcquireCopy: "You received {item}. Open it now or save it in the Vault?",
     vaultResultsTitle: "Rewards received", vaultWeeklyDrop: "Weekly Luck {week}",
-    vaultLuckDrop: "Luck Drop", vaultMissionDrop: "Mission Luck Drop",
+    vaultLuckDrop: "The Stars", vaultMissionDrop: "Mission Luck Drop",
     vaultLuckDayDrop: "Luck Day",
     vaultPassDrop: "Pass Luck Drop", vaultSpecialBox: "Special Box",
     vaultWelcomePack: "Starter Pack", vaultUnknownRarity: "Rarity determined when opened",
@@ -504,7 +508,8 @@ const translations = {
     vaultOddsPreview: "{odds}% chance",
     vaultChargesPreview: "{amount} ability charge(s)",
     vaultItemCount: "X{amount}", vaultSpecialBoxUnavailable: "The Special Box is not available right now.",
-    dropInfo: "Odds", dropInfoTitle: "Contents and odds",
+    dropInfo: "Odds", dropInfoTitle: "Contents and odds", skinPreview: "SKIN PREVIEW",
+    starsDropTitle: "The Stars", specialBoxTitle: "Special Box",
     missionDropSection: "Mission Luck Drop", paidDropSection: "Store Luck Drop",
     dropOddsSummary: "{reward} · {odds}% chance",
     dropChargeOdds: "{amount} ability charge(s), randomly selected from the three abilities",
@@ -535,6 +540,8 @@ const translations = {
     abilityTimer: "{ability} · {seconds}s",
     treeEvolution: "Christmas Tree Evolution", treeEvolutionHint: "Preview all three stages and evolve with diamonds.",
     treeLevel: "Stage {level}", treeEvolutionBuy: "Evolve · {amount} diamonds",
+    solarEvolution: "Sun stages", solarEvolutionHint: "Choose the Sun appearance unlocked in the Pass.",
+    solarStageCommon: "Common Sun", solarStageWhite: "Superwhite Sun", solarStageRedGiant: "Red Giant",
     treeEvolutionCurrent: "Current stage", treeEvolutionComplete: "The tree is already at its maximum stage.",
     treeEvolutionSuccess: "Christmas Tree evolved to stage {level}!",
     lightsModeTitle: "Christmas Lights Animation",
@@ -755,8 +762,9 @@ const translations = {
     usernameChangeCloudRequired: "Connect your account to the cloud to change your name.",
     edit: "Edit", save: "Save", infinite: "∞",
     promoRewardDetails: "{title} · code {code}.",
-    luckDropLabel: "LUCK BOX", luckDropTitle: "Luck Drop", luckDropHint: "Spin to receive a new skin or Neon Coins. No duplicates.",
-    luckDropOdds: "The legendary Neon Void skin has a 1.4% chance.", buyLuckDrop: "Buy · 1,000",
+    luckDropLabel: "LUCK BOX", luckDropTitle: "The Stars", luckDropHint: "Spin for Mythic planet sets, diamonds, coins, or ability charges.",
+    luckDropOdds: "Saturn is the rarest set at 1.1%. Each planet result awards its complete set.",
+    buyLuckDrop: "Spin · 1,000",
     luckDropConfirmTitle: "Spin the Luck Drop?", luckDropConfirmHint: "Are you sure you want to spin the Luck Drop?",
     spinQuantity: "Number of spins", spinLuckDropMultiple: "Buy {quantity} spins · {amount} coins",
     specialBoxSpinTotal: "Buy {quantity} boxes · {amount} diamonds",
@@ -966,6 +974,8 @@ let eventData;
 let badgeData;
 let promoCodeData;
 let battlePassData;
+let originalBattlePassData;
+let solarSystemBattlePassData;
 let missionState = { cycle: 0, progress: {}, expiresAt: null };
 let settings = { quality: "high", language: "pt-BR", missionPopups: true, soundEffects: true, goldShieldRotates: false, canvasMode: "windowed" };
 let tutorialStep = 0;
@@ -1004,6 +1014,16 @@ let activeLeaderboardScope = "national";
 let activeCompetitionMode = "players";
 let activeCollectionTab = "badges";
 let leaderboardRequestId = 0;
+
+function selectBattlePassCatalog(accountData = account, now = Date.now()) {
+  const solarPassStart = Number.isFinite(solarSystemBattlePassData?.visibleFrom)
+    ? solarSystemBattlePassData.visibleFrom
+    : Date.parse(solarSystemBattlePassData?.visibleFrom);
+  battlePassData = solarSystemBattlePassData &&
+    (accountData?.adminMode === true || Number.isFinite(solarPassStart) && now >= solarPassStart)
+    ? solarSystemBattlePassData
+    : originalBattlePassData;
+}
 let profileRequestId = 0;
 let activeInboxTab = "messages";
 let activePublicProfile = null;
@@ -1898,6 +1918,25 @@ function normalizeAccount(nextAccount) {
   const savedBattlePass = nextAccount.battlePass && typeof nextAccount.battlePass === "object"
     ? nextAccount.battlePass
     : null;
+  const activePassSeasonId = battlePassData?.seasonId || "neon-pass-2026";
+  const passSeasonProgress = savedBattlePass?.seasonProgress &&
+    typeof savedBattlePass.seasonProgress === "object" && !Array.isArray(savedBattlePass.seasonProgress)
+    ? { ...savedBattlePass.seasonProgress }
+    : {};
+  const savedPassSeasonId = savedBattlePass?.seasonId || "neon-pass-2026";
+  const passProgressFields = [
+    "level", "tokens", "premium", "freeClaimed", "premiumClaimed",
+    "abilityCharges", "startingAbilityCharges", "treeLevel", "selectedTreeLevel", "lightsMode", "sunStage"
+  ];
+  if (savedBattlePass && savedPassSeasonId !== activePassSeasonId &&
+    !passSeasonProgress[savedPassSeasonId]) {
+    passSeasonProgress[savedPassSeasonId] = Object.fromEntries(passProgressFields
+      .filter((field) => Object.hasOwn(savedBattlePass, field))
+      .map((field) => [field, savedBattlePass[field]]));
+  }
+  const activePassProgress = savedPassSeasonId === activePassSeasonId
+    ? savedBattlePass
+    : passSeasonProgress[activePassSeasonId] || {};
   const ownedSkins = Array.isArray(nextAccount.ownedSkins)
     ? [...new Set(nextAccount.ownedSkins.filter((skinId) => typeof skinId === "string" && /^[a-z0-9-]{1,60}$/i.test(skinId)))]
     : Object.values(defaultSkins);
@@ -1943,46 +1982,51 @@ function normalizeAccount(nextAccount) {
     vaultItems.push({ id: randomHex(8), type: "pass-drop", quantity: legacyPassDrops, acquiredAt: Date.now() });
   }
   const maximumPassLevel = battlePassData?.levels?.length || 40;
-  const passLevel = Number.isSafeInteger(savedBattlePass?.level)
-    ? clamp(savedBattlePass.level, 1, maximumPassLevel)
+  const passLevel = Number.isSafeInteger(activePassProgress?.level)
+    ? clamp(activePassProgress.level, 1, maximumPassLevel)
     : 1;
   const passTokenRequirement = battlePassData?.levelRequirements?.[passLevel - 1] || 25;
   const battlePass = {
+    seasonId: activePassSeasonId,
+    seasonProgress: passSeasonProgress,
     level: passLevel,
     tokens: passLevel >= maximumPassLevel
       ? 0
-      : Number.isSafeInteger(savedBattlePass?.tokens)
-        ? clamp(savedBattlePass.tokens, 0, passTokenRequirement - 1)
+      : Number.isSafeInteger(activePassProgress?.tokens)
+        ? clamp(activePassProgress.tokens, 0, passTokenRequirement - 1)
         : 0,
-    premium: savedBattlePass?.premium === true,
-    freeClaimed: Array.isArray(savedBattlePass?.freeClaimed)
-      ? [...new Set(savedBattlePass.freeClaimed.filter((level) =>
+    premium: activePassProgress?.premium === true,
+    freeClaimed: Array.isArray(activePassProgress?.freeClaimed)
+      ? [...new Set(activePassProgress.freeClaimed.filter((level) =>
         Number.isSafeInteger(level) && level >= 1 && level <= passLevel))]
       : [1],
-    premiumClaimed: Array.isArray(savedBattlePass?.premiumClaimed)
-      ? [...new Set(savedBattlePass.premiumClaimed.filter((level) =>
+    premiumClaimed: Array.isArray(activePassProgress?.premiumClaimed)
+      ? [...new Set(activePassProgress.premiumClaimed.filter((level) =>
         Number.isSafeInteger(level) && level >= 1 && level <= passLevel))]
       : [],
-    abilityCharges: Number.isSafeInteger(savedBattlePass?.abilityCharges) && savedBattlePass.abilityCharges >= 0
-      ? savedBattlePass.abilityCharges
+    abilityCharges: Number.isSafeInteger(activePassProgress?.abilityCharges) && activePassProgress.abilityCharges >= 0
+      ? activePassProgress.abilityCharges
       : 1,
     startingAbilityCharges: Object.fromEntries(STARTING_ABILITIES.map((ability) => [
       ability.id,
-      Number.isSafeInteger(savedBattlePass?.startingAbilityCharges?.[ability.id]) &&
-        savedBattlePass.startingAbilityCharges[ability.id] >= 0
-        ? savedBattlePass.startingAbilityCharges[ability.id]
+      Number.isSafeInteger(activePassProgress?.startingAbilityCharges?.[ability.id]) &&
+        activePassProgress.startingAbilityCharges[ability.id] >= 0
+        ? activePassProgress.startingAbilityCharges[ability.id]
         : 0
     ])),
     dropCharges: 0,
-    treeLevel: Number.isSafeInteger(savedBattlePass?.treeLevel)
-      ? clamp(savedBattlePass.treeLevel, nextAccount.ownedSkins?.includes("ship-christmas-tree") ? 1 : 0, 3)
+    treeLevel: Number.isSafeInteger(activePassProgress?.treeLevel)
+      ? clamp(activePassProgress.treeLevel, nextAccount.ownedSkins?.includes("ship-christmas-tree") ? 1 : 0, 3)
       : nextAccount.ownedSkins?.includes("ship-christmas-tree") ? 1 : 0,
-    selectedTreeLevel: Number.isSafeInteger(savedBattlePass?.selectedTreeLevel)
-      ? clamp(savedBattlePass.selectedTreeLevel, 1, Number.isSafeInteger(savedBattlePass?.treeLevel)
-        ? clamp(savedBattlePass.treeLevel, 1, 3)
+    selectedTreeLevel: Number.isSafeInteger(activePassProgress?.selectedTreeLevel)
+      ? clamp(activePassProgress.selectedTreeLevel, 1, Number.isSafeInteger(activePassProgress?.treeLevel)
+        ? clamp(activePassProgress.treeLevel, 1, 3)
         : 1)
-      : clamp(savedBattlePass?.treeLevel || 1, 1, 3),
-    lightsMode: LIGHTS_MODES.includes(savedBattlePass?.lightsMode) ? savedBattlePass.lightsMode : "off"
+      : clamp(activePassProgress?.treeLevel || 1, 1, 3),
+    lightsMode: LIGHTS_MODES.includes(activePassProgress?.lightsMode) ? activePassProgress.lightsMode : "off",
+    sunStage: Number.isSafeInteger(activePassProgress?.sunStage)
+      ? clamp(activePassProgress.sunStage, 1, 3)
+      : 1
   };
   const normalized = {
     ...nextAccount,
@@ -2425,6 +2469,7 @@ function addNeonAccount() {
 }
 
 function updateAccount(nextAccount) {
+  selectBattlePassCatalog(nextAccount);
   const normalizedAccount = evaluateAccountBadges(
     migrateLegacyInboxRewards(normalizeAccount(nextAccount))
   );
@@ -3568,7 +3613,7 @@ function updateInboxBadge() {
 
 function updateEventBadge() {
   const count = eventData?.events.filter((event) =>
-    event.startsAt <= Date.now() && event.endsAt > Date.now()
+    (account?.adminMode || event.startsAt <= Date.now()) && event.endsAt > Date.now()
   ).length || 0;
   const badge = $("#home-event-count");
   badge.textContent = count > 99 ? "99+" : String(count);
@@ -3581,7 +3626,8 @@ function renderEvents() {
   const now = Date.now();
   const events = eventData.events
     .filter((event) => event.endsAt > now &&
-      event.startsAt - (event.scheduledDaysBefore || 0) * 24 * 60 * 60 * 1000 <= now)
+      (account?.adminMode ||
+        event.startsAt - (event.scheduledDaysBefore || 0) * 24 * 60 * 60 * 1000 <= now))
     .sort((left, right) => left.startsAt - right.startsAt);
   if (!events.length) {
     const empty = document.createElement("p");
@@ -3594,7 +3640,7 @@ function renderEvents() {
   list.replaceChildren(...events.map((event) => {
     const startsAt = timestamp(event.startsAt);
     const endsAt = timestamp(event.endsAt);
-    const locked = event.startsAt > now && event.scheduledDaysBefore > 0;
+    const locked = !account?.adminMode && event.startsAt > now && event.scheduledDaysBefore > 0;
     const card = document.createElement("article");
     card.className = "event-list-card";
     card.classList.toggle("event-locked", locked);
@@ -4487,7 +4533,7 @@ function openBadgeDetails(badgeId) {
 
 function renderEventDetails(event) {
   const phases = event.phases || [];
-  const isActive = event.startsAt <= Date.now() && event.endsAt > Date.now();
+  const isActive = (account?.adminMode || event.startsAt <= Date.now()) && event.endsAt > Date.now();
   const list = $("#event-phase-list");
   const hasShop = Boolean(event.shop);
   $("#event-tabs").hidden = !hasShop;
@@ -4509,10 +4555,11 @@ function renderEventDetails(event) {
     $("#event-boss-reward").textContent = t("eventBossReward")
       .replace("{score}", event.bossScoreBonus.toLocaleString(language));
   }
-  list.replaceChildren(...phases.map((phase) => {
+  list.replaceChildren(...phases.map((phase, index) => {
     const card = document.createElement("article");
     card.className = "event-phase-card";
-    const current = phase.startsAt <= Date.now() && phase.endsAt >= Date.now();
+    const current = (phase.startsAt <= Date.now() && phase.endsAt >= Date.now()) ||
+      (account?.adminMode && index === phases.findIndex((entry) => entry.endsAt >= Date.now()));
     card.classList.toggle("event-phase-current", current);
     const heading = document.createElement("h3");
     heading.textContent = t("eventPhase").replace("{number}", String(phase.number));
@@ -4540,6 +4587,14 @@ function renderEventDetails(event) {
         rewardLabel.className = "event-phase-reward";
         rewardLabel.textContent = t("eventPhaseReward").replace("{name}", localizedText(skin.name));
         card.append(rewardLabel);
+      } else if (reward.badgeId) {
+        const badge = badgeData?.badges.find((entry) => entry.id === reward.badgeId);
+        if (badge) {
+          const rewardLabel = document.createElement("p");
+          rewardLabel.className = "event-phase-reward";
+          rewardLabel.textContent = localizedText(badge.name);
+          card.append(rewardLabel);
+        }
       }
     }
     return card;
@@ -4637,12 +4692,18 @@ function applyEventMilestoneRewards(nextAccount, eventId, score) {
   const maximumScore = event.phases?.at(-1)?.scoreTargets?.at(-1);
   const savedScore = Number.isSafeInteger(maximumScore) ? Math.min(score, maximumScore) : score;
   const ownedSkins = new Set(nextAccount.ownedSkins);
+  let updatedAccount = nextAccount;
   event.milestoneRewards.forEach((reward) => {
-    if (savedScore >= reward.atScore) ownedSkins.add(reward.skinId);
+    const rewardPhase = event.phases?.find((phase) =>
+      phase.scoreTargets.includes(reward.atScore));
+    const phaseStartsAt = rewardPhase ? timestamp(rewardPhase.startsAt) : 0;
+    if (savedScore < reward.atScore || !account?.adminMode && phaseStartsAt > Date.now()) return;
+    if (reward.skinId) ownedSkins.add(reward.skinId);
+    if (reward.badgeId) updatedAccount = recordBadge(updatedAccount, reward.badgeId);
   });
   return {
-    ...nextAccount,
-    eventProgress: { ...nextAccount.eventProgress, [eventId]: savedScore },
+    ...updatedAccount,
+    eventProgress: { ...updatedAccount.eventProgress, [eventId]: savedScore },
     ownedSkins: [...ownedSkins]
   };
 }
@@ -4864,6 +4925,71 @@ function rollLuckDropReward(forcedRarity = null, owned = ownedSkins) {
   };
 }
 
+function rollStarsDropReward() {
+  const drop = storeData.starsDrop;
+  const roll = crypto.getRandomValues(new Uint32Array(1))[0] / 0x100000000 * 100;
+  let cumulative = 0;
+  for (const set of drop.planetSets) {
+    cumulative += set.odds;
+    if (roll < cumulative) {
+      return {
+        type: "skin-set",
+        skinIds: set.skinIds,
+        setName: set.name,
+        rarity: "mythic",
+        source: "stars"
+      };
+    }
+  }
+  for (const reward of drop.rewards) {
+    cumulative += reward.odds;
+    if (roll < cumulative) {
+      if (reward.type === "charges") {
+        const ability = STARTING_ABILITIES[
+          Math.floor(crypto.getRandomValues(new Uint32Array(1))[0] / 0x100000000 * STARTING_ABILITIES.length)
+        ];
+        return { ...reward, abilityId: ability.id, source: "stars" };
+      }
+      return { ...reward, source: "stars" };
+    }
+  }
+  throw new Error("As chances de As Estrelas não incluem o resultado sorteado.");
+}
+
+function applyStarsDropReward(nextAccount, reward) {
+  if (reward.type === "skin-set") {
+    const owned = new Set(nextAccount.ownedSkins);
+    let coinsReward = 0;
+    for (const skinId of reward.skinIds) {
+      if (owned.has(skinId)) coinsReward += 500;
+      else owned.add(skinId);
+    }
+    return { ...nextAccount, ownedSkins: [...owned], coins: nextAccount.coins + coinsReward };
+  }
+  if (reward.type === "coins") {
+    return { ...nextAccount, coins: nextAccount.coins + reward.amount };
+  }
+  if (reward.type === "diamonds") {
+    return { ...nextAccount, diamonds: nextAccount.diamonds + reward.amount };
+  }
+  if (reward.type === "charges") {
+    const currentCharges = nextAccount.battlePass.startingAbilityCharges[reward.abilityId] || 0;
+    const updatedCharges = currentCharges + reward.amount;
+    if (!Number.isSafeInteger(updatedCharges)) throw new Error(t("rewardBalanceError"));
+    return {
+      ...nextAccount,
+      battlePass: {
+        ...nextAccount.battlePass,
+        startingAbilityCharges: {
+          ...nextAccount.battlePass.startingAbilityCharges,
+          [reward.abilityId]: updatedCharges
+        }
+      }
+    };
+  }
+  throw new Error("Recompensa inválida em As Estrelas.");
+}
+
 function rollSpecialLootBoxReward(owned) {
   const box = storeData.specialLootBox;
   const roll = crypto.getRandomValues(new Uint32Array(1))[0] / 0x100000000 * 100;
@@ -4912,11 +5038,14 @@ function createSpecialLootResult(reward, index) {
   card.className = "special-loot-result";
   card.style.animationDelay = `${index * 100}ms`;
   const visual = document.createElement("span");
-  if (reward.type === "skin") {
-    const skin = findSkin(reward.skinId);
+  if (reward.type === "skin" || reward.type === "skin-set") {
+    const skin = findSkin(reward.skinId || reward.skinIds[0]);
     visual.className = `skin-visual ${skin.shape}`;
     visual.style.setProperty("--skin-color", skin.color);
     visual.style.setProperty("--accent-color", skin.accentColor || skin.color);
+  } else if (reward.type === "charges") {
+    visual.className = "luck-spin-coin";
+    visual.textContent = "✦";
   } else if (reward.type === "diamonds") {
     visual.className = "luck-spin-coin";
     visual.textContent = "◇";
@@ -4925,14 +5054,27 @@ function createSpecialLootResult(reward, index) {
     visual.textContent = "N";
   }
   const name = document.createElement("strong");
-  name.textContent = reward.type === "skin"
-    ? localizedText(findSkin(reward.skinId).name)
-    : `${reward.amount.toLocaleString(language)} ${t(reward.type === "diamonds" ? "diamonds" : "coins")}`;
+  name.textContent = reward.type === "skin-set"
+    ? localizedText(reward.setName)
+    : reward.type === "skin"
+      ? localizedText(findSkin(reward.skinId).name)
+      : reward.type === "charges"
+        ? `${reward.amount} · ${t(STARTING_ABILITIES.find((entry) => entry.id === reward.abilityId)?.title || "rewards")}`
+        : `${reward.amount.toLocaleString(language)} ${t(reward.type === "diamonds" ? "diamonds" : "coins")}`;
   const rarity = document.createElement("small");
-  rarity.textContent = reward.type === "skin"
-    ? localizedText(skinData.rarities[reward.rarity || findSkin(reward.skinId).rarity])
-    : reward.duplicateSkinId ? t("specialBoxDuplicate") : t("rewards");
+  if (reward.type === "charges") {
+    rarity.textContent = t("rewards");
+  } else {
+    rarity.textContent = reward.type === "skin-set" || reward.type === "skin"
+      ? localizedText(skinData.rarities[reward.rarity || findSkin(reward.skinId).rarity])
+      : reward.duplicateSkinId ? t("specialBoxDuplicate") : t("rewards");
+  }
   card.append(visual, name, rarity);
+  if (reward.type === "skin-set") {
+    const contents = document.createElement("small");
+    contents.textContent = reward.skinIds.map((skinId) => localizedText(findSkin(skinId).name)).join(" · ");
+    card.append(contents);
+  }
   return card;
 }
 
@@ -5223,47 +5365,104 @@ function openMissionLuckDrop() {
   renderVault();
 }
 
-function openLuckDropInfo() {
+function createLootOddsCard(label, odds, skinIds = []) {
+  const card = document.createElement("article");
+  card.className = "luck-drop-odds-card";
+  const heading = document.createElement("strong");
+  heading.textContent = label;
+  const chance = document.createElement("small");
+  chance.textContent = t("dropOddsSummary").replace("{reward}", "").replace(" · ", "")
+    .replace("{odds}", String(odds)).trim();
+  card.append(heading, chance);
+  if (skinIds.length) {
+    const skins = document.createElement("div");
+    skins.className = "luck-drop-odds-skins";
+    for (const skinId of skinIds) {
+      const skin = findSkin(skinId);
+      if (!skin) continue;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "loot-skin-preview-button";
+      button.dataset.lootSkinPreview = skin.id;
+      const visual = document.createElement("span");
+      visual.className = `skin-visual ${skin.shape}`;
+      visual.style.setProperty("--skin-color", skin.color);
+      visual.style.setProperty("--accent-color", skin.accentColor || skin.color);
+      const name = document.createElement("span");
+      name.textContent = localizedText(skin.name);
+      button.append(visual, name);
+      skins.append(button);
+    }
+    card.append(skins);
+  }
+  return card;
+}
+
+function openLootSkinPreview(skinId) {
+  const skin = findSkin(skinId);
+  if (!skin) return;
+  const visual = $("#loot-skin-preview-visual");
+  visual.replaceChildren();
+  const preview = document.createElement("span");
+  preview.className = `skin-visual ${skin.shape}`;
+  preview.style.setProperty("--skin-color", skin.color);
+  preview.style.setProperty("--accent-color", skin.accentColor || skin.color);
+  preview.style.setProperty("--skin-opacity", String(skin.opacity ?? 1));
+  visual.append(preview);
+  $("#loot-skin-preview-title").textContent = localizedText(skin.name);
+  $("#loot-skin-preview-rarity").textContent = localizedText(skinData.rarities[skin.rarity]);
+  $("#loot-skin-preview-description").textContent = localizedText(skin.description);
+  $("#loot-skin-preview-attribute").textContent = skin.attributes
+    ? localizedText(skin.attributes)
+    : "";
+  $("#loot-skin-preview-dialog").showModal();
+}
+
+function openLuckDropInfo(dropKind = "stars") {
   if (!storeData || !skinData) return;
   const list = $("#luck-drop-info-list");
-  const sections = [];
-  const createSection = (title, rows) => {
-    const section = document.createElement("section");
-    section.className = "luck-drop-info-section";
-    const heading = document.createElement("h3");
-    heading.textContent = title;
-    const items = document.createElement("ul");
-    for (const [reward, odds] of rows) {
-      const item = document.createElement("li");
-      item.textContent = t("dropOddsSummary")
-        .replace("{reward}", reward)
-        .replace("{odds}", String(odds));
-      items.append(item);
+  const cards = [];
+  if (dropKind === "mission") {
+    $("#luck-drop-info-title").textContent = t("missionDropSection");
+    for (const amount of [1, 3, 5, 7]) {
+      cards.push(createLootOddsCard(
+        t("dropChargeOdds").replace("{amount}", String(amount)),
+        storeData.missionLuckDrop.chargeOdds[amount]
+      ));
     }
-    section.append(heading, items);
-    sections.push(section);
-  };
-  const missionRows = [
-    ...[1, 3, 5, 7].map((amount) => [
-      t("dropChargeOdds").replace("{amount}", String(amount)),
-      storeData.missionLuckDrop.chargeOdds[amount]
-    ]),
-    ...storeData.missionLuckDrop.coinRewards.map((reward) => [
-      `${reward.amount.toLocaleString(language)} ${t("coins")}`, reward.odds
-    ])
-  ];
-  createSection(t("missionDropSection"), missionRows);
-  createSection(t("paidDropSection"), Object.entries(storeData.luckDrop.rarityOdds).map(([rarity, odds]) => {
-    const skins = getLuckDropEligibleSkins(rarity);
-    const prizes = skins.length
-      ? skins.map((skin) => localizedText(skin.name)).join(", ")
-      : `${storeData.luckDrop.coinRewards[rarity].toLocaleString(language)} ${t("coins")}`;
-    return [
-      `${prizes} · ${localizedText(skinData.rarities[rarity])}`,
-      odds
-    ];
-  }));
-  list.replaceChildren(...sections);
+    for (const reward of storeData.missionLuckDrop.coinRewards) {
+      cards.push(createLootOddsCard(
+        `${reward.amount.toLocaleString(language)} ${t("coins")}`,
+        reward.odds
+      ));
+    }
+  } else if (dropKind === "special-box") {
+    const box = storeData.specialLootBox;
+    $("#luck-drop-info-title").textContent = t("specialBoxTitle");
+    for (const skinId of box.skinIds) {
+      const skin = findSkin(skinId);
+      cards.push(createLootOddsCard(localizedText(skin.name), box.skinOdds, [skinId]));
+    }
+    for (const reward of box.coinRewards) {
+      cards.push(createLootOddsCard(
+        `${reward.amount.toLocaleString(language)} ${t("coins")}`,
+        reward.odds
+      ));
+    }
+  } else {
+    const drop = storeData.starsDrop;
+    $("#luck-drop-info-title").textContent = t("starsDropTitle");
+    for (const set of drop.planetSets) {
+      cards.push(createLootOddsCard(localizedText(set.name), set.odds, set.skinIds));
+    }
+    for (const reward of drop.rewards) {
+      const label = reward.type === "charges"
+        ? t("dropChargeOdds").replace("{amount}", String(reward.amount))
+        : `${reward.amount.toLocaleString(language)} ${t(reward.type)}`;
+      cards.push(createLootOddsCard(label, reward.odds));
+    }
+  }
+  list.replaceChildren(...cards);
   $("#luck-drop-info-dialog").showModal();
 }
 
@@ -5278,18 +5477,24 @@ function confirmLuckDropSpin() {
     return;
   }
   try {
-    const purchaseAccount = {
+    let updated = {
       ...account,
       coins: account.admEnabled ? ADM_BALANCE : account.coins - price
     };
-    const result = addVaultItem(purchaseAccount, "luck-drop", quantity);
-    let nextAccount = result.account;
-    nextAccount = recordBadge(nextAccount, "first-coin-purchase");
-    persistAccount(nextAccount);
+    const rewards = Array.from({ length: quantity }, rollStarsDropReward);
+    for (const reward of rewards) updated = applyStarsDropReward(updated, reward);
+    updated.luckDropsOpened += quantity;
+    if (!Number.isSafeInteger(updated.coins) || !Number.isSafeInteger(updated.diamonds) ||
+      !Number.isSafeInteger(updated.luckDropsOpened)) {
+      throw new Error(t("rewardBalanceError"));
+    }
+    updated = recordBadge(updated, "first-coin-purchase");
+    persistAccount(updated);
     recordMissionMetric("coinsSpent", price);
     $("#luck-drop-result-dialog").close();
     pendingLuckDropQuantity = 1;
-    promptVaultAcquisition(result.item, quantity);
+    showVaultResults({ type: "luck-drop" }, rewards);
+    $("#vault-results-title").textContent = localizedText(storeData.starsDrop.title);
   } catch (error) {
     showToast(error.message);
   }
@@ -5888,14 +6093,16 @@ function validateSkinData(data) {
     }
     for (const skin of data.categories[category]) {
       const validShapes = {
-        ship: ["triangle", "triangle-wide", "diamond", "void-neon", "christmas-ornament", "white-neon", "christmas-tree", "star", "fire-orb", "ice-crystal", "frost-crystal", "void-orb", "explosive-orb", "christmas-diamond", "new-year-orb"],
-        shield: ["circle", "double-circle", "hexagon", "petal-ring", "gold-pulse", "christmas-lights", "star-points", "eclipse", "frost-ring", "new-era-ring"],
-        shot: ["line", "line-thin", "line-wide", "double-line", "star", "candy-cane", "led", "frost-shard", "fireworks"]
+        ship: ["triangle", "triangle-wide", "diamond", "void-neon", "christmas-ornament", "white-neon", "christmas-tree", "star", "fire-orb", "ice-crystal", "frost-crystal", "void-orb", "explosive-orb", "christmas-diamond", "new-year-orb", "planet-orb", "earth-orb", "sun-orb", "moon-pair", "brown-dwarf", "saturn-orb", "uranus-orb", "neptune-orb"],
+        shield: ["circle", "double-circle", "hexagon", "petal-ring", "gold-pulse", "christmas-lights", "star-points", "eclipse", "frost-ring", "new-era-ring", "moon-orbit", "solar-crown", "satellite-ring", "planet-rings", "planet-glow"],
+        shot: ["line", "line-thin", "line-wide", "double-line", "star", "candy-cane", "led", "frost-shard", "fireworks", "radio-wave", "solar-jets", "stone", "ice-stones", "diamond-shot", "asteroid"]
       };
       if (!skin.id || ids.has(skin.id) || !data.rarities[skin.rarity] || !skin.color ||
         !validShapes[category].includes(skin.shape) || !skin.name?.["pt-BR"] || !skin.name?.en ||
         !skin.description?.["pt-BR"] || !skin.description?.en ||
         (skin.livesBonus !== undefined && (!Number.isSafeInteger(skin.livesBonus) || skin.livesBonus < 0)) ||
+        (skin.damageMultiplier !== undefined &&
+          (!Number.isFinite(skin.damageMultiplier) || skin.damageMultiplier <= 0 || skin.damageMultiplier > 1)) ||
         (skin.availableFrom !== undefined && !Number.isFinite(Date.parse(skin.availableFrom)))) {
         throw new Error(`Skin inválida ou ID repetido: ${skin.id || "(sem ID)"}.`);
       }
@@ -5925,6 +6132,7 @@ function validateSkinData(data) {
 
 function validateBattlePassData(data) {
   const rarityOrder = ["common", "uncommon", "rare", "epic", "legendary"];
+  const isSolarPass = data?.seasonId === "solar-system-2027";
   if (!data || !Number.isSafeInteger(data.priceDiamonds) || data.priceDiamonds !== 450 ||
     !Number.isFinite(Date.parse(data.visibleFrom)) ||
     data.tokenIntervalSeconds !== 15 || !Array.isArray(data.levelRequirements) ||
@@ -5990,7 +6198,21 @@ function validateBattlePassData(data) {
     if (!Number.isFinite(odds) || odds < 0) throw new Error(`Chance inválida nas Luck Drops do passe: ${rarity}.`);
     return total + odds;
   }, 0);
-  if (Math.abs(totalOdds - 100) > 0.000001 ||
+  if (isSolarPass && (
+    data.seasonName?.["pt-BR"] !== "Sistema Solar" ||
+    data.levels[9].premium.find((reward) => reward.skinId === "ship-mercury") === undefined ||
+    !["ship-earth", "shield-earth-moon", "shot-earth-radio"].every((skinId) =>
+      data.levels[19].premium.some((reward) => reward.skinId === skinId)) ||
+    !["ship-sun", "shield-sun-crown", "shot-sun-jets"].every((skinId) =>
+      data.levels[39].premium.some((reward) => reward.skinId === skinId)) ||
+    data.levels[14].free.find((reward) => reward.skinId === "ship-mars-moons") === undefined ||
+    data.levels[38].free.find((reward) => reward.skinId === "shield-satellites") === undefined ||
+    data.levels.some((level) => [...level.free, ...level.premium].some((reward) =>
+      reward.type === "skin" && findSkin(reward.skinId)?.rarity !== "legendary"))
+  )) {
+    throw new Error("As recompensas do Passe Sistema Solar estão incompletas ou inválidas.");
+  }
+  if (!isSolarPass && (Math.abs(totalOdds - 100) > 0.000001 ||
     Object.entries({ drop: 10, charge: 5, coins: 5, empty: 5, ship: 3, shield: 2 })
       .some(([type, count]) => counts.free[type] !== count || counts.premium[type] !== count) ||
     data.levels[0].premium.find((reward) => reward.skinId === "shot-candy-cane") === undefined ||
@@ -6004,13 +6226,15 @@ function validateBattlePassData(data) {
       reward.type === "skin-trial" && reward.skinId === "ship-christmas-tree" && reward.durationDays === 14) === undefined ||
     data.levels[24].premium.find((reward) => reward.type === "name-color" && reward.color === "gold") === undefined ||
     !["free", "premium"].every((track) =>
-      data.levels[38][track].some((reward) => reward.type === "coins" && reward.amount === 10000))) {
+      data.levels[38][track].some((reward) => reward.type === "coins" && reward.amount === 10000)))) {
     throw new Error("As recompensas das trilhas do Passe Neon não correspondem à configuração esperada.");
   }
-  for (const track of ["free", "premium"]) {
-    const coinTotal = data.levels.reduce((sum, level) =>
-      sum + level[track].filter((reward) => reward.type === "coins").reduce((total, reward) => total + reward.amount, 0), 0);
-    if (coinTotal !== 11500) throw new Error(`A trilha ${track} deve distribuir 11.500 Neon-moedas.`);
+  if (!isSolarPass) {
+    for (const track of ["free", "premium"]) {
+      const coinTotal = data.levels.reduce((sum, level) =>
+        sum + level[track].filter((reward) => reward.type === "coins").reduce((total, reward) => total + reward.amount, 0), 0);
+      if (coinTotal !== 11500) throw new Error(`A trilha ${track} deve distribuir 11.500 Neon-moedas.`);
+    }
   }
 }
 
@@ -6040,7 +6264,7 @@ function validateEventData(data) {
         throw new Error(`Configuração de fases inválida no evento ${event.id}.`);
       }
     } else if (event.gameMode === "standard" &&
-      (!Array.isArray(event.phases) || event.phases.length !== 3 ||
+      (!Array.isArray(event.phases) || ![3, 4].includes(event.phases.length) ||
         !Array.isArray(event.milestoneRewards) || !event.milestoneRewards.length)) {
       throw new Error(`Configuração de fases inválida no evento ${event.id}.`);
     } else if (event.gameMode === "frost-tokens") {
@@ -6059,9 +6283,11 @@ function validateEventData(data) {
     if (["christmas", "standard"].includes(event.gameMode)) {
       const rewardIds = new Set();
       for (const reward of event.milestoneRewards) {
-        const skinExists = skinCategories.some((category) =>
-          skinData.categories[category].some((skin) => skin.id === reward.skinId));
-        const rewardId = `${reward.atScore}:${reward.skinId}`;
+        const skinExists = reward.skinId
+          ? skinCategories.some((category) =>
+            skinData.categories[category].some((skin) => skin.id === reward.skinId))
+          : Boolean(reward.badgeId && badgeData?.badges.some((badge) => badge.id === reward.badgeId));
+        const rewardId = `${reward.atScore}:${reward.skinId || reward.badgeId}`;
         if (!Number.isSafeInteger(reward.atScore) || reward.atScore <= 0 ||
           rewardIds.has(rewardId) || !skinExists) {
           throw new Error(`Recompensa de marco inválida no evento ${event.id}.`);
@@ -6086,7 +6312,7 @@ function validateEventData(data) {
         phase.startsAt = phaseStartsAt;
         phase.endsAt = phaseEndsAt;
       });
-      if (event.gameMode === "standard" &&
+      if (event.gameMode === "standard" && event.phases.length === 3 &&
         event.milestoneRewards.some((reward) =>
           reward.atScore !== event.phases.at(-1).scoreTargets.at(-1))) {
         throw new Error(`As recompensas do evento ${event.id} devem ser liberadas na meta final.`);
@@ -6097,8 +6323,8 @@ function validateEventData(data) {
 }
 
 function validateBadgeData(data) {
-  if (!Array.isArray(data?.badges) || data.badges.length !== 21) {
-    throw new Error("O catálogo deve conter os vinte e um emblemas configurados.");
+  if (!Array.isArray(data?.badges) || data.badges.length !== 22) {
+    throw new Error("O catálogo deve conter os vinte e dois emblemas configurados.");
   }
   const ids = new Set();
   for (const badge of data.badges) {
@@ -6192,6 +6418,28 @@ function validateStoreData(data, skinCatalog) {
   }, 0);
   if (Math.abs(totalOdds - 100) > 0.000001 || luckDrop.rarityOdds.legendary !== 1.4) {
     throw new Error("As chances do Luck Drop devem totalizar 100%, com 1,4% para a raridade lendária.");
+  }
+  const starsDrop = data.starsDrop;
+  const starsTotalOdds = [
+    ...(starsDrop?.planetSets || []).map((set) => set.odds),
+    ...(starsDrop?.rewards || []).map((reward) => reward.odds)
+  ].reduce((total, odds) => total + odds, 0);
+  if (starsDrop?.title?.["pt-BR"] !== "As Estrelas" ||
+    !Array.isArray(starsDrop.planetSets) || starsDrop.planetSets.length !== 4 ||
+    !Array.isArray(starsDrop.rewards) ||
+    Math.abs(starsTotalOdds - 100) > 0.000001 ||
+    starsDrop.planetSets.some((set) => !set.id || !Array.isArray(set.skinIds) ||
+      !set.skinIds.length || !Number.isFinite(set.odds) || set.odds <= 0 ||
+      set.skinIds.some((skinId) => {
+        const skin = skinCatalog.categories.ship.concat(skinCatalog.categories.shield, skinCatalog.categories.shot)
+          .find((entry) => entry.id === skinId);
+        return !skin || skin.rarity !== "mythic";
+      })) ||
+    starsDrop.rewards.some((reward) => !["coins", "diamonds", "charges"].includes(reward.type) ||
+      !Number.isSafeInteger(reward.amount) || reward.amount <= 0 ||
+      !Number.isFinite(reward.odds) || reward.odds <= 0) ||
+    starsDrop.planetSets.find((set) => set.id === "saturn")?.odds !== 1.1) {
+    throw new Error("As chances de As Estrelas devem totalizar 100% e incluir os conjuntos míticos.");
   }
   const specialSkinOdds = specialLootBox?.skinIds?.length * specialLootBox?.skinOdds;
   const specialCoinOdds = Array.isArray(specialLootBox?.coinRewards)
@@ -6337,6 +6585,12 @@ function selectedSkin(category) {
   if (category === "ship" && skin?.id === "ship-christmas-tree") {
     return { ...skin, treeLevel: account?.battlePass?.selectedTreeLevel || account?.battlePass?.treeLevel || 1 };
   }
+  if (category === "ship" && skin?.id === "ship-sun") {
+    const sunStage = account?.battlePass?.sunStage || 1;
+    const stageSkinId = ["ship-sun", "ship-sun-white", "ship-sun-red-giant"][sunStage - 1];
+    const stageSkin = findSkin(stageSkinId) || skin;
+    return { ...skin, color: stageSkin.color, accentColor: stageSkin.accentColor, sunStage };
+  }
   if (category === "shield" && skin?.id === "shield-christmas-lights") {
     return { ...skin, lightsMode: account?.battlePass?.lightsMode || "off" };
   }
@@ -6418,6 +6672,7 @@ function renderBattlePassReward(reward, level, track, unlocked, claimed) {
 function renderBattlePass() {
   if (!battlePassData || !account) return;
   const progress = account.battlePass;
+  $("#battle-pass-title").textContent = localizedText(battlePassData.seasonName) || t("battlePass");
   const maximumLevel = progress.level >= battlePassData.levels.length;
   const required = maximumLevel ? 0 : battlePassData.levelRequirements[progress.level - 1];
   const progressPercent = required ? progress.tokens / required * 100 : 100;
@@ -6462,7 +6717,15 @@ function renderBattlePass() {
 }
 
 function updateBattlePassVisibility() {
-  const visible = Boolean(battlePassData && Date.now() >= battlePassData.visibleFrom);
+  const previousCatalog = battlePassData;
+  selectBattlePassCatalog(account);
+  if (account && previousCatalog !== battlePassData &&
+    account.battlePass.seasonId !== battlePassData?.seasonId) {
+    updateAccount(account);
+    return;
+  }
+  const visible = Boolean(battlePassData &&
+    (account?.adminMode || Date.now() >= battlePassData.visibleFrom));
   $$('[data-screen="battle-pass"]').forEach((button) => { button.hidden = !visible; });
   if (!visible && $("#screen-battle-pass").classList.contains("active")) showScreen("home");
 }
@@ -6607,7 +6870,7 @@ function collectBattlePassToken() {
 }
 
 function canCollectPassTokens(now = Date.now()) {
-  return Boolean(account && battlePassData && now >= battlePassData.visibleFrom &&
+  return Boolean(account && battlePassData && (account.adminMode || now >= battlePassData.visibleFrom) &&
     account.battlePass.level < battlePassData.levels.length);
 }
 
@@ -6693,7 +6956,12 @@ function renderSkins() {
     const ornament = skin.evolutive === true;
     const ornamentStage = ornament ? christmasOrnamentStage(currentChristmasScore()) : 0;
     const tree = skin.id === "ship-christmas-tree";
-    const skinColor = ornament ? christmasOrnamentColors[ornamentStage] : skin.color;
+    const sun = skin.id === "ship-sun";
+    const sunStage = account.battlePass.sunStage || 1;
+    const sunStageSkin = sun
+      ? findSkin(["ship-sun", "ship-sun-white", "ship-sun-red-giant"][sunStage - 1])
+      : null;
+    const skinColor = ornament ? christmasOrnamentColors[ornamentStage] : sunStageSkin?.color || skin.color;
     const ornamentProgress = Math.max(0, currentChristmasScore() - CHRISTMAS_ORNAMENT_UNLOCK_SCORE) % 500;
     const ornamentCopy = ornament
       ? `<small>${escapeHtml(t("ornamentEvolution")
@@ -6706,6 +6974,8 @@ function renderSkins() {
       : "";
     const visualData = tree
       ? ` data-tree-level="${account.battlePass.selectedTreeLevel || account.battlePass.treeLevel || 1}"`
+      : sun
+        ? ` data-sun-stage="${sunStage}"`
       : skin.id === "shield-christmas-lights"
         ? ` data-lights-mode="${account.battlePass.lightsMode}"`
         : skin.id === "shield-new-era"
@@ -6734,6 +7004,7 @@ function renderSkinExtras() {
   const selectedShip = selectedSkins.ship;
   const selectedShield = selectedSkins.shield;
   const hasTree = selectedShip === "ship-christmas-tree" && ownedSkins.has("ship-christmas-tree");
+  const hasSun = selectedShip === "ship-sun" && ownedSkins.has("ship-sun");
   const hasLights = selectedShield === "shield-christmas-lights" && ownedSkins.has("shield-christmas-lights");
   const hasGoldenStarShield = selectedShield === "shield-golden-star" && ownedSkins.has("shield-golden-star");
   const treeLevel = account.battlePass.treeLevel || 1;
@@ -6758,6 +7029,22 @@ function renderSkinExtras() {
       <p>${escapeHtml(t("treeEvolutionCurrent"))}: ${treeLevel}/3</p>
     </section>`
     : "";
+  const solarStage = account.battlePass.sunStage || 1;
+  const solarPanel = activeSkinCategory === "ship" && hasSun
+    ? `<section class="skin-extras-panel">
+      <h3>${escapeHtml(t("solarEvolution"))}</h3>
+      <p>${escapeHtml(t("solarEvolutionHint"))}</p>
+      <div class="tree-evolution-previews">${["ship-sun", "ship-sun-white", "ship-sun-red-giant"].map((skinId, index) => {
+      const stageSkin = findSkin(skinId);
+      const selected = solarStage === index + 1;
+      const title = t(["solarStageCommon", "solarStageWhite", "solarStageRedGiant"][index]);
+      return `<button class="tree-evolution-preview${selected ? " active" : ""}" type="button" data-sun-stage="${index + 1}" aria-pressed="${selected}">
+        <span class="skin-visual sun-orb" style="--skin-color:${escapeHtml(stageSkin.color)};--accent-color:${escapeHtml(stageSkin.accentColor)}" aria-hidden="true"></span>
+        <span>${escapeHtml(title)}</span>
+      </button>`;
+    }).join("")}</div>
+    </section>`
+    : "";
   const lightsPanel = activeSkinCategory === "shield" && hasLights
     ? `<section class="skin-extras-panel">
       <h3>${escapeHtml(t("lightsModeTitle"))}</h3>
@@ -6774,7 +7061,19 @@ function renderSkinExtras() {
       <label class="toggle-control"><input id="rotate-golden-shield" type="checkbox"${settings.goldShieldRotates ? " checked" : ""}><span>${escapeHtml(t("rotateShield"))}</span></label>
     </section>`
     : "";
-  extras.innerHTML = `${treePanel}${lightsPanel}${goldenStarPanel}`;
+  extras.innerHTML = `${treePanel}${solarPanel}${lightsPanel}${goldenStarPanel}`;
+}
+
+function selectSunStage(stage) {
+  if (!account || !ownedSkins.has("ship-sun") || !Number.isInteger(stage) || stage < 1 || stage > 3) return;
+  try {
+    persistAccount({
+      ...account,
+      battlePass: { ...account.battlePass, sunStage: stage }
+    });
+  } catch (error) {
+    showToast(error.message);
+  }
 }
 
 function purchaseChristmasTreeEvolution(level) {
@@ -6964,7 +7263,8 @@ function showScreen(name) {
     showToast(t("cloudApiUnavailable"));
     return;
   }
-  if (name === "battle-pass" && battlePassData && Date.now() < battlePassData.visibleFrom) {
+  if (name === "battle-pass" && battlePassData && Date.now() < battlePassData.visibleFrom &&
+    !account?.adminMode) {
     showToast(t("battlePassUnavailable"));
     return;
   }
@@ -7754,7 +8054,7 @@ game.stars = Array.from({ length: 75 }, () => ({
 
 function isPlayableEvent(event) {
   return Boolean(event && ["standard", "christmas", "frost-tokens"].includes(event.gameMode) &&
-    event.startsAt <= Date.now() && event.endsAt > Date.now() &&
+    (account?.adminMode || event.startsAt <= Date.now()) && event.endsAt > Date.now() &&
     (event.gameMode === "frost-tokens" || event.phases?.length));
 }
 
@@ -8213,7 +8513,11 @@ function updateGame(delta) {
       game.shotElapsed %= shotInterval;
       playSound("shoot");
       const lanes = game.elapsed < game.tripleShotUntil ? [-10, 0, 10] : [0];
-      const fireworkShot = selectedSkins.shot === "shot-fireworks";
+      const currentShotSkin = selectedSkin("shot");
+      const fireworkShot = currentShotSkin.shape === "fireworks";
+      const baseDamage = Math.max(1, upgradeValue("damage") + (selectedSkins.shot === "shot-double-gold" ? 1 : 0) +
+        (selectedSkins.ship === "ship-special-ice" ? 3 : 0) -
+        (selectedSkins.shot === "shot-frost-race" ? 1 : 0));
       for (const lane of lanes) {
         const ornamentStage = selectedSkins.ship === "ship-christmas-ornament"
           ? christmasOrnamentStage(currentChristmasScore())
@@ -8224,9 +8528,9 @@ function updateGame(delta) {
             y: game.player.y - 17,
             speed: 460,
             firework: fireworkShot,
-            damage: Math.max(1, upgradeValue("damage") + (selectedSkins.shot === "shot-double-gold" ? 1 : 0) +
-              (selectedSkins.ship === "ship-special-ice" ? 3 : 0) -
-              (selectedSkins.shot === "shot-frost-race" ? 1 : 0)) *
+            radioWave: currentShotSkin.shape === "radio-wave",
+            radius: currentShotSkin.shape === "radio-wave" ? 5 : undefined,
+            damage: Math.max(0.25, baseDamage * (currentShotSkin.damageMultiplier || 1)) *
               (1 + ornamentStage / 100)
           });
         }
@@ -8246,7 +8550,11 @@ function updateGame(delta) {
       });
     }
   }
-  game.bullets = game.bullets.filter((bullet) => (bullet.y -= bullet.speed * delta) > -10);
+  game.bullets = game.bullets.filter((bullet) => {
+    bullet.y -= bullet.speed * delta;
+    if (bullet.radioWave) bullet.radius = Math.min(24, bullet.radius + delta * 42);
+    return bullet.y > -30;
+  });
   if (game.iceFrozenUntil <= game.elapsed) {
     game.enemies.forEach((enemy) => { enemy.y += enemy.speed * delta; });
   }
@@ -8260,7 +8568,8 @@ function updateGame(delta) {
   for (let bulletIndex = game.bullets.length - 1; bulletIndex >= 0; bulletIndex--) {
     const bullet = game.bullets[bulletIndex];
     if (game.boss?.phase === "vulnerable" &&
-      Math.abs(bullet.x - game.boss.x) < 42 && Math.abs(bullet.y - game.boss.y) < 37) {
+      Math.abs(bullet.x - game.boss.x) < 42 + (bullet.radioWave ? bullet.radius : 0) &&
+      Math.abs(bullet.y - game.boss.y) < 37 + (bullet.radioWave ? bullet.radius : 0)) {
       game.boss.health -= bullet.damage;
       game.bullets.splice(bulletIndex, 1);
       if (bullet.firework) fireworkBurst(bullet.x, bullet.y);
@@ -8291,7 +8600,8 @@ function updateGame(delta) {
       continue;
     }
     const enemyIndex = game.enemies.findIndex((enemy) =>
-      Math.abs(bullet.x - enemy.x) < 15 && Math.abs(bullet.y - enemy.y) < 17
+      Math.abs(bullet.x - enemy.x) < (bullet.radius || 15) &&
+      Math.abs(bullet.y - enemy.y) < (bullet.radius || 17)
     );
     if (enemyIndex >= 0) {
       const enemy = game.enemies[enemyIndex];
@@ -8387,7 +8697,83 @@ function drawGame() {
   context.shadowColor = shipSkin.color;
   context.strokeStyle = shipSkin.color;
   context.lineWidth = 2;
-  if (shipSkin.shape === "christmas-ornament") {
+  if (["planet-orb", "earth-orb", "sun-orb", "brown-dwarf", "saturn-orb", "uranus-orb", "neptune-orb"].includes(shipSkin.shape)) {
+    const radius = shipSkin.shape === "brown-dwarf" ? 15 : shipSkin.shape === "sun-orb" ? 12 : 13;
+    if (shipSkin.shape === "sun-orb") {
+      context.save();
+      context.translate(game.player.x, game.player.y);
+      if (settings.quality !== "minimum") context.rotate(game.elapsed * 0.18);
+      context.strokeStyle = shipSkin.accentColor;
+      context.lineWidth = 2;
+      for (let ray = 0; ray < 12; ray++) {
+        const angle = ray * Math.PI / 6;
+        context.beginPath();
+        context.moveTo(Math.cos(angle) * 15, Math.sin(angle) * 15);
+        context.lineTo(Math.cos(angle) * 19, Math.sin(angle) * 19);
+        context.stroke();
+      }
+      context.restore();
+    }
+    context.fillStyle = shipSkin.color;
+    context.beginPath();
+    context.arc(game.player.x, game.player.y, radius, 0, Math.PI * 2);
+    context.fill();
+    context.strokeStyle = shipSkin.accentColor || shipSkin.color;
+    context.stroke();
+    if (shipSkin.shape === "earth-orb") {
+      context.fillStyle = "#59d58c";
+      context.beginPath();
+      context.ellipse(game.player.x - 4, game.player.y - 2, 4, 7, -0.5, 0, Math.PI * 2);
+      context.ellipse(game.player.x + 5, game.player.y + 4, 4, 3, 0.4, 0, Math.PI * 2);
+      context.fill();
+      context.strokeStyle = "rgba(255,255,255,.8)";
+      context.lineWidth = 1;
+      context.beginPath();
+      context.ellipse(game.player.x, game.player.y - 8, 8, 2, -0.25, Math.PI, Math.PI * 2);
+      context.stroke();
+    } else if (shipSkin.shape === "brown-dwarf") {
+      context.strokeStyle = shipSkin.accentColor;
+      context.lineWidth = 2;
+      context.beginPath();
+      context.ellipse(game.player.x, game.player.y - 4, 10, 3, 0, 0, Math.PI * 2);
+      context.ellipse(game.player.x, game.player.y + 4, 12, 3, 0, 0, Math.PI * 2);
+      context.stroke();
+    } else if (shipSkin.shape === "saturn-orb" || shipSkin.shape === "uranus-orb") {
+      context.save();
+      context.strokeStyle = shipSkin.accentColor;
+      context.lineWidth = 2;
+      context.translate(game.player.x, game.player.y);
+      if (shipSkin.shape === "uranus-orb") context.rotate(1.05);
+      context.beginPath();
+      context.ellipse(0, 0, 20, 7, -0.3, 0, Math.PI * 2);
+      context.stroke();
+      context.restore();
+    } else if (shipSkin.shape === "neptune-orb") {
+      context.save();
+      context.strokeStyle = shipSkin.accentColor;
+      context.lineWidth = 1.5;
+      context.translate(game.player.x, game.player.y);
+      if (settings.quality !== "minimum") context.rotate(game.elapsed * 2.4);
+      context.beginPath();
+      context.ellipse(0, 0, 18, 5, 0, 0, Math.PI * 2);
+      context.stroke();
+      context.restore();
+    } else if (shipSkin.shape === "planet-orb") {
+      context.strokeStyle = shipSkin.accentColor;
+      context.lineWidth = 1;
+      context.beginPath();
+      context.ellipse(game.player.x - 3, game.player.y - 4, 5, 2, -0.5, 0, Math.PI * 2);
+      context.stroke();
+    }
+  } else if (shipSkin.shape === "moon-pair") {
+    context.fillStyle = shipSkin.color;
+    context.beginPath();
+    context.arc(game.player.x - 5, game.player.y + 1, 10, 0, Math.PI * 2);
+    context.arc(game.player.x + 9, game.player.y - 4, 6, 0, Math.PI * 2);
+    context.fill();
+    context.strokeStyle = shipSkin.accentColor || "#fff";
+    context.stroke();
+  } else if (shipSkin.shape === "christmas-ornament") {
     context.fillStyle = shipSkin.color;
     context.beginPath();
     context.arc(game.player.x, game.player.y, 13, 0, Math.PI * 2);
@@ -8642,6 +9028,50 @@ function drawGame() {
       context.restore();
       continue;
     }
+    if (shotSkin.shape === "radio-wave") {
+      context.save();
+      context.strokeStyle = shotSkin.color;
+      context.shadowColor = shotSkin.accentColor || shotSkin.color;
+      context.shadowBlur = settings.quality === "minimum" ? 0 : 7;
+      context.lineWidth = 2;
+      context.beginPath();
+      context.ellipse(bullet.x, bullet.y - 5, bullet.radius || 5, Math.max(2, (bullet.radius || 5) * 0.55), 0, 0, Math.PI * 2);
+      context.stroke();
+      context.restore();
+      continue;
+    }
+    if (shotSkin.shape === "solar-jets") {
+      context.lineWidth = 3;
+      for (const offset of [-3, 3]) {
+        context.beginPath();
+        context.moveTo(bullet.x + offset, bullet.y);
+        context.lineTo(bullet.x + offset, bullet.y - 13);
+        context.stroke();
+      }
+      continue;
+    }
+    if (["stone", "ice-stones", "diamond-shot", "asteroid"].includes(shotSkin.shape)) {
+      context.fillStyle = shotSkin.color;
+      context.beginPath();
+      if (shotSkin.shape === "diamond-shot") {
+        context.moveTo(bullet.x, bullet.y - 8);
+        context.lineTo(bullet.x + 5, bullet.y - 3);
+        context.lineTo(bullet.x, bullet.y + 2);
+        context.lineTo(bullet.x - 5, bullet.y - 3);
+      } else {
+        context.moveTo(bullet.x, bullet.y - 8);
+        context.lineTo(bullet.x + 4, bullet.y - 3);
+        context.lineTo(bullet.x + 2, bullet.y + 2);
+        context.lineTo(bullet.x - 4, bullet.y);
+      }
+      context.closePath();
+      context.fill();
+      if (shotSkin.accentColor) {
+        context.strokeStyle = shotSkin.accentColor;
+        context.stroke();
+      }
+      continue;
+    }
     if (shotSkin.shape === "led") {
       context.fillStyle = shotSkin.color;
       for (let point = 0; point < 3; point++) {
@@ -8892,6 +9322,82 @@ function drawShield() {
   const shieldSkin = selectedSkin("shield");
   context.strokeStyle = shieldSkin.color;
   context.shadowColor = shieldSkin.color;
+  if (shieldSkin.shape === "moon-orbit") {
+    const angle = settings.quality === "minimum" ? -0.5 : game.elapsed * 0.9;
+    context.save();
+    context.strokeStyle = shieldSkin.color;
+    context.shadowBlur = settings.quality === "minimum" ? 0 : 8;
+    context.lineWidth = 2;
+    context.beginPath();
+    context.ellipse(game.player.x, game.player.y, 30, 18, -0.25, 0, Math.PI * 2);
+    context.stroke();
+    const moonX = game.player.x + Math.cos(angle) * 30;
+    const moonY = game.player.y + Math.sin(angle) * 18;
+    context.fillStyle = shieldSkin.accentColor || "#fff";
+    context.beginPath();
+    context.arc(moonX, moonY, 4, 0, Math.PI * 2);
+    context.fill();
+    context.restore();
+    return;
+  }
+  if (shieldSkin.shape === "solar-crown") {
+    context.save();
+    context.strokeStyle = shieldSkin.color;
+    context.shadowBlur = settings.quality === "minimum" ? 0 : 12;
+    context.lineWidth = 2;
+    context.beginPath();
+    context.arc(game.player.x, game.player.y, 25, 0, Math.PI * 2);
+    context.stroke();
+    for (let ray = 0; ray < 16; ray++) {
+      const angle = ray * Math.PI / 8 + (settings.quality === "minimum" ? 0 : game.elapsed * 0.12);
+      context.beginPath();
+      context.moveTo(game.player.x + Math.cos(angle) * 27, game.player.y + Math.sin(angle) * 27);
+      context.lineTo(game.player.x + Math.cos(angle) * 32, game.player.y + Math.sin(angle) * 32);
+      context.stroke();
+    }
+    context.restore();
+    return;
+  }
+  if (shieldSkin.shape === "planet-rings" || shieldSkin.shape === "satellite-ring") {
+    const rotation = shieldSkin.id === "shield-uranus-ring" ? 0.65 : -0.35;
+    context.save();
+    context.translate(game.player.x, game.player.y);
+    if (settings.quality !== "minimum" && shieldSkin.id === "shield-saturn-rings") {
+      context.rotate(game.elapsed * 0.2);
+    }
+    context.strokeStyle = shieldSkin.color;
+    context.shadowBlur = settings.quality === "minimum" ? 0 : 8;
+    context.lineWidth = 2;
+    context.beginPath();
+    context.ellipse(0, 0, 30, shieldSkin.shape === "satellite-ring" ? 12 : 18, rotation, 0, Math.PI * 2);
+    context.stroke();
+    if (shieldSkin.shape === "satellite-ring") {
+      for (let satellite = 0; satellite < 6; satellite++) {
+        const angle = Math.PI * 2 * satellite / 6 + game.elapsed * 0.18;
+        const x = Math.cos(angle) * 30;
+        const y = Math.sin(angle) * 12;
+        context.fillStyle = shieldSkin.accentColor || "#fff";
+        context.fillRect(x - 2, y - 2, 4, 4);
+      }
+    } else {
+      context.beginPath();
+      context.arc(0, 0, 18, 0, Math.PI * 2);
+      context.stroke();
+    }
+    context.restore();
+    return;
+  }
+  if (shieldSkin.shape === "planet-glow") {
+    context.save();
+    context.strokeStyle = shieldSkin.color;
+    context.shadowBlur = settings.quality === "minimum" ? 0 : 18;
+    context.lineWidth = 3;
+    context.beginPath();
+    context.arc(game.player.x, game.player.y, 24, 0, Math.PI * 2);
+    context.stroke();
+    context.restore();
+    return;
+  }
   if (shieldSkin.shape === "new-era-ring") {
     const inscription = language === "pt-BR" ? "NOVA ERA" : "NEW ERA";
     context.save();
@@ -9110,8 +9616,8 @@ function runDebugChecks() {
         event.milestoneRewards.every((reward) => reward.atScore === 440000 &&
           skinCategories.some((category) => skinData.categories[category].some((skin) =>
             skin.id === reward.skinId && skin.rarity === "epic")))))],
-    ["Catálogo de vinte e um emblemas válido",
-      badgeData?.badges.length === 21 &&
+    ["Catálogo de vinte e dois emblemas válido",
+      badgeData?.badges.length === 22 &&
       badgeData.badges.some((badge) => badge.id === "player-beta" && badge.rarity === "legendary")],
     ["Códigos promocionais válidos", Array.isArray(promoCodeData?.codes)],
     ["Idioma suportado", Object.hasOwn(translations, language)],
@@ -9127,9 +9633,24 @@ function runDebugChecks() {
     ["Chance de tiro triplo de 1 em 20", TRIPLE_SHOT_DROP_CHANCE === 1 / 20],
     ["Tiro triplo dura 15 segundos", TRIPLE_SHOT_DURATION_SECONDS === 15],
     ["Passe Neon possui 40 níveis, custa 450 diamantes e solta fichas a cada 15 segundos",
-      battlePassData?.levels.length === 40 && battlePassData.priceDiamonds === 450 &&
-      battlePassData.tokenIntervalSeconds === 15 &&
-      battlePassData.visibleFrom === GAME_PATCH_RELEASE_AT],
+      originalBattlePassData?.levels.length === 40 && originalBattlePassData.priceDiamonds === 450 &&
+      originalBattlePassData.tokenIntervalSeconds === 15 &&
+      originalBattlePassData.visibleFrom === GAME_PATCH_RELEASE_AT],
+    ["Passe Sistema Solar mantém 40 níveis e os conjuntos nas recompensas previstas",
+      solarSystemBattlePassData?.levels.length === 40 &&
+      solarSystemBattlePassData.levels[9].premium.some((reward) => reward.skinId === "ship-mercury") &&
+      solarSystemBattlePassData.levels[19].premium.some((reward) => reward.skinId === "ship-earth") &&
+      solarSystemBattlePassData.levels[39].premium.some((reward) => reward.skinId === "ship-sun")],
+    ["A Joia do Sistema possui quatro fases e recompensa final de 900.000 pontos",
+      Boolean(eventData?.events.some((event) =>
+        event.id === "joia-do-sistema-2027" && event.phases?.length === 4 &&
+        event.phases.at(-1).scoreTargets.at(-1) === 900000 &&
+        event.milestoneRewards.some((reward) => reward.badgeId === "jewel-of-the-system")))],
+    ["As chances de As Estrelas somam 100% e Saturno tem 1,1%",
+      Boolean(storeData?.starsDrop &&
+        Math.abs([...storeData.starsDrop.planetSets, ...storeData.starsDrop.rewards]
+          .reduce((sum, reward) => sum + reward.odds, 0) - 100) < 0.000001 &&
+        storeData.starsDrop.planetSets.find((set) => set.id === "saturn")?.odds === 1.1)],
     ["Código DEPURATIONMODE libera o painel de depuração",
       Boolean(promoCodeData?.codes.some((promo) =>
         promo.code === "DEPURATIONMODE" && promo.unlockFeatures?.includes("debug")))],
@@ -9209,14 +9730,15 @@ async function initialize() {
   $("#scheduled-update-dialog").addEventListener("cancel", (event) => event.preventDefault());
   scheduleScheduledUpdate();
   try {
-    const [missionResponse, skinResponse, storeResponse, eventResponse, badgeResponse, promoCodeResponse, battlePassResponse] = await Promise.all([
+    const [missionResponse, skinResponse, storeResponse, eventResponse, badgeResponse, promoCodeResponse, battlePassResponse, solarPassResponse] = await Promise.all([
       fetch("data/missions.json"),
       fetch("data/skins.json"),
       fetch("data/store.json"),
       fetch("data/events.json"),
       fetch("data/badges.json"),
       fetch("data/promo-codes.json"),
-      fetch("data/battle-pass.json")
+      fetch("data/battle-pass.json"),
+      fetch("data/battle-pass-2027.json")
     ]);
     if (!missionResponse.ok) throw new Error(`data / missions.json: HTTP ${missionResponse.status} `);
     if (!skinResponse.ok) throw new Error(`data / skins.json: HTTP ${skinResponse.status} `);
@@ -9225,10 +9747,13 @@ async function initialize() {
     if (!badgeResponse.ok) throw new Error(`data / badges.json: HTTP ${badgeResponse.status} `);
     if (!promoCodeResponse.ok) throw new Error(`data / promo - codes.json: HTTP ${promoCodeResponse.status} `);
     if (!battlePassResponse.ok) throw new Error(`data / battle - pass.json: HTTP ${battlePassResponse.status} `);
-    [missionData, skinData, storeData, eventData, badgeData, promoCodeData, battlePassData] = await Promise.all([
+    if (!solarPassResponse.ok) throw new Error(`data / battle - pass-2027.json: HTTP ${solarPassResponse.status} `);
+    [missionData, skinData, storeData, eventData, badgeData, promoCodeData, originalBattlePassData, solarSystemBattlePassData] = await Promise.all([
       missionResponse.json(), skinResponse.json(), storeResponse.json(),
-      eventResponse.json(), badgeResponse.json(), promoCodeResponse.json(), battlePassResponse.json()
+      eventResponse.json(), badgeResponse.json(), promoCodeResponse.json(),
+      battlePassResponse.json(), solarPassResponse.json()
     ]);
+    battlePassData = originalBattlePassData;
     validateMissionData(missionData);
     validateSkinData(skinData);
     validateStoreData(storeData, skinData);
@@ -9236,6 +9761,8 @@ async function initialize() {
     validateBadgeData(badgeData);
     validatePromoCodeData(promoCodeData, skinData);
     validateBattlePassData(battlePassData);
+    validateBattlePassData(solarSystemBattlePassData);
+    selectBattlePassCatalog(account);
     populateAdminGiftSkins();
     updateAdminGiftFields();
     renderMissions();
@@ -9677,7 +10204,8 @@ document.addEventListener("click", (event) => {
   if (target.dataset.authMode) setAuthMode(target.dataset.authMode);
   if (target.hasAttribute("data-faq")) openFaq();
   if (target.dataset.badgeId) openBadgeDetails(target.dataset.badgeId);
-  if (target.hasAttribute("data-luck-drop-info")) openLuckDropInfo();
+  if (target.dataset.luckDropInfo) openLuckDropInfo(target.dataset.luckDropInfo);
+  if (target.dataset.lootSkinPreview) openLootSkinPreview(target.dataset.lootSkinPreview);
   if (target.dataset.vaultItemId && target.id !== "open-vault-item") {
     selectedVaultItemId = target.dataset.vaultItemId;
     renderVault();
@@ -9762,6 +10290,7 @@ document.addEventListener("click", (event) => {
   if (target.id === "open-battle-pass-drop") openBattlePassDrop();
   if (target.dataset.treeEvolutionLevel) purchaseChristmasTreeEvolution(Number(target.dataset.treeEvolutionLevel));
   if (target.dataset.treeSelectedLevel) selectChristmasTreeLevel(Number(target.dataset.treeSelectedLevel));
+  if (target.dataset.sunStage) selectSunStage(Number(target.dataset.sunStage));
   if (target.dataset.lightsModeOption) updateChristmasLightsMode(target.dataset.lightsModeOption);
   if (target.dataset.leaderboardScope) void loadLeaderboard(target.dataset.leaderboardScope);
   if (target.dataset.eventSkin) showEvent(target.dataset.eventSkin);
@@ -10060,6 +10589,7 @@ document.addEventListener("change", (event) => {
 });
 $("#close-faq").addEventListener("click", () => $("#faq-dialog").close());
 $("#close-luck-drop-info").addEventListener("click", () => $("#luck-drop-info-dialog").close());
+$("#close-loot-skin-preview").addEventListener("click", () => $("#loot-skin-preview-dialog").close());
 $("#close-badge-detail").addEventListener("click", () => $("#badge-detail-dialog").close());
 $("#adm-unlock-collection").addEventListener("click", unlockAdmCollection);
 $("#close-release-notes").addEventListener("click", () => $("#release-notes-dialog").close());

@@ -1,0 +1,79 @@
+{
+  "seasonId": "solar-system-2027",
+  "seasonName": {
+    "pt-BR": "Sistema Solar",
+    "en": "Solar System"
+  },
+  "visibleFrom": "2027-01-01T00:00:00-03:00",
+  "priceDiamonds": 450,
+  "tokenIntervalSeconds": 15,
+  "levelRequirements": [
+    5, 5, 5, 5, 5, 5, 5,
+    10, 10, 10, 10, 10, 10, 10, 10, 10,
+    20, 20, 20, 20, 20, 20, 20, 20, 20, 20,
+    25, 25, 25, 25, 25, 25, 25, 25, 25, 25,
+    25, 25, 25, 25
+  ],
+  "treeEvolutionCosts": [0, 450, 700],
+  "luckDrop": {
+    "rarityOdds": {
+      "common": 58.6,
+      "uncommon": 25,
+      "rare": 10,
+      "epic": 5,
+      "legendary": 1.4
+    },
+    "skinIds": [
+      "ship-mercury",
+      "ship-earth",
+      "shield-earth-moon",
+      "shot-earth-radio",
+      "ship-sun",
+      "shield-sun-crown",
+      "shot-sun-jets"
+    ],
+    "duplicateCoins": 500
+  },
+  "levels": [
+    { "level": 1, "free": [{ "type": "charge" }], "premium": [{ "type": "coins", "amount": 200 }] },
+    { "level": 2, "free": [{ "type": "coins", "amount": 100 }], "premium": [{ "type": "drop" }] },
+    { "level": 3, "free": [{ "type": "coins", "amount": 100 }], "premium": [{ "type": "coins", "amount": 200 }] },
+    { "level": 4, "free": [{ "type": "drop" }], "premium": [{ "type": "coins", "amount": 200 }] },
+    { "level": 5, "free": [{ "type": "coins", "amount": 100 }], "premium": [{ "type": "charge" }] },
+    { "level": 6, "free": [{ "type": "coins", "amount": 100 }], "premium": [{ "type": "drop" }] },
+    { "level": 7, "free": [{ "type": "charge" }], "premium": [{ "type": "coins", "amount": 200 }] },
+    { "level": 8, "free": [{ "type": "drop" }], "premium": [{ "type": "coins", "amount": 200 }] },
+    { "level": 9, "free": [{ "type": "coins", "amount": 100 }], "premium": [{ "type": "charge" }] },
+    { "level": 10, "free": [{ "type": "coins", "amount": 100 }], "premium": [{ "type": "skin", "category": "ship", "skinId": "ship-mercury" }] },
+    { "level": 11, "free": [{ "type": "drop" }], "premium": [{ "type": "coins", "amount": 200 }] },
+    { "level": 12, "free": [{ "type": "coins", "amount": 100 }], "premium": [{ "type": "drop" }] },
+    { "level": 13, "free": [{ "type": "charge" }], "premium": [{ "type": "coins", "amount": 200 }] },
+    { "level": 14, "free": [{ "type": "coins", "amount": 100 }], "premium": [{ "type": "charge" }] },
+    { "level": 15, "free": [{ "type": "skin", "category": "ship", "skinId": "ship-mars-moons" }], "premium": [{ "type": "drop" }] },
+    { "level": 16, "free": [{ "type": "drop" }], "premium": [{ "type": "coins", "amount": 200 }] },
+    { "level": 17, "free": [{ "type": "coins", "amount": 100 }], "premium": [{ "type": "charge" }] },
+    { "level": 18, "free": [{ "type": "charge" }], "premium": [{ "type": "drop" }] },
+    { "level": 19, "free": [{ "type": "coins", "amount": 100 }], "premium": [{ "type": "coins", "amount": 200 }] },
+    { "level": 20, "free": [{ "type": "drop" }], "premium": [{ "type": "skin", "category": "ship", "skinId": "ship-earth" }, { "type": "skin", "category": "shield", "skinId": "shield-earth-moon" }, { "type": "skin", "category": "shot", "skinId": "shot-earth-radio" }] },
+    { "level": 21, "free": [{ "type": "coins", "amount": 100 }], "premium": [{ "type": "coins", "amount": 200 }] },
+    { "level": 22, "free": [{ "type": "charge" }], "premium": [{ "type": "drop" }] },
+    { "level": 23, "free": [{ "type": "drop" }], "premium": [{ "type": "coins", "amount": 200 }] },
+    { "level": 24, "free": [{ "type": "coins", "amount": 100 }], "premium": [{ "type": "charge" }] },
+    { "level": 25, "free": [{ "type": "coins", "amount": 100 }], "premium": [{ "type": "drop" }] },
+    { "level": 26, "free": [{ "type": "drop" }], "premium": [{ "type": "coins", "amount": 200 }] },
+    { "level": 27, "free": [{ "type": "charge" }], "premium": [{ "type": "drop" }] },
+    { "level": 28, "free": [{ "type": "coins", "amount": 100 }], "premium": [{ "type": "charge" }] },
+    { "level": 29, "free": [{ "type": "drop" }], "premium": [{ "type": "coins", "amount": 200 }] },
+    { "level": 30, "free": [{ "type": "coins", "amount": 100 }], "premium": [{ "type": "drop" }] },
+    { "level": 31, "free": [{ "type": "coins", "amount": 100 }], "premium": [{ "type": "coins", "amount": 200 }] },
+    { "level": 32, "free": [{ "type": "charge" }], "premium": [{ "type": "drop" }] },
+    { "level": 33, "free": [{ "type": "drop" }], "premium": [{ "type": "coins", "amount": 200 }] },
+    { "level": 34, "free": [{ "type": "coins", "amount": 100 }], "premium": [{ "type": "charge" }] },
+    { "level": 35, "free": [{ "type": "drop" }], "premium": [{ "type": "coins", "amount": 200 }] },
+    { "level": 36, "free": [{ "type": "charge" }], "premium": [{ "type": "drop" }] },
+    { "level": 37, "free": [{ "type": "coins", "amount": 100 }], "premium": [{ "type": "charge" }] },
+    { "level": 38, "free": [{ "type": "drop" }], "premium": [{ "type": "coins", "amount": 200 }] },
+    { "level": 39, "free": [{ "type": "skin", "category": "shield", "skinId": "shield-satellites" }], "premium": [{ "type": "drop" }] },
+    { "level": 40, "free": [{ "type": "coins", "amount": 100 }], "premium": [{ "type": "skin", "category": "ship", "skinId": "ship-sun" }, { "type": "skin", "category": "shield", "skinId": "shield-sun-crown" }, { "type": "skin", "category": "shot", "skinId": "shot-sun-jets" }] }
+  ]
+}

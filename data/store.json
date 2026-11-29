@@ -72,6 +72,50 @@
     },
     "exclusiveSkinId": "ship-void-neon"
   },
+  "starsDrop": {
+    "title": { "pt-BR": "As Estrelas", "en": "The Stars" },
+    "planetSets": [
+      {
+        "id": "saturn",
+        "name": { "pt-BR": "Conjunto Saturno", "en": "Saturn Set" },
+        "odds": 1.1,
+        "skinIds": ["ship-saturn", "shield-saturn-rings", "shot-saturn-ice"]
+      },
+      {
+        "id": "uranus",
+        "name": { "pt-BR": "Conjunto Urano", "en": "Uranus Set" },
+        "odds": 2.5,
+        "skinIds": ["ship-uranus", "shield-uranus-ring", "shot-uranus-rock"]
+      },
+      {
+        "id": "neptune",
+        "name": { "pt-BR": "Conjunto Netuno", "en": "Neptune Set" },
+        "odds": 4.4,
+        "skinIds": ["ship-neptune", "shot-neptune-diamond"]
+      },
+      {
+        "id": "venus",
+        "name": { "pt-BR": "Conjunto Vênus", "en": "Venus Set" },
+        "odds": 7.3,
+        "skinIds": ["ship-venus", "shield-venus-glow", "shot-venus-asteroids"]
+      }
+    ],
+    "rewards": [
+      { "type": "diamonds", "amount": 10, "odds": 25 },
+      { "type": "diamonds", "amount": 20, "odds": 12 },
+      { "type": "diamonds", "amount": 50, "odds": 5 },
+      { "type": "diamonds", "amount": 100, "odds": 1 },
+      { "type": "coins", "amount": 100, "odds": 10 },
+      { "type": "coins", "amount": 300, "odds": 8 },
+      { "type": "coins", "amount": 500, "odds": 6 },
+      { "type": "coins", "amount": 1000, "odds": 4 },
+      { "type": "coins", "amount": 12000, "odds": 2 },
+      { "type": "charges", "amount": 1, "odds": 7 },
+      { "type": "charges", "amount": 3, "odds": 3 },
+      { "type": "charges", "amount": 5, "odds": 1.5 },
+      { "type": "charges", "amount": 7, "odds": 0.2 }
+    ]
+  },
   "specialLootBox": {
     "title": {
       "pt-BR": "Inicial Box Especial!",

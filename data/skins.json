@@ -571,6 +571,114 @@
         "coinShop": true,
         "name": { "pt-BR": "Orquídea", "en": "Orchid" },
         "description": { "pt-BR": "Uma nave simples em orquídea.", "en": "A simple orchid ship." }
+      },
+      {
+        "id": "ship-mercury",
+        "rarity": "legendary",
+        "color": "#b9a995",
+        "accentColor": "#f0d9b8",
+        "shape": "planet-orb",
+        "name": { "pt-BR": "Mercúrio", "en": "Mercury" },
+        "description": { "pt-BR": "Um planeta rochoso compacto do Passe Sistema Solar.", "en": "A compact rocky planet from the Solar System Pass." }
+      },
+      {
+        "id": "ship-earth",
+        "rarity": "legendary",
+        "color": "#258bd1",
+        "accentColor": "#59d58c",
+        "shape": "earth-orb",
+        "name": { "pt-BR": "Terra", "en": "Earth" },
+        "description": { "pt-BR": "A Terra com oceanos, continentes e nuvens.", "en": "Earth with oceans, continents, and clouds." }
+      },
+      {
+        "id": "ship-sun",
+        "rarity": "legendary",
+        "color": "#ffb52e",
+        "accentColor": "#fff27b",
+        "shape": "sun-orb",
+        "name": { "pt-BR": "Sol", "en": "Sun" },
+        "description": { "pt-BR": "O Sol em sua forma comum, com uma coroa de plasma.", "en": "The Sun in its common form, surrounded by a plasma corona." }
+      },
+      {
+        "id": "ship-sun-white",
+        "rarity": "legendary",
+        "color": "#f8fbff",
+        "accentColor": "#8be9ff",
+        "shape": "sun-orb",
+        "name": { "pt-BR": "Sol Superbranco", "en": "Superwhite Sun" },
+        "description": { "pt-BR": "Estágio superbranco da evolução do Sol.", "en": "The superwhite stage in the Sun's evolution." }
+      },
+      {
+        "id": "ship-sun-red-giant",
+        "rarity": "legendary",
+        "color": "#ef563f",
+        "accentColor": "#ffb24d",
+        "shape": "sun-orb",
+        "name": { "pt-BR": "Gigante Vermelha", "en": "Red Giant" },
+        "description": { "pt-BR": "Estágio expansivo e avermelhado do Sol.", "en": "The Sun's expanded red-giant stage." }
+      },
+      {
+        "id": "ship-mars-moons",
+        "rarity": "legendary",
+        "color": "#bc684f",
+        "accentColor": "#e6c6a9",
+        "shape": "moon-pair",
+        "name": { "pt-BR": "Luas de Marte", "en": "Moons of Mars" },
+        "description": { "pt-BR": "Fobos e Deimos, as duas luas de Marte, na trilha gratuita.", "en": "Phobos and Deimos, the two moons of Mars, on the free track." }
+      },
+      {
+        "id": "ship-jupiter",
+        "rarity": "epic",
+        "color": "#d68c5c",
+        "accentColor": "#f0d2a4",
+        "shape": "planet-orb",
+        "name": { "pt-BR": "Júpiter", "en": "Jupiter" },
+        "description": { "pt-BR": "Júpiter, recompensa da fase 2 de A Joia do Sistema.", "en": "Jupiter, phase 2 reward in Jewel of the System." }
+      },
+      {
+        "id": "ship-jupiter-brown-dwarf",
+        "rarity": "epic",
+        "color": "#a85d43",
+        "accentColor": "#f0b879",
+        "shape": "brown-dwarf",
+        "name": { "pt-BR": "Júpiter Anã Marrom", "en": "Brown Dwarf Jupiter" },
+        "description": { "pt-BR": "Uma forma única de Júpiter concedida ao concluir a fase 4.", "en": "A unique form of Jupiter awarded for completing phase 4." }
+      },
+      {
+        "id": "ship-saturn",
+        "rarity": "mythic",
+        "color": "#e2b873",
+        "accentColor": "#fff0bc",
+        "shape": "saturn-orb",
+        "name": { "pt-BR": "Saturno", "en": "Saturn" },
+        "description": { "pt-BR": "Planeta mítico com conjunto de anéis, pedras de gelo e órbitas.", "en": "Mythic planet with a ring, ice-stone shot, and orbital shield." }
+      },
+      {
+        "id": "ship-uranus",
+        "rarity": "mythic",
+        "color": "#75d9df",
+        "accentColor": "#d6ffff",
+        "shape": "uranus-orb",
+        "name": { "pt-BR": "Urano", "en": "Uranus" },
+        "description": { "pt-BR": "Planeta mítico inclinado acompanhado de anel e projéteis rochosos.", "en": "Tilted mythic planet accompanied by a ring and rocky projectiles." }
+      },
+      {
+        "id": "ship-neptune",
+        "rarity": "mythic",
+        "color": "#426be0",
+        "accentColor": "#9cc5ff",
+        "shape": "neptune-orb",
+        "name": { "pt-BR": "Netuno", "en": "Neptune" },
+        "description": { "pt-BR": "Planeta mítico com rotação rara e disparos de diamante.", "en": "Mythic planet with a rare rotation and diamond shots." }
+      },
+      {
+        "id": "ship-venus",
+        "rarity": "mythic",
+        "color": "#e7a24f",
+        "accentColor": "#ffe6a4",
+        "shape": "planet-orb",
+        "name": { "pt-BR": "Vênus", "en": "Venus" },
+        "description": { "pt-BR": "Planeta mítico envolto em brilho e asteroides.", "en": "Mythic planet surrounded by a glow and asteroids." }
       }
     ],
     "shield": [
@@ -981,6 +1089,69 @@
         "coinShop": true,
         "name": { "pt-BR": "Lima", "en": "Lime" },
         "description": { "pt-BR": "Um escudo simples em verde-lima.", "en": "A simple lime-green shield." }
+      },
+      {
+        "id": "shield-earth-moon",
+        "rarity": "legendary",
+        "color": "#d6e5ff",
+        "accentColor": "#8be9ff",
+        "shape": "moon-orbit",
+        "name": { "pt-BR": "Lua em Órbita", "en": "Moon in Orbit" },
+        "description": { "pt-BR": "A Lua percorre uma órbita oval ao redor da Terra.", "en": "The Moon follows an oval orbit around Earth." }
+      },
+      {
+        "id": "shield-sun-crown",
+        "rarity": "legendary",
+        "color": "#ffcc52",
+        "accentColor": "#fff3a1",
+        "shape": "solar-crown",
+        "name": { "pt-BR": "Coroa Solar", "en": "Solar Crown" },
+        "description": { "pt-BR": "Uma coroa solar envolve a nave do Sol.", "en": "A solar crown surrounds the Sun ship." }
+      },
+      {
+        "id": "shield-satellites",
+        "rarity": "legendary",
+        "color": "#9db8d3",
+        "accentColor": "#ecf6ff",
+        "shape": "satellite-ring",
+        "name": { "pt-BR": "Enxame de Satélites", "en": "Satellite Swarm" },
+        "description": { "pt-BR": "Um conjunto de satélites em órbita, disponível na trilha gratuita.", "en": "A set of orbiting satellites on the free track." }
+      },
+      {
+        "id": "shield-jupiter-ring",
+        "rarity": "epic",
+        "color": "#d8b27f",
+        "accentColor": "#f6e1bb",
+        "shape": "planet-rings",
+        "name": { "pt-BR": "Anel Rarefeito", "en": "Faint Ring" },
+        "description": { "pt-BR": "O anel rarefeito do conjunto Júpiter.", "en": "The faint ring from the Jupiter set." }
+      },
+      {
+        "id": "shield-saturn-rings",
+        "rarity": "mythic",
+        "color": "#f4d18c",
+        "accentColor": "#fff4d3",
+        "shape": "planet-rings",
+        "name": { "pt-BR": "Anéis de Saturno", "en": "Saturn's Rings" },
+        "description": { "pt-BR": "Anéis míticos de Saturno em rotação.", "en": "Saturn's mythic rotating rings." }
+      },
+      {
+        "id": "shield-uranus-ring",
+        "rarity": "mythic",
+        "color": "#94f2f2",
+        "accentColor": "#e4ffff",
+        "shape": "planet-rings",
+        "name": { "pt-BR": "Anel Inclinado de Urano", "en": "Uranus's Tilted Ring" },
+        "description": { "pt-BR": "Um anel mítico inclinado junto com Urano.", "en": "A mythic ring tilted alongside Uranus." }
+      },
+      {
+        "id": "shield-venus-glow",
+        "rarity": "mythic",
+        "color": "#ffca76",
+        "accentColor": "#fff4c2",
+        "shape": "planet-glow",
+        "name": { "pt-BR": "Brilho de Vênus", "en": "Venus Glow" },
+        "description": { "pt-BR": "Um halo mítico e luminoso inspirado em Vênus.", "en": "A luminous mythic halo inspired by Venus." }
       }
     ],
     "shot": [
@@ -1264,6 +1435,71 @@
         "coinShop": true,
         "name": { "pt-BR": "Âmbar", "en": "Amber" },
         "description": { "pt-BR": "Um disparo simples em âmbar.", "en": "A simple amber shot." }
+      },
+      {
+        "id": "shot-earth-radio",
+        "rarity": "legendary",
+        "color": "#62d9ff",
+        "accentColor": "#c7f5ff",
+        "shape": "radio-wave",
+        "damageMultiplier": 0.65,
+        "attributes": { "pt-BR": "-35% de dano", "en": "-35% damage" },
+        "name": { "pt-BR": "Ondas de Rádio", "en": "Radio Waves" },
+        "description": { "pt-BR": "Uma onda de rádio que se expande e causa menos dano.", "en": "An expanding radio wave that deals less damage." }
+      },
+      {
+        "id": "shot-sun-jets",
+        "rarity": "legendary",
+        "color": "#ffbe42",
+        "accentColor": "#fff1a1",
+        "shape": "solar-jets",
+        "name": { "pt-BR": "Jatos Solares", "en": "Solar Jets" },
+        "description": { "pt-BR": "Jatos de plasma lançados pela coroa solar.", "en": "Plasma jets released by the solar crown." }
+      },
+      {
+        "id": "shot-jupiter-stone",
+        "rarity": "epic",
+        "color": "#b77a51",
+        "accentColor": "#f2c99a",
+        "shape": "stone",
+        "name": { "pt-BR": "Projéteis de Pedra", "en": "Stone Projectiles" },
+        "description": { "pt-BR": "Projéteis de pedra do conjunto Júpiter.", "en": "Stone projectiles from the Jupiter set." }
+      },
+      {
+        "id": "shot-saturn-ice",
+        "rarity": "mythic",
+        "color": "#c8f2ff",
+        "accentColor": "#ffffff",
+        "shape": "ice-stones",
+        "name": { "pt-BR": "Pedras de Gelo", "en": "Ice Stones" },
+        "description": { "pt-BR": "Pedras de gelo do conjunto mítico de Saturno.", "en": "Ice stones from the mythic Saturn set." }
+      },
+      {
+        "id": "shot-uranus-rock",
+        "rarity": "mythic",
+        "color": "#8ee9e9",
+        "accentColor": "#edffff",
+        "shape": "stone",
+        "name": { "pt-BR": "Fragmentos de Urano", "en": "Uranus Fragments" },
+        "description": { "pt-BR": "Fragmentos rochosos do conjunto mítico de Urano.", "en": "Rock fragments from the mythic Uranus set." }
+      },
+      {
+        "id": "shot-neptune-diamond",
+        "rarity": "mythic",
+        "color": "#8fc6ff",
+        "accentColor": "#f4fbff",
+        "shape": "diamond-shot",
+        "name": { "pt-BR": "Diamantes de Netuno", "en": "Neptune Diamonds" },
+        "description": { "pt-BR": "Projéteis de diamante do conjunto mítico de Netuno.", "en": "Diamond projectiles from the mythic Neptune set." }
+      },
+      {
+        "id": "shot-venus-asteroids",
+        "rarity": "mythic",
+        "color": "#e9a95e",
+        "accentColor": "#ffe8b8",
+        "shape": "asteroid",
+        "name": { "pt-BR": "Asteroides de Vênus", "en": "Venus Asteroids" },
+        "description": { "pt-BR": "Asteroides em chamas do conjunto mítico de Vênus.", "en": "Flaming asteroids from the mythic Venus set." }
       }
     ]
   }

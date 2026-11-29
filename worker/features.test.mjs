@@ -3,12 +3,13 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
 
-const [store, skins, badges, events, battlePass, app, html, style, masterSite, adminRequestSite, adminRequestScript, worker, wrangler, weeklyCompetitionSource] = await Promise.all([
+const [store, skins, badges, events, battlePass, solarPass, app, html, style, masterSite, adminRequestSite, adminRequestScript, worker, wrangler, weeklyCompetitionSource] = await Promise.all([
   readFile(new URL("../data/store.json", import.meta.url), "utf8").then(JSON.parse),
   readFile(new URL("../data/skins.json", import.meta.url), "utf8").then(JSON.parse),
   readFile(new URL("../data/badges.json", import.meta.url), "utf8").then(JSON.parse),
   readFile(new URL("../data/events.json", import.meta.url), "utf8").then(JSON.parse),
   readFile(new URL("../data/battle-pass.json", import.meta.url), "utf8").then(JSON.parse),
+  readFile(new URL("../data/battle-pass-2027.json", import.meta.url), "utf8").then(JSON.parse),
   readFile(new URL("../js/app.js", import.meta.url), "utf8"),
   readFile(new URL("../index.html", import.meta.url), "utf8"),
   readFile(new URL("../css/style.css", import.meta.url), "utf8"),
@@ -67,8 +68,11 @@ test("the 40-level Neon Pass preserves existing rewards and adds timed trials, c
   };
   runInNewContext(`${validationSource}\nglobalThis.validateBattlePassData = validateBattlePassData;`, validationContext);
   validationContext.validateBattlePassData(JSON.parse(JSON.stringify(battlePass)));
+  validationContext.validateBattlePassData(JSON.parse(JSON.stringify(solarPass)));
 
   assert.equal(battlePass.levels.length, 40);
+  assert.equal(solarPass.levels.length, 40);
+  assert.equal(solarPass.seasonName["pt-BR"], "Sistema Solar");
   assert.equal(battlePass.levelRequirements.length, 40);
   assert.ok(battlePass.levelRequirements.slice(30).every((count) => count === 25));
   const premiumSkins = battlePass.levels.slice(0, 30).flatMap((level) => level.premium)
@@ -98,6 +102,17 @@ test("the 40-level Neon Pass preserves existing rewards and adds timed trials, c
       battlePass.levels[38][track].find((reward) => reward.type === "coins")?.amount),
     [10000, 10000]
   );
+  assert.ok(solarPass.levels[9].premium.some((reward) => reward.skinId === "ship-mercury"));
+  assert.deepEqual(
+    solarPass.levels[19].premium.filter((reward) => reward.type === "skin").map((reward) => reward.skinId),
+    ["ship-earth", "shield-earth-moon", "shot-earth-radio"]
+  );
+  assert.deepEqual(
+    solarPass.levels[39].premium.filter((reward) => reward.type === "skin").map((reward) => reward.skinId),
+    ["ship-sun", "shield-sun-crown", "shot-sun-jets"]
+  );
+  assert.ok(solarPass.levels[14].free.some((reward) => reward.skinId === "ship-mars-moons"));
+  assert.ok(solarPass.levels[38].free.some((reward) => reward.skinId === "shield-satellites"));
   assert.deepEqual(
     battlePass.levels.slice(31, 40).flatMap((level) =>
       ["free", "premium"].flatMap((track) => level[track]
@@ -110,7 +125,7 @@ test("the 40-level Neon Pass preserves existing rewards and adds timed trials, c
       ["triple", 1], ["triple", 1]
     ]
   );
-  assert.match(app, /clamp\(savedBattlePass\.level, 1, maximumPassLevel\)/);
+  assert.match(app, /clamp\(activePassProgress\.level, 1, maximumPassLevel\)/);
   assert.match(app, /function expireSkinTrials\(\)/);
   assert.match(app, /function selectNameColor\(color\)/);
   assert.match(html, /id="profile-name-colors"/);
@@ -553,8 +568,98 @@ test("paid boxes allow 50 linear spins while mission rewards remain separate", (
   assert.equal(store.specialLootBox.priceDiamonds * store.specialLootBox.multiSpinMax, 30000);
   assert.match(html, /id="luck-drop-quantity" type="range" min="1" max="50"/);
   assert.match(html, /id="special-box-quantity" type="range" min="1" max="50"/);
-  assert.match(app, /addVaultItem\(purchaseAccount, "luck-drop", quantity\)/);
+  const spinSource = app.slice(
+    app.indexOf("function confirmLuckDropSpin()"),
+    app.indexOf("function openDiamondPurchase(")
+  );
+  assert.match(spinSource, /rollStarsDropReward/);
+  assert.match(spinSource, /applyStarsDropReward/);
+  assert.doesNotMatch(spinSource, /addVaultItem/);
   assert.match(app, /addVaultItem\(purchased, "special-box", quantity\)/);
+});
+
+test("As Estrelas has a 100% pool, complete mythic sets, and interactive loot previews", () => {
+  const stars = store.starsDrop;
+  const oddsTotal = [...stars.planetSets, ...stars.rewards]
+    .reduce((sum, reward) => sum + reward.odds, 0);
+  assert.equal(oddsTotal, 100);
+  assert.deepEqual(stars.planetSets.map(({ id, odds }) => [id, odds]), [
+    ["saturn", 1.1],
+    ["uranus", 2.5],
+    ["neptune", 4.4],
+    ["venus", 7.3]
+  ]);
+  assert.deepEqual(stars.planetSets.map(({ skinIds }) => skinIds.map((skinId) =>
+    Object.values(skins.categories).flat().find((skin) => skin.id === skinId)?.rarity)), [
+    ["mythic", "mythic", "mythic"],
+    ["mythic", "mythic", "mythic"],
+    ["mythic", "mythic"],
+    ["mythic", "mythic", "mythic"]
+  ]);
+  assert.equal(stars.rewards.filter((reward) => reward.type === "diamonds")
+    .reduce((sum, reward) => sum + reward.odds, 0), 43);
+  assert.match(html, /data-luck-drop-info="stars"/);
+  assert.match(html, /data-luck-drop-info="mission"/);
+  assert.match(html, /data-luck-drop-info="special-box"/);
+  assert.match(html, /id="loot-skin-preview-dialog"/);
+  assert.match(app, /function openLootSkinPreview\(skinId\)/);
+});
+
+test("the Solar System event has four cumulative phases and grants its badge at the final milestone", () => {
+  const validationSource = app.slice(
+    app.indexOf("function validateEventData("),
+    app.indexOf("function validateBadgeData(")
+  );
+  const eventsContext = {
+    badgeData: badges,
+    skinData: skins,
+    skinCategories: ["ship", "shield", "shot"],
+    findSkin(skinId) {
+      return Object.values(skins.categories).flat().find((skin) => skin.id === skinId);
+    }
+  };
+  runInNewContext(`${validationSource}\nglobalThis.validateEventData = validateEventData;`, eventsContext);
+  const catalog = JSON.parse(JSON.stringify(events));
+  eventsContext.validateEventData(catalog);
+  const event = catalog.events.find((entry) => entry.id === "joia-do-sistema-2027");
+  assert.equal(event.phases.length, 4);
+  assert.deepEqual(event.phases.map((phase) => phase.scoreTargets.at(-1)), [100000, 250000, 600000, 900000]);
+  assert.deepEqual(event.milestoneRewards.filter((reward) => reward.atScore === 250000)
+    .map((reward) => reward.skinId), ["ship-jupiter", "shield-jupiter-ring", "shot-jupiter-stone"]);
+  assert.ok(event.milestoneRewards.some((reward) =>
+    reward.atScore === 900000 && reward.badgeId === "jewel-of-the-system"));
+
+  const playableSource = app.slice(app.indexOf("function isPlayableEvent("), app.indexOf("function tutorialStorageKey("));
+  let now = Date.parse("2026-12-15T00:00:00-03:00");
+  const accessContext = {
+    account: { adminMode: false },
+    Date: { now: () => now }
+  };
+  runInNewContext(`${playableSource}\nglobalThis.isPlayableEvent = isPlayableEvent;`, accessContext);
+  assert.equal(accessContext.isPlayableEvent(event), false);
+  accessContext.account.adminMode = true;
+  assert.equal(accessContext.isPlayableEvent(event), true);
+
+  const rewardsSource = app.slice(
+    app.indexOf("function applyEventMilestoneRewards("),
+    app.indexOf("function renderInbox(")
+  );
+  const rewardsContext = {
+    eventData: catalog,
+    account: { adminMode: true },
+    timestamp: (value) => typeof value === "number" ? value : Date.parse(value),
+    recordBadge(next, badgeId) {
+      return { ...next, badges: { ...next.badges, [badgeId]: 1 } };
+    }
+  };
+  runInNewContext(`${rewardsSource}\nglobalThis.applyEventMilestoneRewards = applyEventMilestoneRewards;`, rewardsContext);
+  const finalAccount = rewardsContext.applyEventMilestoneRewards({
+    ownedSkins: [],
+    badges: {},
+    eventProgress: {}
+  }, event.id, 900000);
+  assert.ok(finalAccount.ownedSkins.includes("ship-jupiter-brown-dwarf"));
+  assert.equal(finalAccount.badges["jewel-of-the-system"], 1);
 });
 
 test("the store validator accepts the presale, coin-skin catalog, and updated box prices", () => {
@@ -590,7 +695,7 @@ test("special ship abilities are wired to the game and expose the H control", ()
     "ship-special-explosive"
   ];
   assert.deepEqual(
-    skins.categories.ship.filter((skin) => skin.rarity === "mythic").map((skin) => skin.id),
+    skins.categories.ship.filter((skin) => skin.rarity === "mythic" && skin.id.startsWith("ship-special-")).map((skin) => skin.id),
     requiredIds
   );
   assert.match(app, /const SPECIAL_SHIP_ABILITIES = \{/);

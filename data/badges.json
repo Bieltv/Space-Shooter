@@ -182,6 +182,16 @@
         "pt-BR": "Concedido por completar o 15º resgate do evento Login NEON.",
         "en": "Awarded for completing the 15th claim in the NEON Login event."
       }
+    },
+    {
+      "id": "jewel-of-the-system",
+      "rarity": "mythic",
+      "symbol": "☼",
+      "name": { "pt-BR": "Joia do Sistema", "en": "Jewel of the System" },
+      "description": {
+        "pt-BR": "Concedido por alcançar 900.000 pontos no evento A Joia do Sistema.",
+        "en": "Awarded for reaching 900,000 points in the Jewel of the System event."
+      }
     }
   ]
 }

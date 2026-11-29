@@ -190,6 +190,54 @@
           "durationMs": 86400000
         }
       }
+    },
+    {
+      "id": "joia-do-sistema-2027",
+      "title": {
+        "pt-BR": "A Joia do Sistema",
+        "en": "Jewel of the System"
+      },
+      "description": {
+        "pt-BR": "Acumule até 900.000 pontos durante janeiro. Conquiste o conjunto Júpiter na fase 2 e a forma Anã Marrom com o emblema mítico na fase 4.",
+        "en": "Accumulate up to 900,000 points during January. Earn the Jupiter set in phase 2 and the Brown Dwarf form with its mythic badge in phase 4."
+      },
+      "startsAt": "2027-01-01T00:00:00-03:00",
+      "endsAt": "2027-02-01T00:00:00-03:00",
+      "scheduledDaysBefore": 7,
+      "gameMode": "standard",
+      "milestoneRewards": [
+        { "atScore": 250000, "skinId": "ship-jupiter" },
+        { "atScore": 250000, "skinId": "shield-jupiter-ring" },
+        { "atScore": 250000, "skinId": "shot-jupiter-stone" },
+        { "atScore": 900000, "skinId": "ship-jupiter-brown-dwarf" },
+        { "atScore": 900000, "badgeId": "jewel-of-the-system" }
+      ],
+      "phases": [
+        {
+          "number": 1,
+          "startsAt": "2027-01-01T00:00:00-03:00",
+          "endsAt": "2027-01-07T23:59:59-03:00",
+          "scoreTargets": [50000, 100000]
+        },
+        {
+          "number": 2,
+          "startsAt": "2027-01-08T00:00:00-03:00",
+          "endsAt": "2027-01-14T23:59:59-03:00",
+          "scoreTargets": [150000, 250000]
+        },
+        {
+          "number": 3,
+          "startsAt": "2027-01-15T00:00:00-03:00",
+          "endsAt": "2027-01-21T23:59:59-03:00",
+          "scoreTargets": [400000, 600000]
+        },
+        {
+          "number": 4,
+          "startsAt": "2027-01-22T00:00:00-03:00",
+          "endsAt": "2027-01-31T23:59:59-03:00",
+          "scoreTargets": [750000, 900000]
+        }
+      ]
     }
   ]
 }
