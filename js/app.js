@@ -120,6 +120,12 @@ const translations = {
     tutorialPauseTitle: "Pause quando precisar", tutorialPauseCopy: "Use o botão Pausar para abrir as opções da partida. Se sua nave tiver habilidade especial, use o botão H ou a tecla H no computador.",
     tutorialPrevious: "Anterior", tutorialNext: "Próximo", tutorialSkip: "Pular tutorial",
     tutorialContinue: "Continuar", tutorialDone: "Concluir",
+    neonAccounts: "NEON CONTAS", addAccount: "Adicionar conta", switchAccount: "Usar esta conta",
+    accountsHint: "Guarde várias contas neste navegador e troque de perfil sem sair.",
+    currentAccount: "Conta atual", switchAccountSuccess: "Conta alterada. Reiniciando para a tela inicial.",
+    addAccountHint: "A autenticação atual será escondida temporariamente. Entre ou crie outra conta.",
+    switchAccountCloudUnavailable: "A sessão dessa conta ainda não está disponível. Entre nela novamente.",
+    treeSelectLevel: "Usar estágio {level}",
     graphics: "Gráficos", graphicsHint: "Define a quantidade de partículas e efeitos animados.",
     minimum: "Mínimo", medium: "Médio", high: "Alto", language: "Idioma",
     languageHint: "Escolha o idioma da interface.", back: "Voltar", skinsHint: "Escolha visuais para nave, escudo e tiro.",
@@ -264,7 +270,7 @@ const translations = {
     specialBoxKicker: "CAIXA ESPECIAL · 8 A 24 DE DEZEMBRO",
     specialBoxTitle: "Inicial Box Especial!",
     specialBoxDates: "Disponível de 8 a 24 de dezembro de 2026.",
-    specialBoxOdds: "Cada skin especial tem 3,1% de chance. Prêmios em moedas de 100 a 100.000.",
+    specialBoxOdds: "Cada skin Mítica tem 3,1% de chance. Prêmios em moedas de 100 a 100.000.",
     spinOne: "Girar x1 · {amount} diamantes", spinTen: "Girar x10 · {amount} diamantes",
     spinNow: "Girar agora", specialBoxConfirm: "Girar x{amount} e receber as recompensas? Esta ação não pode ser desfeita.",
     specialBoxInsufficient: "Você não tem diamantes suficientes para este giro.",
@@ -546,6 +552,12 @@ const translations = {
     tutorialPauseTitle: "Pause when needed", tutorialPauseCopy: "Use the Pause button to open match options. If your ship has a special ability, use the H button or press H on a computer.",
     tutorialPrevious: "Previous", tutorialNext: "Next", tutorialSkip: "Skip tutorial",
     tutorialContinue: "Continue", tutorialDone: "Finish",
+    neonAccounts: "NEON ACCOUNTS", addAccount: "Add account", switchAccount: "Use this account",
+    accountsHint: "Keep multiple accounts in this browser and switch profiles without signing out.",
+    currentAccount: "Current account", switchAccountSuccess: "Account changed. Restarting on the home screen.",
+    addAccountHint: "Your current authentication will be hidden temporarily. Sign in or create another account.",
+    switchAccountCloudUnavailable: "This account session is not available yet. Sign in to it again.",
+    treeSelectLevel: "Use stage {level}",
     graphics: "Graphics", graphicsHint: "Controls the amount of particles and animated effects.",
     minimum: "Low", medium: "Medium", high: "High", language: "Language",
     languageHint: "Choose the interface language.", back: "Back", skinsHint: "Choose ship, shield, and shot visuals.",
@@ -690,7 +702,7 @@ const translations = {
     specialBoxKicker: "SPECIAL BOX · DECEMBER 8–24",
     specialBoxTitle: "Initial Special Box!",
     specialBoxDates: "Available December 8–24, 2026.",
-    specialBoxOdds: "Each special skin has a 3.1% chance. Coin rewards range from 100 to 100,000.",
+    specialBoxOdds: "Each Mythic skin has a 3.1% chance. Coin rewards range from 100 to 100,000.",
     spinOne: "Spin x1 · {amount} diamonds", spinTen: "Spin x10 · {amount} diamonds",
     spinNow: "Spin now", specialBoxConfirm: "Spin x{amount} and receive the rewards? This cannot be undone.",
     specialBoxInsufficient: "You don't have enough diamonds for this spin.",
@@ -1249,6 +1261,21 @@ function saveCloudSession(session) {
     expiresAt: Date.now() + Number(session.expiresIn) * 1000
   };
   try {
+    const accounts = readAccounts();
+    const index = accounts.findIndex((entry) => entry.cloudUid === cloudSession.uid);
+    if (index >= 0) {
+      accounts[index] = {
+        ...accounts[index],
+        cloudRefreshToken: cloudSession.refreshToken,
+        cloudIdToken: cloudSession.idToken,
+        cloudSessionExpiresAt: cloudSession.expiresAt
+      };
+      writeAccounts(accounts);
+    }
+  } catch (error) {
+    showToast(error.message);
+  }
+  try {
     localStorage.setItem(STORAGE_KEYS.cloudSession, JSON.stringify(cloudSession));
   } catch (error) {
     cloudSession = null;
@@ -1462,6 +1489,11 @@ function normalizeCloudAccount(session, email, passwordSalt, passwordHash) {
     email,
     passwordSalt,
     passwordHash,
+    cloudRefreshToken: session.refreshToken || serverState.cloudRefreshToken,
+    cloudIdToken: session.idToken || serverState.cloudIdToken,
+    cloudSessionExpiresAt: Number(session.expiresIn)
+      ? Date.now() + Number(session.expiresIn) * 1000
+      : serverState.cloudSessionExpiresAt,
     createdAt: serverState.createdAt || profile.createdAt || Date.now(),
     bestScore: Math.max(Number(serverState.bestScore) || 0, Number(profile.bestScore) || 0),
     badges: { ...(profile.badges || {}), ...(serverState.badges || {}) },
@@ -1945,6 +1977,11 @@ function normalizeAccount(nextAccount) {
     treeLevel: Number.isSafeInteger(savedBattlePass?.treeLevel)
       ? clamp(savedBattlePass.treeLevel, nextAccount.ownedSkins?.includes("ship-christmas-tree") ? 1 : 0, 3)
       : nextAccount.ownedSkins?.includes("ship-christmas-tree") ? 1 : 0,
+    selectedTreeLevel: Number.isSafeInteger(savedBattlePass?.selectedTreeLevel)
+      ? clamp(savedBattlePass.selectedTreeLevel, 1, Number.isSafeInteger(savedBattlePass?.treeLevel)
+        ? clamp(savedBattlePass.treeLevel, 1, 3)
+        : 1)
+      : clamp(savedBattlePass?.treeLevel || 1, 1, 3),
     lightsMode: LIGHTS_MODES.includes(savedBattlePass?.lightsMode) ? savedBattlePass.lightsMode : "off"
   };
   const normalized = {
@@ -2315,6 +2352,76 @@ function persistAccount(nextAccount) {
   writeAccounts(accounts);
   updateAccount(boundedAccount);
   scheduleCloudSync();
+}
+
+function renderNeonAccounts() {
+  const list = $("#account-switch-list");
+  if (!list) return;
+  list.innerHTML = readAccounts().map((savedAccount) => {
+    const current = savedAccount.id === account?.id;
+    const name = escapeHtml(savedAccount.username || savedAccount.normalizedName || t("anonymousPlayer"));
+    const id = escapeHtml(savedAccount.playerId || savedAccount.cloudUid || savedAccount.id);
+    return `<button class="account-switch-card${current ? " current" : ""}" type="button"
+      data-switch-account="${escapeHtml(savedAccount.id)}"${current ? " disabled" : ""}>
+      <span><strong>${name}</strong><small>${id}</small></span>
+      <b>${escapeHtml(current ? t("currentAccount") : t("switchAccount"))}</b>
+    </button>`;
+  }).join("") || `<p class="section-copy">${escapeHtml(t("accountsHint"))}</p>`;
+}
+
+async function switchNeonAccount(accountId) {
+  if (!accountId || accountId === account?.id) return;
+  const savedAccount = readAccounts().find((entry) => entry.id === accountId);
+  if (!savedAccount) return;
+  if (game.running || game.overlayMode === "paused") abandonRun();
+  cancelAnimationFrame(game.animationId);
+  game.running = false;
+  game.overlayMode = null;
+  $("#game-overlay").hidden = true;
+  try {
+    if (savedAccount.cloudUid) {
+      if (!savedAccount.cloudRefreshToken) {
+        throw new Error(t("switchAccountCloudUnavailable"));
+      }
+      cloudSession = {
+        uid: savedAccount.cloudUid,
+        idToken: savedAccount.cloudIdToken || null,
+        refreshToken: savedAccount.cloudRefreshToken,
+        expiresAt: savedAccount.cloudSessionExpiresAt || 0
+      };
+      localStorage.setItem(STORAGE_KEYS.cloudSession, JSON.stringify(cloudSession));
+      const response = await refreshCloudSession();
+      const restored = normalizeCloudAccount(
+        response,
+        savedAccount.email || "",
+        savedAccount.passwordSalt,
+        savedAccount.passwordHash
+      );
+      cacheCloudAccount(restored);
+      activateAccount(restored);
+    } else {
+      clearCloudSession();
+      activateAccount(savedAccount);
+    }
+  } catch (error) {
+    showToast(error.message);
+    return;
+  }
+  showScreen("home");
+  showToast(t("switchAccountSuccess"));
+}
+
+function addNeonAccount() {
+  if (account) {
+    clearTimeout(cloudSyncTimer);
+    clearCloudSession();
+  }
+  account = null;
+  missionOwnerId = null;
+  requireAuthentication();
+  setAuthMode("login");
+  $("#auth-status").textContent = t("addAccountHint");
+  showScreen("home");
 }
 
 function updateAccount(nextAccount) {
@@ -3020,8 +3127,8 @@ function vaultItemRarity(item) {
       ? localizedText(skinData.rarities[item.rarity])
       : "";
   }
-  if (item.type === "special-box" && skinData?.rarities.special) {
-    return localizedText(skinData.rarities.special);
+  if (item.type === "special-box" && skinData?.rarities.mythic) {
+    return localizedText(skinData.rarities.mythic);
   }
   if (item.type === "welcome-pack") return t("vaultPackContents");
   if (item.type === "luck-day-drop") return t("loginEventKicker");
@@ -3084,7 +3191,7 @@ function vaultPreviewCards(item) {
   } else if (item.type === "special-box") {
     for (const skinId of storeData?.specialLootBox.skinIds || []) {
       const skin = findSkin(skinId);
-      if (skin) addSkin(skin, "special");
+      if (skin) addSkin(skin, "mythic");
     }
     for (const reward of storeData?.specialLootBox.coinRewards || []) addCoins(reward.amount);
   } else if (item.type === "luck-day-drop") {
@@ -3333,7 +3440,7 @@ function renderSpecialLootBox() {
   if (!box || !lineup || !skinData) return;
   lineup.replaceChildren(...box.skinIds.map((skinId) => {
     const skin = findSkin(skinId);
-    if (!skin) throw new Error(`Skin especial não encontrada: ${skinId}.`);
+    if (!skin) throw new Error(`Skin Mítica não encontrada: ${skinId}.`);
     const card = document.createElement("div");
     card.className = "special-skin-card";
     const visual = document.createElement("span");
@@ -3344,7 +3451,7 @@ function renderSpecialLootBox() {
     const name = document.createElement("strong");
     name.textContent = localizedText(skin.name);
     const rarity = document.createElement("small");
-    rarity.textContent = localizedText(skinData.rarities.special);
+    rarity.textContent = localizedText(skinData.rarities.mythic);
     card.append(visual, name, rarity);
     return card;
   }));
@@ -6110,7 +6217,7 @@ function validateStoreData(data, skinCatalog) {
       !Number.isFinite(reward.odds) || reward.odds < 0) ||
     specialLootBox.coinRewards.find((reward) => reward.amount === 100000)?.odds !== 0.3 ||
     specialLootBox.skinIds.some((skinId) => !skinCatalog.categories.ship.some((skin) =>
-      skin.id === skinId && skin.rarity === "special"))) {
+      skin.id === skinId && skin.rarity === "mythic"))) {
     throw new Error("A Caixa Especial deve ter as quatro skins, datas, preço e chances configurados corretamente.");
   }
   const missionDrop = data.missionLuckDrop;
@@ -6228,7 +6335,7 @@ function selectedSkin(category) {
     return { ...skin, color: christmasOrnamentColors[christmasOrnamentStage(currentChristmasScore())] };
   }
   if (category === "ship" && skin?.id === "ship-christmas-tree") {
-    return { ...skin, treeLevel: account?.battlePass?.treeLevel || 1 };
+    return { ...skin, treeLevel: account?.battlePass?.selectedTreeLevel || account?.battlePass?.treeLevel || 1 };
   }
   if (category === "shield" && skin?.id === "shield-christmas-lights") {
     return { ...skin, lightsMode: account?.battlePass?.lightsMode || "off" };
@@ -6598,7 +6705,7 @@ function renderSkins() {
       ? `<small class="skin-attribute">${escapeHtml(localizedText(skin.attributes))}</small>`
       : "";
     const visualData = tree
-      ? ` data-tree-level="${account.battlePass.treeLevel || 1}"`
+      ? ` data-tree-level="${account.battlePass.selectedTreeLevel || account.battlePass.treeLevel || 1}"`
       : skin.id === "shield-christmas-lights"
         ? ` data-lights-mode="${account.battlePass.lightsMode}"`
         : skin.id === "shield-new-era"
@@ -6624,19 +6731,22 @@ function renderSkins() {
 function renderSkinExtras() {
   const extras = $("#skin-extras");
   if (!extras || !account) return;
-  const hasTree = ownedSkins.has("ship-christmas-tree");
-  const hasLights = ownedSkins.has("shield-christmas-lights");
-  const hasGoldenStarShield = ownedSkins.has("shield-golden-star");
+  const selectedShip = selectedSkins.ship;
+  const selectedShield = selectedSkins.shield;
+  const hasTree = selectedShip === "ship-christmas-tree" && ownedSkins.has("ship-christmas-tree");
+  const hasLights = selectedShield === "shield-christmas-lights" && ownedSkins.has("shield-christmas-lights");
+  const hasGoldenStarShield = selectedShield === "shield-golden-star" && ownedSkins.has("shield-golden-star");
   const treeLevel = account.battlePass.treeLevel || 1;
+  const selectedTreeLevel = account.battlePass.selectedTreeLevel || treeLevel;
   const treePanel = activeSkinCategory === "ship" && hasTree
     ? `<section class="skin-extras-panel">
       <h3>${escapeHtml(t("treeEvolution"))}</h3>
       <p>${escapeHtml(t("treeEvolutionHint"))}</p>
       <div class="tree-evolution-previews">${[1, 2, 3].map((level) =>
-      `<div class="tree-evolution-preview${treeLevel === level ? " active" : ""}">
+      `<button class="tree-evolution-preview${selectedTreeLevel === level ? " active" : ""}" type="button" data-tree-selected-level="${level}"${level > treeLevel ? " disabled" : ""} aria-pressed="${selectedTreeLevel === level}">
           <span class="skin-visual christmas-tree" data-tree-level="${level}" style="--skin-color:${level === 1 ? "#35d56a" : level === 2 ? "#42ee78" : "#62f7ff"}" aria-hidden="true"></span>
           <span>${escapeHtml(t("treeLevel").replace("{level}", String(level)))}</span>
-        </div>`
+        </button>`
     ).join("")}</div>
       <div class="tree-evolution-actions">${[2, 3].map((level) => {
       const cost = battlePassData.treeEvolutionCosts[level - 1];
@@ -6679,9 +6789,23 @@ function purchaseChristmasTreeEvolution(level) {
     persistAccount(recordBadge({
       ...account,
       diamonds: account.diamonds - cost,
-      battlePass: { ...account.battlePass, treeLevel: level }
+      battlePass: { ...account.battlePass, treeLevel: level, selectedTreeLevel: level }
     }, "first-diamond-purchase"));
     showToast(t("treeEvolutionSuccess").replace("{level}", String(level)));
+    renderSkins();
+  } catch (error) {
+    showToast(error.message);
+  }
+}
+
+function selectChristmasTreeLevel(level) {
+  if (!account || !ownedSkins.has("ship-christmas-tree") ||
+    !Number.isInteger(level) || level < 1 || level > (account.battlePass.treeLevel || 1)) return;
+  try {
+    persistAccount({
+      ...account,
+      battlePass: { ...account.battlePass, selectedTreeLevel: level }
+    });
     renderSkins();
   } catch (error) {
     showToast(error.message);
@@ -6879,6 +7003,7 @@ function showScreen(name) {
     renderFriends();
     void loadFriends();
   }
+  if (name === "accounts") renderNeonAccounts();
   if (name === "admin") void loadBannedPlayers();
   if (name === "battle-pass") renderBattlePass();
   if (name === "leaderboard") updateWeeklyCompetitionClock();
@@ -8855,8 +8980,9 @@ function drawShield() {
   }
   if (shieldSkin.shape === "christmas-lights") {
     const mode = shieldSkin.lightsMode || "off";
-    const blinkSpeed = mode === "fast" ? 12 : 2;
-    const isBright = mode === "steady" || (mode !== "off" && Math.sin(game.elapsed * blinkSpeed) > 0);
+    const blinkSpeed = mode === "fast" ? 12 : mode === "slow" ? 2.2 : 0;
+    const isBright = mode === "steady" ||
+      (mode !== "off" && Math.sin(game.elapsed * blinkSpeed) > (mode === "fast" ? 0.15 : 0));
     context.strokeStyle = "#55525e";
     context.shadowBlur = 0;
     context.lineWidth = 3;
@@ -9612,6 +9738,10 @@ document.addEventListener("click", (event) => {
   if (target.dataset.purchaseStartingSkill) {
     purchaseStartingAbility(target.dataset.purchaseStartingSkill, Number(target.dataset.quantity));
   }
+  if (target.dataset.switchAccount) {
+    void switchNeonAccount(target.dataset.switchAccount);
+  }
+  if (target.id === "add-neon-account") addNeonAccount();
   if (target.id === "play-event-button") {
     event.preventDefault();
     openStartingSkills(target.dataset.eventId);
@@ -9631,6 +9761,7 @@ document.addEventListener("click", (event) => {
   if (target.id === "buy-battle-pass-premium") openBattlePassPurchase();
   if (target.id === "open-battle-pass-drop") openBattlePassDrop();
   if (target.dataset.treeEvolutionLevel) purchaseChristmasTreeEvolution(Number(target.dataset.treeEvolutionLevel));
+  if (target.dataset.treeSelectedLevel) selectChristmasTreeLevel(Number(target.dataset.treeSelectedLevel));
   if (target.dataset.lightsModeOption) updateChristmasLightsMode(target.dataset.lightsModeOption);
   if (target.dataset.leaderboardScope) void loadLeaderboard(target.dataset.leaderboardScope);
   if (target.dataset.eventSkin) showEvent(target.dataset.eventSkin);

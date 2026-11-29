@@ -415,8 +415,8 @@ test("the December Special Box catalog has valid exact odds and rewards", () => 
     [50000, 2.3],
     [100000, 0.3]
   ]);
-  assert.ok(box.skinIds.every((skinId) => skins.categories.ship.find((skin) => skin.id === skinId).rarity === "special"));
-  assert.equal(skins.rarities.special.color.toLowerCase(), "#f8fbff");
+  assert.ok(box.skinIds.every((skinId) => skins.categories.ship.find((skin) => skin.id === skinId).rarity === "mythic"));
+  assert.equal(skins.rarities.mythic.color.toLowerCase(), "#ffffff");
   assert.equal(Date.parse(box.startsAt), Date.parse("2026-12-08T00:00:00-03:00"));
   assert.equal(Date.parse(box.endsAt), Date.parse("2026-12-25T00:00:00-03:00"));
 });
@@ -590,7 +590,7 @@ test("special ship abilities are wired to the game and expose the H control", ()
     "ship-special-explosive"
   ];
   assert.deepEqual(
-    skins.categories.ship.filter((skin) => skin.rarity === "special").map((skin) => skin.id),
+    skins.categories.ship.filter((skin) => skin.rarity === "mythic").map((skin) => skin.id),
     requiredIds
   );
   assert.match(app, /const SPECIAL_SHIP_ABILITIES = \{/);
@@ -968,6 +968,21 @@ test("first play offers a guided tutorial and settings omit the duplicate evolut
   tutorialSeen = true;
   context.openStartingSkills();
   assert.deepEqual(calls, ["tutorial", ["start", null], ["start", null]]);
+});
+
+test("animated skins expose controls only when selected and accounts can switch locally", () => {
+  assert.match(app, /selectedShip === "ship-christmas-tree"/);
+  assert.match(app, /selectedShield === "shield-christmas-lights"/);
+  assert.match(app, /selectedShield === "shield-golden-star"/);
+  assert.match(app, /selectedTreeLevel \|\| account\.battlePass\.treeLevel/);
+  assert.match(app, /data-tree-selected-level/);
+  assert.match(app, /mode === "fast" \? 12 : mode === "slow" \? 2\.2 : 0/);
+  assert.match(html, /id="screen-accounts"/);
+  assert.match(html, /data-i18n="neonAccounts"/);
+  assert.match(html, /id="add-neon-account"/);
+  assert.match(app, /async function switchNeonAccount/);
+  assert.match(app, /cloudRefreshToken/);
+  assert.match(style, /@media \(min-width: 651px\)[\s\S]*\.quick-nav\s*\{[^}]*position:\s*fixed/);
 });
 
 test("high-quality particles are capped and updated without replacing the array each frame", () => {

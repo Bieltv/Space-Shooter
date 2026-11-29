@@ -125,7 +125,7 @@
       },
       {
         "id": "ship-special-flame",
-        "rarity": "special",
+        "rarity": "mythic",
         "color": "#ff7138",
         "accentColor": "#fff2a1",
         "shape": "fire-orb",
@@ -140,7 +140,7 @@
       },
       {
         "id": "ship-special-ice",
-        "rarity": "special",
+        "rarity": "mythic",
         "color": "#a7edff",
         "accentColor": "#f4fdff",
         "shape": "ice-crystal",
@@ -155,7 +155,7 @@
       },
       {
         "id": "ship-special-void",
-        "rarity": "special",
+        "rarity": "mythic",
         "color": "#110b20",
         "accentColor": "#d27bff",
         "shape": "void-orb",
@@ -170,7 +170,7 @@
       },
       {
         "id": "ship-special-explosive",
-        "rarity": "special",
+        "rarity": "mythic",
         "color": "#ff6747",
         "accentColor": "#fff3c4",
         "shape": "explosive-orb",

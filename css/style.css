@@ -204,6 +204,16 @@ body:not(.authenticated) .profile-side-button {
   visibility: hidden;
 }
 
+@media (min-width: 651px) {
+  .quick-nav {
+    position: fixed;
+    z-index: 3;
+    top: 138px;
+    left: 12px;
+    flex-direction: column;
+  }
+}
+
 .brand,
 .game-title,
 h2,
@@ -3705,6 +3715,8 @@ body[data-quality="minimum"] .rarity-legendary {
   justify-items: center;
   align-content: center;
   gap: 8px;
+  padding: 6px;
+  background: rgba(8, 7, 20, .72);
   border: 1px solid var(--line);
   color: var(--muted);
   font-size: 6px;
@@ -4282,6 +4294,71 @@ body[data-quality="minimum"] .skin-visual.christmas-lights {
 
 .tutorial-actions #tutorial-skip {
   margin-right: auto;
+}
+
+.account-switch-list {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0 24px;
+}
+
+.account-switch-card {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  background: rgba(8, 7, 20, .72);
+  color: var(--text);
+  text-align: left;
+}
+
+.account-switch-card span {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.account-switch-card strong,
+.account-switch-card small {
+  overflow-wrap: anywhere;
+}
+
+.account-switch-card small {
+  color: var(--muted);
+}
+
+.account-switch-card b {
+  flex: 0 0 auto;
+  color: var(--cyan);
+  font-size: 9px;
+}
+
+.account-switch-card.current {
+  border-color: var(--cyan);
+  opacity: .72;
+}
+
+.accounts-actions {
+  flex-wrap: wrap;
+}
+
+.tree-evolution-preview {
+  border: 1px solid transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.tree-evolution-preview:disabled {
+  cursor: not-allowed;
+  opacity: .45;
+}
+
+.tree-evolution-preview.active {
+  border-color: var(--cyan);
+  box-shadow: 0 0 14px rgba(49, 234, 255, .18);
 }
 
 .dialog-panel h2 {

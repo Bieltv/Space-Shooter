@@ -14,10 +14,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=39">
+  <link rel="stylesheet" href="css/style.css?v=40">
   <script defer src="js/config.js"></script>
   <script defer src="js/weekly-competition.js"></script>
-  <script defer src="js/app.js?v=50"></script>
+  <script defer src="js/app.js?v=51"></script>
 </head>
 
 <body>
@@ -65,6 +65,11 @@
           data-screen="friends" data-i18n-aria-label="friends" title="Amizades">
           <span aria-hidden="true">♙</span>
           <span class="quick-nav-label" data-i18n="friends">Amizades</span>
+        </button>
+        <button class="quick-nav-button accounts-quick-button" type="button" data-screen="accounts"
+          data-i18n-aria-label="neonAccounts" title="NEON CONTAS">
+          <span aria-hidden="true">⇄</span>
+          <span class="quick-nav-label" data-i18n="neonAccounts">NEON CONTAS</span>
         </button>
         <button class="quick-nav-button event-quick-button" type="button" data-screen="events"
           data-i18n-aria-label="events" title="Eventos">
@@ -506,6 +511,19 @@
           <div class="friends-list" id="friends-list"></div>
         </section>
         <button class="neon-button back-button" data-screen="home" data-i18n="back">Voltar</button>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-accounts" aria-labelledby="accounts-title" hidden>
+      <div class="panel accounts-panel">
+        <p class="eyebrow" data-i18n="menuLabel">MENU</p>
+        <h2 id="accounts-title" data-i18n="neonAccounts">NEON CONTAS</h2>
+        <p class="section-copy" data-i18n="accountsHint">Guarde várias contas neste navegador e troque de perfil sem sair.</p>
+        <div class="account-switch-list" id="account-switch-list"></div>
+        <div class="dialog-actions accounts-actions">
+          <button class="neon-button cyan" id="add-neon-account" type="button" data-i18n="addAccount">Adicionar conta</button>
+          <button class="neon-button back-button" type="button" data-screen="home" data-i18n="back">Voltar</button>
+        </div>
       </div>
     </section>
 
