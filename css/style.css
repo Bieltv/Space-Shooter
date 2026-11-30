@@ -1314,6 +1314,97 @@ select,
   box-shadow: inset -7px -5px 12px rgba(0, 0, 0, .35), 0 0 12px var(--skin-color);
 }
 
+.skin-visual.skin-ship-mercury {
+  background:
+    radial-gradient(ellipse at 30% 26%, rgba(255,255,255,.82) 0 4%, transparent 25%),
+    radial-gradient(circle at 27% 62%, #625d59 0 5%, #b4a99b 6% 8%, transparent 9%),
+    radial-gradient(circle at 69% 39%, #756a61 0 7%, #c3b9a8 8% 10%, transparent 11%),
+    radial-gradient(circle at 57% 77%, #786e65 0 4%, #c8bda9 5% 7%, transparent 8%),
+    radial-gradient(circle at 32% 28%, #eee1cb 0, #9b9388 58%, #35353b 100%);
+  box-shadow: inset -8px -6px 12px rgba(0,0,0,.68), 0 0 8px rgba(210,194,167,.28);
+}
+
+.skin-visual.skin-ship-venus {
+  background:
+    repeating-linear-gradient(165deg, transparent 0 5px, rgba(255,239,198,.56) 6px 8px, rgba(160,94,47,.28) 9px 11px),
+    radial-gradient(circle at 32% 26%, #fff0c2 0, #dfaa61 48%, #74472e 100%);
+  box-shadow: inset -8px -6px 13px rgba(47,25,17,.62), 0 0 9px rgba(244,181,99,.3);
+}
+
+.skin-visual.skin-ship-earth {
+  background:
+    radial-gradient(ellipse at 37% 38%, rgba(255,255,255,.92) 0 7%, transparent 19%),
+    radial-gradient(ellipse at 67% 67%, rgba(255,255,255,.64) 0 6%, transparent 17%),
+    radial-gradient(circle at 33% 28%, #64c8ee 0, #1766a8 55%, #071b45 100%);
+  box-shadow: inset -9px -6px 14px rgba(0,0,0,.7), 0 0 9px rgba(70,174,255,.38);
+}
+
+.skin-visual.skin-ship-earth::after {
+  inset: 9px 8px;
+  background:
+    radial-gradient(ellipse at 30% 34%, #b9c982 0 18%, transparent 20%),
+    radial-gradient(ellipse at 60% 44%, #6f9c57 0 15%, transparent 17%),
+    radial-gradient(ellipse at 44% 72%, #a9bd7a 0 10%, transparent 13%);
+  filter: drop-shadow(0 1px 1px rgba(20,47,37,.55));
+  clip-path: ellipse(44% 48% at 50% 50%);
+}
+
+.skin-visual.skin-ship-earth::before {
+  position: absolute;
+  z-index: 1;
+  inset: 7px;
+  border-radius: 50%;
+  background: repeating-linear-gradient(165deg, transparent 0 9px, rgba(255,255,255,.18) 10px 11px, transparent 12px 17px);
+  content: "";
+  opacity: .7;
+  pointer-events: none;
+}
+
+.skin-visual.skin-ship-jupiter {
+  background:
+    radial-gradient(ellipse at 65% 55%, #d86c3b 0 7%, #f5c48d 8% 11%, transparent 12%),
+    repeating-linear-gradient(174deg, #f3dfc1 0 4px, #b97853 5px 7px, #f4d8ac 8px 11px, #87604a 12px 14px, #eac99e 15px 19px);
+  box-shadow: inset -9px -6px 14px rgba(48,26,17,.66), 0 0 9px rgba(224,162,112,.3);
+}
+
+.skin-visual.skin-ship-saturn {
+  background:
+    repeating-linear-gradient(174deg, #eee0be 0 5px, #b38b62 6px 8px, #f5e7c7 9px 12px, #826c58 13px 15px),
+    radial-gradient(circle at 33% 28%, #f4dfb6, #8b694c);
+  box-shadow: inset -9px -6px 14px rgba(42,27,17,.7), 0 0 8px rgba(222,181,116,.26);
+}
+
+.skin-visual.skin-ship-uranus {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 7px, rgba(228,255,255,.34) 8px 9px, rgba(51,143,160,.28) 10px 11px),
+    radial-gradient(circle at 31% 27%, #d7ffff 0, #72cbd0 46%, #246579 100%);
+  box-shadow: inset -9px -6px 14px rgba(7,38,51,.65), 0 0 8px rgba(117,217,223,.3);
+}
+
+.skin-visual.skin-ship-neptune {
+  background:
+    radial-gradient(ellipse at 62% 56%, #f5aa71 0 5%, #c34a4e 6% 8%, transparent 9%),
+    repeating-linear-gradient(165deg, transparent 0 7px, rgba(135,184,255,.4) 8px 10px, rgba(18,44,138,.42) 11px 13px),
+    radial-gradient(circle at 32% 27%, #76a7ff 0, #294ec5 48%, #08134f 100%);
+  box-shadow: inset -9px -6px 14px rgba(1,9,47,.72), 0 0 9px rgba(66,107,224,.34);
+}
+
+.skin-visual.skin-ship-sun,
+.skin-visual.skin-ship-sun-white,
+.skin-visual.skin-ship-sun-red-giant {
+  background:
+    radial-gradient(circle at 64% 38%, rgba(255,255,206,.92) 0 3%, transparent 8%),
+    radial-gradient(circle at 30% 28%, #fffbd0 0, #ffd34e 38%, #f47a1e 76%, #a72c17 100%);
+  box-shadow: inset -6px -4px 10px rgba(101,25,11,.5), 0 0 13px rgba(255,168,41,.65);
+}
+
+.skin-visual.skin-ship-jupiter-brown-dwarf {
+  background:
+    radial-gradient(ellipse at 64% 55%, #edbc7a 0 8%, transparent 10%),
+    repeating-linear-gradient(170deg, #e0a36d 0 4px, #754333 5px 8px, #b9714e 9px 12px);
+  box-shadow: inset -9px -6px 14px rgba(38,17,14,.7), 0 0 9px rgba(190,111,72,.28);
+}
+
 .skin-visual.earth-orb::after {
   position: absolute;
   inset: 12px 8px;
@@ -1329,19 +1420,6 @@ select,
 
 .skin-visual.brown-dwarf {
   background: repeating-linear-gradient(0deg, #a85d43 0 6px, #f0b879 7px 9px);
-}
-
-.skin-visual.saturn-orb::after,
-.skin-visual.uranus-orb::after {
-  position: absolute;
-  inset: 18px -8px;
-  border: 2px solid var(--accent-color);
-  border-radius: 50%;
-  content: "";
-}
-
-.skin-visual.uranus-orb::after {
-  transform: rotate(68deg);
 }
 
 .skin-visual.moon-pair::before,
@@ -1361,6 +1439,25 @@ select,
   inset: 20px 2px 19px 22px;
 }
 
+.skin-visual.skin-shield-mars-moons {
+  width: 58px;
+  height: 40px;
+  border: 1px solid rgba(230,198,169,.62);
+  border-radius: 50%;
+  transform: rotate(-18deg);
+  box-shadow: 0 0 8px rgba(188,104,79,.32);
+}
+
+.skin-visual.skin-shield-mars-moons::before {
+  inset: 1px 31px 1px 4px;
+  box-shadow: inset -3px -2px 4px rgba(0,0,0,.58), 0 0 3px rgba(255,255,255,.42);
+}
+
+.skin-visual.skin-shield-mars-moons::after {
+  inset: 18px 4px 2px 39px;
+  box-shadow: inset -2px -1px 3px rgba(0,0,0,.62), 0 0 3px rgba(255,255,255,.42);
+}
+
 .skin-visual.moon-orbit,
 .skin-visual.planet-rings,
 .skin-visual.satellite-ring,
@@ -1370,14 +1467,99 @@ select,
   border-radius: 50%;
 }
 
-.skin-visual.moon-orbit::after,
+.skin-visual.planet-rings {
+  width: 64px;
+  height: 48px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  filter: none;
+}
+
+.skin-visual.planet-rings::before,
 .skin-visual.planet-rings::after {
+  position: absolute;
+  top: 13px;
+  left: -1px;
+  width: 66px;
+  height: 25px;
+  border: 1px solid color-mix(in srgb, var(--accent-color), #fff 34%);
+  border-radius: 50%;
+  content: "";
+  transform: rotate(-24deg) scaleY(.7);
+}
+
+.skin-visual.planet-rings::before {
+  background: repeating-linear-gradient(180deg,
+      #392b27 0 2px, #d8c29a 3px 4px, #927957 5px 6px, #efe2c4 7px 8px,
+      #5f4b39 9px 10px, #d1bd95 11px 13px);
+  box-shadow: 0 2px 3px rgba(0,0,0,.72), 0 0 8px color-mix(in srgb, var(--skin-color), transparent 42%);
+}
+
+.skin-visual.planet-rings::after {
+  top: 17px;
+  left: 3px;
+  width: 54px;
+  height: 16px;
+  border-color: rgba(255,255,255,.8);
+  background: transparent;
+  box-shadow: 0 0 2px rgba(255,255,255,.8), inset 0 0 2px rgba(255,255,255,.5);
+  transform: rotate(-24deg) scaleY(.78);
+}
+
+.skin-visual.skin-shield-uranus-ring.planet-rings::before,
+.skin-visual.skin-shield-uranus-ring.planet-rings::after {
+  transform: rotate(65deg) scaleY(.72);
+}
+
+.skin-visual.skin-shield-jupiter-ring.planet-rings::before {
+  background: repeating-linear-gradient(180deg, #654a33 0 2px, #e7cda5 3px 5px, #a67d52 6px 8px);
+  opacity: .76;
+}
+
+.skin-visual.moon-orbit::after {
   position: absolute;
   inset: 16px -7px;
   border: 2px solid var(--accent-color);
   border-radius: 50%;
   content: "";
   transform: rotate(-24deg);
+}
+
+.skin-visual.skin-shield-earth-moon.moon-orbit {
+  width: 64px;
+  height: 48px;
+  border: 0;
+  border-radius: 0;
+  background: radial-gradient(circle at 50% 50%, #83dfff 0 6px, #247bb4 7px 9px, #0d2347 10px, transparent 11px);
+  box-shadow: none;
+}
+
+.skin-visual.skin-shield-earth-moon.moon-orbit::before {
+  position: absolute;
+  inset: 8px 5px;
+  border: 1px solid rgba(214, 229, 255, .72);
+  border-radius: 50%;
+  content: "";
+  transform: rotate(-24deg);
+}
+
+.skin-visual.skin-shield-earth-moon.moon-orbit::after {
+  inset: 1px 9px auto auto;
+  width: 15px;
+  height: 15px;
+  border: 1px solid #e8e5de;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 34% 30%, rgba(255,255,255,.8) 0 8%, transparent 10%),
+    radial-gradient(circle at 68% 32%, #777477 0 10%, transparent 12%),
+    radial-gradient(circle at 34% 63%, #777477 0 13%, transparent 15%),
+    radial-gradient(circle at 56% 70%, #a5a19c 0 8%, transparent 10%),
+    radial-gradient(circle at 32% 26%, #eeeae2 0, #b9b6b1 56%, #4b494b 100%);
+  box-shadow: inset -3px -2px 4px rgba(0,0,0,.62), 0 0 4px rgba(240,238,232,.5);
+  content: "";
+  transform: none;
 }
 
 .skin-visual.solar-crown {
@@ -5397,6 +5579,27 @@ body[data-quality="minimum"] .welcome-banner {
   box-shadow: 0 0 18px rgba(255, 87, 45, .2);
 }
 
+.stars-drop-box-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(210px, 300px);
+  align-items: center;
+  margin: 18px 0;
+  border-color: rgba(49, 234, 255, .62);
+  background:
+    radial-gradient(ellipse at 82% 18%, rgba(49, 234, 255, .16), transparent 42%),
+    rgba(8, 7, 20, .92);
+  box-shadow: 0 0 18px rgba(49, 234, 255, .13);
+}
+
+.stars-drop-box-card h3 {
+  color: #b7f7ff;
+}
+
+.stars-drop-box-controls {
+  display: grid;
+  gap: 12px;
+}
+
 .special-box-card::before {
   position: absolute;
   inset: -2px;
@@ -5806,6 +6009,11 @@ body[data-quality="minimum"] .welcome-banner {
   }
 
   .special-box-card {
+    padding: 14px 10px;
+  }
+
+  .stars-drop-box-card {
+    grid-template-columns: 1fr;
     padding: 14px 10px;
   }
 

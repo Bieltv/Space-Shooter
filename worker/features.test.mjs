@@ -111,7 +111,8 @@ test("the 40-level Neon Pass preserves existing rewards and adds timed trials, c
     solarPass.levels[39].premium.filter((reward) => reward.type === "skin").map((reward) => reward.skinId),
     ["ship-sun", "shield-sun-crown", "shot-sun-jets"]
   );
-  assert.ok(solarPass.levels[14].free.some((reward) => reward.skinId === "ship-mars-moons"));
+  assert.deepEqual(solarPass.levels[14].free.filter((reward) => reward.type === "skin").map(({ category, skinId }) =>
+    [category, skinId]), [["shield", "shield-mars-moons"]]);
   assert.ok(solarPass.levels[38].free.some((reward) => reward.skinId === "shield-satellites"));
   assert.deepEqual(
     battlePass.levels.slice(31, 40).flatMap((level) =>
@@ -565,17 +566,62 @@ test("basic coin-shop skins have unique catalog entries and configured category 
 
 test("paid boxes allow 50 linear spins while mission rewards remain separate", () => {
   assert.equal(store.luckDrop.priceCoins * store.luckDrop.multiSpinMax, 50000);
+  assert.equal(store.starsDrop.priceCoins * store.starsDrop.multiSpinMax, 50000);
   assert.equal(store.specialLootBox.priceDiamonds * store.specialLootBox.multiSpinMax, 30000);
   assert.match(html, /id="luck-drop-quantity" type="range" min="1" max="50"/);
+  assert.match(html, /id="stars-drop-quantity" type="range" min="1" max="50"/);
   assert.match(html, /id="special-box-quantity" type="range" min="1" max="50"/);
   const spinSource = app.slice(
     app.indexOf("function confirmLuckDropSpin()"),
     app.indexOf("function openDiamondPurchase(")
   );
   assert.match(spinSource, /rollStarsDropReward/);
-  assert.match(spinSource, /applyStarsDropReward/);
+  assert.match(spinSource, /rollStoreLuckDropReward/);
+  assert.match(spinSource, /applyPaidDropReward/);
   assert.doesNotMatch(spinSource, /addVaultItem/);
   assert.match(app, /addVaultItem\(purchased, "special-box", quantity\)/);
+});
+
+test("the coin Luck Drop is limited to the Blue Light set, coins, and starting charges", () => {
+  const rewards = store.luckDrop.shopRewards;
+  assert.ok(Math.abs(rewards.reduce((sum, reward) => sum + reward.odds, 0) - 100) < 0.000001);
+  assert.deepEqual(rewards.filter((reward) => reward.type === "skin-set").map((reward) =>
+    [reward.setId, reward.odds, reward.skinIds]), [
+    ["blue-light", 1.4, ["ship-blue", "shield-blue", "shot-blue"]]
+  ]);
+  assert.ok(rewards.every((reward) => ["skin-set", "coins", "charges"].includes(reward.type)));
+  assert.ok(rewards.filter((reward) => reward.type === "charges")
+    .every((reward) => [1, 3, 5, 7].includes(reward.amount)));
+  assert.match(html, /data-luck-drop-info="luck-drop"/);
+  assert.match(app, /function rollStoreLuckDropReward\(\)/);
+
+  let roll = 0;
+  const rewardContext = {
+    storeData: store,
+    STARTING_ABILITIES: [{ id: "extra-lives" }, { id: "shield" }, { id: "triple" }],
+    crypto: {
+      getRandomValues(values) {
+        values[0] = Math.floor(roll * 0x100000000);
+        return values;
+      }
+    }
+  };
+  const rollerSource = app.slice(
+    app.indexOf("function rollStoreLuckDropReward()"),
+    app.indexOf("function applyPaidDropReward(")
+  );
+  runInNewContext(`${rollerSource}\nglobalThis.rollStoreLuckDropReward = rollStoreLuckDropReward;`, rewardContext);
+  roll = 0.005;
+  const blueSet = rewardContext.rollStoreLuckDropReward();
+  assert.equal(blueSet.type, "skin-set");
+  assert.equal(JSON.stringify(blueSet.skinIds), JSON.stringify(["ship-blue", "shield-blue", "shot-blue"]));
+  roll = 0.03;
+  const coins = rewardContext.rollStoreLuckDropReward();
+  assert.equal(coins.type, "coins");
+  roll = 0.3;
+  const charges = rewardContext.rollStoreLuckDropReward();
+  assert.equal(charges.type, "charges");
+  assert.ok([1, 3, 5, 7].includes(charges.amount));
 });
 
 test("As Estrelas has a 100% pool, complete mythic sets, and interactive loot previews", () => {
@@ -598,6 +644,8 @@ test("As Estrelas has a 100% pool, complete mythic sets, and interactive loot pr
   ]);
   assert.equal(stars.rewards.filter((reward) => reward.type === "diamonds")
     .reduce((sum, reward) => sum + reward.odds, 0), 43);
+  assert.match(html, /id="stars-drop-card"/);
+  assert.match(html, /id="buy-stars-drop"/);
   assert.match(html, /data-luck-drop-info="stars"/);
   assert.match(html, /data-luck-drop-info="mission"/);
   assert.match(html, /data-luck-drop-info="special-box"/);
@@ -692,6 +740,37 @@ test("ADM can preview and equip 2027 Pass and event skins without owning them", 
   assert.equal(context.hasSkinAccess({ ...adminAccount, adminMode: false }, "ship-jupiter"), false);
   assert.match(app, /adminPreviewSkinIds\.has\(skin\.id\)/);
   assert.match(app, /admSeasonSkinPreview/);
+});
+
+test("planet skins use textured surfaces and Saturn shields use layered three-dimensional rings", () => {
+  const planetDrawing = app.slice(
+    app.indexOf("function drawPlanetBands("),
+    app.indexOf("function drawGame(")
+  );
+  const shieldDrawing = app.slice(
+    app.indexOf("function drawPlanetaryRing("),
+    app.indexOf("function drawGame(")
+  );
+  assert.match(planetDrawing, /createRadialGradient/);
+  assert.match(planetDrawing, /ship-earth/);
+  assert.match(planetDrawing, /ship-jupiter/);
+  assert.match(planetDrawing, /ship-mercury/);
+  assert.match(shieldDrawing, /shield-saturn-rings/);
+  assert.match(shieldDrawing, /drawHalf\(false\);\s*drawHalf\(true\)/);
+  assert.match(app, /drawPlanetaryRing\(shieldSkin, game\.player\.x, game\.player\.y, 31, 17, rotation\)/);
+  assert.match(app, /shieldSkin\.id === "shield-mars-moons"/);
+  assert.match(app, /angle: angle \+ Math\.PI/);
+  assert.match(app, /function drawMoonSphere\(x, y, radius\)/);
+  assert.match(app, /drawMoonSphere\(moonX, moonY, 6\.4\)/);
+  assert.doesNotMatch(app.slice(app.indexOf("function drawGame("), app.indexOf("function renderLives(")),
+    /shipSkin\.shape === "(?:saturn-orb|uranus-orb)"\)\s*\{\s*drawPlanetaryRing/);
+  for (const skinId of ["ship-earth", "ship-mercury", "ship-jupiter", "ship-saturn", "ship-uranus", "ship-neptune", "ship-venus"]) {
+    assert.match(style, new RegExp(`\\.skin-visual\\.skin-${skinId}`));
+  }
+  assert.match(style, /\.skin-visual\.planet-rings::before/);
+  assert.match(style, /repeating-linear-gradient\(180deg/);
+  assert.match(style, /\.skin-visual\.skin-shield-earth-moon\.moon-orbit::after/);
+  assert.match(style, /\.skin-visual\.skin-shield-mars-moons/);
 });
 
 test("the store validator accepts the presale, coin-skin catalog, and updated box prices", () => {

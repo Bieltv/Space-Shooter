@@ -49,7 +49,7 @@
     { "level": 12, "free": [{ "type": "coins", "amount": 100 }], "premium": [{ "type": "drop" }] },
     { "level": 13, "free": [{ "type": "charge" }], "premium": [{ "type": "coins", "amount": 200 }] },
     { "level": 14, "free": [{ "type": "coins", "amount": 100 }], "premium": [{ "type": "charge" }] },
-    { "level": 15, "free": [{ "type": "skin", "category": "ship", "skinId": "ship-mars-moons" }], "premium": [{ "type": "drop" }] },
+    { "level": 15, "free": [{ "type": "skin", "category": "shield", "skinId": "shield-mars-moons" }], "premium": [{ "type": "drop" }] },
     { "level": 16, "free": [{ "type": "drop" }], "premium": [{ "type": "coins", "amount": 200 }] },
     { "level": 17, "free": [{ "type": "coins", "amount": 100 }], "premium": [{ "type": "charge" }] },
     { "level": 18, "free": [{ "type": "charge" }], "premium": [{ "type": "drop" }] },

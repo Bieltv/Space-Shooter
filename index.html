@@ -14,10 +14,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=40">
+  <link rel="stylesheet" href="css/style.css?v=44">
   <script defer src="js/config.js"></script>
   <script defer src="js/weekly-competition.js"></script>
-  <script defer src="js/app.js?v=53"></script>
+  <script defer src="js/app.js?v=56"></script>
 </head>
 
 <body>
@@ -617,11 +617,11 @@
             <div>
               <span class="banner-kicker" data-i18n="luckDropLabel">CAIXA DA SORTE</span>
               <h3 data-i18n="luckDropTitle">Luck Drop</h3>
-              <p data-i18n="luckDropHint">Abra uma caixa para receber uma skin ou Neon-moedas. Sem duplicatas.</p>
-              <p class="luck-drop-odds" data-i18n="luckDropOdds">A skin lendária Vazio Neon tem 1,4% de chance.</p>
+              <p data-i18n="luckDropHint">Receba o Conjunto Luz Azul, Neon-moedas ou cargas de habilidades iniciais.</p>
+              <p class="luck-drop-odds" data-i18n="luckDropOdds">O Conjunto Luz Azul tem 1,4% de chance. Sem skins de eventos, Passe ou loja de diamantes.</p>
             </div>
             <div class="luck-drop-actions">
-              <button class="small-button" type="button" data-luck-drop-info="stars" data-i18n="dropInfo">Informações</button>
+              <button class="small-button" type="button" data-luck-drop-info="luck-drop" data-i18n="dropInfo">Informações</button>
               <button class="neon-button gold-button" id="buy-luck-drop" type="button" data-i18n="buyLuckDrop">Comprar ·
                 1.000</button>
             </div>
@@ -692,6 +692,23 @@
           </div>
         </div>
         <section class="special-loot-boxes" id="store-loot-boxes" role="tabpanel" hidden>
+          <article class="store-feature stars-drop-box-card" id="stars-drop-card">
+            <div>
+              <span class="banner-kicker" data-i18n="starsDropBoxKicker">CAIXA PLANETÁRIA</span>
+              <h3 data-i18n="starsDropTitle">As Estrelas</h3>
+              <p data-i18n="starsDropBoxHint">Conjuntos planetários Míticos, diamantes, Neon-moedas e cargas de habilidade.</p>
+              <p class="luck-drop-odds" data-i18n="starsDropOdds">Saturno tem 1,1% de chance; cada prêmio de planeta concede o conjunto completo.</p>
+            </div>
+            <div class="stars-drop-box-controls">
+              <button class="small-button" type="button" data-luck-drop-info="stars" data-i18n="dropInfo">Informações</button>
+              <label class="loot-quantity-control" for="stars-drop-quantity">
+                <span data-i18n="spinQuantity">Quantidade de giros</span>
+                <input id="stars-drop-quantity" type="range" min="1" max="50" value="1">
+                <strong id="stars-drop-quantity-value">1</strong>
+              </label>
+              <button class="neon-button gold-button" id="buy-stars-drop" type="button" data-i18n="spinOne">Girar · 1.000 moedas</button>
+            </div>
+          </article>
           <article class="special-box-card" id="special-box-card" hidden>
             <div class="special-box-heading">
               <span class="banner-kicker" data-i18n="specialBoxKicker">CAIXA DE NATAL · 8 A 24 DE DEZEMBRO</span>
@@ -1207,7 +1224,7 @@
       <p class="eyebrow" data-i18n="luckDropLabel">CAIXA DA SORTE</p>
       <h2 id="luck-drop-result-title" data-i18n="luckDropConfirmTitle">Girar Luck Drop?</h2>
       <div class="luck-drop-confirmation" id="luck-drop-confirmation">
-        <p data-i18n="luckDropConfirmHint">Quer mesmo girar a Luck Drop?</p>
+        <p id="luck-drop-confirm-hint" data-i18n="luckDropConfirmHint">Quer mesmo girar a Luck Drop?</p>
         <p class="luck-drop-price"><span data-i18n="luckDropPrice">Preço</span><strong
             id="luck-drop-price">1.000</strong></p>
         <p class="luck-drop-balance"><span data-i18n="yourBalance">Seu saldo</span><strong

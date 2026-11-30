@@ -651,7 +651,7 @@
         "accentColor": "#fff0bc",
         "shape": "saturn-orb",
         "name": { "pt-BR": "Saturno", "en": "Saturn" },
-        "description": { "pt-BR": "Planeta mítico com conjunto de anéis, pedras de gelo e órbitas.", "en": "Mythic planet with a ring, ice-stone shot, and orbital shield." }
+        "description": { "pt-BR": "Saturno mítico com faixas atmosféricas realistas.", "en": "Mythic Saturn with realistic atmospheric bands." }
       },
       {
         "id": "ship-uranus",
@@ -660,7 +660,7 @@
         "accentColor": "#d6ffff",
         "shape": "uranus-orb",
         "name": { "pt-BR": "Urano", "en": "Uranus" },
-        "description": { "pt-BR": "Planeta mítico inclinado acompanhado de anel e projéteis rochosos.", "en": "Tilted mythic planet accompanied by a ring and rocky projectiles." }
+        "description": { "pt-BR": "Urano mítico com atmosfera azul-clara e faixas sutis.", "en": "Mythic Uranus with a pale-blue atmosphere and subtle bands." }
       },
       {
         "id": "ship-neptune",
@@ -1098,6 +1098,15 @@
         "shape": "moon-orbit",
         "name": { "pt-BR": "Lua em Órbita", "en": "Moon in Orbit" },
         "description": { "pt-BR": "A Lua percorre uma órbita oval ao redor da Terra.", "en": "The Moon follows an oval orbit around Earth." }
+      },
+      {
+        "id": "shield-mars-moons",
+        "rarity": "legendary",
+        "color": "#bc684f",
+        "accentColor": "#e6c6a9",
+        "shape": "moon-pair",
+        "name": { "pt-BR": "Fobos e Deimos", "en": "Phobos and Deimos" },
+        "description": { "pt-BR": "As duas luas de Marte orbitam em lados opostos.", "en": "Mars's two moons orbit on opposite sides." }
       },
       {
         "id": "shield-sun-crown",

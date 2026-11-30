@@ -70,10 +70,30 @@
       "epic": 1000,
       "legendary": 2500
     },
-    "exclusiveSkinId": "ship-void-neon"
+    "exclusiveSkinId": "ship-void-neon",
+    "shopRewards": [
+      {
+        "type": "skin-set",
+        "setId": "blue-light",
+        "name": { "pt-BR": "Conjunto Luz Azul", "en": "Blue Light Set" },
+        "skinIds": ["ship-blue", "shield-blue", "shot-blue"],
+        "odds": 1.4
+      },
+      { "type": "coins", "amount": 100, "odds": 11.832 },
+      { "type": "coins", "amount": 500, "odds": 3.944 },
+      { "type": "coins", "amount": 1000, "odds": 1.972 },
+      { "type": "coins", "amount": 3500, "odds": 0.986 },
+      { "type": "coins", "amount": 5000, "odds": 0.5916 },
+      { "type": "charges", "amount": 1, "odds": 47.328 },
+      { "type": "charges", "amount": 3, "odds": 23.664 },
+      { "type": "charges", "amount": 5, "odds": 7.888 },
+      { "type": "charges", "amount": 7, "odds": 0.3944 }
+    ]
   },
   "starsDrop": {
     "title": { "pt-BR": "As Estrelas", "en": "The Stars" },
+    "priceCoins": 1000,
+    "multiSpinMax": 50,
     "planetSets": [
       {
         "id": "saturn",
