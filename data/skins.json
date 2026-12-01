@@ -578,6 +578,16 @@
         "color": "#b9a995",
         "accentColor": "#f0d9b8",
         "shape": "planet-orb",
+        "artwork": {
+          "shape": "circle", "size": 21, "fill": "#78716c", "stroke": "#d6d3d1",
+          "strokeWidth": 2, "glow": "#a8a29e", "clipLayers": true,
+          "layers": [
+            { "shape": "circle", "size": 6, "offsetX": -7, "offsetY": -5, "fill": "#57534e", "stroke": "#a8a29e", "strokeWidth": 1 },
+            { "shape": "circle", "size": 4.5, "offsetX": 8, "offsetY": 4, "fill": "#44403c", "stroke": "#a8a29e", "strokeWidth": 0.8 },
+            { "shape": "circle", "size": 3.2, "offsetX": -3, "offsetY": 9, "fill": "#57534e" },
+            { "shape": "circle", "size": 2.5, "offsetX": 5, "offsetY": -10, "fill": "#44403c" }
+          ]
+        },
         "name": { "pt-BR": "Mercúrio", "en": "Mercury" },
         "description": { "pt-BR": "Um planeta rochoso compacto do Passe Sistema Solar.", "en": "A compact rocky planet from the Solar System Pass." }
       },
@@ -587,6 +597,16 @@
         "color": "#258bd1",
         "accentColor": "#59d58c",
         "shape": "earth-orb",
+        "artwork": {
+          "shape": "circle", "size": 28, "fill": "#0369a1", "stroke": "#38bdf8",
+          "strokeWidth": 2.5, "glow": "#38bdf8", "clipLayers": true,
+          "layers": [
+            { "shape": "polygon", "points": [[-14,-14],[-4,-18],[2,-8],[-6,0],[-16,-4]], "fill": "#22c55e" },
+            { "shape": "polygon", "points": [[-8,3],[0,5],[-3,19],[-11,14]], "fill": "#16a34a" },
+            { "shape": "polygon", "points": [[8,-12],[19,-7],[17,10],[8,6]], "fill": "#22c55e" },
+            { "shape": "ellipse", "radiusX": 16, "radiusY": 3.5, "offsetX": -2, "offsetY": -8, "rotation": -15, "fill": "rgba(255,255,255,0.45)" }
+          ]
+        },
         "name": { "pt-BR": "Terra", "en": "Earth" },
         "description": { "pt-BR": "A Terra com oceanos, continentes e nuvens.", "en": "Earth with oceans, continents, and clouds." }
       },
@@ -596,6 +616,17 @@
         "color": "#ffb52e",
         "accentColor": "#fff27b",
         "shape": "sun-orb",
+        "artwork": {
+          "shape": "circle", "size": 34, "fill": "#f97316", "stroke": "#fef08a",
+          "strokeWidth": 2.5, "glow": "#f59e0b", "glowBlur": 24, "clipLayers": true,
+          "layers": [
+            { "shape": "circle", "size": 27, "fill": "#facc15" },
+            { "shape": "circle", "size": 18, "fill": "rgba(254,249,195,0.75)" },
+            { "shape": "circle", "size": 3.5, "offsetX": -12, "offsetY": -8, "fill": "#9a3412" },
+            { "shape": "circle", "size": 2.5, "offsetX": 14, "offsetY": 9, "fill": "#9a3412" },
+            { "shape": "circle", "size": 2, "offsetX": 9, "offsetY": 13, "fill": "#7c2d12" }
+          ]
+        },
         "name": { "pt-BR": "Sol", "en": "Sun" },
         "description": { "pt-BR": "O Sol em sua forma comum, com uma coroa de plasma.", "en": "The Sun in its common form, surrounded by a plasma corona." }
       },
@@ -605,6 +636,14 @@
         "color": "#f8fbff",
         "accentColor": "#8be9ff",
         "shape": "sun-orb",
+        "artwork": {
+          "shape": "circle", "size": 38, "fill": "#e0f2fe", "stroke": "#ffffff",
+          "strokeWidth": 3, "glow": "#ffffff", "glowBlur": 28, "clipLayers": true,
+          "layers": [
+            { "shape": "circle", "size": 30, "fill": "#f8fafc" },
+            { "shape": "circle", "size": 20, "fill": "#ffffff" }
+          ]
+        },
         "name": { "pt-BR": "Sol Superbranco", "en": "Superwhite Sun" },
         "description": { "pt-BR": "Estágio superbranco da evolução do Sol.", "en": "The superwhite stage in the Sun's evolution." }
       },
@@ -614,17 +653,37 @@
         "color": "#ef563f",
         "accentColor": "#ffb24d",
         "shape": "sun-orb",
+        "artwork": {
+          "shape": "circle", "size": 42, "fill": "#b91c1c", "stroke": "#f87171",
+          "strokeWidth": 3, "glow": "#ef4444", "glowBlur": 26, "clipLayers": true,
+          "layers": [
+            { "shape": "circle", "size": 32, "fill": "#dc2626" },
+            { "shape": "circle", "size": 20, "fill": "rgba(254,202,202,0.55)" },
+            { "shape": "circle", "size": 5, "offsetX": -14, "offsetY": -10, "fill": "#7f1d1d" },
+            { "shape": "circle", "size": 4, "offsetX": 16, "offsetY": 11, "fill": "#7f1d1d" }
+          ]
+        },
         "name": { "pt-BR": "Gigante Vermelha", "en": "Red Giant" },
         "description": { "pt-BR": "Estágio expansivo e avermelhado do Sol.", "en": "The Sun's expanded red-giant stage." }
       },
       {
         "id": "ship-mars-moons",
         "rarity": "legendary",
-        "color": "#bc684f",
-        "accentColor": "#e6c6a9",
-        "shape": "moon-pair",
-        "name": { "pt-BR": "Luas de Marte", "en": "Moons of Mars" },
-        "description": { "pt-BR": "Fobos e Deimos, as duas luas de Marte, na trilha gratuita.", "en": "Phobos and Deimos, the two moons of Mars, on the free track." }
+        "color": "#c2410c",
+        "accentColor": "#fb923c",
+        "shape": "planet-orb",
+        "artwork": {
+          "shape": "circle", "size": 27, "fill": "#c2410c", "stroke": "#fb923c",
+          "strokeWidth": 2.5, "glow": "#ea580c", "clipLayers": true,
+          "layers": [
+            { "shape": "ellipse", "radiusX": 11, "radiusY": 4, "offsetY": -22, "fill": "rgba(255,255,255,0.85)" },
+            { "shape": "polygon", "points": [[-16,-6],[-4,-10],[5,-2],[-8,5]], "fill": "#7c2d12" },
+            { "shape": "polygon", "points": [[4,6],[18,3],[14,15],[2,14]], "fill": "#9a3412" },
+            { "shape": "circle", "size": 4.5, "offsetX": -10, "offsetY": 11, "fill": "#7c2d12" }
+          ]
+        },
+        "name": { "pt-BR": "Marte", "en": "Mars" },
+        "description": { "pt-BR": "Marte rochoso com crateras e cicatrizes de impacto.", "en": "Rocky Mars with craters and impact scars." }
       },
       {
         "id": "ship-jupiter",
@@ -632,6 +691,17 @@
         "color": "#d68c5c",
         "accentColor": "#f0d2a4",
         "shape": "planet-orb",
+        "artwork": {
+          "shape": "circle", "size": 32, "fill": "#d97706", "stroke": "#fde68a",
+          "strokeWidth": 2, "glow": "#f59e0b", "clipLayers": true,
+          "layers": [
+            { "shape": "ellipse", "radiusX": 27, "radiusY": 4, "offsetY": -14, "rotation": -12, "fill": "rgba(146,64,14,0.55)" },
+            { "shape": "ellipse", "radiusX": 31, "radiusY": 4.5, "offsetY": -4, "rotation": -12, "fill": "rgba(254,243,199,0.45)" },
+            { "shape": "ellipse", "radiusX": 30, "radiusY": 5, "offsetY": 6, "rotation": -12, "fill": "rgba(180,83,9,0.6)" },
+            { "shape": "ellipse", "radiusX": 25, "radiusY": 3.5, "offsetY": 16, "rotation": -12, "fill": "rgba(120,53,15,0.5)" },
+            { "shape": "ellipse", "radiusX": 7, "radiusY": 4.5, "offsetX": 10, "offsetY": 10, "rotation": -12, "fill": "#dc2626", "stroke": "#fca5a5", "strokeWidth": 1 }
+          ]
+        },
         "name": { "pt-BR": "Júpiter", "en": "Jupiter" },
         "description": { "pt-BR": "Júpiter, recompensa da fase 2 de A Joia do Sistema.", "en": "Jupiter, phase 2 reward in Jewel of the System." }
       },
@@ -650,6 +720,14 @@
         "color": "#e2b873",
         "accentColor": "#fff0bc",
         "shape": "saturn-orb",
+        "artwork": {
+          "shape": "circle", "size": 28, "fill": "#eab308", "stroke": "#fef08a",
+          "strokeWidth": 2, "glow": "#f59e0b", "clipLayers": true,
+          "layers": [
+            { "shape": "ellipse", "radiusX": 25, "radiusY": 5, "offsetY": -10, "rotation": -20, "fill": "rgba(180,83,9,0.45)" },
+            { "shape": "ellipse", "radiusX": 27, "radiusY": 6, "offsetY": 4, "rotation": -20, "fill": "rgba(146,64,14,0.5)" }
+          ]
+        },
         "name": { "pt-BR": "Saturno", "en": "Saturn" },
         "description": { "pt-BR": "Saturno mítico com faixas atmosféricas realistas.", "en": "Mythic Saturn with realistic atmospheric bands." }
       },
@@ -659,6 +737,14 @@
         "color": "#75d9df",
         "accentColor": "#d6ffff",
         "shape": "uranus-orb",
+        "artwork": {
+          "shape": "circle", "size": 26, "fill": "#22d3ee", "stroke": "#cffafe",
+          "strokeWidth": 2, "glow": "#06b6d4", "clipLayers": true,
+          "layers": [
+            { "shape": "ellipse", "radiusX": 23, "radiusY": 4, "offsetX": -6, "rotation": 84, "fill": "rgba(14,116,144,0.35)" },
+            { "shape": "ellipse", "radiusX": 24, "radiusY": 4.5, "offsetX": 6, "rotation": 84, "fill": "rgba(207,250,254,0.25)" }
+          ]
+        },
         "name": { "pt-BR": "Urano", "en": "Uranus" },
         "description": { "pt-BR": "Urano mítico com atmosfera azul-clara e faixas sutis.", "en": "Mythic Uranus with a pale-blue atmosphere and subtle bands." }
       },
@@ -668,6 +754,16 @@
         "color": "#426be0",
         "accentColor": "#9cc5ff",
         "shape": "neptune-orb",
+        "artwork": {
+          "shape": "circle", "size": 27, "fill": "#1d4ed8", "stroke": "#60a5fa",
+          "strokeWidth": 2, "glow": "#2563eb", "clipLayers": true,
+          "layers": [
+            { "shape": "ellipse", "radiusX": 24, "radiusY": 4, "offsetY": -10, "rotation": -24, "fill": "rgba(30,58,138,0.55)" },
+            { "shape": "ellipse", "radiusX": 25, "radiusY": 4.5, "offsetY": 8, "rotation": -24, "fill": "rgba(30,64,175,0.5)" },
+            { "shape": "ellipse", "radiusX": 6.5, "radiusY": 4, "offsetX": -8, "offsetY": 4, "rotation": -24, "fill": "#172554", "stroke": "#3b82f6", "strokeWidth": 0.8 },
+            { "shape": "ellipse", "radiusX": 11, "radiusY": 1.8, "offsetX": 6, "offsetY": -5, "rotation": -24, "fill": "rgba(219,234,254,0.65)" }
+          ]
+        },
         "name": { "pt-BR": "Netuno", "en": "Neptune" },
         "description": { "pt-BR": "Planeta mítico com rotação rara e disparos de diamante.", "en": "Mythic planet with a rare rotation and diamond shots." }
       },
@@ -677,8 +773,29 @@
         "color": "#e7a24f",
         "accentColor": "#ffe6a4",
         "shape": "planet-orb",
+        "artwork": {
+          "shape": "circle", "size": 27, "fill": "#eab308", "stroke": "#fef08a",
+          "strokeWidth": 2, "glow": "#facc15", "clipLayers": true,
+          "layers": [
+            { "shape": "ellipse", "radiusX": 24, "radiusY": 5, "offsetY": -11, "rotation": -16, "fill": "rgba(254,249,195,0.45)" },
+            { "shape": "ellipse", "radiusX": 25, "radiusY": 6, "offsetY": 2, "rotation": -16, "fill": "rgba(202,138,4,0.42)" },
+            { "shape": "ellipse", "radiusX": 21, "radiusY": 4, "offsetY": 13, "rotation": -16, "fill": "rgba(254,240,138,0.35)" }
+          ]
+        },
         "name": { "pt-BR": "Vênus", "en": "Venus" },
         "description": { "pt-BR": "Planeta mítico envolto em brilho e asteroides.", "en": "Mythic planet surrounded by a glow and asteroids." }
+      },
+      {
+        "id": "ship-black-hole",
+        "rarity": "mythic",
+        "color": "#000000",
+        "accentColor": "#09090b",
+        "shape": "planet-orb",
+        "artwork": {
+          "shape": "circle", "size": 26, "fill": "#000000", "stroke": "#09090b", "strokeWidth": 2
+        },
+        "name": { "pt-BR": "Buraco Negro", "en": "Black Hole" },
+        "description": { "pt-BR": "Um horizonte de eventos negro envolto em um disco de acreção.", "en": "A black event horizon surrounded by an accretion disk." }
       }
     ],
     "shield": [
@@ -1096,6 +1213,15 @@
         "color": "#d6e5ff",
         "accentColor": "#8be9ff",
         "shape": "moon-orbit",
+        "artwork": {
+          "shape": "circle", "radius": 64, "stroke": "rgba(148,163,184,0.35)",
+          "strokeWidth": 1.5, "dash": [6, 6], "rotateSpeed": 1.8,
+          "layers": [
+            { "shape": "circle", "size": 9, "offsetY": -64, "fill": "#cbd5e1", "stroke": "#f8fafc", "strokeWidth": 1.5, "glow": "#e2e8f0" },
+            { "shape": "circle", "size": 5, "offsetX": -2.5, "offsetY": -66, "fill": "#94a3b8" },
+            { "shape": "circle", "size": 3.6, "offsetX": 3, "offsetY": -62, "fill": "#94a3b8" }
+          ]
+        },
         "name": { "pt-BR": "Lua em Órbita", "en": "Moon in Orbit" },
         "description": { "pt-BR": "A Lua percorre uma órbita oval ao redor da Terra.", "en": "The Moon follows an oval orbit around Earth." }
       },
@@ -1114,6 +1240,37 @@
         "color": "#ffcc52",
         "accentColor": "#fff3a1",
         "shape": "solar-crown",
+        "artwork": {
+          "stages": [
+            {
+              "shape": "star", "spikes": 16, "radius": 56, "fill": "rgba(253,224,71,0.14)",
+              "stroke": "rgba(251,146,60,0.7)", "strokeWidth": 2, "glow": "#facc15", "glowBlur": 28,
+              "rotateSpeed": 0.6, "pulse": true,
+              "layers": [
+                { "shape": "star", "spikes": 12, "size": 48, "rotation": 15, "fill": "rgba(254,240,138,0.12)", "stroke": "rgba(254,240,138,0.48)", "strokeWidth": 1.5, "glow": "#fde047" },
+                { "shape": "circle", "size": 39, "stroke": "rgba(254,249,195,0.85)", "strokeWidth": 3, "glow": "#fef08a" }
+              ]
+            },
+            {
+              "shape": "star", "spikes": 16, "radius": 64, "fill": "rgba(255,255,255,0.14)",
+              "stroke": "rgba(248,250,252,0.8)", "strokeWidth": 2, "glow": "#ffffff", "glowBlur": 30,
+              "rotateSpeed": 0.7, "pulse": true,
+              "layers": [
+                { "shape": "star", "spikes": 12, "size": 55, "rotation": 15, "fill": "rgba(224,242,254,0.12)", "stroke": "rgba(255,255,255,0.55)", "strokeWidth": 1.5, "glow": "#e0f2fe" },
+                { "shape": "circle", "size": 44, "stroke": "rgba(255,255,255,0.9)", "strokeWidth": 3, "glow": "#ffffff" }
+              ]
+            },
+            {
+              "shape": "star", "spikes": 16, "radius": 70, "fill": "rgba(239,68,68,0.16)",
+              "stroke": "rgba(248,113,113,0.78)", "strokeWidth": 2.2, "glow": "#ef4444", "glowBlur": 30,
+              "rotateSpeed": 0.5, "pulse": true,
+              "layers": [
+                { "shape": "star", "spikes": 12, "size": 60, "rotation": 15, "fill": "rgba(220,38,38,0.14)", "stroke": "rgba(252,165,165,0.5)", "strokeWidth": 1.5, "glow": "#dc2626" },
+                { "shape": "circle", "size": 48, "stroke": "rgba(254,202,202,0.8)", "strokeWidth": 3, "glow": "#ef4444" }
+              ]
+            }
+          ]
+        },
         "name": { "pt-BR": "Coroa Solar", "en": "Solar Crown" },
         "description": { "pt-BR": "Uma coroa solar envolve a nave do Sol.", "en": "A solar crown surrounds the Sun ship." }
       },
@@ -1123,6 +1280,27 @@
         "color": "#9db8d3",
         "accentColor": "#ecf6ff",
         "shape": "satellite-ring",
+        "artwork": {
+          "shape": "hexagon", "radius": 62, "fill": "rgba(34,211,238,0.06)",
+          "stroke": "#22d3ee", "strokeWidth": 1.6, "dash": [6, 4], "rotateSpeed": 1.1, "pulse": true,
+          "backLayers": [
+            { "shape": "circle", "size": 62, "stroke": "rgba(56,189,248,0.22)", "strokeWidth": 1 }
+          ],
+          "layers": [
+            { "shape": "polygon", "offsetY": -62, "points": [[-11,-2],[11,-2],[11,2],[-11,2]], "fill": "#38bdf8", "stroke": "#ffffff", "strokeWidth": 1, "glow": "#22d3ee" },
+            { "shape": "square", "size": 4.5, "offsetY": -62, "fill": "#f8fafc" },
+            { "shape": "polygon", "offsetX": 54, "offsetY": -31, "rotation": 60, "points": [[-11,-2],[11,-2],[11,2],[-11,2]], "fill": "#38bdf8", "stroke": "#ffffff", "strokeWidth": 1, "glow": "#22d3ee" },
+            { "shape": "square", "size": 4.5, "offsetX": 54, "offsetY": -31, "rotation": 60, "fill": "#f8fafc" },
+            { "shape": "polygon", "offsetX": 54, "offsetY": 31, "rotation": 120, "points": [[-11,-2],[11,-2],[11,2],[-11,2]], "fill": "#38bdf8", "stroke": "#ffffff", "strokeWidth": 1, "glow": "#22d3ee" },
+            { "shape": "square", "size": 4.5, "offsetX": 54, "offsetY": 31, "rotation": 120, "fill": "#f8fafc" },
+            { "shape": "polygon", "offsetY": 62, "points": [[-11,-2],[11,-2],[11,2],[-11,2]], "fill": "#38bdf8", "stroke": "#ffffff", "strokeWidth": 1, "glow": "#22d3ee" },
+            { "shape": "square", "size": 4.5, "offsetY": 62, "fill": "#f8fafc" },
+            { "shape": "polygon", "offsetX": -54, "offsetY": 31, "rotation": -120, "points": [[-11,-2],[11,-2],[11,2],[-11,2]], "fill": "#38bdf8", "stroke": "#ffffff", "strokeWidth": 1, "glow": "#22d3ee" },
+            { "shape": "square", "size": 4.5, "offsetX": -54, "offsetY": 31, "rotation": -120, "fill": "#f8fafc" },
+            { "shape": "polygon", "offsetX": -54, "offsetY": -31, "rotation": -60, "points": [[-11,-2],[11,-2],[11,2],[-11,2]], "fill": "#38bdf8", "stroke": "#ffffff", "strokeWidth": 1, "glow": "#22d3ee" },
+            { "shape": "square", "size": 4.5, "offsetX": -54, "offsetY": -31, "rotation": -60, "fill": "#f8fafc" }
+          ]
+        },
         "name": { "pt-BR": "Enxame de Satélites", "en": "Satellite Swarm" },
         "description": { "pt-BR": "Um conjunto de satélites em órbita, disponível na trilha gratuita.", "en": "A set of orbiting satellites on the free track." }
       },
@@ -1132,6 +1310,16 @@
         "color": "#d8b27f",
         "accentColor": "#f6e1bb",
         "shape": "planet-rings",
+        "artwork": {
+          "shape": "none", "pulse": true,
+          "backLayers": [
+            { "shape": "ellipse", "radiusX": 72, "radiusY": 16, "rotation": -12, "stroke": "rgba(253,230,138,0.16)", "strokeWidth": 6, "glow": "#fde68a" },
+            { "shape": "ellipse", "radiusX": 58, "radiusY": 13, "rotation": -12, "stroke": "rgba(217,119,6,0.2)", "strokeWidth": 3 }
+          ],
+          "layers": [
+            { "shape": "polygon", "rotation": -12, "points": [[-72,0],[-52,11],[0,16],[52,11],[72,0],[50,8],[0,12],[-50,8]], "fill": "rgba(253,230,138,0.18)" }
+          ]
+        },
         "name": { "pt-BR": "Anel Rarefeito", "en": "Faint Ring" },
         "description": { "pt-BR": "O anel rarefeito do conjunto Júpiter.", "en": "The faint ring from the Jupiter set." }
       },
@@ -1141,6 +1329,16 @@
         "color": "#f4d18c",
         "accentColor": "#fff4d3",
         "shape": "planet-rings",
+        "artwork": {
+          "shape": "none", "pulse": true,
+          "backLayers": [
+            { "shape": "ellipse", "radiusX": 66, "radiusY": 18, "rotation": -20, "stroke": "rgba(253,224,71,0.35)", "strokeWidth": 12, "glow": "#fde047" },
+            { "shape": "ellipse", "radiusX": 54, "radiusY": 14, "rotation": -20, "stroke": "rgba(217,119,6,0.65)", "strokeWidth": 6 }
+          ],
+          "layers": [
+            { "shape": "polygon", "rotation": -20, "points": [[-66,0],[-50,12],[0,18],[50,12],[66,0],[46,7],[0,11],[-46,7]], "fill": "rgba(253,224,71,0.72)", "stroke": "#fef9c3", "strokeWidth": 1, "glow": "#fde047" }
+          ]
+        },
         "name": { "pt-BR": "Anéis de Saturno", "en": "Saturn's Rings" },
         "description": { "pt-BR": "Anéis míticos de Saturno em rotação.", "en": "Saturn's mythic rotating rings." }
       },
@@ -1150,6 +1348,17 @@
         "color": "#94f2f2",
         "accentColor": "#e4ffff",
         "shape": "planet-rings",
+        "artwork": {
+          "shape": "none", "pulse": true,
+          "backLayers": [
+            { "shape": "ellipse", "radiusX": 62, "radiusY": 14, "rotation": 84, "stroke": "rgba(207,250,254,0.24)", "strokeWidth": 1.6, "glow": "#67e8f9" },
+            { "shape": "ellipse", "radiusX": 52, "radiusY": 11, "rotation": 84, "stroke": "rgba(103,232,249,0.16)", "strokeWidth": 1.2 }
+          ],
+          "layers": [
+            { "shape": "ellipse", "radiusX": 62, "radiusY": 14, "startAngle": 0, "endAngle": 180, "rotation": 84, "stroke": "rgba(207,250,254,0.32)", "strokeWidth": 1.6, "glow": "#67e8f9" },
+            { "shape": "ellipse", "radiusX": 52, "radiusY": 11, "startAngle": 0, "endAngle": 180, "rotation": 84, "stroke": "rgba(103,232,249,0.22)", "strokeWidth": 1.2 }
+          ]
+        },
         "name": { "pt-BR": "Anel Inclinado de Urano", "en": "Uranus's Tilted Ring" },
         "description": { "pt-BR": "Um anel mítico inclinado junto com Urano.", "en": "A mythic ring tilted alongside Uranus." }
       },
@@ -1159,8 +1368,95 @@
         "color": "#ffca76",
         "accentColor": "#fff4c2",
         "shape": "planet-glow",
+        "artwork": {
+          "shape": "circle", "radius": 32, "fill": "rgba(254,240,138,0.16)",
+          "stroke": "rgba(254,249,195,0.75)", "strokeWidth": 3.5,
+          "glow": "#fef08a", "glowBlur": 24, "pulse": true
+        },
         "name": { "pt-BR": "Brilho de Vênus", "en": "Venus Glow" },
         "description": { "pt-BR": "Um halo mítico e luminoso inspirado em Vênus.", "en": "A luminous mythic halo inspired by Venus." }
+      },
+      {
+        "id": "shield-neptune-rings",
+        "rarity": "mythic",
+        "color": "#60a5fa",
+        "accentColor": "#93c5fd",
+        "shape": "planet-rings",
+        "artwork": {
+          "shape": "none", "pulse": true,
+          "backLayers": [
+            { "shape": "ellipse", "radiusX": 64, "radiusY": 15, "rotation": -24, "stroke": "rgba(96,165,250,0.22)", "strokeWidth": 2, "glow": "#3b82f6" },
+            { "shape": "ellipse", "radiusX": 52, "radiusY": 12, "rotation": -24, "stroke": "rgba(147,197,253,0.14)", "strokeWidth": 1.4 }
+          ],
+          "layers": [
+            { "shape": "ellipse", "radiusX": 64, "radiusY": 15, "startAngle": 0, "endAngle": 180, "rotation": -24, "stroke": "rgba(96,165,250,0.3)", "strokeWidth": 2, "glow": "#3b82f6" },
+            { "shape": "ellipse", "radiusX": 52, "radiusY": 12, "startAngle": 0, "endAngle": 180, "rotation": -24, "stroke": "rgba(147,197,253,0.2)", "strokeWidth": 1.4 }
+          ]
+        },
+        "name": { "pt-BR": "Anéis de Netuno", "en": "Neptune's Rings" },
+        "description": { "pt-BR": "Anéis sutis de Netuno orbitam o escudo, separados da nave.", "en": "Neptune's faint rings orbit the shield separately from the ship." }
+      },
+      {
+        "id": "shield-mercury-exosphere",
+        "rarity": "legendary",
+        "color": "#d6d3d1",
+        "accentColor": "#a8a29e",
+        "shape": "planet-glow",
+        "artwork": {
+          "shape": "circle", "radius": 32, "fill": "rgba(214,211,209,0.08)",
+          "stroke": "rgba(214,211,209,0.45)", "strokeWidth": 1.5,
+          "dash": [10, 5], "rotateSpeed": 0.9, "pulse": true
+        },
+        "name": { "pt-BR": "Exosfera de Mercúrio", "en": "Mercury's Exosphere" },
+        "description": { "pt-BR": "Um campo atmosférico tracejado ao redor de Mercúrio.", "en": "A dashed atmospheric field around Mercury." }
+      },
+      {
+        "id": "shield-kuiper-belt",
+        "rarity": "mythic",
+        "color": "#94a3b8",
+        "accentColor": "#38bdf8",
+        "shape": "planet-rings",
+        "artwork": {
+          "shape": "circle", "radius": 62, "stroke": "rgba(148,163,184,0.22)",
+          "strokeWidth": 14, "dash": [3, 9], "rotateSpeed": 0.65,
+          "layers": [
+            { "shape": "polygon", "offsetY": -62, "points": [[-5,-4],[4,-5],[6,2],[0,5],[-6,1]], "fill": "#cbd5e1", "stroke": "#f8fafc", "strokeWidth": 1, "glow": "#7dd3fc" },
+            { "shape": "polygon", "offsetX": 46, "offsetY": -40, "points": [[-4,-3],[5,-2],[3,4],[-3,3]], "fill": "#94a3b8", "stroke": "#e2e8f0", "strokeWidth": 1 },
+            { "shape": "circle", "size": 3.5, "offsetX": 66, "offsetY": 8, "fill": "#bae6fd", "glow": "#38bdf8" },
+            { "shape": "polygon", "offsetX": 42, "offsetY": 48, "points": [[-5,-2],[3,-5],[6,2],[-1,5]], "fill": "#cbd5e1", "stroke": "#f1f5f9", "strokeWidth": 1 },
+            { "shape": "polygon", "offsetX": -6, "offsetY": 64, "points": [[-6,-3],[4,-4],[5,3],[-4,4]], "fill": "#94a3b8", "stroke": "#e2e8f0", "strokeWidth": 1, "glow": "#7dd3fc" },
+            { "shape": "circle", "size": 4, "offsetX": -48, "offsetY": 42, "fill": "#e0f2fe", "glow": "#38bdf8" },
+            { "shape": "polygon", "offsetX": -63, "offsetY": -4, "points": [[-4,-5],[5,-2],[3,5],[-5,2]], "fill": "#cbd5e1", "stroke": "#f8fafc", "strokeWidth": 1 },
+            { "shape": "polygon", "offsetX": -42, "offsetY": -46, "points": [[-3,-4],[4,-3],[5,3],[-2,4]], "fill": "#94a3b8", "stroke": "#bae6fd", "strokeWidth": 1 },
+            { "shape": "circle", "size": 2.5, "offsetX": 22, "offsetY": -54, "fill": "#f8fafc" },
+            { "shape": "circle", "size": 2.8, "offsetX": -26, "offsetY": 52, "fill": "#bae6fd" }
+          ]
+        },
+        "name": { "pt-BR": "Cinturão de Kuiper", "en": "Kuiper Belt" },
+        "description": { "pt-BR": "Um escudo orbital de asteroides e cometas.", "en": "An orbital shield made of asteroids and comets." }
+      },
+      {
+        "id": "shield-black-hole",
+        "rarity": "mythic",
+        "color": "#f97316",
+        "accentColor": "#fef08a",
+        "shape": "planet-rings",
+        "artwork": {
+          "shape": "none", "pulse": true,
+          "backLayers": [
+            { "shape": "circle", "size": 35, "rotation": -18, "stroke": "rgba(251,146,60,0.8)", "strokeWidth": 7, "glow": "#f97316", "glowBlur": 22 },
+            { "shape": "circle", "size": 31, "rotation": -18, "stroke": "rgba(254,240,138,0.9)", "strokeWidth": 3, "glow": "#fef08a" },
+            { "shape": "ellipse", "radiusX": 76, "radiusY": 18, "rotation": -18, "stroke": "rgba(234,88,12,0.65)", "strokeWidth": 11, "glow": "#f97316", "glowBlur": 22 },
+            { "shape": "ellipse", "radiusX": 60, "radiusY": 14, "rotation": -18, "stroke": "rgba(254,249,195,0.85)", "strokeWidth": 4, "glow": "#fde047" }
+          ],
+          "layers": [
+            { "shape": "circle", "size": 27.5, "stroke": "rgba(254,240,138,0.9)", "strokeWidth": 1.8, "glow": "#facc15" },
+            { "shape": "polygon", "rotation": -18, "points": [[-76,0],[-56,12],[0,18],[56,12],[76,0],[52,8],[0,12],[-52,8]], "fill": "rgba(251,146,60,0.85)", "stroke": "#fef9c3", "strokeWidth": 1.2, "glow": "#fb923c", "glowBlur": 20 },
+            { "shape": "ellipse", "radiusX": 46, "radiusY": 11, "startAngle": 0, "endAngle": 180, "rotation": -18, "stroke": "rgba(255,255,255,0.9)", "strokeWidth": 2.5, "glow": "#fef08a" }
+          ]
+        },
+        "name": { "pt-BR": "Disco de Acreção", "en": "Accretion Disk" },
+        "description": { "pt-BR": "Um disco de acreção incandescente envolve o buraco negro.", "en": "A blazing accretion disk surrounds the black hole." }
       }
     ],
     "shot": [

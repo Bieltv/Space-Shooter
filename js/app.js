@@ -25,6 +25,9 @@ const translations = {
     tagline: "UM SHOOTER DE OUTRA GALÁXIA", subtitle: "O vazio está chamando. Você vai responder?",
     play: "Jogar", settings: "Configurações", skins: "Skins", store: "Loja", missions: "Missões", evolution: "Evolução", battlePass: "Passe do Néon", exit: "Sair",
     battlePassHint: "Colete fichas que caem durante as partidas para avançar até o nível 40.",
+    passSeasonEndsIn: "Até o fim da temporada: {time}",
+    passSeasonCountdownFormat: "{days}d {hours}h {minutes}min {seconds}s",
+    passSeasonEnded: "Esta temporada terminou.",
     battlePassUnavailable: "O Passe do Néon estará disponível em 1º de dezembro.",
     passDropAcquired: "Você ganhou uma Luck Drop do Passe. Ela foi guardada no Cofre.",
     battlePassLevel: "Nível do passe", battlePassTokens: "Fichas", battlePassPremium: "Passe Neon Ouro",
@@ -81,6 +84,10 @@ const translations = {
     goldShieldRotation: "Rotação do escudo estrela dourada",
     rotateShield: "Girar o escudo durante a partida",
     soundEffects: "Efeitos sonoros", soundEffectsHint: "Ativa os sons dos menus, da roleta e das partidas.",
+    music: "Música", musicHint: "Trilha natalina: abafada nos menus e normal durante a partida.",
+    musicVolume: "Volume", muteMusic: "Silenciar música", unmuteMusic: "Ativar música",
+    musicUnsupported: "Este navegador não oferece suporte à reprodução da música.",
+    musicPlaybackError: "Não foi possível reproduzir a música:",
     peopleCompetition: "Pessoas", aiCompetition: "IA",
     player: "Jogador", anonymousPlayer: "Jogador",
     weeklyPrizesGranted: "Recompensas da disputa da semana passada entregues.",
@@ -104,7 +111,12 @@ const translations = {
     abilityTimer: "{ability} · {seconds}s",
     treeEvolution: "Evolução da Árvore de Natal", treeEvolutionHint: "Visualize os três estágios e evolua com diamantes.",
     treeLevel: "Estágio {level}", treeEvolutionBuy: "Evoluir · {amount} diamantes",
-    solarEvolution: "Estágios do Sol", solarEvolutionHint: "Escolha a aparência do Sol desbloqueada no Passe.",
+    solarEvolution: "Estágios do Sol", solarEvolutionHint: "Desbloqueie novos estágios com diamantes e escolha os que já comprou.",
+    solarEvolutionBuy: "Desbloquear · {amount} diamantes",
+    solarEvolutionSuccess: "Sol evoluído para o estágio {level}!",
+    solarEvolutionUnlocked: "Estágios desbloqueados",
+    solarShieldEvolution: "Estágios da Coroa Solar",
+    solarShieldEvolutionHint: "A Coroa Solar só pode usar estágios desbloqueados pela nave.",
     solarStageCommon: "Sol comum", solarStageWhite: "Sol superbranco", solarStageRedGiant: "Gigante vermelha",
     treeEvolutionCurrent: "Estágio atual", treeEvolutionComplete: "A árvore já está no estágio máximo.",
     treeEvolutionSuccess: "Árvore de Natal evoluída para o estágio {level}!",
@@ -469,6 +481,9 @@ const translations = {
     tagline: "A SHOOTER FROM ANOTHER GALAXY", subtitle: "The void is calling. Will you answer?",
     play: "Play", settings: "Settings", skins: "Skins", store: "Store", missions: "Missions", evolution: "Upgrades", battlePass: "Neon Pass", exit: "Exit",
     battlePassHint: "Collect tokens that fall during matches to advance to level 40.",
+    passSeasonEndsIn: "Time until the season ends: {time}",
+    passSeasonCountdownFormat: "{days}d {hours}h {minutes}m {seconds}s",
+    passSeasonEnded: "This season has ended.",
     battlePassUnavailable: "The Neon Pass will be available on December 1.",
     passDropAcquired: "You earned a Pass Luck Drop. It has been saved to your Vault.",
     battlePassLevel: "Pass level", battlePassTokens: "Tokens", battlePassPremium: "Neon Pass Gold",
@@ -525,6 +540,10 @@ const translations = {
     goldShieldRotation: "Golden Star Shield rotation",
     rotateShield: "Rotate the shield during a match",
     soundEffects: "Sound effects", soundEffectsHint: "Enable sounds for menus, the reward wheel, and matches.",
+    music: "Music", musicHint: "Christmas soundtrack: muffled in menus and normal during a match.",
+    musicVolume: "Volume", muteMusic: "Mute music", unmuteMusic: "Turn on music",
+    musicUnsupported: "This browser does not support music playback.",
+    musicPlaybackError: "Could not play the music:",
     peopleCompetition: "Players", aiCompetition: "AI",
     player: "Player", anonymousPlayer: "Player",
     weeklyPrizesGranted: "Last week's competition prizes were delivered.",
@@ -548,7 +567,12 @@ const translations = {
     abilityTimer: "{ability} · {seconds}s",
     treeEvolution: "Christmas Tree Evolution", treeEvolutionHint: "Preview all three stages and evolve with diamonds.",
     treeLevel: "Stage {level}", treeEvolutionBuy: "Evolve · {amount} diamonds",
-    solarEvolution: "Sun stages", solarEvolutionHint: "Choose the Sun appearance unlocked in the Pass.",
+    solarEvolution: "Sun stages", solarEvolutionHint: "Unlock new stages with diamonds and choose from the ones you own.",
+    solarEvolutionBuy: "Unlock · {amount} diamonds",
+    solarEvolutionSuccess: "Sun evolved to stage {level}!",
+    solarEvolutionUnlocked: "Stages unlocked",
+    solarShieldEvolution: "Solar Crown stages",
+    solarShieldEvolutionHint: "The Solar Crown can only use stages unlocked by the ship.",
     solarStageCommon: "Common Sun", solarStageWhite: "Superwhite Sun", solarStageRedGiant: "Red Giant",
     treeEvolutionCurrent: "Current stage", treeEvolutionComplete: "The tree is already at its maximum stage.",
     treeEvolutionSuccess: "Christmas Tree evolved to stage {level}!",
@@ -993,7 +1017,7 @@ let battlePassData;
 let originalBattlePassData;
 let solarSystemBattlePassData;
 let missionState = { cycle: 0, progress: {}, expiresAt: null };
-let settings = { quality: "high", language: "pt-BR", missionPopups: true, soundEffects: true, goldShieldRotates: false, canvasMode: "windowed" };
+let settings = { quality: "high", language: "pt-BR", missionPopups: true, soundEffects: true, musicMuted: false, musicVolume: 45, goldShieldRotates: false, canvasMode: "windowed" };
 let tutorialStep = 0;
 let tutorialContinuation = null;
 let selectedSkins = { ...defaultSkins };
@@ -1020,6 +1044,7 @@ let activeCoinSkinCategory = "ship";
 let selectedBadgeId = null;
 let selectedVaultItemId = null;
 let pendingVaultAcquisition = null;
+let pendingMissionVaultNavigation = false;
 const vaultAcquisitionQueue = [];
 let verifiedProfileBadges = null;
 let profileStatusKey = null;
@@ -1072,11 +1097,16 @@ let luckSpinAnimationId = 0;
 let luckSpinInProgress = false;
 let audioContext = null;
 let audioUnavailableNotified = false;
+let musicSource = null;
+let musicGain = null;
+let musicFilter = null;
+let musicInGame = false;
 let weeklyAiScores = null;
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const t = (key) => translations[language][key] || translations["pt-BR"][key] || key;
+const backgroundMusic = $("#background-music");
 
 function showToast(message) {
   const toast = $("#toast");
@@ -1084,6 +1114,57 @@ function showToast(message) {
   toast.classList.add("visible");
   clearTimeout(toastTimeout);
   toastTimeout = setTimeout(() => toast.classList.remove("visible"), 3600);
+}
+
+function updateBackgroundMusic() {
+  if (!musicGain || !musicFilter || !audioContext) return;
+  const volume = settings.musicMuted ? 0 : settings.musicVolume / 100;
+  musicGain.gain.setTargetAtTime(volume, audioContext.currentTime, 0.04);
+  musicFilter.frequency.setTargetAtTime(musicInGame ? 22000 : 850, audioContext.currentTime, 0.08);
+}
+
+function renderMusicSettings() {
+  $("#music-volume").value = String(settings.musicVolume);
+  $("#music-mute").setAttribute("aria-pressed", String(settings.musicMuted));
+  $("#music-mute").setAttribute("aria-label", t(settings.musicMuted ? "unmuteMusic" : "muteMusic"));
+  $("#music-mute").classList.toggle("is-muted", settings.musicMuted);
+  updateBackgroundMusic();
+}
+
+function setMusicScene(name) {
+  musicInGame = name === "game";
+  updateBackgroundMusic();
+}
+
+function initializeBackgroundMusic() {
+  if (musicSource) return;
+  const AudioContextType = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextType) throw new Error(t("musicUnsupported"));
+  audioContext ||= new AudioContextType();
+  musicSource = audioContext.createMediaElementSource(backgroundMusic);
+  musicFilter = audioContext.createBiquadFilter();
+  musicFilter.type = "lowpass";
+  musicGain = audioContext.createGain();
+  musicSource.connect(musicFilter);
+  musicFilter.connect(musicGain);
+  musicGain.connect(audioContext.destination);
+}
+
+async function startBackgroundMusic() {
+  if (settings.musicMuted) return;
+  try {
+    initializeBackgroundMusic();
+    updateBackgroundMusic();
+    const playback = backgroundMusic.play();
+    if (audioContext.state === "suspended") await audioContext.resume();
+    await playback;
+  } catch (error) {
+    showToast(`${t("musicPlaybackError")} ${error.message}`);
+  }
+}
+
+function unlockBackgroundMusic() {
+  if (!settings.musicMuted) void startBackgroundMusic();
 }
 
 function playSound(effect) {
@@ -1149,6 +1230,10 @@ function loadSettings() {
   if (saved && Object.hasOwn(translations, saved.language)) settings.language = saved.language;
   if (saved && typeof saved.missionPopups === "boolean") settings.missionPopups = saved.missionPopups;
   if (saved && typeof saved.soundEffects === "boolean") settings.soundEffects = saved.soundEffects;
+  if (saved && typeof saved.musicMuted === "boolean") settings.musicMuted = saved.musicMuted;
+  if (saved && Number.isFinite(saved.musicVolume)) {
+    settings.musicVolume = Math.max(0, Math.min(100, saved.musicVolume));
+  }
   if (saved && typeof saved.goldShieldRotates === "boolean") settings.goldShieldRotates = saved.goldShieldRotates;
   if (saved && ["windowed", "fullscreen"].includes(saved.canvasMode)) settings.canvasMode = saved.canvasMode;
   language = settings.language;
@@ -1158,6 +1243,7 @@ function loadSettings() {
   $("#canvas-mode").value = settings.canvasMode;
   $("#mission-popups").checked = settings.missionPopups;
   $("#sound-effects").checked = settings.soundEffects;
+  renderMusicSettings();
   $$("[data-quality]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.quality === settings.quality)));
   applyTranslations();
 }
@@ -1170,6 +1256,7 @@ function applyTranslations() {
   });
   document.documentElement.lang = language;
   $("#language-select").value = language;
+  renderMusicSettings();
   renderMissions();
   renderSkins();
   renderStore();
@@ -1943,7 +2030,8 @@ function normalizeAccount(nextAccount) {
   const savedPassSeasonId = savedBattlePass?.seasonId || "neon-pass-2026";
   const passProgressFields = [
     "level", "tokens", "premium", "freeClaimed", "premiumClaimed",
-    "abilityCharges", "startingAbilityCharges", "treeLevel", "selectedTreeLevel", "lightsMode", "sunStage"
+    "abilityCharges", "startingAbilityCharges", "treeLevel", "selectedTreeLevel", "lightsMode", "sunStage",
+    "sunLevel", "sunShieldStage"
   ];
   if (savedBattlePass && savedPassSeasonId !== activePassSeasonId &&
     !passSeasonProgress[savedPassSeasonId]) {
@@ -2043,8 +2131,24 @@ function normalizeAccount(nextAccount) {
         : 1)
       : clamp(activePassProgress?.treeLevel || 1, 1, 3),
     lightsMode: LIGHTS_MODES.includes(activePassProgress?.lightsMode) ? activePassProgress.lightsMode : "off",
+    sunLevel: Number.isSafeInteger(activePassProgress?.sunLevel)
+      ? clamp(activePassProgress.sunLevel, 1, 3)
+      : Number.isSafeInteger(activePassProgress?.sunStage)
+        ? clamp(activePassProgress.sunStage, 1, 3)
+        : 1,
     sunStage: Number.isSafeInteger(activePassProgress?.sunStage)
-      ? clamp(activePassProgress.sunStage, 1, 3)
+      ? clamp(activePassProgress.sunStage, 1, Number.isSafeInteger(activePassProgress?.sunLevel)
+        ? clamp(activePassProgress.sunLevel, 1, 3)
+        : Number.isSafeInteger(activePassProgress?.sunStage)
+          ? clamp(activePassProgress.sunStage, 1, 3)
+          : 1)
+      : 1,
+    sunShieldStage: Number.isSafeInteger(activePassProgress?.sunShieldStage)
+      ? clamp(activePassProgress.sunShieldStage, 1, Number.isSafeInteger(activePassProgress?.sunLevel)
+        ? clamp(activePassProgress.sunLevel, 1, 3)
+        : Number.isSafeInteger(activePassProgress?.sunStage)
+          ? clamp(activePassProgress.sunStage, 1, 3)
+          : 1)
       : 1
   };
   const normalized = {
@@ -5458,9 +5562,8 @@ function openMissionLuckDrop() {
     if (account) showToast(t("missionDropNoCredits"));
     return;
   }
-  showScreen("vault");
   selectedVaultItemId = item.id;
-  renderVault();
+  showScreen("vault");
 }
 
 function createLootOddsCard(label, odds, skinIds = []) {
@@ -6133,7 +6236,8 @@ function maybeStartMissionTimer() {
     try {
       const { account: updatedAccount, item } = addVaultItem(account, "mission-drop");
       persistAccount(updatedAccount);
-      promptVaultAcquisition(item);
+      if (game.running) pendingMissionVaultNavigation = true;
+      else openMissionLuckDrop();
     } catch (error) {
       missionState.rewardGranted = false;
       showToast(error.message);
@@ -6204,6 +6308,23 @@ function renderMissions() {
 function validateSkinData(data) {
   if (!data?.rarities || !data.categories) throw new Error("O arquivo de skins está incompleto.");
   const ids = new Set();
+  const validArtworkShapes = ["none", "circle", "ellipse", "square", "polygon", "star", "hexagon"];
+  const validateArtwork = (artwork) => {
+    if (!artwork || typeof artwork !== "object" || Array.isArray(artwork)) return false;
+    if (Array.isArray(artwork.stages)) return artwork.stages.length === 3 && artwork.stages.every(validateArtwork);
+    if (!validArtworkShapes.includes(artwork.shape)) return false;
+    for (const field of ["layers", "backLayers"]) {
+      if (artwork[field] !== undefined &&
+        (!Array.isArray(artwork[field]) || !artwork[field].every(validateArtwork))) return false;
+    }
+    if (artwork.points !== undefined &&
+      (!Array.isArray(artwork.points) || artwork.points.length < 3 ||
+        artwork.points.some((point) => !Array.isArray(point) || point.length !== 2 ||
+          point.some((coordinate) => !Number.isFinite(coordinate))))) return false;
+    return ["size", "radius", "radiusX", "radiusY", "offsetX", "offsetY", "rotation",
+      "strokeWidth", "glowBlur", "rotateSpeed", "spikes", "startAngle", "endAngle"]
+      .every((field) => artwork[field] === undefined || Number.isFinite(artwork[field]));
+  };
   for (const category of skinCategories) {
     if (!Array.isArray(data.categories[category]) || !data.categories[category].length) {
       throw new Error(`A categoria de skins "${category}" está vazia.`);
@@ -6217,6 +6338,7 @@ function validateSkinData(data) {
       if (!skin.id || ids.has(skin.id) || !data.rarities[skin.rarity] || !skin.color ||
         !validShapes[category].includes(skin.shape) || !skin.name?.["pt-BR"] || !skin.name?.en ||
         !skin.description?.["pt-BR"] || !skin.description?.en ||
+        (skin.artwork !== undefined && !validateArtwork(skin.artwork)) ||
         (skin.livesBonus !== undefined && (!Number.isSafeInteger(skin.livesBonus) || skin.livesBonus < 0)) ||
         (skin.damageMultiplier !== undefined &&
           (!Number.isFinite(skin.damageMultiplier) || skin.damageMultiplier <= 0 || skin.damageMultiplier > 1)) ||
@@ -6252,6 +6374,9 @@ function validateBattlePassData(data) {
   const isSolarPass = data?.seasonId === "solar-system-2027";
   if (!data || !Number.isSafeInteger(data.priceDiamonds) || data.priceDiamonds !== 450 ||
     !Number.isFinite(Date.parse(data.visibleFrom)) ||
+    !data.seasonName?.["pt-BR"] || !data.seasonName?.en ||
+    (data.endsAt !== undefined &&
+      (!Number.isFinite(Date.parse(data.endsAt)) || Date.parse(data.endsAt) <= Date.parse(data.visibleFrom))) ||
     data.tokenIntervalSeconds !== 15 || !Array.isArray(data.levelRequirements) ||
     data.levelRequirements.length !== 40 || data.levelRequirements.some((count, index) =>
       !Number.isSafeInteger(count) || count !== (index < 7 ? 5 : index < 16 ? 10 : index < 26 ? 20 : 25)) ||
@@ -6262,6 +6387,7 @@ function validateBattlePassData(data) {
     throw new Error("O catálogo do Passe Neon está incompleto ou inválido.");
   }
   data.visibleFrom = Date.parse(data.visibleFrom);
+  if (data.endsAt !== undefined) data.endsAt = Date.parse(data.endsAt);
   const counts = {
     free: { drop: 0, charge: 0, coins: 0, empty: 0, ship: 0, shield: 0, shot: 0 },
     premium: { drop: 0, charge: 0, coins: 0, empty: 0, ship: 0, shield: 0, shot: 0 }
@@ -6726,7 +6852,11 @@ function selectedSkin(category) {
     const sunStage = account?.battlePass?.sunStage || 1;
     const stageSkinId = ["ship-sun", "ship-sun-white", "ship-sun-red-giant"][sunStage - 1];
     const stageSkin = findSkin(stageSkinId) || skin;
-    return { ...skin, color: stageSkin.color, accentColor: stageSkin.accentColor, sunStage };
+    return { ...skin, ...stageSkin, id: skin.id, sunStage };
+  }
+  if (category === "shield" && skin?.id === "shield-sun-crown") {
+    const stage = Math.min(account?.battlePass?.sunShieldStage || 1, account?.battlePass?.sunLevel || 1);
+    return { ...skin, artwork: skin.artwork?.stages?.[stage - 1] || skin.artwork };
   }
   if (category === "shield" && skin?.id === "shield-christmas-lights") {
     return { ...skin, lightsMode: account?.battlePass?.lightsMode || "off" };
@@ -6832,10 +6962,39 @@ function renderBattlePassReward(reward, level, track, unlocked, claimed) {
   </div>`;
 }
 
+function formatSeasonCountdown(milliseconds) {
+  const totalSeconds = Math.ceil(Math.max(0, milliseconds) / 1000);
+  const days = Math.floor(totalSeconds / 86400);
+  const hours = Math.floor((totalSeconds % 86400) / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  return t("passSeasonCountdownFormat")
+    .replace("{days}", String(days))
+    .replace("{hours}", String(hours).padStart(2, "0"))
+    .replace("{minutes}", String(minutes).padStart(2, "0"))
+    .replace("{seconds}", String(seconds).padStart(2, "0"));
+}
+
+function updateBattlePassCountdown(now = Date.now()) {
+  const countdown = $("#battle-pass-season-countdown");
+  const endsAt = timestamp(battlePassData?.endsAt);
+  if (!Number.isFinite(endsAt)) {
+    countdown.hidden = true;
+    countdown.textContent = "";
+    return;
+  }
+  const remaining = endsAt - now;
+  countdown.hidden = false;
+  countdown.textContent = remaining > 0
+    ? t("passSeasonEndsIn").replace("{time}", formatSeasonCountdown(remaining))
+    : t("passSeasonEnded");
+}
+
 function renderBattlePass() {
   if (!battlePassData || !account) return;
   const progress = account.battlePass;
   $("#battle-pass-title").textContent = localizedText(battlePassData.seasonName) || t("battlePass");
+  updateBattlePassCountdown();
   const maximumLevel = progress.level >= battlePassData.levels.length;
   const required = maximumLevel ? 0 : battlePassData.levelRequirements[progress.level - 1];
   const progressPercent = required ? progress.tokens / required * 100 : 100;
@@ -7149,11 +7308,21 @@ function renderSkins() {
         : skin.id === "shield-new-era"
           ? ` data-inscription="${language === "pt-BR" ? "NOVA ERA" : "NEW ERA"}"`
         : "";
-    return `<button class="skin-card skin-card-layout rarity-${skin.rarity}${selected ? " selected" : ""}${skin.id === "ship-void-neon" ? " skin-card-void-neon" : ""}" type="button" data-skin-id="${escapeHtml(skin.id)}" style="--rarity-color:${escapeHtml(rarity.color)};--skin-color:${escapeHtml(skinColor)};--accent-color:${escapeHtml(skin.accentColor || skinColor)};--skin-opacity:${skin.opacity || 1}" aria-pressed="${selected}"${available && eligible ? "" : " disabled"}>
+    const card = `<button class="skin-card skin-card-layout rarity-${skin.rarity}${selected ? " selected" : ""}${skin.id === "ship-void-neon" ? " skin-card-void-neon" : ""}" type="button" data-skin-id="${escapeHtml(skin.id)}" style="--rarity-color:${escapeHtml(rarity.color)};--skin-color:${escapeHtml(skinColor)};--accent-color:${escapeHtml(skin.accentColor || skinColor)};--skin-opacity:${skin.opacity || 1}" aria-pressed="${selected}"${available && eligible ? "" : " disabled"}>
       <span class="skin-card-copy"><strong>${escapeHtml(skin.name[language])}</strong><span>${escapeHtml(skin.description[language])}</span><small>${escapeHtml(t("rarity"))}: ${escapeHtml(rarity[language])}</small>${trialCopy}${attributeCopy}${ornamentCopy}</span>
       <span class="${escapeHtml(skinVisualClass(skin))}"${visualData} aria-hidden="true"></span>
       <span class="skin-card-action">${!available ? escapeHtml(t("luckDropExclusive")) : !eligible ? escapeHtml(t("iceHullRequirement")) : selected ? escapeHtml(t("equipped")) : escapeHtml(t("equip"))}</span>
     </button>`;
+    const stageControls = selected && owned
+      ? tree
+        ? renderTreeEvolutionCardControls()
+        : sun
+          ? renderSolarEvolutionCardControls()
+          : skin.id === "shield-sun-crown" && ownedSkins.has("ship-sun")
+            ? renderSolarShieldEvolutionCardControls()
+            : ""
+      : "";
+    return stageControls ? `<article class="skin-card-group">${card}${stageControls}</article>` : card;
   }).join("") + activeEvents.map((event) => {
     const skin = event.skin;
     const rarity = skinData.rarities[skin.rarity];
@@ -7166,53 +7335,77 @@ function renderSkins() {
   renderSkinExtras();
 }
 
+function renderTreeEvolutionCardControls() {
+  const treeLevel = account.battlePass.treeLevel || 1;
+  const selectedTreeLevel = account.battlePass.selectedTreeLevel || treeLevel;
+  return `<section class="skin-extras-panel skin-card-level-controls">
+    <h3>${escapeHtml(t("treeEvolution"))}</h3>
+    <p>${escapeHtml(t("treeEvolutionHint"))}</p>
+    <div class="tree-evolution-previews">${[1, 2, 3].map((level) =>
+    `<button class="tree-evolution-preview${selectedTreeLevel === level ? " active" : ""}" type="button" data-tree-selected-level="${level}"${level > treeLevel ? " disabled" : ""} aria-pressed="${selectedTreeLevel === level}">
+        <span class="skin-visual christmas-tree" data-tree-level="${level}" style="--skin-color:${level === 1 ? "#35d56a" : level === 2 ? "#42ee78" : "#62f7ff"}" aria-hidden="true"></span>
+        <span>${escapeHtml(t("treeLevel").replace("{level}", String(level)))}</span>
+      </button>`
+  ).join("")}</div>
+    <div class="tree-evolution-actions">${[2, 3].map((level) => {
+    const cost = battlePassData.treeEvolutionCosts[level - 1];
+    const label = level <= treeLevel
+      ? t("treeEvolutionCurrent")
+      : t("treeEvolutionBuy").replace("{amount}", cost.toLocaleString(language));
+    return `<button class="small-button" type="button" data-tree-evolution-level="${level}"${level <= treeLevel || account.diamonds < cost ? " disabled" : ""}>${escapeHtml(label)}</button>`;
+  }).join("")}</div>
+    <p>${escapeHtml(t("treeEvolutionCurrent"))}: ${treeLevel}/3</p>
+  </section>`;
+}
+
+function renderSolarEvolutionCardControls() {
+  const solarStage = account.battlePass.sunStage || 1;
+  const solarLevel = account.battlePass.sunLevel || 1;
+  return `<section class="skin-extras-panel skin-card-level-controls">
+    <h3>${escapeHtml(t("solarEvolution"))}</h3>
+    <p>${escapeHtml(t("solarEvolutionHint"))}</p>
+    <div class="tree-evolution-previews">${["ship-sun", "ship-sun-white", "ship-sun-red-giant"].map((skinId, index) => {
+    const stageSkin = findSkin(skinId);
+    const selected = solarStage === index + 1;
+    const title = t(["solarStageCommon", "solarStageWhite", "solarStageRedGiant"][index]);
+    return `<button class="tree-evolution-preview${selected ? " active" : ""}" type="button" data-sun-stage="${index + 1}"${index + 1 > solarLevel ? " disabled" : ""} aria-pressed="${selected}">
+      <span class="skin-visual sun-orb" style="--skin-color:${escapeHtml(stageSkin.color)};--accent-color:${escapeHtml(stageSkin.accentColor)}" aria-hidden="true"></span>
+      <span>${escapeHtml(title)}</span>
+    </button>`;
+  }).join("")}</div>
+    <p>${escapeHtml(t("solarEvolutionUnlocked"))}: ${solarLevel}/3</p>
+    <div class="tree-evolution-actions">${[2, 3].map((level) => {
+    const cost = battlePassData.treeEvolutionCosts[level - 1];
+    return `<button class="small-button" type="button" data-sun-evolution-level="${level}"${level <= solarLevel || account.diamonds < cost ? " disabled" : ""}>${escapeHtml(t("solarEvolutionBuy").replace("{amount}", cost.toLocaleString(language)))}</button>`;
+  }).join("")}</div>
+  </section>`;
+}
+
+function renderSolarShieldEvolutionCardControls() {
+  const solarShieldStage = account.battlePass.sunShieldStage || 1;
+  const solarLevel = account.battlePass.sunLevel || 1;
+  return `<section class="skin-extras-panel skin-card-level-controls">
+    <h3>${escapeHtml(t("solarShieldEvolution"))}</h3>
+    <p>${escapeHtml(t("solarShieldEvolutionHint"))}</p>
+    <div class="tree-evolution-previews">${["ship-sun", "ship-sun-white", "ship-sun-red-giant"].map((skinId, index) => {
+    const stageSkin = findSkin(skinId);
+    const stage = index + 1;
+    const selected = solarShieldStage === stage;
+    const title = t(["solarStageCommon", "solarStageWhite", "solarStageRedGiant"][index]);
+    return `<button class="tree-evolution-preview${selected ? " active" : ""}" type="button" data-sun-shield-stage="${stage}"${stage > solarLevel ? " disabled" : ""} aria-pressed="${selected}">
+      <span class="skin-visual sun-orb" style="--skin-color:${escapeHtml(stageSkin.color)};--accent-color:${escapeHtml(stageSkin.accentColor)}" aria-hidden="true"></span>
+      <span>${escapeHtml(title)}</span>
+    </button>`;
+  }).join("")}</div>
+  </section>`;
+}
+
 function renderSkinExtras() {
   const extras = $("#skin-extras");
   if (!extras || !account) return;
-  const selectedShip = selectedSkins.ship;
   const selectedShield = selectedSkins.shield;
-  const hasTree = selectedShip === "ship-christmas-tree" && ownedSkins.has("ship-christmas-tree");
-  const hasSun = selectedShip === "ship-sun" && ownedSkins.has("ship-sun");
   const hasLights = selectedShield === "shield-christmas-lights" && ownedSkins.has("shield-christmas-lights");
   const hasGoldenStarShield = selectedShield === "shield-golden-star" && ownedSkins.has("shield-golden-star");
-  const treeLevel = account.battlePass.treeLevel || 1;
-  const selectedTreeLevel = account.battlePass.selectedTreeLevel || treeLevel;
-  const treePanel = activeSkinCategory === "ship" && hasTree
-    ? `<section class="skin-extras-panel">
-      <h3>${escapeHtml(t("treeEvolution"))}</h3>
-      <p>${escapeHtml(t("treeEvolutionHint"))}</p>
-      <div class="tree-evolution-previews">${[1, 2, 3].map((level) =>
-      `<button class="tree-evolution-preview${selectedTreeLevel === level ? " active" : ""}" type="button" data-tree-selected-level="${level}"${level > treeLevel ? " disabled" : ""} aria-pressed="${selectedTreeLevel === level}">
-          <span class="skin-visual christmas-tree" data-tree-level="${level}" style="--skin-color:${level === 1 ? "#35d56a" : level === 2 ? "#42ee78" : "#62f7ff"}" aria-hidden="true"></span>
-          <span>${escapeHtml(t("treeLevel").replace("{level}", String(level)))}</span>
-        </button>`
-    ).join("")}</div>
-      <div class="tree-evolution-actions">${[2, 3].map((level) => {
-      const cost = battlePassData.treeEvolutionCosts[level - 1];
-      const label = level <= treeLevel
-        ? t("treeEvolutionCurrent")
-        : t("treeEvolutionBuy").replace("{amount}", cost.toLocaleString(language));
-      return `<button class="small-button" type="button" data-tree-evolution-level="${level}"${level <= treeLevel || account.diamonds < cost ? " disabled" : ""}>${escapeHtml(label)}</button>`;
-    }).join("")}</div>
-      <p>${escapeHtml(t("treeEvolutionCurrent"))}: ${treeLevel}/3</p>
-    </section>`
-    : "";
-  const solarStage = account.battlePass.sunStage || 1;
-  const solarPanel = activeSkinCategory === "ship" && hasSun
-    ? `<section class="skin-extras-panel">
-      <h3>${escapeHtml(t("solarEvolution"))}</h3>
-      <p>${escapeHtml(t("solarEvolutionHint"))}</p>
-      <div class="tree-evolution-previews">${["ship-sun", "ship-sun-white", "ship-sun-red-giant"].map((skinId, index) => {
-      const stageSkin = findSkin(skinId);
-      const selected = solarStage === index + 1;
-      const title = t(["solarStageCommon", "solarStageWhite", "solarStageRedGiant"][index]);
-      return `<button class="tree-evolution-preview${selected ? " active" : ""}" type="button" data-sun-stage="${index + 1}" aria-pressed="${selected}">
-        <span class="skin-visual sun-orb" style="--skin-color:${escapeHtml(stageSkin.color)};--accent-color:${escapeHtml(stageSkin.accentColor)}" aria-hidden="true"></span>
-        <span>${escapeHtml(title)}</span>
-      </button>`;
-    }).join("")}</div>
-    </section>`
-    : "";
   const lightsPanel = activeSkinCategory === "shield" && hasLights
     ? `<section class="skin-extras-panel">
       <h3>${escapeHtml(t("lightsModeTitle"))}</h3>
@@ -7229,15 +7422,56 @@ function renderSkinExtras() {
       <label class="toggle-control"><input id="rotate-golden-shield" type="checkbox"${settings.goldShieldRotates ? " checked" : ""}><span>${escapeHtml(t("rotateShield"))}</span></label>
     </section>`
     : "";
-  extras.innerHTML = `${treePanel}${solarPanel}${lightsPanel}${goldenStarPanel}`;
+  extras.innerHTML = `${lightsPanel}${goldenStarPanel}`;
 }
 
 function selectSunStage(stage) {
-  if (!account || !ownedSkins.has("ship-sun") || !Number.isInteger(stage) || stage < 1 || stage > 3) return;
+  if (!account || !ownedSkins.has("ship-sun") || !Number.isInteger(stage) ||
+    stage < 1 || stage > (account.battlePass.sunLevel || 1)) return;
   try {
     persistAccount({
       ...account,
       battlePass: { ...account.battlePass, sunStage: stage }
+    });
+  } catch (error) {
+    showToast(error.message);
+  }
+}
+
+function purchaseSunEvolution(level) {
+  const currentLevel = account?.battlePass?.sunLevel || 1;
+  if (!account || !ownedSkins.has("ship-sun") ||
+    !Number.isInteger(level) || level !== currentLevel + 1 || level > 3) return;
+  const cost = battlePassData.treeEvolutionCosts[level - 1];
+  if (account.diamonds < cost) {
+    showToast(t("insufficientDiamonds"));
+    return;
+  }
+  try {
+    persistAccount(recordBadge({
+      ...account,
+      diamonds: account.diamonds - cost,
+      battlePass: {
+        ...account.battlePass,
+        sunLevel: level,
+        sunStage: level,
+        sunShieldStage: level
+      }
+    }, "first-diamond-purchase"));
+    showToast(t("solarEvolutionSuccess").replace("{level}", String(level)));
+    renderSkins();
+  } catch (error) {
+    showToast(error.message);
+  }
+}
+
+function selectSunShieldStage(stage) {
+  if (!account || !ownedSkins.has("ship-sun") || !ownedSkins.has("shield-sun-crown") ||
+    !Number.isInteger(stage) || stage < 1 || stage > (account.battlePass.sunLevel || 1)) return;
+  try {
+    persistAccount({
+      ...account,
+      battlePass: { ...account.battlePass, sunShieldStage: stage }
     });
   } catch (error) {
     showToast(error.message);
@@ -7442,6 +7676,7 @@ function showScreen(name) {
     screen.classList.toggle("active", active);
     screen.hidden = !active;
   });
+  setMusicScene(name);
   $("#login-event-side-button").hidden = name !== "home" || !account;
   document.body.classList.toggle("game-screen-active", name === "game");
   $("#quick-nav").classList.remove("is-open");
@@ -8490,6 +8725,10 @@ function showGameOverlay(mode) {
   game.running = false;
   updateSpecialAbilityStatus();
   cancelAnimationFrame(game.animationId);
+  if (mode === "over" && pendingMissionVaultNavigation) {
+    pendingMissionVaultNavigation = false;
+    openMissionLuckDrop();
+  }
 }
 
 function togglePause() {
@@ -9089,6 +9328,90 @@ function drawPlanetaryRing(skin, x, y, radiusX, radiusY, rotation) {
   context.restore();
 }
 
+function drawSkinArtElement(element) {
+  if (!element || element.shape === "none") return;
+  const rotation = (element.rotation || 0) * Math.PI / 180;
+  context.save();
+  context.translate(element.offsetX || 0, element.offsetY || 0);
+  context.rotate(rotation);
+  context.fillStyle = element.fill || "transparent";
+  context.strokeStyle = element.stroke || "transparent";
+  context.lineWidth = element.strokeWidth || 1;
+  context.setLineDash(Array.isArray(element.dash) ? element.dash : []);
+  context.lineCap = "round";
+  context.lineJoin = "round";
+  context.shadowBlur = 0;
+  context.shadowColor = "transparent";
+  if (element.glow) {
+    context.shadowColor = element.glow;
+    context.shadowBlur = settings.quality === "minimum" ? 0 : element.glowBlur || 8;
+  }
+
+  const radius = element.radius || (element.size || 0) / 2;
+  context.beginPath();
+  if (element.shape === "circle") {
+    context.arc(0, 0, radius, 0, Math.PI * 2);
+  } else if (element.shape === "ellipse") {
+    const endAngle = element.endAngle === undefined
+      ? Math.PI * 2
+      : element.endAngle > Math.PI * 2 ? element.endAngle * Math.PI / 180 : element.endAngle;
+    const startAngle = element.startAngle === undefined
+      ? 0
+      : element.startAngle > Math.PI * 2 ? element.startAngle * Math.PI / 180 : element.startAngle;
+    context.ellipse(0, 0, element.radiusX || radius, element.radiusY || radius, 0, startAngle, endAngle);
+  } else if (element.shape === "square") {
+    const size = element.size || radius * 2;
+    context.rect(-size / 2, -size / 2, size, size);
+  } else if (element.shape === "polygon" && Array.isArray(element.points) && element.points.length) {
+    element.points.forEach(([x, y], index) => {
+      if (index === 0) context.moveTo(x, y);
+      else context.lineTo(x, y);
+    });
+    context.closePath();
+  } else if (element.shape === "star" || element.shape === "hexagon") {
+    const spikes = element.shape === "star" ? Math.max(2, element.spikes || 5) : 6;
+    const points = spikes * (element.shape === "star" ? 2 : 1);
+    for (let point = 0; point < points; point++) {
+      const angle = -Math.PI / 2 + point * Math.PI * 2 / points;
+      const pointRadius = element.shape === "star" && point % 2 === 1 ? radius * 0.62 : radius;
+      const x = Math.cos(angle) * pointRadius;
+      const y = Math.sin(angle) * pointRadius;
+      if (point === 0) context.moveTo(x, y);
+      else context.lineTo(x, y);
+    }
+    context.closePath();
+  } else {
+    context.restore();
+    return;
+  }
+  if (element.fill) context.fill();
+  if (element.stroke) context.stroke();
+  context.restore();
+}
+
+function drawSkinArtwork(artwork, x, y, scale) {
+  if (!artwork) return;
+  context.save();
+  context.translate(x, y);
+  context.scale(scale, scale);
+  if (artwork.pulse && settings.quality !== "minimum") {
+    context.globalAlpha *= 0.88 + Math.sin(game.elapsed * 3) * 0.12;
+  }
+  const rotation = settings.quality === "minimum" ? 0 : (artwork.rotateSpeed || 0) * game.elapsed;
+  if (rotation) context.rotate(rotation);
+  for (const layer of artwork.backLayers || []) drawSkinArtElement(layer);
+  drawSkinArtElement(artwork);
+  if (artwork.clipLayers) {
+    context.save();
+    context.beginPath();
+    context.arc(0, 0, artwork.radius || (artwork.size || 0) / 2, 0, Math.PI * 2);
+    context.clip();
+  }
+  for (const layer of artwork.layers || []) drawSkinArtElement(layer);
+  if (artwork.clipLayers) context.restore();
+  context.restore();
+}
+
 function drawGame() {
   context.clearRect(0, 0, canvas.width, canvas.height);
   context.fillStyle = "#080714";
@@ -9102,7 +9425,9 @@ function drawGame() {
   context.shadowColor = shipSkin.color;
   context.strokeStyle = shipSkin.color;
   context.lineWidth = 2;
-  if (["planet-orb", "earth-orb", "sun-orb", "brown-dwarf", "saturn-orb", "uranus-orb", "neptune-orb"].includes(shipSkin.shape)) {
+  if (shipSkin.artwork) {
+    drawSkinArtwork(shipSkin.artwork, game.player.x, game.player.y, 0.72);
+  } else if (["planet-orb", "earth-orb", "sun-orb", "brown-dwarf", "saturn-orb", "uranus-orb", "neptune-orb"].includes(shipSkin.shape)) {
     const radius = shipSkin.shape === "brown-dwarf" ? 15 : shipSkin.shape === "sun-orb" ? 12 : 13;
     if (shipSkin.shape === "sun-orb") {
       context.save();
@@ -9120,22 +9445,6 @@ function drawGame() {
       context.restore();
     }
     drawPlanetSkin(shipSkin, game.player.x, game.player.y, radius);
-    if (shipSkin.shape === "saturn-orb" || shipSkin.shape === "uranus-orb") {
-      drawPlanetaryRing(
-        { ...shipSkin, id: shipSkin.shape === "saturn-orb" ? "shield-saturn-rings" : "shield-uranus-ring" },
-        game.player.x, game.player.y, 21, 8, shipSkin.shape === "uranus-orb" ? 1.05 : -0.3
-      );
-    } else if (shipSkin.shape === "neptune-orb" && settings.quality !== "minimum") {
-      context.save();
-      context.translate(game.player.x, game.player.y);
-      context.rotate(game.elapsed * 0.18);
-      context.strokeStyle = "rgba(194,220,255,.75)";
-      context.lineWidth = 1;
-      context.beginPath();
-      context.ellipse(0, 0, 18, 5, 0, 0, Math.PI * 2);
-      context.stroke();
-      context.restore();
-    }
   } else if (shipSkin.shape === "moon-pair") {
     context.fillStyle = shipSkin.color;
     context.beginPath();
@@ -9693,6 +10002,10 @@ function drawShield() {
   const shieldSkin = selectedSkin("shield");
   context.strokeStyle = shieldSkin.color;
   context.shadowColor = shieldSkin.color;
+  if (shieldSkin.artwork) {
+    drawSkinArtwork(shieldSkin.artwork, game.player.x, game.player.y, 0.46);
+    return;
+  }
   if (shieldSkin.shape === "moon-orbit" || shieldSkin.id === "shield-mars-moons") {
     const angle = game.elapsed * 0.9;
     const marsMoons = shieldSkin.id === "shield-mars-moons";
@@ -10164,6 +10477,7 @@ async function initialize() {
     renderBadges();
     renderBattlePass();
     updateBattlePassVisibility();
+    setInterval(updateBattlePassCountdown, 1000);
     updateWeeklyCompetitionClock();
     setInterval(updateMissionClock, 1000);
     setInterval(expireSkinTrials, 60 * 1000);
@@ -10683,8 +10997,10 @@ document.addEventListener("click", (event) => {
   if (target.id === "buy-battle-pass-premium") openBattlePassPurchase();
   if (target.id === "open-battle-pass-drop") openBattlePassDrop();
   if (target.dataset.treeEvolutionLevel) purchaseChristmasTreeEvolution(Number(target.dataset.treeEvolutionLevel));
+  if (target.dataset.sunEvolutionLevel) purchaseSunEvolution(Number(target.dataset.sunEvolutionLevel));
   if (target.dataset.treeSelectedLevel) selectChristmasTreeLevel(Number(target.dataset.treeSelectedLevel));
   if (target.dataset.sunStage) selectSunStage(Number(target.dataset.sunStage));
+  if (target.dataset.sunShieldStage) selectSunShieldStage(Number(target.dataset.sunShieldStage));
   if (target.dataset.lightsModeOption) updateChristmasLightsMode(target.dataset.lightsModeOption);
   if (target.dataset.leaderboardScope) void loadLeaderboard(target.dataset.leaderboardScope);
   if (target.dataset.eventSkin) showEvent(target.dataset.eventSkin);
@@ -10978,6 +11294,20 @@ $("#sound-effects").addEventListener("change", (event) => {
   saveSettings();
   if (settings.soundEffects) playSound("success");
 });
+$("#music-mute").addEventListener("click", () => {
+  settings.musicMuted = !settings.musicMuted;
+  saveSettings();
+  renderMusicSettings();
+  if (!settings.musicMuted) void startBackgroundMusic();
+});
+$("#music-volume").addEventListener("input", (event) => {
+  settings.musicVolume = Number(event.currentTarget.value);
+  saveSettings();
+  updateBackgroundMusic();
+  if (settings.musicVolume > 0 && !settings.musicMuted) void startBackgroundMusic();
+});
+document.addEventListener("pointerdown", unlockBackgroundMusic, { once: true });
+document.addEventListener("keydown", unlockBackgroundMusic, { once: true });
 document.addEventListener("change", (event) => {
   if (event.target.id !== "rotate-golden-shield") return;
   settings.goldShieldRotates = event.target.checked;

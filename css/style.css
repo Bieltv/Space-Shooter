@@ -447,6 +447,45 @@ main {
   font-size: 15px;
 }
 
+.music-setting-controls {
+  display: flex;
+  min-width: min(100%, 260px);
+  align-items: center;
+  gap: 14px;
+}
+
+.music-mute-button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  border: 1px solid var(--cyan);
+  border-radius: 50%;
+  background: rgba(49, 234, 255, .1);
+  color: var(--cyan);
+  font-size: 23px;
+}
+
+.music-mute-button.is-muted {
+  border-color: var(--muted);
+  color: var(--muted);
+}
+
+.music-volume-control {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.music-volume-control input {
+  width: 100%;
+  accent-color: var(--cyan);
+}
+
 .leaderboard-preferences {
   display: grid;
   min-width: min(100%, 260px);
@@ -885,6 +924,10 @@ body[data-quality="medium"] .starfield {
     gap: 14px;
   }
 
+  .music-setting-controls {
+    width: 100%;
+  }
+
   .leaderboard-preferences {
     width: 100%;
     justify-items: start;
@@ -1196,6 +1239,17 @@ select,
   text-align: left;
 }
 
+.skin-card-group {
+  display: grid;
+  min-width: 0;
+  gap: 0;
+}
+
+.skin-card-group > .skin-card-level-controls {
+  margin-top: 0;
+  border-top: 0;
+}
+
 .skin-card-layout:hover,
 .skin-card-layout.selected {
   border-color: var(--rarity-color);
@@ -1394,8 +1448,8 @@ select,
 .skin-visual.skin-ship-sun-red-giant {
   background:
     radial-gradient(circle at 64% 38%, rgba(255,255,206,.92) 0 3%, transparent 8%),
-    radial-gradient(circle at 30% 28%, #fffbd0 0, #ffd34e 38%, #f47a1e 76%, #a72c17 100%);
-  box-shadow: inset -6px -4px 10px rgba(101,25,11,.5), 0 0 13px rgba(255,168,41,.65);
+    radial-gradient(circle at 30% 28%, #fffbd0 0, var(--skin-color) 45%, #a72c17 100%);
+  box-shadow: inset -6px -4px 10px rgba(101,25,11,.5), 0 0 13px var(--skin-color);
 }
 
 .skin-visual.skin-ship-jupiter-brown-dwarf {
@@ -3806,6 +3860,16 @@ body[data-quality="minimum"] .rarity-legendary {
 
 .battle-pass-panel {
   width: min(100%, 1180px);
+}
+
+.battle-pass-season-countdown {
+  margin: 14px 0 0;
+  padding: 12px;
+  border: 1px solid rgba(255, 212, 92, .4);
+  color: #ffe6a5;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 
 .battle-pass-overview {

@@ -14,13 +14,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=44">
+  <link rel="stylesheet" href="css/style.css?v=45">
   <script defer src="js/config.js"></script>
   <script defer src="js/weekly-competition.js"></script>
-  <script defer src="js/app.js?v=56"></script>
+  <script defer src="js/app.js?v=58"></script>
 </head>
 
 <body>
+  <audio id="background-music" loop preload="none" aria-hidden="true">
+    <source src="./MUSICAS/MusicaNatal.mpeg" type="audio/mpeg">
+  </audio>
   <div class="starfield" aria-hidden="true"></div>
   <header class="topbar">
     <a class="brand" href="#" data-screen="home" aria-label="Neon Void - início"><span>Neon</span> <b>Void</b></a>
@@ -340,6 +343,20 @@
           <label class="toggle-control"><input id="sound-effects" type="checkbox" checked><span
               data-i18n="enabled">Ativado</span></label>
         </div>
+        <div class="setting-row music-setting-row">
+          <div>
+            <h3 data-i18n="music">Música</h3>
+            <p data-i18n="musicHint">Trilha natalina: abafada nos menus e normal durante a partida.</p>
+          </div>
+          <div class="music-setting-controls">
+            <button class="music-mute-button" id="music-mute" type="button" aria-label="Silenciar música"
+              aria-pressed="false">♫</button>
+            <label class="music-volume-control" for="music-volume">
+              <span data-i18n="musicVolume">Volume</span>
+              <input id="music-volume" type="range" min="0" max="100" step="1" value="45">
+            </label>
+          </div>
+        </div>
         <div class="setting-row">
           <div>
             <h3 data-i18n="faq">FAQ do jogo</h3>
@@ -397,6 +414,7 @@
         <h2 id="battle-pass-title" data-i18n="battlePass">Passe do Néon</h2>
         <p class="section-copy" data-i18n="battlePassHint">Colete fichas que caem durante as partidas para avançar até o
           nível 40.</p>
+        <p class="battle-pass-season-countdown" id="battle-pass-season-countdown" role="timer" aria-live="off"></p>
         <div class="battle-pass-overview">
           <div class="battle-pass-level-summary">
             <span data-i18n="battlePassLevel">Nível do passe</span>

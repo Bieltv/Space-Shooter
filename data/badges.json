@@ -167,10 +167,10 @@
       "rarity": "mythic",
       "symbol": "✦",
       "secret": true,
-      "name": { "pt-BR": "Pré-Passe 2026", "en": "Pre-Pass 2026" },
+      "name": { "pt-BR": "Temporada Natal Neon · Pré-venda", "en": "Neon Christmas Season · Presale" },
       "description": {
-        "pt-BR": "Concedido a quem adquiriu a pré-venda do Passe do Néon.",
-        "en": "Awarded to players who purchased the Neon Pass presale."
+        "pt-BR": "Concedido a quem adquiriu a pré-venda da temporada Natal Neon.",
+        "en": "Awarded to players who purchased the Neon Christmas season presale."
       }
     },
     {

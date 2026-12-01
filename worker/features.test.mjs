@@ -72,6 +72,8 @@ test("the 40-level Neon Pass preserves existing rewards and adds timed trials, c
 
   assert.equal(battlePass.levels.length, 40);
   assert.equal(solarPass.levels.length, 40);
+  assert.equal(battlePass.seasonName["pt-BR"], "Natal Neon");
+  assert.equal(Date.parse(battlePass.endsAt), Date.parse(solarPass.visibleFrom));
   assert.equal(solarPass.seasonName["pt-BR"], "Sistema Solar");
   assert.equal(battlePass.levelRequirements.length, 40);
   assert.ok(battlePass.levelRequirements.slice(30).every((count) => count === 25));
@@ -451,7 +453,43 @@ test("the presale grants the mythic hidden badge and unique +2-life white ship",
   assert.equal(presaleShip.livesBonus, 2);
   assert.equal(presaleBadge.rarity, "mythic");
   assert.equal(presaleBadge.secret, true);
+  assert.equal(presaleBadge.name["pt-BR"], "Temporada Natal Neon · Pré-venda");
+  assert.match(presaleBadge.description["pt-BR"], /temporada Natal Neon/);
   assert.match(app, /function purchasePassPresale\(\)/);
+});
+
+test("the Natal Neon Pass countdown shows days through seconds and hides without an end date", () => {
+  const source = app.slice(
+    app.indexOf("function formatSeasonCountdown("),
+    app.indexOf("function renderBattlePass()")
+  );
+  const countdown = { hidden: false, textContent: "" };
+  const context = {
+    battlePassData: { endsAt: 90061000 },
+    timestamp: (value) => Number.isFinite(value) ? value : Date.parse(value),
+    $: () => countdown,
+    t(key) {
+      return {
+        passSeasonCountdownFormat: "{days}d {hours}h {minutes}min {seconds}s",
+        passSeasonEndsIn: "Até o fim da temporada: {time}",
+        passSeasonEnded: "Esta temporada terminou."
+      }[key];
+    }
+  };
+  runInNewContext(
+    `${source}\nglobalThis.updateBattlePassCountdown = updateBattlePassCountdown;`,
+    context
+  );
+
+  context.updateBattlePassCountdown(0);
+  assert.equal(countdown.textContent, "Até o fim da temporada: 1d 01h 01min 01s");
+  assert.equal(countdown.hidden, false);
+  context.battlePassData.endsAt = -1;
+  context.updateBattlePassCountdown(0);
+  assert.equal(countdown.textContent, "Esta temporada terminou.");
+  context.battlePassData = {};
+  context.updateBattlePassCountdown(0);
+  assert.equal(countdown.hidden, true);
 });
 
 test("NEON Login has 15 rewards, seven stored Luck Days, and the epic New Era badge", () => {
@@ -639,7 +677,7 @@ test("As Estrelas has a 100% pool, complete mythic sets, and interactive loot pr
     Object.values(skins.categories).flat().find((skin) => skin.id === skinId)?.rarity)), [
     ["mythic", "mythic", "mythic"],
     ["mythic", "mythic", "mythic"],
-    ["mythic", "mythic"],
+    ["mythic", "mythic", "mythic"],
     ["mythic", "mythic", "mythic"]
   ]);
   assert.equal(stars.rewards.filter((reward) => reward.type === "diamonds")
@@ -708,6 +746,155 @@ test("the Solar System event has four cumulative phases and grants its badge at 
   }, event.id, 900000);
   assert.ok(finalAccount.ownedSkins.includes("ship-jupiter-brown-dwarf"));
   assert.equal(finalAccount.badges["jewel-of-the-system"], 1);
+});
+
+test("Solar Crown stages stay locked until the matching Sun stage is purchased", () => {
+  const solarEvolutionSource = app.slice(
+    app.indexOf("function selectSunStage("),
+    app.indexOf("function purchaseChristmasTreeEvolution(")
+  );
+  const context = {
+    account: {
+      diamonds: 5000,
+      battlePass: { sunLevel: 1, sunStage: 1, sunShieldStage: 1 }
+    },
+    ownedSkins: new Set(["ship-sun", "shield-sun-crown"]),
+    battlePassData: { treeEvolutionCosts: [0, 450, 700] },
+    recordBadge(updated) { return updated; },
+    renderSkins() {},
+    showToast() {},
+    t(key) { return key; }
+  };
+  context.persistAccount = (updated) => { context.account = updated; };
+  runInNewContext(
+    `${solarEvolutionSource}\nglobalThis.solar = { selectSunStage, purchaseSunEvolution, selectSunShieldStage };`,
+    context
+  );
+
+  context.solar.selectSunStage(2);
+  context.solar.selectSunShieldStage(2);
+  assert.equal(context.account.battlePass.sunLevel, 1);
+  assert.equal(context.account.battlePass.sunStage, 1);
+  assert.equal(context.account.battlePass.sunShieldStage, 1);
+
+  context.solar.purchaseSunEvolution(2);
+  assert.equal(context.account.diamonds, 4550);
+  assert.equal(context.account.battlePass.sunLevel, 2);
+  context.solar.selectSunStage(3);
+  context.solar.selectSunShieldStage(3);
+  assert.equal(context.account.battlePass.sunStage, 2);
+  assert.equal(context.account.battlePass.sunShieldStage, 2);
+
+  context.solar.purchaseSunEvolution(3);
+  assert.equal(context.account.diamonds, 3850);
+  assert.equal(context.account.battlePass.sunLevel, 3);
+  context.solar.selectSunShieldStage(2);
+  assert.equal(context.account.battlePass.sunShieldStage, 2);
+});
+
+test("background music settings apply the saved volume, mute, and menu/game filter", () => {
+  const musicSource = app.slice(
+    app.indexOf("function updateBackgroundMusic()"),
+    app.indexOf("function initializeBackgroundMusic()")
+  );
+  const values = {};
+  const context = {
+    settings: { musicMuted: false, musicVolume: 45 },
+    audioContext: { currentTime: 3 },
+    musicGain: { gain: { setTargetAtTime: (value) => { values.volume = value; } } },
+    musicFilter: { frequency: { setTargetAtTime: (value) => { values.frequency = value; } } },
+    musicInGame: false
+  };
+  runInNewContext(`${musicSource}\nglobalThis.updateBackgroundMusic = updateBackgroundMusic;`, context);
+
+  context.updateBackgroundMusic();
+  assert.equal(values.volume, 0.45);
+  assert.equal(values.frequency, 850);
+  context.musicInGame = true;
+  context.settings.musicMuted = true;
+  context.updateBackgroundMusic();
+  assert.equal(values.volume, 0);
+  assert.equal(values.frequency, 22000);
+  assert.match(html, /id="music-mute"/);
+  assert.match(html, /id="music-volume" type="range"/);
+  assert.match(html, /<source src="\.\/MUSICAS\/MusicaNatal\.mpeg" type="audio\/mpeg">/);
+});
+
+test("mission Luck Drops open the Vault directly and wait until an active run ends", () => {
+  const source = app.slice(
+    app.indexOf("function maybeStartMissionTimer()"),
+    app.indexOf("function recordMissionMetric(")
+  );
+  const createContext = (running) => {
+    const context = {
+      allMissionsComplete: () => true,
+      missionState: { rewardGranted: false },
+      account: { vaultItems: [] },
+      game: { running },
+      settings: { missionPopups: false },
+      pendingMissionVaultNavigation: false,
+      addVaultItem: (currentAccount, type) => ({
+        account: { ...currentAccount, vaultItems: [{ id: "drop-1", type }] },
+        item: { id: "drop-1", type }
+      }),
+      persistAccount(updatedAccount) { context.account = updatedAccount; },
+      openMissionLuckDrop() { context.openedVault = true; },
+      saveMissionState() {},
+      showToast() {},
+      t(key) { return key; }
+    };
+    runInNewContext(`${source}\nglobalThis.maybeStartMissionTimer = maybeStartMissionTimer;`, context);
+    return context;
+  };
+
+  const menuContext = createContext(false);
+  menuContext.maybeStartMissionTimer();
+  assert.equal(menuContext.openedVault, true);
+  assert.equal(menuContext.pendingMissionVaultNavigation, false);
+
+  const runContext = createContext(true);
+  runContext.maybeStartMissionTimer();
+  assert.equal(runContext.openedVault, undefined);
+  assert.equal(runContext.pendingMissionVaultNavigation, true);
+  assert.doesNotMatch(source, /promptVaultAcquisition/);
+});
+
+test("skin evolution controls render in their cards and disable locked stages", () => {
+  const controlsSource = app.slice(
+    app.indexOf("function renderTreeEvolutionCardControls()"),
+    app.indexOf("function renderSkinExtras()")
+  );
+  const context = {
+    account: {
+      diamonds: 5000,
+      battlePass: {
+        treeLevel: 1,
+        selectedTreeLevel: 1,
+        sunLevel: 2,
+        sunStage: 2,
+        sunShieldStage: 1
+      }
+    },
+    battlePassData: { treeEvolutionCosts: [0, 450, 700] },
+    language: "pt-BR",
+    findSkin: () => ({ color: "#fff", accentColor: "#f80" }),
+    escapeHtml: (value) => String(value),
+    t: (key) => key
+  };
+  runInNewContext(
+    `${controlsSource}\nglobalThis.controls = { tree: renderTreeEvolutionCardControls(), sun: renderSolarEvolutionCardControls(), crown: renderSolarShieldEvolutionCardControls() };`,
+    context
+  );
+
+  assert.match(context.controls.tree, /data-tree-selected-level="2" disabled/);
+  assert.match(context.controls.sun, /data-sun-stage="3" disabled/);
+  assert.match(context.controls.crown, /data-sun-shield-stage="2"/);
+  assert.doesNotMatch(context.controls.crown, /data-sun-shield-stage="2" disabled/);
+  assert.match(app, /return stageControls \? `<article class="skin-card-group">/);
+  assert.doesNotMatch(
+    app.slice(app.indexOf("function renderSkinExtras()"), app.indexOf("function selectSunStage(")),
+    /treeEvolution|solarEvolution/
+  );
 });
 
 test("ADM can preview and equip 2027 Pass and event skins without owning them", () => {
@@ -1187,7 +1374,8 @@ test("first play offers a guided tutorial and settings omit the duplicate evolut
 });
 
 test("animated skins expose controls only when selected and accounts can switch locally", () => {
-  assert.match(app, /selectedShip === "ship-christmas-tree"/);
+  assert.match(app, /skin\.id === "ship-christmas-tree"/);
+  assert.match(app, /return stageControls \? `<article class="skin-card-group">\$\{card\}\$\{stageControls\}<\/article>` : card;/);
   assert.match(app, /selectedShield === "shield-christmas-lights"/);
   assert.match(app, /selectedShield === "shield-golden-star"/);
   assert.match(app, /selectedTreeLevel \|\| account\.battlePass\.treeLevel/);

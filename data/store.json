@@ -111,7 +111,7 @@
         "id": "neptune",
         "name": { "pt-BR": "Conjunto Netuno", "en": "Neptune Set" },
         "odds": 4.4,
-        "skinIds": ["ship-neptune", "shot-neptune-diamond"]
+        "skinIds": ["ship-neptune", "shield-neptune-rings", "shot-neptune-diamond"]
       },
       {
         "id": "venus",

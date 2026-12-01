@@ -1,6 +1,11 @@
 {
   "id": "neon-pass-2026",
+  "seasonName": {
+    "pt-BR": "Natal Neon",
+    "en": "Neon Christmas"
+  },
   "visibleFrom": "2026-12-01T00:00:00-03:00",
+  "endsAt": "2027-01-01T00:00:00-03:00",
   "priceDiamonds": 450,
   "tokenIntervalSeconds": 15,
   "levelRequirements": [
