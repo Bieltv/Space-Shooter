@@ -1,0 +1,120 @@
+{
+  "categories": {
+    "ship": [
+      {
+        "id": "rank-silver-ship",
+        "rarity": "rare",
+        "color": "#cbd5e1",
+        "accentColor": "#f8fafc",
+        "shape": "triangle",
+        "leagueReward": true,
+        "name": { "pt-BR": "Vanguarda Prateada", "en": "Silver Vanguard" },
+        "description": { "pt-BR": "Nave metálica da Liga NEON.", "en": "A metallic ship from the NEON League." }
+      },
+      {
+        "id": "rank-gold-ship",
+        "rarity": "epic",
+        "color": "#fbbf24",
+        "accentColor": "#fff7cc",
+        "shape": "triangle-wide",
+        "leagueReward": true,
+        "name": { "pt-BR": "Vanguarda Dourada", "en": "Golden Vanguard" },
+        "description": { "pt-BR": "Nave dourada conquistada na Liga NEON.", "en": "A golden ship earned in the NEON League." }
+      }
+    ],
+    "shield": [
+      {
+        "id": "rank-silver-shield",
+        "rarity": "rare",
+        "color": "#94a3b8",
+        "accentColor": "#e2e8f0",
+        "shape": "double-circle",
+        "leagueReward": true,
+        "name": { "pt-BR": "Barreira Prateada", "en": "Silver Barrier" },
+        "description": { "pt-BR": "Escudo metálico da Liga NEON.", "en": "A metallic shield from the NEON League." }
+      },
+      {
+        "id": "rank-gold-shield",
+        "rarity": "epic",
+        "color": "#d99b18",
+        "accentColor": "#fde68a",
+        "shape": "hexagon",
+        "leagueReward": true,
+        "name": { "pt-BR": "Barreira Dourada", "en": "Golden Barrier" },
+        "description": { "pt-BR": "Escudo dourado conquistado na Liga NEON.", "en": "A golden shield earned in the NEON League." }
+      }
+    ],
+    "shot": [
+      {
+        "id": "rank-silver-shot",
+        "rarity": "rare",
+        "color": "#cbd5e1",
+        "accentColor": "#f8fafc",
+        "shape": "line-wide",
+        "leagueReward": true,
+        "name": { "pt-BR": "Pulso Prateado", "en": "Silver Pulse" },
+        "description": { "pt-BR": "Disparo metálico da Liga NEON.", "en": "A metallic shot from the NEON League." }
+      },
+      {
+        "id": "rank-gold-shot",
+        "rarity": "epic",
+        "color": "#fbbf24",
+        "accentColor": "#fff7cc",
+        "shape": "star",
+        "leagueReward": true,
+        "name": { "pt-BR": "Pulso Dourado", "en": "Golden Pulse" },
+        "description": { "pt-BR": "Disparo dourado conquistado na Liga NEON.", "en": "A golden shot earned in the NEON League." }
+      },
+      {
+        "id": "rank-platinum-shot-1",
+        "rarity": "epic",
+        "color": "#16a34a",
+        "accentColor": "#5eead4",
+        "shape": "line-wide",
+        "leagueReward": true,
+        "name": { "pt-BR": "Pulso Esmeralda", "en": "Emerald Pulse" },
+        "description": { "pt-BR": "Primeiro disparo da coleção Platina.", "en": "The first shot in the Platinum collection." }
+      },
+      {
+        "id": "rank-platinum-shot-2",
+        "rarity": "epic",
+        "color": "#22c55e",
+        "accentColor": "#bef264",
+        "shape": "line-wide",
+        "leagueReward": true,
+        "name": { "pt-BR": "Pulso Lima", "en": "Lime Pulse" },
+        "description": { "pt-BR": "Disparo verde com reflexos dourados.", "en": "A green shot with golden highlights." }
+      },
+      {
+        "id": "rank-platinum-shot-3",
+        "rarity": "legendary",
+        "color": "#84cc16",
+        "accentColor": "#facc15",
+        "shape": "radio-wave",
+        "leagueReward": true,
+        "name": { "pt-BR": "Pulso Aurora", "en": "Aurora Pulse" },
+        "description": { "pt-BR": "Disparo meio verde, meio dourado.", "en": "A shot split between green and gold." }
+      },
+      {
+        "id": "rank-platinum-shot-4",
+        "rarity": "legendary",
+        "color": "#a3e635",
+        "accentColor": "#fde047",
+        "shape": "radio-wave",
+        "leagueReward": true,
+        "name": { "pt-BR": "Pulso Solar", "en": "Solar Pulse" },
+        "description": { "pt-BR": "Disparo com brilho dourado em três quartos da trilha.", "en": "A shot with golden light across three quarters of its trail." }
+      },
+      {
+        "id": "shot-black-hole",
+        "rarity": "mythic",
+        "color": "#f97316",
+        "accentColor": "#09090b",
+        "shape": "radio-wave",
+        "leagueReward": true,
+        "name": { "pt-BR": "Singularidade", "en": "Singularity" },
+        "description": { "pt-BR": "Um disparo que desaparece no horizonte de eventos.", "en": "A shot that vanishes into the event horizon." }
+      }
+    ]
+  }
+}

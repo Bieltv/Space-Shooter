@@ -1,0 +1,24 @@
+{
+  "frames": [
+    {
+      "id": "default_cyan",
+      "nome": { "pt-BR": "Protocolo Ciano", "en": "Cyan Protocol" },
+      "fundo": "#08131b",
+      "borda": { "cor": "#31eaff", "largura": 1, "estilo": "solid", "raio": 2 },
+      "brilho": { "cor": "rgba(49, 234, 255, 0.3)", "intensidade": 12, "interno": false },
+      "detalhes": { "ornamento": "nenhum", "cantos": "simples", "corDetalhe": "#31eaff", "corSecundaria": "#31eaff", "animacao": "nenhuma" },
+      "gratis": true,
+      "padrao": true
+    },
+    {
+      "id": "cyber_matrix",
+      "nome": { "pt-BR": "Overdrive Tech", "en": "Overdrive Tech" },
+      "fundo": "#0c1a16",
+      "borda": { "cor": "#00ff88", "largura": 2, "estilo": "dashed", "raio": 2 },
+      "brilho": { "cor": "rgba(0, 255, 136, 0.35)", "intensidade": 18, "interno": true },
+      "detalhes": { "ornamento": "nenhum", "cantos": "cantoneiras", "corDetalhe": "#00ff88", "corSecundaria": "#00ff88", "animacao": "scanline" },
+      "gratis": true,
+      "padrao": false
+    }
+  ]
+}

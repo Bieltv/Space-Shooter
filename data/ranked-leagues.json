@@ -1,0 +1,121 @@
+{
+  "season": {
+    "id": "neon-league-season-2",
+    "title": {
+      "pt-BR": "Liga NEON · Temporada 2",
+      "en": "NEON League · Season 2"
+    },
+    "durationDays": 14,
+    "startsAt": "2027-01-01T10:00:00-03:00"
+  },
+  "maxTrophies": 3400,
+  "leagues": [
+    { "id": "bronze", "name": { "pt-BR": "Bronze", "en": "Bronze" }, "divisions": 3, "colorPrimary": "#cd7f32", "colorSecondary": "#783f0b", "shape": "shield", "wings": 0, "gem": false },
+    { "id": "prata", "name": { "pt-BR": "Prata", "en": "Silver" }, "divisions": 3, "colorPrimary": "#cbd5e1", "colorSecondary": "#64748b", "shape": "shield", "wings": 0, "gem": true },
+    { "id": "ouro", "name": { "pt-BR": "Ouro", "en": "Gold" }, "divisions": 4, "colorPrimary": "#fbbf24", "colorSecondary": "#b45309", "shape": "hexagon", "wings": 1, "gem": true },
+    { "id": "platina", "name": { "pt-BR": "Platina", "en": "Platinum" }, "divisions": 4, "colorPrimary": "#2dd4bf", "colorSecondary": "#0f766e", "shape": "diamond", "wings": 1, "gem": true },
+    { "id": "diamante", "name": { "pt-BR": "Diamante", "en": "Diamond" }, "divisions": 4, "colorPrimary": "#38bdf8", "colorSecondary": "#1d4ed8", "shape": "star", "wings": 2, "gem": true },
+    { "id": "mestre", "name": { "pt-BR": "Mestre", "en": "Master" }, "divisions": 1, "colorPrimary": "#f43f5e", "colorSecondary": "#881337", "shape": "crown", "wings": 2, "gem": true }
+  ],
+  "divisions": [
+    {
+      "id": "bronze_1", "leagueId": "bronze", "name": { "pt-BR": "Bronze I", "en": "Bronze I" }, "level": 1, "totalLevels": 3, "minTrophies": 0,
+      "rewards": [{ "id": "bronze-1-coins", "type": "coins", "amount": 150 }, { "id": "bronze-1-charge", "type": "charge", "amount": 1 }]
+    },
+    {
+      "id": "bronze_2", "leagueId": "bronze", "name": { "pt-BR": "Bronze II", "en": "Bronze II" }, "level": 2, "totalLevels": 3, "minTrophies": 226,
+      "rewards": [{ "id": "bronze-2-coins", "type": "coins", "amount": 200 }, { "id": "bronze-2-charge", "type": "charge", "amount": 1 }]
+    },
+    {
+      "id": "bronze_3", "leagueId": "bronze", "name": { "pt-BR": "Bronze III", "en": "Bronze III" }, "level": 3, "totalLevels": 3, "minTrophies": 453,
+      "rewards": [{ "id": "bronze-3-coins", "type": "coins", "amount": 250 }, { "id": "bronze-3-charge", "type": "charge", "amount": 1 }]
+    },
+    {
+      "id": "prata_1", "leagueId": "prata", "name": { "pt-BR": "Prata I", "en": "Silver I" }, "level": 1, "totalLevels": 3, "minTrophies": 680,
+      "rewards": [{ "id": "silver-1-shot", "type": "skin", "skinId": "rank-silver-shot" }, { "id": "silver-1-coins", "type": "coins", "amount": 300 }]
+    },
+    {
+      "id": "prata_2", "leagueId": "prata", "name": { "pt-BR": "Prata II", "en": "Silver II" }, "level": 2, "totalLevels": 3, "minTrophies": 906,
+      "rewards": [{ "id": "silver-2-shield", "type": "skin", "skinId": "rank-silver-shield" }, { "id": "silver-2-coins", "type": "coins", "amount": 450 }]
+    },
+    {
+      "id": "prata_3", "leagueId": "prata", "name": { "pt-BR": "Prata III", "en": "Silver III" }, "level": 3, "totalLevels": 3, "minTrophies": 1133,
+      "rewards": [{ "id": "silver-3-ship", "type": "skin", "skinId": "rank-silver-ship" }, { "id": "silver-3-coins", "type": "coins", "amount": 600 }]
+    },
+    {
+      "id": "ouro_1", "leagueId": "ouro", "name": { "pt-BR": "Ouro I", "en": "Gold I" }, "level": 1, "totalLevels": 4, "minTrophies": 1360,
+      "rewards": [{ "id": "gold-1-shot", "type": "skin", "skinId": "rank-gold-shot" }, { "id": "gold-1-coins", "type": "coins", "amount": 800 }]
+    },
+    {
+      "id": "ouro_2", "leagueId": "ouro", "name": { "pt-BR": "Ouro II", "en": "Gold II" }, "level": 2, "totalLevels": 4, "minTrophies": 1530,
+      "rewards": [{ "id": "gold-2-shield", "type": "skin", "skinId": "rank-gold-shield" }, { "id": "gold-2-coins", "type": "coins", "amount": 1000 }]
+    },
+    {
+      "id": "ouro_3", "leagueId": "ouro", "name": { "pt-BR": "Ouro III", "en": "Gold III" }, "level": 3, "totalLevels": 4, "minTrophies": 1700,
+      "rewards": [{ "id": "gold-3-ship", "type": "skin", "skinId": "rank-gold-ship" }, { "id": "gold-3-coins", "type": "coins", "amount": 1200 }]
+    },
+    {
+      "id": "ouro_4", "leagueId": "ouro", "name": { "pt-BR": "Ouro IV", "en": "Gold IV" }, "level": 4, "totalLevels": 4, "minTrophies": 1870,
+      "rewards": [{ "id": "gold-4-badge", "type": "badge", "badgeId": "league-gold-4" }, { "id": "gold-4-coins", "type": "coins", "amount": 1500 }]
+    },
+    {
+      "id": "platina_1", "leagueId": "platina", "name": { "pt-BR": "Platina I", "en": "Platinum I" }, "level": 1, "totalLevels": 4, "minTrophies": 2040,
+      "rewards": [{ "id": "platinum-1-shot", "type": "skin", "skinId": "rank-platinum-shot-1" }, { "id": "platinum-1-coins", "type": "coins", "amount": 1700 }]
+    },
+    {
+      "id": "platina_2", "leagueId": "platina", "name": { "pt-BR": "Platina II", "en": "Platinum II" }, "level": 2, "totalLevels": 4, "minTrophies": 2210,
+      "rewards": [{ "id": "platinum-2-shot", "type": "skin", "skinId": "rank-platinum-shot-2" }, { "id": "platinum-2-coins", "type": "coins", "amount": 1900 }]
+    },
+    {
+      "id": "platina_3", "leagueId": "platina", "name": { "pt-BR": "Platina III", "en": "Platinum III" }, "level": 3, "totalLevels": 4, "minTrophies": 2380,
+      "rewards": [{ "id": "platinum-3-shot", "type": "skin", "skinId": "rank-platinum-shot-3" }, { "id": "platinum-3-coins", "type": "coins", "amount": 2100 }]
+    },
+    {
+      "id": "platina_4", "leagueId": "platina", "name": { "pt-BR": "Platina IV", "en": "Platinum IV" }, "level": 4, "totalLevels": 4, "minTrophies": 2550,
+      "rewards": [{ "id": "platinum-4-shot", "type": "skin", "skinId": "rank-platinum-shot-4" }, { "id": "platinum-4-badge", "type": "badge", "badgeId": "league-platinum-4" }]
+    },
+    {
+      "id": "diamante_1", "leagueId": "diamante", "name": { "pt-BR": "Diamante I", "en": "Diamond I" }, "level": 1, "totalLevels": 4, "minTrophies": 2720,
+      "rewards": [{ "id": "diamond-1-primary", "type": "diamonds", "amount": 25 }, { "id": "diamond-1-secondary", "type": "diamonds", "amount": 25 }]
+    },
+    {
+      "id": "diamante_2", "leagueId": "diamante", "name": { "pt-BR": "Diamante II", "en": "Diamond II" }, "level": 2, "totalLevels": 4, "minTrophies": 2890,
+      "rewards": [{ "id": "diamond-2-primary", "type": "diamonds", "amount": 25 }, { "id": "diamond-2-secondary", "type": "diamonds", "amount": 25 }]
+    },
+    {
+      "id": "diamante_3", "leagueId": "diamante", "name": { "pt-BR": "Diamante III", "en": "Diamond III" }, "level": 3, "totalLevels": 4, "minTrophies": 3060,
+      "rewards": [{ "id": "diamond-3-primary", "type": "diamonds", "amount": 25 }, { "id": "diamond-3-secondary", "type": "diamonds", "amount": 25 }]
+    },
+    {
+      "id": "diamante_4", "leagueId": "diamante", "name": { "pt-BR": "Diamante IV", "en": "Diamond IV" }, "level": 4, "totalLevels": 4, "minTrophies": 3230,
+      "rewards": [{ "id": "diamond-4-primary", "type": "diamonds", "amount": 25 }, { "id": "diamond-4-secondary", "type": "diamonds", "amount": 25 }]
+    },
+    {
+      "id": "mestre", "leagueId": "mestre", "name": { "pt-BR": "Mestre", "en": "Master" }, "level": 1, "totalLevels": 1, "minTrophies": 3400,
+      "rewards": [
+        { "id": "master-ship", "type": "skin", "skinId": "ship-black-hole" },
+        { "id": "master-shield", "type": "skin", "skinId": "shield-black-hole" },
+        { "id": "master-shot", "type": "skin", "skinId": "shot-black-hole" },
+        { "id": "master-badge", "type": "badge", "badgeId": "league-master-season-2" }
+      ]
+    }
+  ],
+  "aiPlayers": {
+    "national": [
+      { "id": "br-1", "name": "Vega", "ratio": 0.34, "curve": 0.78 },
+      { "id": "br-2", "name": "Íon", "ratio": 0.48, "curve": 0.86 },
+      { "id": "br-3", "name": "Nébula", "ratio": 0.62, "curve": 0.94 },
+      { "id": "br-4", "name": "Pulsar", "ratio": 0.76, "curve": 1.02 },
+      { "id": "br-5", "name": "Quasar", "ratio": 0.88, "curve": 1.1 },
+      { "id": "br-6", "name": "Nova", "ratio": 0.96, "curve": 1.18 }
+    ],
+    "global": [
+      { "id": "global-1", "name": "Orion", "ratio": 0.54, "curve": 0.76 },
+      { "id": "global-2", "name": "Lyra", "ratio": 0.68, "curve": 0.84 },
+      { "id": "global-3", "name": "Vortex", "ratio": 0.79, "curve": 0.92 },
+      { "id": "global-4", "name": "Zenith", "ratio": 0.88, "curve": 1 },
+      { "id": "global-5", "name": "Andromeda", "ratio": 0.95, "curve": 1.08 },
+      { "id": "global-6", "name": "Singularity", "ratio": 0.99, "curve": 1.16 }
+    ]
+  }
+}

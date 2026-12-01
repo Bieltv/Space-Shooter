@@ -230,6 +230,27 @@ function sanitizeGameState(value) {
   state.coins = boundedInteger(state.coins, MAX_CURRENCY_BALANCE);
   state.diamonds = boundedInteger(state.diamonds, MAX_CURRENCY_BALANCE);
   state.bestScore = boundedInteger(state.bestScore, MAX_GAME_SCORE);
+  const ranked = state.rankedLeague && typeof state.rankedLeague === "object" &&
+    !Array.isArray(state.rankedLeague) ? state.rankedLeague : {};
+  state.rankedLeague = {
+    seasonId: typeof ranked.seasonId === "string" && /^[a-z0-9-]{1,80}$/i.test(ranked.seasonId) ? ranked.seasonId : "",
+    startedAt: Number.isSafeInteger(ranked.startedAt) && ranked.startedAt > 0 ? ranked.startedAt : 0,
+    trophies: boundedInteger(ranked.trophies, 3400),
+    bestTrophies: boundedInteger(ranked.bestTrophies, 3400),
+    bestRunScore: boundedInteger(ranked.bestRunScore, MAX_GAME_SCORE),
+    lastRunScore: boundedInteger(ranked.lastRunScore, MAX_GAME_SCORE),
+    lastTrophyChange: Number.isSafeInteger(ranked.lastTrophyChange) ? Math.max(-100, Math.min(100, ranked.lastTrophyChange)) : 0,
+    rewardedIds: Array.isArray(ranked.rewardedIds) ? [...new Set(ranked.rewardedIds.filter((id) => typeof id === "string" && /^[a-z0-9_-]{1,80}$/i.test(id)))].slice(0, 100) : []
+  };
+  state.ownedProfileFrames = [...new Set([
+    "default_cyan",
+    "cyber_matrix",
+    ...(Array.isArray(state.ownedProfileFrames)
+      ? state.ownedProfileFrames.filter((id) => ["default_cyan", "cyber_matrix"].includes(id))
+      : [])
+  ])];
+  state.equippedProfileFrame = state.ownedProfileFrames.includes(state.equippedProfileFrame)
+    ? state.equippedProfileFrame : "default_cyan";
   state.eventProgress = state.eventProgress && typeof state.eventProgress === "object" &&
     !Array.isArray(state.eventProgress)
     ? Object.fromEntries(Object.entries(state.eventProgress)
@@ -290,6 +311,7 @@ function publicNameColor(profile) {
 }
 
 function publicProfile(profile) {
+  const state = profile.state && typeof profile.state === "object" ? profile.state : {};
   return {
     uid: profile.uid,
     playerId: profile.playerId || (profile.uid ? `NV-${profile.uid.slice(0, 8).toUpperCase()}` : ""),
@@ -303,6 +325,9 @@ function publicProfile(profile) {
     bestScore: boundedInteger(profile.bestScore, MAX_GAME_SCORE),
     badges: profile.badges && typeof profile.badges === "object" ? profile.badges : {},
     equippedBadges: Array.isArray(profile.equippedBadges) ? profile.equippedBadges : [],
+    rankedLeague: state.rankedLeague || null,
+    equippedProfileFrame: state.ownedProfileFrames?.includes(state.equippedProfileFrame)
+      ? state.equippedProfileFrame : "default_cyan",
     region: typeof profile.region === "string" ? profile.region : "",
     createdAt: profile.createdAt
   };

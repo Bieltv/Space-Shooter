@@ -14,10 +14,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=46">
+  <link rel="stylesheet" href="css/style.css?v=47">
   <script defer src="js/config.js"></script>
   <script defer src="js/weekly-competition.js"></script>
-  <script defer src="js/app.js?v=59"></script>
+  <script defer src="js/neon-league.js"></script>
+  <script defer src="js/app.js?v=60"></script>
 </head>
 
 <body>
@@ -181,8 +182,43 @@
                 data-i18n="diamonds">Diamantes</span></strong></span>
           <span class="wallet-arrow" aria-hidden="true">✦</span>
         </div>
-        <nav class="main-menu" aria-label="Menu principal">
+        <div class="play-mode-row">
           <button class="neon-button pink" id="play-button" data-action="play" data-i18n="play" disabled>Jogar</button>
+          <button class="neon-button cyan" id="play-mode-toggle" data-action="ranked-mode" data-i18n="rankedModeEnter"
+            hidden>Modo Liga NEON</button>
+        </div>
+        <section class="ranked-lobby" id="ranked-lobby" aria-labelledby="ranked-title" hidden>
+          <div class="ranked-lobby-heading">
+            <p class="eyebrow" data-i18n="rankedSeason">TEMPORADA 2</p>
+            <h2 id="ranked-title" data-i18n="rankedTitle">Liga NEON</h2>
+          </div>
+          <button class="ranked-shield-button" id="ranked-shield-button" type="button"
+            data-i18n-aria-label="rankedRewards" aria-label="Ver recompensas das ligas">
+            <span class="ranked-shield" id="ranked-shield" aria-hidden="true"></span>
+            <strong id="ranked-division-name"></strong>
+            <span class="ranked-shield-hint" data-i18n="rankedShieldHint">Toque no escudo para ver as recompensas</span>
+          </button>
+          <div class="ranked-trophy-copy">
+            <strong><span id="ranked-trophy-count">0</span> / 3.400</strong>
+            <span data-i18n="rankedTrophies">Troféus</span>
+          </div>
+          <progress class="ranked-progress" id="ranked-progress" max="3400" value="0"></progress>
+          <div class="ranked-lobby-controls">
+            <button class="neon-button ranked-play-button" id="ranked-play-button" type="button"
+              data-action="play-ranked" data-i18n="rankedPlay">Jogar ranqueado</button>
+          </div>
+          <div class="ranked-leaderboard">
+            <div class="ranked-leaderboard-tabs" role="tablist" aria-label="Rankings da Liga NEON">
+              <button type="button" class="small-button" id="ranked-national-tab" data-ranked-scope="national"
+                aria-selected="true" data-i18n="rankedNational">Top Nacional</button>
+              <button type="button" class="small-button" id="ranked-global-tab" data-ranked-scope="global"
+                aria-selected="false" data-i18n="rankedGlobal">Top Global</button>
+            </div>
+            <p class="ranked-leaderboard-status" id="ranked-leaderboard-status"></p>
+            <ol class="ranked-leaderboard-list" id="ranked-leaderboard-list"></ol>
+          </div>
+        </section>
+        <nav class="main-menu" aria-label="Menu principal">
           <button class="neon-button cyan" data-screen="settings" data-i18n="settings">Configurações</button>
           <button class="neon-button cyan" data-screen="skins" data-i18n="skins">Skins</button>
           <button class="neon-button gold-button" data-screen="store" data-i18n="store">Loja</button>
@@ -480,6 +516,7 @@
           <strong id="own-profile-username"></strong>
           <span id="own-profile-player-id"></span>
           <span id="own-profile-score"></span>
+          <div class="profile-league-summary" id="own-profile-league" hidden></div>
         </div>
         <p class="profile-database-status inline-status" id="profile-database-status" role="status" aria-live="polite">
         </p>
@@ -487,6 +524,11 @@
           <h3 id="profile-name-colors-title" data-i18n="nameColors">Cores do nome</h3>
           <p class="section-copy" data-i18n="nameColorsHint">Preto, branco e cinza são grátis. As demais cores custam 1.000 Neon-moedas.</p>
           <div class="name-color-list" id="profile-name-colors"></div>
+        </section>
+        <section class="profile-frame-section" id="profile-frame-section" aria-labelledby="profile-frames-title" hidden>
+          <h3 id="profile-frames-title" data-i18n="profileFrames">Molduras de perfil</h3>
+          <p class="section-copy" data-i18n="profileFramesHint">Escolha uma moldura desbloqueada para o seu perfil.</p>
+          <div class="profile-frame-options" id="profile-frame-options"></div>
         </section>
         <button class="small-button" id="profile-resources-button" type="button" aria-expanded="false"
           data-i18n="showResources">Meus recursos</button>
@@ -1475,7 +1517,10 @@
   <dialog class="game-dialog badge-detail-dialog" id="player-profile-dialog" aria-labelledby="player-profile-title">
     <div class="dialog-panel">
       <p class="eyebrow" data-i18n="playerProfile">PERFIL DO JOGADOR</p>
-      <h2 id="player-profile-title"></h2>
+      <div class="player-profile-frame" id="player-profile-frame">
+        <h2 id="player-profile-title"></h2>
+        <p class="profile-league-summary" id="player-profile-league" hidden></p>
+      </div>
       <p id="player-profile-score" class="section-copy"></p>
       <div id="player-profile-badges" class="player-profile-badges"></div>
       <section class="friend-profile-inventory" id="player-profile-inventory" hidden></section>
@@ -1516,6 +1561,15 @@
       <div class="dialog-actions">
         <button type="button" class="neon-button muted" id="close-player-profile" data-i18n="close">Fechar</button>
       </div>
+    </div>
+  </dialog>
+  <dialog class="game-dialog ranked-rewards-dialog" id="ranked-rewards-dialog" aria-labelledby="ranked-rewards-title">
+    <div class="dialog-panel">
+      <p class="eyebrow" data-i18n="rankedSeason">TEMPORADA 2</p>
+      <h2 id="ranked-rewards-title" data-i18n="rankedRewards">Recompensas das ligas</h2>
+      <p class="section-copy" data-i18n="rankedRewardsHint">Alcance uma divisão para desbloquear as recompensas da temporada.</p>
+      <div class="ranked-reward-list" id="ranked-reward-list"></div>
+      <button class="neon-button back-button" id="close-ranked-rewards" type="button" data-i18n="close">Fechar</button>
     </div>
   </dialog>
 </body>
