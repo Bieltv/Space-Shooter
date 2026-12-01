@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
 
-const [store, skins, badges, events, battlePass, solarPass, app, html, style, masterSite, adminRequestSite, adminRequestScript, worker, wrangler, weeklyCompetitionSource] = await Promise.all([
+const [store, skins, badges, events, battlePass, solarPass, app, html, style, masterSite, adminRequestSite, adminRequestScript, worker, wrangler, weeklyCompetitionSource, missions] = await Promise.all([
   readFile(new URL("../data/store.json", import.meta.url), "utf8").then(JSON.parse),
   readFile(new URL("../data/skins.json", import.meta.url), "utf8").then(JSON.parse),
   readFile(new URL("../data/badges.json", import.meta.url), "utf8").then(JSON.parse),
@@ -18,7 +18,8 @@ const [store, skins, badges, events, battlePass, solarPass, app, html, style, ma
   readFile(new URL("../SITES/request-admin.js", import.meta.url), "utf8"),
   readFile(new URL("./index.js", import.meta.url), "utf8"),
   readFile(new URL("./wrangler.toml", import.meta.url), "utf8"),
-  readFile(new URL("../js/weekly-competition.js", import.meta.url), "utf8")
+  readFile(new URL("../js/weekly-competition.js", import.meta.url), "utf8"),
+  readFile(new URL("../data/missions.json", import.meta.url), "utf8").then(JSON.parse)
 ]);
 
 const weeklyCompetitionContext = {};
@@ -604,7 +605,9 @@ test("basic coin-shop skins have unique catalog entries and configured category 
 
 test("paid boxes allow 50 linear spins while mission rewards remain separate", () => {
   assert.equal(store.luckDrop.priceCoins * store.luckDrop.multiSpinMax, 50000);
-  assert.equal(store.starsDrop.priceCoins * store.starsDrop.multiSpinMax, 50000);
+  assert.equal(store.starsDrop.priceDiamonds * store.starsDrop.multiSpinMax, 5000);
+  assert.equal(store.starsDrop.startsAt, "2027-01-01T00:00:00-03:00");
+  assert.equal(store.starsDrop.endsAt, "2027-01-15T00:00:00-03:00");
   assert.equal(store.specialLootBox.priceDiamonds * store.specialLootBox.multiSpinMax, 30000);
   assert.match(html, /id="luck-drop-quantity" type="range" min="1" max="50"/);
   assert.match(html, /id="stars-drop-quantity" type="range" min="1" max="50"/);
@@ -618,6 +621,84 @@ test("paid boxes allow 50 linear spins while mission rewards remain separate", (
   assert.match(spinSource, /applyPaidDropReward/);
   assert.doesNotMatch(spinSource, /addVaultItem/);
   assert.match(app, /addVaultItem\(purchased, "special-box", quantity\)/);
+});
+
+test("daily mission sets validate and include twelve distinct missions", () => {
+  const validationSource = app.slice(
+    app.indexOf("function validateMissionData("),
+    app.indexOf("function loadMissionState(")
+  );
+  const validationContext = {};
+  runInNewContext(`${validationSource}\nglobalThis.validateMissionData = validateMissionData;`, validationContext);
+  validationContext.validateMissionData(missions);
+  assert.equal(missions.missionSets.length, 2);
+  assert.equal(missions.missionSets.reduce((total, set) => total + set.missions.length, 0), 12);
+});
+
+test("daily score challenge accumulates across runs and rewards only once per Sao Paulo day", () => {
+  const challengeSource = app.slice(
+    app.indexOf("function saoPauloDateKey("),
+    app.indexOf("function loginEventStatus(")
+  );
+  const challengeContext = {
+    account: null,
+    SAO_PAULO_DATE_FORMATTER: new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/Sao_Paulo",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }),
+    DAILY_SCORE_TARGET: 90_000,
+    DAILY_SCORE_REWARD: 4_500,
+    MAX_CURRENCY_BALANCE: 10_000_000_000
+  };
+  runInNewContext(
+    `${challengeSource}\nglobalThis.recordDailyScoreChallenge = recordDailyScoreChallenge;`,
+    challengeContext
+  );
+  const today = Date.parse("2026-12-10T15:00:00Z");
+  const firstRun = challengeContext.recordDailyScoreChallenge({ coins: 100 }, 45_000, today);
+  assert.equal(firstRun.completed, false);
+  assert.equal(firstRun.account.dailyScoreChallenge.score, 45_000);
+  assert.equal(firstRun.account.coins, 100);
+
+  const completingRun = challengeContext.recordDailyScoreChallenge(firstRun.account, 50_000, today);
+  assert.equal(completingRun.completed, true);
+  assert.equal(completingRun.account.dailyScoreChallenge.score, 90_000);
+  assert.equal(completingRun.account.dailyScoreChallenge.rewarded, true);
+  assert.equal(completingRun.account.coins, 4_600);
+
+  const afterCompletion = challengeContext.recordDailyScoreChallenge(completingRun.account, 1_000, today);
+  assert.equal(afterCompletion.completed, false);
+  assert.equal(afterCompletion.account.coins, 4_600);
+
+  const nextDay = challengeContext.recordDailyScoreChallenge(
+    afterCompletion.account,
+    1_000,
+    Date.parse("2026-12-11T03:00:00Z")
+  );
+  assert.equal(nextDay.account.dailyScoreChallenge.dateKey, "2026-12-11");
+  assert.equal(nextDay.account.dailyScoreChallenge.score, 1_000);
+  assert.equal(nextDay.account.coins, 4_600);
+});
+
+test("event runs return to the same event after ending or abandoning", () => {
+  const eventScreenSource = app.slice(
+    app.indexOf("function showEvent("),
+    app.indexOf("function renderPauseMissions(")
+  );
+  const abandonSource = app.slice(
+    app.indexOf("function abandonRun("),
+    app.indexOf("function gameFrame(")
+  );
+  const gameMenuSource = app.slice(
+    app.indexOf('$("#game-menu-button").addEventListener("click"'),
+    app.indexOf('$("#give-up-button").addEventListener("click"')
+  );
+  assert.match(eventScreenSource, /allowEnded = false/);
+  assert.match(eventScreenSource, /allowEnded \|\| item\.endsAt > Date\.now\(\)/);
+  assert.match(abandonSource, /if \(eventRun\) showEvent\(eventId, true\)/);
+  assert.match(gameMenuSource, /if \(eventId\) showEvent\(eventId, true\)/);
 });
 
 test("the coin Luck Drop is limited to the Blue Light set, coins, and starting charges", () => {
@@ -664,6 +745,20 @@ test("the coin Luck Drop is limited to the Blue Light set, coins, and starting c
 
 test("As Estrelas has a 100% pool, complete mythic sets, and interactive loot previews", () => {
   const stars = store.starsDrop;
+  const starsRenderSource = app.slice(
+    app.indexOf("function renderStarsDrop()"),
+    app.indexOf("function starsDropIsActive(")
+  );
+  assert.match(starsRenderSource, /#stars-drop-card"\)\.hidden = !starsDropIsActive\(\)/);
+  const starsAvailabilityContext = { storeData: { starsDrop: stars } };
+  runInNewContext(
+    `${app.slice(app.indexOf("function starsDropIsActive("), app.indexOf("function updateStarsDropQuantity("))}\nglobalThis.starsDropIsActive = starsDropIsActive;`,
+    starsAvailabilityContext
+  );
+  assert.equal(starsAvailabilityContext.starsDropIsActive(Date.parse("2027-01-01T02:59:59Z")), false);
+  assert.equal(starsAvailabilityContext.starsDropIsActive(Date.parse("2027-01-01T03:00:00Z")), true);
+  assert.equal(starsAvailabilityContext.starsDropIsActive(Date.parse("2027-01-15T02:59:59Z")), true);
+  assert.equal(starsAvailabilityContext.starsDropIsActive(Date.parse("2027-01-15T03:00:00Z")), false);
   const oddsTotal = [...stars.planetSets, ...stars.rewards]
     .reduce((sum, reward) => sum + reward.odds, 0);
   assert.equal(oddsTotal, 100);
@@ -790,6 +885,45 @@ test("Solar Crown stages stay locked until the matching Sun stage is purchased",
   assert.equal(context.account.battlePass.sunLevel, 3);
   context.solar.selectSunShieldStage(2);
   assert.equal(context.account.battlePass.sunShieldStage, 2);
+});
+
+test("Sun stages are not standalone ship skins and legacy stage ownership is preserved", () => {
+  const stageStart = app.indexOf("function getLegacySunStage(");
+  const stageEnd = app.indexOf("\n}", stageStart) + 2;
+  const stageSource = app.slice(stageStart, stageEnd);
+  const context = {};
+  runInNewContext(`${stageSource}\nglobalThis.getLegacySunStage = getLegacySunStage;`, context);
+  assert.equal(context.getLegacySunStage(["ship-sun-white"], "ship-sun-white"), 2);
+  assert.equal(context.getLegacySunStage(["ship-sun-red-giant"], "ship-sun"), 3);
+  assert.equal(context.getLegacySunStage(["ship-sun"], "ship-sun-red-giant"), 1);
+  assert.match(app, /activeSkinCategory !== "ship" \|\| !SUN_STAGE_SKIN_IDS\.has\(skin\.id\)/);
+  assert.match(app, /const skinId = category === "ship" && SUN_STAGE_SKIN_IDS\.has\(storedSkinId\)\s+\? "ship-sun"/);
+  assert.match(app, /activePassSeasonId === "neon-pass-2026"\s+\? getLegacySunStage/);
+});
+
+test("Christmas Lights modes use selectable visual previews inside their skin card", () => {
+  const controlsSource = app.slice(
+    app.indexOf("function renderLightsModeCardControls()"),
+    app.indexOf("function renderSkinExtras()")
+  );
+  const context = {
+    account: { battlePass: { lightsMode: "slow" } },
+    LIGHTS_MODES: ["off", "fast", "slow", "steady"],
+    escapeHtml: (value) => String(value),
+    t: (key) => key
+  };
+  runInNewContext(
+    `${controlsSource}\nglobalThis.controls = renderLightsModeCardControls();`,
+    context
+  );
+  assert.equal((context.controls.match(/data-lights-mode-option=/g) || []).length, 4);
+  assert.match(context.controls, /data-lights-mode="slow"/);
+  assert.match(context.controls, /tree-evolution-preview active" type="button" data-lights-mode-option="slow"/);
+  assert.match(app, /skin\.id === "shield-christmas-lights"\s+\? renderLightsModeCardControls\(\)/);
+  assert.doesNotMatch(
+    app.slice(app.indexOf("function renderSkinExtras()"), app.indexOf("function selectSunStage(")),
+    /lightsModeTitle|data-lights-mode-option/
+  );
 });
 
 test("background music settings apply the saved volume, mute, and menu/game filter", () => {
@@ -1376,7 +1510,7 @@ test("first play offers a guided tutorial and settings omit the duplicate evolut
 test("animated skins expose controls only when selected and accounts can switch locally", () => {
   assert.match(app, /skin\.id === "ship-christmas-tree"/);
   assert.match(app, /return stageControls \? `<article class="skin-card-group">\$\{card\}\$\{stageControls\}<\/article>` : card;/);
-  assert.match(app, /selectedShield === "shield-christmas-lights"/);
+  assert.match(app, /skin\.id === "shield-christmas-lights"\s+\? renderLightsModeCardControls\(\)/);
   assert.match(app, /selectedShield === "shield-golden-star"/);
   assert.match(app, /selectedTreeLevel \|\| account\.battlePass\.treeLevel/);
   assert.match(app, /data-tree-selected-level/);

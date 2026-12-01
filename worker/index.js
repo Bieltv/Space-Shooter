@@ -8,6 +8,35 @@ const ADMIN_SESSION_TTL_MS = 15 * 60 * 1000;
 const MAX_CURRENCY_BALANCE = 10_000_000_000;
 const MAX_GAME_SCORE = 10_000_000_000;
 const ADM_BALANCE = MAX_CURRENCY_BALANCE;
+const CREATOR_BADGE_ID = "creator-official";
+const CREATOR_DIAMOND_BONUS = 5_000;
+const CREATOR_PREVIEW_LEAD_MS = 15 * 24 * 60 * 60 * 1000;
+const CREATOR_DIAMOND_SKIN_IDS = ["ship-neon-pink", "shield-gray-dark", "shot-led"];
+const CREATOR_SKIN_CAMPAIGNS = [
+  {
+    id: "year-end-pack-2027",
+    startsAt: "2026-12-01T00:00:00-03:00",
+    endsAt: "2027-01-01T00:00:00-03:00",
+    skinIds: ["ship-year-end-2027", "shield-new-era", "shot-fireworks"]
+  },
+  {
+    id: "special-box-2026",
+    startsAt: "2026-12-08T00:00:00-03:00",
+    endsAt: "2026-12-25T00:00:00-03:00",
+    skinIds: ["ship-special-flame", "ship-special-ice", "ship-special-void", "ship-special-explosive"]
+  },
+  {
+    id: "stars-drop-2027",
+    startsAt: "2027-01-01T00:00:00-03:00",
+    endsAt: "2027-01-15T00:00:00-03:00",
+    skinIds: [
+      "ship-saturn", "shield-saturn-rings", "shot-saturn-ice",
+      "ship-uranus", "shield-uranus-ring", "shot-uranus-rock",
+      "ship-neptune", "shield-neptune-rings", "shot-neptune-diamond",
+      "ship-venus", "shield-venus-glow", "shot-venus-asteroids"
+    ]
+  }
+];
 const PUBLIC_NAME_COLORS = new Set(["black", "white", "gray", "purple", "green", "yellow", "blue", "gold"]);
 
 function jsonResponse(body, status = 200, headers = {}) {
@@ -197,6 +226,7 @@ function sanitizeGameState(value) {
   delete state.email;
   delete state.admEnabled;
   delete state.admPassGiftCount;
+  delete state.creatorOfficial;
   state.coins = boundedInteger(state.coins, MAX_CURRENCY_BALANCE);
   state.diamonds = boundedInteger(state.diamonds, MAX_CURRENCY_BALANCE);
   state.bestScore = boundedInteger(state.bestScore, MAX_GAME_SCORE);
@@ -262,11 +292,13 @@ function publicNameColor(profile) {
 function publicProfile(profile) {
   return {
     uid: profile.uid,
+    playerId: profile.playerId || (profile.uid ? `NV-${profile.uid.slice(0, 8).toUpperCase()}` : ""),
     username: profile.username,
     nameColor: publicNameColor(profile),
     adminRole: ["provisional", "permanent"].includes(profile.adminRole) ? profile.adminRole : null,
     adminApprovedAt: Number.isSafeInteger(profile.adminApprovedAt) ? profile.adminApprovedAt : null,
     admEnabled: profile.admEnabled === true,
+    creatorOfficial: profile.creatorOfficial === true,
     usernameChangedAt: Number.isSafeInteger(profile.usernameChangedAt) ? profile.usernameChangedAt : 0,
     bestScore: boundedInteger(profile.bestScore, MAX_GAME_SCORE),
     badges: profile.badges && typeof profile.badges === "object" ? profile.badges : {},
@@ -418,6 +450,7 @@ async function reserveUsername(env, username, uid, accessToken, state, createdAt
   const userPath = `${projectRoot(env)}/users/${uid}`;
   const profile = {
     uid,
+    playerId: `NV-${uid.slice(0, 8).toUpperCase()}`,
     username,
     normalizedName,
     bestScore: state.bestScore,
@@ -867,6 +900,8 @@ async function updateAdminTarget(env, accessToken, uid, updateMask, mutate) {
     const target = await adminTarget(env, accessToken, uid);
     if (target.error) return target;
     const profile = mutate(target.profile);
+    if (profile instanceof Response) return { error: profile };
+    if (JSON.stringify(profile) === JSON.stringify(target.profile)) return { profile };
     try {
       await writeProfile(env, profile, accessToken, false, {
         updateTime: target.updateTime,
@@ -880,18 +915,173 @@ async function updateAdminTarget(env, accessToken, uid, updateMask, mutate) {
   throw new Error("Could not update player after concurrent changes.");
 }
 
+function creatorCampaignEligible(profile, campaign, now) {
+  const startsAt = Date.parse(campaign.startsAt);
+  const endsAt = Date.parse(campaign.endsAt);
+  const previewAt = startsAt - CREATOR_PREVIEW_LEAD_MS;
+  if (!Number.isFinite(startsAt) || !Number.isFinite(endsAt) || now < previewAt) return false;
+  const periods = Array.isArray(profile.creatorPeriods) ? profile.creatorPeriods : [];
+  return periods.some((period) => Number.isSafeInteger(period?.grantedAt) &&
+    period.grantedAt < endsAt &&
+    (!Number.isSafeInteger(period.revokedAt) || period.revokedAt >= previewAt));
+}
+
+async function refreshCreatorPerks(env, accessToken, uid, now = Date.now()) {
+  return updateAdminTarget(env, accessToken, uid,
+    ["creatorGrantedSkins", "creatorRewardedCampaigns", "state.ownedSkins", "updatedAt"],
+    (current) => {
+      if (current.creatorOfficial !== true) return current;
+      const state = current.state && typeof current.state === "object" ? current.state : {};
+      const ownedSkins = new Set(Array.isArray(state.ownedSkins) ? state.ownedSkins : []);
+      const grantedSkins = new Set(Array.isArray(current.creatorGrantedSkins)
+        ? current.creatorGrantedSkins
+        : []);
+      const rewardedCampaigns = new Set(Array.isArray(current.creatorRewardedCampaigns)
+        ? current.creatorRewardedCampaigns
+        : []);
+      for (const skinId of CREATOR_DIAMOND_SKIN_IDS) {
+        ownedSkins.add(skinId);
+        grantedSkins.add(skinId);
+      }
+      for (const campaign of CREATOR_SKIN_CAMPAIGNS) {
+        if (rewardedCampaigns.has(campaign.id) || !creatorCampaignEligible(current, campaign, now)) continue;
+        campaign.skinIds.forEach((skinId) => {
+          ownedSkins.add(skinId);
+          grantedSkins.add(skinId);
+        });
+        rewardedCampaigns.add(campaign.id);
+      }
+      const nextState = { ...state, ownedSkins: [...ownedSkins] };
+      const nextGrantedSkins = [...grantedSkins];
+      const nextRewardedCampaigns = [...rewardedCampaigns];
+      if (JSON.stringify(nextState.ownedSkins) === JSON.stringify(state.ownedSkins) &&
+          JSON.stringify(nextGrantedSkins) === JSON.stringify(current.creatorGrantedSkins) &&
+          JSON.stringify(nextRewardedCampaigns) === JSON.stringify(current.creatorRewardedCampaigns)) {
+        return current;
+      }
+      return {
+        ...current,
+        creatorGrantedSkins: nextGrantedSkins,
+        creatorRewardedCampaigns: nextRewardedCampaigns,
+        state: nextState,
+        updatedAt: now
+      };
+    });
+}
+
+async function setPlayerCreator(env, accessToken, uid, enabled) {
+  if (typeof enabled !== "boolean") {
+    return jsonResponse({ error: "Informe um estado válido para o selo de criador." }, 400);
+  }
+  const now = Date.now();
+  const result = await updateAdminTarget(env, accessToken, uid,
+    [
+      "creatorOfficial", "creatorPeriods", "creatorDiamondGrantAt",
+      "creatorGrantedSkins", "creatorRewardedCampaigns", "badges",
+      "equippedBadges", "state", "updatedAt"
+    ],
+    (current) => {
+      if (current.banned === true) {
+        return jsonResponse({ error: "Jogador não encontrado." }, 404);
+      }
+      const state = current.state && typeof current.state === "object" ? current.state : {};
+      const badges = current.badges && typeof current.badges === "object" ? { ...current.badges } : {};
+      const stateBadges = state.badges && typeof state.badges === "object" ? { ...state.badges } : {};
+      const equippedBadges = Array.isArray(current.equippedBadges) ? current.equippedBadges : [];
+      const periods = Array.isArray(current.creatorPeriods)
+        ? current.creatorPeriods.filter((period) =>
+          Number.isSafeInteger(period?.grantedAt) &&
+          (!period.revokedAt || Number.isSafeInteger(period.revokedAt)))
+          .map((period) => ({ grantedAt: period.grantedAt, revokedAt: period.revokedAt || null }))
+        : [];
+      if (enabled) {
+        if (current.creatorOfficial !== true) periods.push({ grantedAt: now, revokedAt: null });
+        const creatorDiamondGrantAt = Number.isSafeInteger(current.creatorDiamondGrantAt)
+          ? current.creatorDiamondGrantAt
+          : null;
+        if (creatorDiamondGrantAt === null) {
+          const diamonds = boundedInteger(state.diamonds, MAX_CURRENCY_BALANCE);
+          if (current.admEnabled !== true && diamonds > MAX_CURRENCY_BALANCE - CREATOR_DIAMOND_BONUS) {
+            return jsonResponse({
+              error: "O saldo está no limite máximo. Não foi possível conceder os 5.000 diamantes."
+            }, 409);
+          }
+          state.diamonds = current.admEnabled === true ? ADM_BALANCE : diamonds + CREATOR_DIAMOND_BONUS;
+        }
+        const awardedAt = Number.isSafeInteger(badges[CREATOR_BADGE_ID])
+          ? badges[CREATOR_BADGE_ID]
+          : now;
+        badges[CREATOR_BADGE_ID] = awardedAt;
+        stateBadges[CREATOR_BADGE_ID] = awardedAt;
+        return {
+          ...current,
+          creatorOfficial: true,
+          creatorPeriods: periods,
+          creatorDiamondGrantAt: creatorDiamondGrantAt || now,
+          badges,
+          equippedBadges,
+          state: { ...state, badges: stateBadges, equippedBadges },
+          updatedAt: now
+        };
+      }
+      const nextPeriods = periods.map((period) =>
+        period.revokedAt === null ? { ...period, revokedAt: now } : period);
+      delete badges[CREATOR_BADGE_ID];
+      delete stateBadges[CREATOR_BADGE_ID];
+      const nextEquippedBadges = equippedBadges.filter((badgeId) => badgeId !== CREATOR_BADGE_ID);
+      return {
+        ...current,
+        creatorOfficial: false,
+        creatorPeriods: nextPeriods,
+        badges,
+        equippedBadges: nextEquippedBadges,
+        state: { ...state, badges: stateBadges, equippedBadges: nextEquippedBadges },
+        updatedAt: now
+      };
+    });
+  if (result.error) return result.error;
+  let profile = result.profile;
+  if (enabled) {
+    const refreshed = await refreshCreatorPerks(env, accessToken, uid);
+    if (refreshed.error) return refreshed.error;
+    profile = refreshed.profile;
+  }
+  return jsonResponse({ profile: adminPublicTarget(profile) });
+}
+
 function adminPublicTarget(profile) {
   return {
     uid: profile.uid,
+    playerId: profile.playerId || (profile.uid ? `NV-${profile.uid.slice(0, 8).toUpperCase()}` : ""),
     username: profile.username,
     bestScore: boundedInteger(profile.bestScore, MAX_GAME_SCORE),
     banned: profile.banned === true,
     leaderboardOptIn: profile.leaderboardOptIn === true,
     adminRole: ["provisional", "permanent"].includes(profile.adminRole) ? profile.adminRole : null,
+    creatorOfficial: profile.creatorOfficial === true,
     badges: profile.badges && typeof profile.badges === "object" ? profile.badges : {},
     equippedBadges: Array.isArray(profile.equippedBadges) ? profile.equippedBadges : [],
     region: typeof profile.region === "string" ? profile.region : ""
   };
+}
+
+async function lookupAdminPlayer(request, env, admin) {
+  const url = new URL(request.url);
+  const identifierType = url.searchParams.get("identifierType");
+  const identifier = (url.searchParams.get("identifier") || "").trim();
+  if (!["username", "id"].includes(identifierType) || !identifier || identifier.length > 128) {
+    return jsonResponse({ error: "Informe um nome ou ID válido." }, 400);
+  }
+  if (identifierType === "username" && !validateUsername(identifier)) {
+    return jsonResponse({ error: "Informe um nome de jogador válido." }, 400);
+  }
+  const target = identifierType === "username"
+    ? await findProfileByUsername(env, admin.accessToken, identifier)
+    : await findProfileByPlayerId(env, admin.accessToken, identifier);
+  if (!target || target.profile.banned === true) {
+    return jsonResponse({ error: "Jogador não encontrado." }, 404);
+  }
+  return jsonResponse({ profile: adminPublicTarget(target.profile) });
 }
 
 async function listBannedPlayers(env, accessToken) {
@@ -1174,6 +1364,21 @@ async function saveCurrentUser(request, env, uid) {
       state,
       updatedAt: Date.now()
     };
+    const protectedCreatorSkins = Array.isArray(current.creatorGrantedSkins)
+      ? current.creatorGrantedSkins
+      : [];
+    if (protectedCreatorSkins.length) {
+      state.ownedSkins = [...new Set([
+        ...(Array.isArray(state.ownedSkins) ? state.ownedSkins : []),
+        ...protectedCreatorSkins
+      ])];
+    }
+    if (!current.creatorOfficial) {
+      delete state.badges[CREATOR_BADGE_ID];
+      delete profile.badges[CREATOR_BADGE_ID];
+    } else if (Number.isSafeInteger(current.badges?.[CREATOR_BADGE_ID])) {
+      state.badges[CREATOR_BADGE_ID] = current.badges[CREATOR_BADGE_ID];
+    }
     try {
       await writeProfile(env, profile, accessToken, false, { updateTime: document.updateTime });
       return jsonResponse({ profile: publicProfile(profile), state });
@@ -1359,6 +1564,56 @@ async function findProfileByUsername(env, accessToken, username) {
   } : null;
 }
 
+async function findProfileByPlayerId(env, accessToken, playerId) {
+  const rawId = playerId.trim();
+  if (!rawId.toUpperCase().startsWith("NV-") && /^[A-Za-z0-9_-]{9,128}$/.test(rawId)) {
+    const direct = await getProfileDocument(env, rawId, accessToken);
+    if (direct) return direct;
+  }
+  const normalizedId = playerId.trim().toUpperCase();
+  const uidPart = normalizedId.startsWith("NV-") ? normalizedId.slice(3) : normalizedId;
+  if (!/^[A-Z0-9_-]{8,128}$/.test(uidPart)) return null;
+  if (uidPart.length > 8) {
+    const direct = await getProfileDocument(env, uidPart, accessToken);
+    if (direct) return direct;
+  }
+  const result = await firebaseRequest(env, accessToken, ":runQuery", {
+    method: "POST",
+    body: JSON.stringify({
+      structuredQuery: {
+        from: [{ collectionId: "users" }],
+        where: {
+          fieldFilter: {
+            field: { fieldPath: "playerId" },
+            op: "EQUAL",
+            value: firestoreValue(`NV-${uidPart.slice(0, 8)}`)
+          }
+        },
+        limit: 1
+      }
+    })
+  });
+  const document = result.find((entry) => entry.document?.fields)?.document;
+  if (document) {
+    return { profile: fromFirestoreFields(document.fields), updateTime: document.updateTime };
+  }
+
+  const legacyProfiles = await firebaseRequest(env, accessToken, ":runQuery", {
+    method: "POST",
+    body: JSON.stringify({
+      structuredQuery: { from: [{ collectionId: "users" }], limit: 1000 }
+    })
+  });
+  const legacyDocument = legacyProfiles.find((entry) => {
+    if (!entry.document?.fields) return false;
+    const profile = fromFirestoreFields(entry.document.fields);
+    return profile.uid?.slice(0, 8).toUpperCase() === uidPart.slice(0, 8);
+  })?.document;
+  return legacyDocument
+    ? { profile: fromFirestoreFields(legacyDocument.fields), updateTime: legacyDocument.updateTime }
+    : null;
+}
+
 async function writeSocialProfiles(env, accessToken, documents) {
   await firebaseRequest(env, accessToken, ":commit", {
     method: "POST",
@@ -1409,9 +1664,11 @@ async function listFriends(env, uid) {
     .filter((profile) => profile && profile.banned !== true)
     .map((profile) => ({
       uid: profile.uid,
+      playerId: profile.playerId || `NV-${profile.uid?.slice(0, 8).toUpperCase() || ""}`,
       username: profile.username,
       nameColor: publicNameColor(profile),
       admEnabled: profile.admEnabled === true,
+      creatorOfficial: profile.creatorOfficial === true,
       bestScore: profile.bestScore || 0
     }));
   return jsonResponse({
@@ -1793,10 +2050,14 @@ export default {
         const admin = await verifyAdminSession(request, env);
         if (!admin) {
           response = jsonResponse({ error: "Sessão ADM inválida ou expirada." }, 401);
+        } else if (request.method === "GET" && url.pathname === "/api/admin/players/lookup") {
+          response = admin.session.role === "permanent"
+            ? await lookupAdminPlayer(request, env, admin)
+            : jsonResponse({ error: "Somente administradores permanentes podem buscar jogadores para o programa de criadores." }, 403);
         } else if (request.method === "GET" && url.pathname === "/api/admin/banned") {
           response = await listBannedPlayers(env, admin.accessToken);
         } else {
-          const match = url.pathname.match(/^\/api\/admin\/players\/([^/]+)(?:\/(gift|ranking|ban))?$/);
+          const match = url.pathname.match(/^\/api\/admin\/players\/([^/]+)(?:\/(gift|ranking|ban|creator))?$/);
           if (!match) {
             response = jsonResponse({ error: "Rota não encontrada." }, 404);
           } else {
@@ -1816,6 +2077,13 @@ export default {
                 response = jsonResponse({ error: "Informe um estado de banimento válido." }, 400);
               } else {
                 response = await setPlayerBan(env, admin.accessToken, uid, body.banned);
+              }
+            } else if (request.method === "PUT" && match[2] === "creator") {
+              if (admin.session.role !== "permanent") {
+                response = jsonResponse({ error: "Somente administradores permanentes podem alterar o status de criador." }, 403);
+              } else {
+                const body = await request.json();
+                response = await setPlayerCreator(env, admin.accessToken, uid, body.enabled);
               }
             } else {
               response = jsonResponse({ error: "Método não permitido." }, 405);
@@ -1867,13 +2135,26 @@ export default {
         if (!uid) response = jsonResponse({ error: "Autenticação necessária." }, 401);
         else if (request.method === "GET") {
           const current = await currentUser(request, env, uid);
-          response = current
-            ? jsonResponse({ profile: publicProfile(current.profile), state: current.profile.state || {} })
-            : jsonResponse({ error: "Perfil de jogo não encontrado." }, 404);
+          if (!current) response = jsonResponse({ error: "Perfil de jogo não encontrado." }, 404);
+          else {
+            const perks = await refreshCreatorPerks(env, current.accessToken, uid);
+            response = perks.error
+              ? perks.error
+              : jsonResponse({ profile: publicProfile(perks.profile), state: perks.profile.state || {} });
+          }
         } else {
-          response = request.method === "DELETE"
-            ? await deleteCurrentUser(request, env, uid)
-            : await saveCurrentUser(request, env, uid);
+          if (request.method === "DELETE") {
+            response = await deleteCurrentUser(request, env, uid);
+          } else {
+            const current = await currentUser(request, env, uid);
+            if (!current) response = jsonResponse({ error: "Perfil de jogo não encontrado." }, 404);
+            else {
+              const perks = await refreshCreatorPerks(env, current.accessToken, uid);
+              response = perks.error
+                ? perks.error
+                : await saveCurrentUser(request, env, uid);
+            }
+          }
         }
       } else if (request.method === "GET" && url.pathname.startsWith("/api/profiles/")) {
         response = await getPublicProfile(env, decodeURIComponent(url.pathname.slice("/api/profiles/".length)));
@@ -1887,6 +2168,7 @@ export default {
             "/api/admin/login", "/api/admin/session", "/api/admin/logout",
             "/api/admin/banned", "/api/admin/players/:uid (GET)",
             "/api/admin/players/:uid/gift (POST)",
+            "/api/admin/players/lookup (GET)", "/api/admin/players/:uid/creator (PUT)",
             "/api/admin/players/:uid/ranking (DELETE)",
             "/api/admin/players/:uid/ban (PUT)",
             "/api/friends (GET)", "/api/friends/requests (POST)",

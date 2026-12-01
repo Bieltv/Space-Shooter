@@ -11,6 +11,9 @@ const SAO_PAULO_DATE_FORMATTER = new Intl.DateTimeFormat("en-US", {
   day: "2-digit"
 });
 const LOGIN_EVENT_DAY_MS = 24 * 60 * 60 * 1000;
+const DAILY_SCORE_TARGET = 90_000;
+const DAILY_SCORE_REWARD = 4_500;
+const CREATOR_BADGE_ID = "creator-official";
 const ACCUMULATION_BADGE_TARGETS = {
   "collect-10-epic": 10,
   "collect-5-legendary": 5,
@@ -58,6 +61,10 @@ const translations = {
     buyOneCharge: "Comprar x1", buyTenCharges: "Comprar x10", chargePrice: "{amount} moedas",
     chargesPurchased: "{amount} cargas adicionadas para {ability}.",
     missionDrops: "Luck Drops de missão", openMissionDrop: "Abrir Luck Drop",
+    dailyChallengeKicker: "DESAFIO DIÁRIO", dailyScoreTitle: "Corrida dos 90 mil",
+    dailyScoreHint: "Some 90.000 pontos em partidas hoje para receber 4.500 Neon-moedas.",
+    dailyScoreReward: "Recompensa: 4.500 moedas", dailyScoreReset: "O progresso reinicia à meia-noite, no horário de Brasília.",
+    dailyScoreComplete: "Desafio concluído! +4.500 Neon-moedas.",
     missionDropCoinsReward: "Luck Drop de missão: {amount} Neon-moedas.",
     missionDropChargesReward: "Luck Drop de missão: {amount} cargas de {ability}.",
     missionDropNoCredits: "Conclua as seis missões diárias para ganhar uma Luck Drop.",
@@ -200,6 +207,11 @@ const translations = {
     adminRequestHint: "Envie uma solicitação para a conta mestre analisar.",
     secretBadge: "Emblema secreto", secretBadgeDescription: "Conquiste este emblema secreto para revelar seus detalhes.",
     giftCurrency: "Presentear moedas/diamantes",
+    friendGiftHubTitle: "Central de presentes",
+    friendGiftHubHint: "Escolha um presente para enviar diretamente a esta amizade.",
+    giftRecipient: "Presente para {username}",
+    giftCurrencyDescription: "Escolha Neon-moedas ou diamantes e defina a quantidade.",
+    giftPassDescription: "Desbloqueie a trilha Ouro do Passe do Néon para esta pessoa.",
     giftCurrencySuccess: "Presente enviado para a caixa de recompensas do seu amigo.",
     friendGiftReceived: "Presente enviado por {username}.",
     diamondSkins: "Skins exclusivas", diamondSkinBuy: "Comprar por {amount} diamantes",
@@ -223,6 +235,15 @@ const translations = {
     localMigrationCountdown: "Migre sua conta para o Firebase nos próximos {time}. Depois do prazo, os dados locais desta conta serão excluídos.",
     localMigrationExpired: "O prazo de migração terminou; os dados locais desta conta foram removidos.",
     adminPanelHint: "Contas banidas podem ser reativadas nesta tela.",
+    creatorAdminTitle: "Criadores oficiais de conteúdo",
+    creatorAdminHint: "Busque por nome ou ID para conceder ou remover o selo de criador.",
+    creatorSearch: "Buscar jogador", creatorSearchNotFound: "Jogador não encontrado.",
+    creatorSearchError: "Informe um nome ou ID válido.",
+    creatorGrant: "Conceder Criador Oficial", creatorRevoke: "Remover Criador Oficial",
+    creatorGranted: "Selo Criador Oficial concedido. 5.000 diamantes são entregues uma única vez.",
+    creatorRevoked: "Selo removido. Itens e diamantes já recebidos foram mantidos.",
+    creatorAdminOnly: "Apenas administradores permanentes podem alterar o status de criador.",
+    creatorStatus: "Criador Oficial de Conteúdo",
     adminPlayerActions: "Ações administrativas", giftType: "Tipo de presente",
     skinGift: "Skin",
     giftAmount: "Quantidade", sendGift: "Enviar presente",
@@ -345,7 +366,10 @@ const translations = {
     starsDropBoxKicker: "CAIXA PLANETÁRIA",
     starsDropBoxHint: "Conjuntos planetários Míticos, diamantes, Neon-moedas e cargas de habilidade.",
     starsDropOdds: "Saturno tem 1,1% de chance; cada prêmio de planeta concede o conjunto completo.",
-    starsDropSpinTotal: "Girar {quantity} · {amount} moedas",
+    starsDropSpinTotal: "Girar {quantity} · {amount} diamantes",
+    starsDropDates: "DISPONÍVEL DE 1º A 14 DE JANEIRO",
+    starsDropUnavailable: "As Estrelas ficará disponível de 1º a 14 de janeiro.",
+    starsDropEnded: "A janela desta edição de As Estrelas terminou.",
     buyLuckDrop: "Girar · {amount}",
     luckDropConfirmTitle: "Girar Luck Drop?", luckDropConfirmHint: "Quer mesmo girar a Luck Drop?",
     starsDropConfirmTitle: "Girar As Estrelas?", starsDropConfirmHint: "Quer mesmo abrir a caixa As Estrelas?",
@@ -514,6 +538,10 @@ const translations = {
     buyOneCharge: "Buy x1", buyTenCharges: "Buy x10", chargePrice: "{amount} coins",
     chargesPurchased: "Added {amount} charges for {ability}.",
     missionDrops: "Mission Luck Drops", openMissionDrop: "Open Luck Drop",
+    dailyChallengeKicker: "DAILY CHALLENGE", dailyScoreTitle: "90K Score Run",
+    dailyScoreHint: "Accumulate 90,000 points across runs today to earn 4,500 Neon Coins.",
+    dailyScoreReward: "Reward: 4,500 coins", dailyScoreReset: "Progress resets at midnight in the Brasília time zone.",
+    dailyScoreComplete: "Daily challenge complete! +4,500 Neon Coins.",
     missionDropCoinsReward: "Mission Luck Drop: {amount} Neon Coins.",
     missionDropChargesReward: "Mission Luck Drop: {amount} charges of {ability}.",
     missionDropNoCredits: "Complete all six daily missions to earn a Luck Drop.",
@@ -656,6 +684,11 @@ const translations = {
     adminRequestHint: "Send an application for the master account to review.",
     secretBadge: "Secret badge", secretBadgeDescription: "Earn this secret badge to reveal its details.",
     giftCurrency: "Gift coins/diamonds",
+    friendGiftHubTitle: "Gift center",
+    friendGiftHubHint: "Choose a gift to send directly to this friend.",
+    giftRecipient: "Gift for {username}",
+    giftCurrencyDescription: "Choose Neon Coins or diamonds and set the amount.",
+    giftPassDescription: "Unlock the Neon Pass Gold track for this player.",
     giftCurrencySuccess: "Gift sent to your friend's reward inbox.",
     friendGiftReceived: "Gift sent by {username}.",
     diamondSkins: "Exclusive skins", diamondSkinBuy: "Buy for {amount} diamonds",
@@ -679,6 +712,15 @@ const translations = {
     localMigrationCountdown: "Migrate your account to Firebase within {time}. After the deadline, this account's local data will be deleted.",
     localMigrationExpired: "The migration deadline passed; this account's local data was removed.",
     adminPanelHint: "Banned accounts can be restored from this screen.",
+    creatorAdminTitle: "Official content creators",
+    creatorAdminHint: "Search by player name or ID to grant or remove creator status.",
+    creatorSearch: "Find player", creatorSearchNotFound: "Player not found.",
+    creatorSearchError: "Enter a valid player name or ID.",
+    creatorGrant: "Grant Official Creator", creatorRevoke: "Remove Official Creator",
+    creatorGranted: "Official Creator status granted. The 5,000 diamonds are awarded only once.",
+    creatorRevoked: "Status removed. Previously granted skins and diamonds were kept.",
+    creatorAdminOnly: "Only permanent administrators can change creator status.",
+    creatorStatus: "Official Content Creator",
     adminPlayerActions: "Admin actions", giftType: "Gift type",
     skinGift: "Skin",
     giftAmount: "Amount", sendGift: "Send gift",
@@ -801,7 +843,10 @@ const translations = {
     starsDropBoxKicker: "PLANETARY LOOT BOX",
     starsDropBoxHint: "Mythic planet sets, diamonds, Neon Coins, and ability charges.",
     starsDropOdds: "Saturn has a 1.1% chance; each planet reward grants its complete set.",
-    starsDropSpinTotal: "Spin {quantity} · {amount} coins",
+    starsDropSpinTotal: "Spin {quantity} · {amount} diamonds",
+    starsDropDates: "AVAILABLE JANUARY 1–14",
+    starsDropUnavailable: "The Stars is available from January 1 through January 14.",
+    starsDropEnded: "This edition of The Stars has ended.",
     buyLuckDrop: "Spin · {amount}",
     luckDropConfirmTitle: "Spin the Luck Drop?", luckDropConfirmHint: "Are you sure you want to spin the Luck Drop?",
     starsDropConfirmTitle: "Spin The Stars?", starsDropConfirmHint: "Are you sure you want to open The Stars box?",
@@ -986,6 +1031,17 @@ const SPECIAL_SHIP_ABILITIES = {
   "ship-special-explosive": { id: "explosive", duration: 200, cost: 1, icon: "💥", color: "#ff6747" }
 };
 const LIGHTS_MODES = ["off", "fast", "slow", "steady"];
+const SUN_STAGE_SKIN_IDS = new Set(["ship-sun-white", "ship-sun-red-giant"]);
+function getLegacySunStage(ownedSkins, equippedSkinId) {
+  const ownedStage = ownedSkins.includes("ship-sun-red-giant") ? 3
+    : ownedSkins.includes("ship-sun-white") ? 2
+      : 1;
+  const equippedStage = equippedSkinId === "ship-sun-red-giant" &&
+    ownedSkins.includes(equippedSkinId) ? 3
+    : equippedSkinId === "ship-sun-white" && ownedSkins.includes(equippedSkinId) ? 2
+      : 1;
+  return Math.max(ownedStage, equippedStage);
+}
 const qualityLevels = ["minimum", "medium", "high"];
 const skinCategories = ["ship", "shield", "shot"];
 const defaultSkins = { ship: "ship-common", shield: "shield-common", shot: "shot-common" };
@@ -1603,6 +1659,7 @@ function normalizeCloudAccount(session, email, passwordSalt, passwordHash) {
     ...serverState,
     id: profile.uid,
     cloudUid: profile.uid,
+    creatorOfficial: profile.creatorOfficial === true,
     adminRole: ["provisional", "permanent"].includes(profile.adminRole) ? profile.adminRole : null,
     adminMode: ["provisional", "permanent"].includes(profile.adminRole),
     admEnabled: profile.admEnabled === true,
@@ -1977,6 +2034,20 @@ function normalizeAccount(nextAccount) {
       .filter(([eventId, score]) => typeof eventId === "string" && Number.isSafeInteger(score) && score >= 0)
       .map(([eventId, score]) => [eventId, boundedInteger(score, MAX_GAME_SCORE)]))
     : {};
+  const savedDailyScoreChallenge = nextAccount.dailyScoreChallenge &&
+    typeof nextAccount.dailyScoreChallenge === "object"
+    ? nextAccount.dailyScoreChallenge
+    : {};
+  const dailyScoreChallenge = {
+    dateKey: /^\d{4}-\d{2}-\d{2}$/.test(savedDailyScoreChallenge.dateKey)
+      ? savedDailyScoreChallenge.dateKey
+      : "",
+    score: Number.isSafeInteger(savedDailyScoreChallenge.score) && savedDailyScoreChallenge.score >= 0
+      ? Math.min(savedDailyScoreChallenge.score, DAILY_SCORE_TARGET)
+      : 0,
+    rewarded: savedDailyScoreChallenge.rewarded === true &&
+      savedDailyScoreChallenge.score >= DAILY_SCORE_TARGET
+  };
   const savedFrostTokenRace = nextAccount.frostTokenRace && typeof nextAccount.frostTokenRace === "object"
     ? nextAccount.frostTokenRace
     : {};
@@ -2045,6 +2116,10 @@ function normalizeAccount(nextAccount) {
   const ownedSkins = Array.isArray(nextAccount.ownedSkins)
     ? [...new Set(nextAccount.ownedSkins.filter((skinId) => typeof skinId === "string" && /^[a-z0-9-]{1,60}$/i.test(skinId)))]
     : Object.values(defaultSkins);
+  if ([...SUN_STAGE_SKIN_IDS].some((skinId) => ownedSkins.includes(skinId)) &&
+    !ownedSkins.includes("ship-sun")) {
+    ownedSkins.push("ship-sun");
+  }
   const savedTrials = nextAccount.trialSkinExpiresAt && typeof nextAccount.trialSkinExpiresAt === "object" &&
     !Array.isArray(nextAccount.trialSkinExpiresAt)
     ? nextAccount.trialSkinExpiresAt
@@ -2054,8 +2129,14 @@ function normalizeAccount(nextAccount) {
       Number.isSafeInteger(expiresAt) && expiresAt > Date.now()));
   const ownedSkinSet = new Set(ownedSkins);
   const adminPreviewSkinIds = getAdminPreviewSkinIds(nextAccount);
+  const legacySunStage = activePassSeasonId === "neon-pass-2026"
+    ? getLegacySunStage(ownedSkins, nextAccount.equippedSkins?.ship)
+    : 1;
   const equippedSkins = Object.fromEntries(skinCategories.map((category) => {
-    const skinId = nextAccount.equippedSkins?.[category];
+    const storedSkinId = nextAccount.equippedSkins?.[category];
+    const skinId = category === "ship" && SUN_STAGE_SKIN_IDS.has(storedSkinId)
+      ? "ship-sun"
+      : storedSkinId;
     return [category, typeof skinId === "string" &&
       (skinId === defaultSkins[category] || ownedSkinSet.has(skinId) ||
         trialSkinExpiresAt[skinId] > Date.now() || adminPreviewSkinIds.has(skinId))
@@ -2132,17 +2213,17 @@ function normalizeAccount(nextAccount) {
       : clamp(activePassProgress?.treeLevel || 1, 1, 3),
     lightsMode: LIGHTS_MODES.includes(activePassProgress?.lightsMode) ? activePassProgress.lightsMode : "off",
     sunLevel: Number.isSafeInteger(activePassProgress?.sunLevel)
-      ? clamp(activePassProgress.sunLevel, 1, 3)
+      ? clamp(Math.max(activePassProgress.sunLevel, legacySunStage), 1, 3)
       : Number.isSafeInteger(activePassProgress?.sunStage)
-        ? clamp(activePassProgress.sunStage, 1, 3)
-        : 1,
+        ? clamp(Math.max(activePassProgress.sunStage, legacySunStage), 1, 3)
+        : legacySunStage,
     sunStage: Number.isSafeInteger(activePassProgress?.sunStage)
       ? clamp(activePassProgress.sunStage, 1, Number.isSafeInteger(activePassProgress?.sunLevel)
-        ? clamp(activePassProgress.sunLevel, 1, 3)
+        ? clamp(Math.max(activePassProgress.sunLevel, legacySunStage), 1, 3)
         : Number.isSafeInteger(activePassProgress?.sunStage)
-          ? clamp(activePassProgress.sunStage, 1, 3)
-          : 1)
-      : 1,
+          ? clamp(Math.max(activePassProgress.sunStage, legacySunStage), 1, 3)
+          : legacySunStage)
+      : legacySunStage,
     sunShieldStage: Number.isSafeInteger(activePassProgress?.sunShieldStage)
       ? clamp(activePassProgress.sunShieldStage, 1, Number.isSafeInteger(activePassProgress?.sunLevel)
         ? clamp(activePassProgress.sunLevel, 1, 3)
@@ -2188,6 +2269,8 @@ function normalizeAccount(nextAccount) {
       : 0,
     moneyVoid: Number.isSafeInteger(nextAccount.moneyVoid) && nextAccount.moneyVoid >= 0 ? nextAccount.moneyVoid : 0,
     eventProgress,
+    dailyScoreChallenge,
+    creatorOfficial: nextAccount.creatorOfficial === true,
     frostTokenRace: {
       tokens: Number.isSafeInteger(savedFrostTokenRace.tokens) && savedFrostTokenRace.tokens >= 0
         ? savedFrostTokenRace.tokens
@@ -3645,9 +3728,19 @@ function renderStarsDrop() {
   const drop = storeData?.starsDrop;
   const input = $("#stars-drop-quantity");
   if (!drop || !input) return;
+  $("#stars-drop-card").hidden = !starsDropIsActive();
+  $("#stars-drop-card .banner-kicker").textContent = t("starsDropDates");
   input.max = String(drop.multiSpinMax);
   input.value = String(Math.min(Number(input.value), drop.multiSpinMax));
   updateStarsDropQuantity();
+}
+
+function starsDropIsActive(now = Date.now()) {
+  const drop = storeData?.starsDrop;
+  const startsAt = Date.parse(drop?.startsAt);
+  const endsAt = Date.parse(drop?.endsAt);
+  return Number.isFinite(startsAt) && Number.isFinite(endsAt) &&
+    now >= startsAt && now < endsAt;
 }
 
 function updateStarsDropQuantity() {
@@ -3655,12 +3748,18 @@ function updateStarsDropQuantity() {
   const input = $("#stars-drop-quantity");
   if (!drop || !input) return;
   const quantity = Number(input.value);
-  const price = drop.priceCoins * quantity;
+  const price = drop.priceDiamonds * quantity;
+  const active = starsDropIsActive();
   $("#stars-drop-quantity-value").textContent = String(quantity);
   $("#buy-stars-drop").textContent = t("starsDropSpinTotal")
     .replace("{quantity}", String(quantity))
     .replace("{amount}", price.toLocaleString(language));
-  $("#buy-stars-drop").disabled = !account || coins < price;
+  $("#buy-stars-drop").disabled = !account || !active || diamonds < price;
+  $("#stars-drop-status").textContent = active
+    ? ""
+    : Date.now() < Date.parse(drop.startsAt)
+      ? t("starsDropUnavailable")
+      : t("starsDropEnded");
 }
 
 function updateSpecialLootQuantity() {
@@ -3845,6 +3944,42 @@ function saoPauloDateKey(now = Date.now()) {
   const parts = Object.fromEntries(SAO_PAULO_DATE_FORMATTER.formatToParts(new Date(now))
     .map(({ type, value }) => [type, value]));
   return `${parts.year}-${parts.month}-${parts.day}`;
+}
+
+function currentDailyScoreChallenge(challenge = account?.dailyScoreChallenge, now = Date.now()) {
+  const dateKey = saoPauloDateKey(now);
+  if (!challenge || challenge.dateKey !== dateKey) return { dateKey, score: 0, rewarded: false };
+  const score = Number.isSafeInteger(challenge.score) && challenge.score >= 0
+    ? Math.min(challenge.score, DAILY_SCORE_TARGET)
+    : 0;
+  return {
+    dateKey,
+    score,
+    rewarded: challenge.rewarded === true && score >= DAILY_SCORE_TARGET
+  };
+}
+
+function recordDailyScoreChallenge(currentAccount, earnedScore, now = Date.now()) {
+  const previous = currentDailyScoreChallenge(currentAccount.dailyScoreChallenge, now);
+  if (!Number.isFinite(earnedScore) || earnedScore <= 0) {
+    return { account: { ...currentAccount, dailyScoreChallenge: previous }, completed: false };
+  }
+  const score = Math.min(DAILY_SCORE_TARGET, previous.score + Math.floor(earnedScore));
+  const completed = score >= DAILY_SCORE_TARGET && !previous.rewarded;
+  return {
+    account: {
+      ...currentAccount,
+      coins: completed && !currentAccount.admEnabled
+        ? Math.min(MAX_CURRENCY_BALANCE, currentAccount.coins + DAILY_SCORE_REWARD)
+        : currentAccount.coins,
+      dailyScoreChallenge: {
+        dateKey: previous.dateKey,
+        score,
+        rewarded: previous.rewarded || completed
+      }
+    },
+    completed
+  };
 }
 
 function loginEventStatus(now = Date.now()) {
@@ -4206,6 +4341,7 @@ function renderOwnProfile() {
   if (!grid || !account || !badgeData || !skinData) return;
   $("#own-profile-username").textContent = account.username;
   applyNameColor($("#own-profile-username"), account.nameColor);
+  $("#own-profile-username").classList.toggle("creator-name-gold", account.creatorOfficial === true);
   $("#own-profile-username").classList.toggle("admin-gold-name", account.adminRole === "permanent");
   $("#own-profile-username").classList.toggle("adm-name-rgb", account.admEnabled === true);
   $("#own-profile-player-id").textContent = account.playerId;
@@ -4454,6 +4590,7 @@ function renderFriends() {
       copy.className = "friend-entry-copy";
       const name = document.createElement("strong");
       applyNameColor(name, friend.nameColor);
+      name.classList.toggle("creator-name-gold", friend.creatorOfficial === true);
       name.classList.toggle("adm-name-rgb", friend.admEnabled === true);
       name.textContent = friend.username;
       const score = document.createElement("small");
@@ -5508,8 +5645,15 @@ function openStarsDrop() {
 function openStoreDrop(dropKind, requestedQuantity = 1) {
   const drop = storeData?.[dropKind];
   if (!account || !drop) return;
-  if (coins < drop.priceCoins) {
-    showToast(t("luckDropInsufficientCoins"));
+  const isStarsDrop = dropKind === "starsDrop";
+  if (isStarsDrop && !starsDropIsActive()) {
+    showToast(t(Date.now() < Date.parse(drop.startsAt) ? "starsDropUnavailable" : "starsDropEnded"));
+    return;
+  }
+  const currency = isStarsDrop ? "diamonds" : "coins";
+  const unitPrice = isStarsDrop ? drop.priceDiamonds : drop.priceCoins;
+  if (account[currency] < unitPrice) {
+    showToast(t(isStarsDrop ? "insufficientDiamonds" : "luckDropInsufficientCoins"));
     return;
   }
   pendingStoreDropKind = dropKind;
@@ -5529,7 +5673,7 @@ function openStoreDrop(dropKind, requestedQuantity = 1) {
     : 1;
   $("#luck-drop-quantity").value = String(quantity);
   updateLuckDropQuantity();
-  $("#luck-drop-balance").textContent = `${coins.toLocaleString(language)} ${t("coins")}`;
+  $("#luck-drop-balance").textContent = `${account[currency].toLocaleString(language)} ${t(currency)}`;
   $("#close-luck-drop-result").textContent = t("cancel");
   $("#close-luck-drop-result").disabled = false;
   $("#spin-luck-drop").hidden = false;
@@ -5540,20 +5684,24 @@ function openStoreDrop(dropKind, requestedQuantity = 1) {
 function updateLuckDropQuantity() {
   const quantity = Number($("#luck-drop-quantity").value);
   const drop = storeData[pendingStoreDropKind];
-  const price = drop.priceCoins * quantity;
+  const isStarsDrop = pendingStoreDropKind === "starsDrop";
+  const currency = isStarsDrop ? "diamonds" : "coins";
+  const unitPrice = isStarsDrop ? drop.priceDiamonds : drop.priceCoins;
+  const price = unitPrice * quantity;
   pendingLuckDropQuantity = quantity;
   $("#luck-drop-quantity-value").textContent = String(quantity);
   if (pendingStoreDropKind === "starsDrop") {
     $("#stars-drop-quantity").value = String(quantity);
     updateStarsDropQuantity();
   }
-  $("#luck-drop-price").textContent = `${price.toLocaleString(language)} ${t("coins")}`;
+  $("#luck-drop-price").textContent = `${price.toLocaleString(language)} ${t(currency)}`;
   $("#spin-luck-drop").textContent = quantity === 1
     ? t("spinLuckDrop").replace("{amount}", price.toLocaleString(language))
     : t("spinLuckDropMultiple")
       .replace("{quantity}", String(quantity))
       .replace("{amount}", price.toLocaleString(language));
-  $("#spin-luck-drop").disabled = coins < price || quantity > drop.multiSpinMax;
+  $("#spin-luck-drop").disabled = account[currency] < price || quantity > drop.multiSpinMax ||
+    (isStarsDrop && !starsDropIsActive());
 }
 
 function openMissionLuckDrop() {
@@ -5683,18 +5831,28 @@ function openLuckDropInfo(dropKind = "stars") {
 function confirmLuckDropSpin() {
   const drop = storeData?.[pendingStoreDropKind];
   if (!account || !drop || luckSpinInProgress) return;
+  const isStarsDrop = pendingStoreDropKind === "starsDrop";
+  const currency = isStarsDrop ? "diamonds" : "coins";
+  const unitPrice = isStarsDrop ? drop.priceDiamonds : drop.priceCoins;
   const quantity = pendingLuckDropQuantity;
-  const price = drop.priceCoins * quantity;
+  const price = unitPrice * quantity;
   if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > drop.multiSpinMax) return;
-  if (account.coins < price) {
+  if (isStarsDrop && !starsDropIsActive()) {
     $("#luck-drop-result-dialog").close();
-    showToast(t("luckDropInsufficientCoins"));
+    showToast(t(Date.now() < Date.parse(drop.startsAt) ? "starsDropUnavailable" : "starsDropEnded"));
+    return;
+  }
+  if (account[currency] < price) {
+    $("#luck-drop-result-dialog").close();
+    showToast(t(isStarsDrop ? "insufficientDiamonds" : "luckDropInsufficientCoins"));
     return;
   }
   try {
     let updated = {
       ...account,
-      coins: account.admEnabled ? ADM_BALANCE : account.coins - price
+      [currency]: account.admEnabled
+        ? ADM_BALANCE
+        : account[currency] - price
     };
     const rewards = Array.from({ length: quantity }, () =>
       pendingStoreDropKind === "starsDrop" ? rollStarsDropReward() : rollStoreLuckDropReward());
@@ -5704,9 +5862,9 @@ function confirmLuckDropSpin() {
       !Number.isSafeInteger(updated.luckDropsOpened)) {
       throw new Error(t("rewardBalanceError"));
     }
-    updated = recordBadge(updated, "first-coin-purchase");
+    updated = recordBadge(updated, isStarsDrop ? "first-diamond-purchase" : "first-coin-purchase");
     persistAccount(updated);
-    recordMissionMetric("coinsSpent", price);
+    if (!isStarsDrop) recordMissionMetric("coinsSpent", price);
     $("#luck-drop-result-dialog").close();
     pendingLuckDropQuantity = 1;
     const resultTitle = pendingStoreDropKind === "starsDrop"
@@ -6283,6 +6441,7 @@ function resetMissionCycle() {
 
 function renderMissions() {
   if (!missionData) return;
+  renderDailyScoreChallenge();
   const set = currentSet();
   $("#mission-cycle").textContent = t("missionCycle").replace("{number}", String(missionState.cycle + 1));
   const timer = $("#mission-timer");
@@ -6303,6 +6462,24 @@ function renderMissions() {
   const missionDropCount = vaultItemCount("mission-drop");
   $("#mission-drop-count").textContent = String(missionDropCount);
   $("#open-mission-drop").disabled = missionDropCount === 0;
+}
+
+function renderDailyScoreChallenge(now = Date.now()) {
+  const card = $("#daily-score-challenge");
+  if (!card || !account) return;
+  const challenge = currentDailyScoreChallenge(account.dailyScoreChallenge, now);
+  const progress = challenge.score;
+  $("#daily-score-progress").textContent =
+    `${progress.toLocaleString(language)} / ${DAILY_SCORE_TARGET.toLocaleString(language)}`;
+  const progressBar = $("#daily-score-progress-bar");
+  progressBar.max = DAILY_SCORE_TARGET;
+  progressBar.value = progress;
+  progressBar.setAttribute("aria-label", `${progress} / ${DAILY_SCORE_TARGET}`);
+  $("#daily-score-reward").textContent = challenge.rewarded
+    ? t("dailyScoreComplete")
+    : t("dailyScoreReward");
+  $("#daily-score-reset").textContent = t("dailyScoreReset");
+  card.classList.toggle("completed", challenge.rewarded);
 }
 
 function validateSkinData(data) {
@@ -6567,8 +6744,8 @@ function validateEventData(data) {
 }
 
 function validateBadgeData(data) {
-  if (!Array.isArray(data?.badges) || data.badges.length !== 22) {
-    throw new Error("O catálogo deve conter os vinte e dois emblemas configurados.");
+  if (!Array.isArray(data?.badges) || data.badges.length !== 23) {
+    throw new Error("O catálogo deve conter os vinte e três emblemas configurados.");
   }
   const ids = new Set();
   for (const badge of data.badges) {
@@ -6681,12 +6858,17 @@ function validateStoreData(data, skinCatalog) {
     throw new Error("A Luck Drop da loja deve incluir apenas o Conjunto Luz Azul, moedas e cargas, com chances totais de 100%.");
   }
   const starsDrop = data.starsDrop;
+  const starsStartsAt = Date.parse(starsDrop?.startsAt);
+  const starsEndsAt = Date.parse(starsDrop?.endsAt);
   const starsTotalOdds = [
     ...(starsDrop?.planetSets || []).map((set) => set.odds),
     ...(starsDrop?.rewards || []).map((reward) => reward.odds)
   ].reduce((total, odds) => total + odds, 0);
   if (starsDrop?.title?.["pt-BR"] !== "As Estrelas" ||
-    !Number.isSafeInteger(starsDrop.priceCoins) || starsDrop.priceCoins <= 0 ||
+    starsDrop.priceDiamonds !== 100 ||
+    !Number.isFinite(starsStartsAt) || !Number.isFinite(starsEndsAt) ||
+    new Date(starsStartsAt).toISOString() !== "2027-01-01T03:00:00.000Z" ||
+    new Date(starsEndsAt).toISOString() !== "2027-01-15T03:00:00.000Z" ||
     starsDrop.multiSpinMax !== 50 ||
     !Array.isArray(starsDrop.planetSets) || starsDrop.planetSets.length !== 4 ||
     !Array.isArray(starsDrop.rewards) ||
@@ -7256,7 +7438,7 @@ function renderSkins() {
   const list = skinData.categories[activeSkinCategory].filter((skin) =>
     hasSkinAccess(account, skin.id) || adminPreviewSkinIds.has(skin.id) ||
     skin.id === storeData?.luckDrop?.exclusiveSkinId
-  );
+  ).filter((skin) => activeSkinCategory !== "ship" || !SUN_STAGE_SKIN_IDS.has(skin.id));
   const activeEvents = (skinData.events || []).filter((event) =>
     event.category === activeSkinCategory && Number.isFinite(event.endsAt) && event.endsAt > Date.now()
   );
@@ -7320,6 +7502,8 @@ function renderSkins() {
           ? renderSolarEvolutionCardControls()
           : skin.id === "shield-sun-crown" && ownedSkins.has("ship-sun")
             ? renderSolarShieldEvolutionCardControls()
+            : skin.id === "shield-christmas-lights"
+              ? renderLightsModeCardControls()
             : ""
       : "";
     return stageControls ? `<article class="skin-card-group">${card}${stageControls}</article>` : card;
@@ -7400,29 +7584,32 @@ function renderSolarShieldEvolutionCardControls() {
   </section>`;
 }
 
+function renderLightsModeCardControls() {
+  const lightsMode = account.battlePass.lightsMode || "off";
+  return `<section class="skin-extras-panel skin-card-level-controls">
+    <h3>${escapeHtml(t("lightsModeTitle"))}</h3>
+    <p>${escapeHtml(t("lightsPreview"))}</p>
+    <div class="tree-evolution-previews lights-mode-previews">${LIGHTS_MODES.map((mode) =>
+    `<button class="tree-evolution-preview${lightsMode === mode ? " active" : ""}" type="button" data-lights-mode-option="${mode}" aria-pressed="${lightsMode === mode}">
+        <span class="skin-visual christmas-lights" data-lights-mode="${mode}" aria-hidden="true"></span>
+        <span>${escapeHtml(t(`lightsMode${mode[0].toUpperCase()}${mode.slice(1)}`))}</span>
+      </button>`
+  ).join("")}</div>
+  </section>`;
+}
+
 function renderSkinExtras() {
   const extras = $("#skin-extras");
   if (!extras || !account) return;
   const selectedShield = selectedSkins.shield;
-  const hasLights = selectedShield === "shield-christmas-lights" && ownedSkins.has("shield-christmas-lights");
   const hasGoldenStarShield = selectedShield === "shield-golden-star" && ownedSkins.has("shield-golden-star");
-  const lightsPanel = activeSkinCategory === "shield" && hasLights
-    ? `<section class="skin-extras-panel">
-      <h3>${escapeHtml(t("lightsModeTitle"))}</h3>
-      <p>${escapeHtml(t("lightsPreview"))}</p>
-      <div class="lights-preview"><span class="skin-visual christmas-lights" data-lights-mode="${account.battlePass.lightsMode}" aria-hidden="true"></span></div>
-      <div class="lights-mode-options">${LIGHTS_MODES.map((mode) =>
-      `<button class="small-button" type="button" data-lights-mode-option="${mode}" aria-pressed="${account.battlePass.lightsMode === mode}">${escapeHtml(t(`lightsMode${mode[0].toUpperCase()}${mode.slice(1)}`))}</button>`
-    ).join("")}</div>
-    </section>`
-    : "";
   const goldenStarPanel = activeSkinCategory === "shield" && hasGoldenStarShield
     ? `<section class="skin-extras-panel">
       <h3>${escapeHtml(t("goldShieldRotation"))}</h3>
       <label class="toggle-control"><input id="rotate-golden-shield" type="checkbox"${settings.goldShieldRotates ? " checked" : ""}><span>${escapeHtml(t("rotateShield"))}</span></label>
     </section>`
     : "";
-  extras.innerHTML = `${lightsPanel}${goldenStarPanel}`;
+  extras.innerHTML = goldenStarPanel;
 }
 
 function selectSunStage(stage) {
@@ -7526,9 +7713,9 @@ function updateChristmasLightsMode(mode) {
   }
 }
 
-function showEvent(eventId) {
+function showEvent(eventId, allowEnded = false) {
   const listedEvent = eventData?.events.find((item) =>
-    item.id === eventId && item.endsAt > Date.now()
+    item.id === eventId && (allowEnded || item.endsAt > Date.now())
   );
   if (listedEvent) {
     activeEventCountdown = {
@@ -7543,7 +7730,9 @@ function showEvent(eventId) {
     updateEventCountdown();
     return;
   }
-  const event = skinData.events?.find((item) => item.id === eventId && item.endsAt > Date.now());
+  const event = skinData.events?.find((item) =>
+    item.id === eventId && (allowEnded || item.endsAt > Date.now())
+  );
   if (!event) {
     showToast(t("eventNotFound"));
     return;
@@ -7707,7 +7896,11 @@ function showScreen(name) {
     void loadFriends();
   }
   if (name === "accounts") renderNeonAccounts();
-  if (name === "admin") void loadBannedPlayers();
+  if (name === "admin") {
+    $("#admin-creator-tools").hidden = account?.adminRole !== "permanent";
+    $("#admin-player-search-status").textContent = "";
+    void loadBannedPlayers();
+  }
   if (name === "battle-pass") renderBattlePass();
   if (name === "leaderboard") updateWeeklyCompetitionClock();
   if (name === "starting-skills") renderStartingSkills();
@@ -7742,6 +7935,8 @@ async function openPublicProfile(uid) {
   activePublicProfile = null;
   activeAdminProfileBanned = false;
   $("#admin-player-actions").hidden = !account?.adminMode;
+  $("#friend-gift-center").hidden = true;
+  $("#admin-toggle-creator").hidden = account?.adminRole !== "permanent";
   $("#player-profile-inventory").hidden = true;
   $("#player-profile-inventory").replaceChildren();
   $("#friend-profile-action").hidden = true;
@@ -7782,8 +7977,12 @@ async function openPublicProfile(uid) {
     activeAdminProfileBanned = profile.banned === true;
     $("#admin-player-actions").hidden = !account?.adminMode;
     $("#admin-toggle-ban").textContent = t(activeAdminProfileBanned ? "unbanAccount" : "banAccount");
+    const creatorToggle = $("#admin-toggle-creator");
+    creatorToggle.hidden = account?.adminRole !== "permanent";
+    creatorToggle.textContent = t(profile.creatorOfficial === true ? "creatorRevoke" : "creatorGrant");
     $("#player-profile-title").textContent = profile.username;
     applyNameColor($("#player-profile-title"), profile.nameColor);
+    $("#player-profile-title").classList.toggle("creator-name-gold", profile.creatorOfficial === true);
     $("#player-profile-title").classList.toggle("admin-gold-name", profile.adminRole === "permanent");
     $("#player-profile-title").classList.toggle("adm-name-rgb", profile.admEnabled === true);
     $("#player-profile-score").textContent = t("playerProfileScore")
@@ -7794,6 +7993,7 @@ async function openPublicProfile(uid) {
     }
     const friendAction = $("#friend-profile-action");
     const canManageFriend = Boolean(account?.cloudUid && !account.adminMode && profile.uid !== account.cloudUid);
+    $("#friend-gift-center").hidden = !canManageFriend;
     friendAction.hidden = !canManageFriend;
     const resourceGiftAction = $("#friend-resource-gift-action");
     resourceGiftAction.hidden = !canManageFriend || !isFriend;
@@ -7870,6 +8070,10 @@ function renderFriendProfileInventory(profile) {
 function openFriendGiftDialog(friendUid) {
   if (!account?.cloudUid || !friendsData.friends.some((friend) => friend.uid === friendUid)) return;
   activeFriendGiftUid = friendUid;
+  const friendName = activePublicProfile?.uid === friendUid
+    ? activePublicProfile.username
+    : friendsData.friends.find((friend) => friend.uid === friendUid)?.username || t("player");
+  $("#friend-gift-recipient").textContent = t("giftRecipient").replace("{username}", friendName);
   const cost = 600;
   $("#friend-gift-balance").textContent = formatCurrencyBalance(account.diamonds);
   $("#friend-gift-cost").textContent = account.admEnabled ? t("admGiftFree") : `${cost.toLocaleString(language)} ${t("diamonds")}`;
@@ -7901,6 +8105,10 @@ function updateFriendResourceGiftForm() {
 function openFriendResourceGiftDialog(friendUid) {
   if (!account?.cloudUid || !friendsData.friends.some((friend) => friend.uid === friendUid)) return;
   activeFriendResourceGiftUid = friendUid;
+  const friendName = activePublicProfile?.uid === friendUid
+    ? activePublicProfile.username
+    : friendsData.friends.find((friend) => friend.uid === friendUid)?.username || t("player");
+  $("#friend-resource-gift-recipient").textContent = t("giftRecipient").replace("{username}", friendName);
   const form = $("#friend-resource-gift-form");
   form.reset();
   form.elements.amount.value = "100";
@@ -8041,6 +8249,84 @@ async function loadBannedPlayers() {
   }
 }
 
+async function submitAdminPlayerSearch(event) {
+  event.preventDefault();
+  const status = $("#admin-player-search-status");
+  if (account?.adminRole !== "permanent") {
+    status.textContent = t("creatorAdminOnly");
+    return;
+  }
+  const form = event.currentTarget;
+  const data = new FormData(form);
+  const identifier = String(data.get("identifier") || "").trim();
+  if (!identifier) {
+    status.textContent = t("creatorSearchError");
+    return;
+  }
+  const button = form.querySelector('button[type="submit"]');
+  button.disabled = true;
+  status.textContent = t("leaderboardLoading");
+  try {
+    const query = new URLSearchParams({
+      identifierType: String(data.get("identifierType")),
+      identifier
+    });
+    const response = await adminRequest(`/api/admin/players/lookup?${query}`);
+    status.textContent = "";
+    await openPublicProfile(response.profile.uid);
+  } catch (error) {
+    status.textContent = error.message || t("creatorSearchNotFound");
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function toggleAdminCreatorStatus() {
+  if (account?.adminRole !== "permanent" || !activeAdminProfileUid) {
+    $("#admin-player-status").textContent = t("creatorAdminOnly");
+    return;
+  }
+  const button = $("#admin-toggle-creator");
+  button.disabled = true;
+  $("#admin-player-status").textContent = "";
+  try {
+    const enabled = activePublicProfile?.creatorOfficial !== true;
+    const response = await adminRequest(
+      `/api/admin/players/${encodeURIComponent(activeAdminProfileUid)}/creator`,
+      { method: "PUT", body: { enabled } }
+    );
+    activePublicProfile = { ...activePublicProfile, ...response.profile };
+    $("#player-profile-title").classList.toggle("creator-name-gold", enabled);
+    button.textContent = t(enabled ? "creatorRevoke" : "creatorGrant");
+    $("#admin-player-status").textContent = t(enabled ? "creatorGranted" : "creatorRevoked");
+    if (account?.cloudUid === activeAdminProfileUid) {
+      updateAccount({
+        ...account,
+        creatorOfficial: enabled,
+        badges: response.profile.badges,
+        equippedBadges: response.profile.equippedBadges
+      });
+    }
+    const equipped = (response.profile.equippedBadges || [])
+      .map((badgeId) => [badgeId, response.profile.badges?.[badgeId]])
+      .filter(([badgeId, earnedAt]) => badgeData?.badges.some((badge) => badge.id === badgeId) &&
+        Number.isSafeInteger(earnedAt) && earnedAt > 0);
+    if (equipped.length) {
+      $("#player-profile-badges").replaceChildren(...equipped.map(([badgeId, earnedAt]) => {
+        const badge = badgeData.badges.find((entry) => entry.id === badgeId);
+        return createProfileBadge(badge, earnedAt, true);
+      }));
+    } else {
+      $("#player-profile-badges").replaceChildren();
+      $("#player-profile-badges").textContent = t("playerProfileNoBadges");
+    }
+  } catch (error) {
+    $("#admin-player-status").textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
+
 async function changePlayerBan(uid, banned) {
   try {
     const response = await adminRequest(`/api/admin/players/${encodeURIComponent(uid)}/ban`, {
@@ -8112,6 +8398,7 @@ async function loadLeaderboard(scope) {
       const player = document.createElement("span");
       player.className = "leaderboard-entry-name";
       applyNameColor(player, entry.nameColor);
+      if (entry.creatorOfficial === true) player.classList.add("creator-name-gold");
       if (entry.adminRole === "permanent") player.classList.add("admin-gold-name");
       if (entry.admEnabled === true) player.classList.add("adm-name-rgb");
       player.textContent = entry.username;
@@ -8758,8 +9045,8 @@ function finishRun() {
     let updatedAccount = game.eventId
       ? applyEventMilestoneRewards(account, game.eventId, score)
       : account;
+    const earnedScore = game.eventId ? Math.max(0, score - game.runStartingScore) : score;
     if (standardRules) {
-      const earnedScore = game.eventId ? Math.max(0, score - game.runStartingScore) : score;
       const currentWeek = rotateWeeklyCompetition(updatedAccount);
       updatedAccount = {
         ...currentWeek,
@@ -8771,7 +9058,11 @@ function finishRun() {
         }
       };
     }
+    const dailyChallenge = recordDailyScoreChallenge(updatedAccount, earnedScore);
+    updatedAccount = dailyChallenge.account;
     persistAccount(updatedAccount);
+    renderDailyScoreChallenge();
+    if (dailyChallenge.completed) showToast(t("dailyScoreComplete"));
     if (standardRules) {
       refreshAiCompetition();
       commitRunProgress(runProgress);
@@ -8789,7 +9080,8 @@ function gameUsesStandardRules() {
 }
 
 function abandonRun() {
-  const eventRun = Boolean(game.eventId);
+  const eventId = game.eventId;
+  const eventRun = Boolean(eventId);
   if (game.eventId && !game.finalized) {
     try {
       persistAccount(applyEventMilestoneRewards(account, game.eventId, game.score));
@@ -8805,7 +9097,8 @@ function abandonRun() {
   $("#game-overlay").hidden = true;
   $("#settings-return-to-game").hidden = true;
   $("#settings-back-button").hidden = false;
-  showScreen("home");
+  if (eventRun) showEvent(eventId, true);
+  else showScreen("home");
   showToast(t(eventRun ? "eventProgressSaved" : "abandoned"));
 }
 
@@ -11127,6 +11420,7 @@ $("#cancel-friend-resource-gift").addEventListener("click", () => {
   activeFriendResourceGiftUid = null;
   $("#friend-resource-gift-dialog").close();
 });
+$("#admin-player-search-form").addEventListener("submit", (event) => void submitAdminPlayerSearch(event));
 $("#admin-gift-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!account?.adminMode || !activeAdminProfileUid) return;
@@ -11138,7 +11432,7 @@ $("#admin-gift-form").addEventListener("submit", async (event) => {
   $("#admin-player-status").textContent = "";
   try {
     const response = await adminRequest(
-      `/ api / admin / players / ${encodeURIComponent(activeAdminProfileUid)}/gift`,
+      `/api/admin/players/${encodeURIComponent(activeAdminProfileUid)}/gift`,
       {
         method: "POST",
         body: type === "skin"
@@ -11177,6 +11471,7 @@ $("#admin-remove-ranking").addEventListener("click", async () => {
 $("#admin-toggle-ban").addEventListener("click", () => {
   if (activeAdminProfileUid) void changePlayerBan(activeAdminProfileUid, !activeAdminProfileBanned);
 });
+$("#admin-toggle-creator").addEventListener("click", () => void toggleAdminCreatorStatus());
 $("#refresh-admin-players").addEventListener("click", () => void loadBannedPlayers());
 $("#logout-button").addEventListener("click", async () => {
   try {
@@ -11403,9 +11698,11 @@ $("#pause-button").addEventListener("click", togglePause);
 $("#resume-button").addEventListener("click", togglePause);
 $("#restart-button").addEventListener("click", () => openStartingSkills(game.eventId));
 $("#game-menu-button").addEventListener("click", () => {
+  const eventId = game.eventId;
   game.running = false;
   cancelAnimationFrame(game.animationId);
-  showScreen("home");
+  if (eventId) showEvent(eventId, true);
+  else showScreen("home");
 });
 $("#give-up-button").addEventListener("click", abandonRun);
 $("#debug-toggle").addEventListener("click", () => {

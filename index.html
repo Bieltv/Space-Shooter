@@ -14,10 +14,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=45">
+  <link rel="stylesheet" href="css/style.css?v=46">
   <script defer src="js/config.js"></script>
   <script defer src="js/weekly-competition.js"></script>
-  <script defer src="js/app.js?v=58"></script>
+  <script defer src="js/app.js?v=59"></script>
 </head>
 
 <body>
@@ -551,6 +551,22 @@
         <h2 id="admin-title" data-i18n="adminPanel">Painel administrativo</h2>
         <p class="section-copy" data-i18n="adminPanelHint">Contas banidas podem ser reativadas nesta tela.</p>
         <p class="inline-status" id="admin-status" role="status" aria-live="polite"></p>
+        <section class="admin-creator-tools" id="admin-creator-tools" aria-labelledby="admin-creator-title">
+          <h3 id="admin-creator-title" data-i18n="creatorAdminTitle">Criadores oficiais de conteúdo</h3>
+          <p class="section-copy" data-i18n="creatorAdminHint">Busque por nome ou ID para conceder ou remover o selo de criador.</p>
+          <form class="admin-player-search" id="admin-player-search-form">
+            <label><span data-i18n="friendSearchType">Encontrar por</span>
+              <select name="identifierType">
+                <option value="username" data-i18n="friendByUsername">Nome da conta</option>
+                <option value="id" data-i18n="friendById">ID da conta</option>
+              </select>
+            </label>
+            <label><span data-i18n="friendIdentifier">Nome ou ID</span><input name="identifier" type="text"
+                maxlength="128" required autocomplete="off"></label>
+            <button class="neon-button cyan" type="submit" data-i18n="creatorSearch">Buscar jogador</button>
+          </form>
+          <p class="inline-status" id="admin-player-search-status" role="status" aria-live="polite"></p>
+        </section>
         <div class="admin-banned-list" id="admin-banned-list"></div>
         <button class="small-button" id="refresh-admin-players" type="button" data-i18n="refreshBanned">Atualizar
           lista</button>
@@ -716,6 +732,7 @@
               <h3 data-i18n="starsDropTitle">As Estrelas</h3>
               <p data-i18n="starsDropBoxHint">Conjuntos planetários Míticos, diamantes, Neon-moedas e cargas de habilidade.</p>
               <p class="luck-drop-odds" data-i18n="starsDropOdds">Saturno tem 1,1% de chance; cada prêmio de planeta concede o conjunto completo.</p>
+              <p class="stars-drop-status" id="stars-drop-status" aria-live="polite"></p>
             </div>
             <div class="stars-drop-box-controls">
               <button class="small-button" type="button" data-luck-drop-info="stars" data-i18n="dropInfo">Informações</button>
@@ -724,7 +741,7 @@
                 <input id="stars-drop-quantity" type="range" min="1" max="50" value="1">
                 <strong id="stars-drop-quantity-value">1</strong>
               </label>
-              <button class="neon-button gold-button" id="buy-stars-drop" type="button" data-i18n="spinOne">Girar · 1.000 moedas</button>
+              <button class="neon-button gold-button" id="buy-stars-drop" type="button" data-i18n="spinOne">Girar · 100 diamantes</button>
             </div>
           </article>
           <article class="special-box-card" id="special-box-card" hidden>
@@ -872,6 +889,22 @@
       <div class="panel missions-panel">
         <p class="eyebrow" data-i18n="menuLabel">MENU</p>
         <h2 id="missions-title" data-i18n="missions">Missões</h2>
+        <article class="daily-score-challenge" id="daily-score-challenge" aria-labelledby="daily-score-title">
+          <div class="daily-score-heading">
+            <span class="daily-score-icon" aria-hidden="true">✦</span>
+            <div>
+              <p class="eyebrow" data-i18n="dailyChallengeKicker">DESAFIO DIÁRIO</p>
+              <h3 id="daily-score-title" data-i18n="dailyScoreTitle">Corrida dos 90 mil</h3>
+            </div>
+          </div>
+          <p data-i18n="dailyScoreHint">Some 90.000 pontos em partidas hoje para receber 4.500 Neon-moedas.</p>
+          <div class="daily-score-progress-copy">
+            <span id="daily-score-progress">0 / 90.000</span>
+            <strong id="daily-score-reward" data-i18n="dailyScoreReward">Recompensa: 4.500 moedas</strong>
+          </div>
+          <progress id="daily-score-progress-bar" max="90000" value="0" aria-label="0 / 90.000"></progress>
+          <p class="daily-score-reset" id="daily-score-reset"></p>
+        </article>
         <p class="section-copy" id="mission-cycle"></p>
         <div class="mission-timer" id="mission-timer" aria-live="polite"></div>
         <div class="mission-list" id="mission-list"></div>
@@ -1024,6 +1057,8 @@
     <form class="dialog-panel" id="friend-resource-gift-form">
       <p class="eyebrow" data-i18n="purchaseConfirmation">CONFIRMAR PRESENTE</p>
       <h2 id="friend-resource-gift-title" data-i18n="giftCurrency">Presentear moedas/diamantes</h2>
+      <p class="gift-recipient" id="friend-resource-gift-recipient"></p>
+      <p class="gift-dialog-hint" data-i18n="giftCurrencyDescription">Escolha Neon-moedas ou diamantes e defina a quantidade.</p>
       <label><span data-i18n="giftType">Tipo de presente</span>
         <select name="type">
           <option value="coins" data-i18n="coins">Neon-moedas</option>
@@ -1202,6 +1237,8 @@
     <div class="dialog-panel">
       <p class="eyebrow" data-i18n="purchaseConfirmation">CONFIRMAR PRESENTE</p>
       <h2 id="friend-gift-title" data-i18n="giftBattlePass">Presentear Passe Neon Ouro</h2>
+      <p class="gift-recipient" id="friend-gift-recipient"></p>
+      <p class="gift-dialog-hint" data-i18n="giftPassDescription">Desbloqueie a trilha Ouro do Passe do Néon para esta pessoa.</p>
       <div class="purchase-breakdown">
         <p><span data-i18n="yourBalance">Seu saldo</span><strong id="friend-gift-balance">0</strong></p>
         <p><span data-i18n="packageCost">Custo</span><strong id="friend-gift-cost">600</strong></p>
@@ -1442,11 +1479,19 @@
       <p id="player-profile-score" class="section-copy"></p>
       <div id="player-profile-badges" class="player-profile-badges"></div>
       <section class="friend-profile-inventory" id="player-profile-inventory" hidden></section>
-      <button class="small-button" id="friend-profile-action" type="button" hidden></button>
-      <button class="small-button" id="friend-resource-gift-action" type="button" hidden
-        data-i18n="giftCurrency">Presentear moedas/diamantes</button>
+      <section class="friend-gift-center" id="friend-gift-center" hidden>
+        <h3 data-i18n="friendGiftHubTitle">Central de presentes</h3>
+        <p data-i18n="friendGiftHubHint">Escolha um presente para enviar diretamente a esta amizade.</p>
+        <div class="friend-gift-actions">
+          <button class="small-button" id="friend-profile-action" type="button" hidden></button>
+          <button class="small-button" id="friend-resource-gift-action" type="button" hidden
+            data-i18n="giftCurrency">Presentear moedas/diamantes</button>
+        </div>
+      </section>
       <section class="admin-player-actions" id="admin-player-actions" hidden>
         <h3 data-i18n="adminPlayerActions">Ações administrativas</h3>
+        <button class="small-button creator-toggle-button" id="admin-toggle-creator" type="button" hidden
+          data-i18n="creatorGrant">Conceder Criador Oficial</button>
         <form id="admin-gift-form" class="admin-gift-form">
           <label><span data-i18n="giftType">Tipo de presente</span>
             <select name="type">

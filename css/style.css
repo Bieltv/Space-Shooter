@@ -3284,6 +3284,65 @@ body[data-quality="minimum"] .rarity-legendary {
   max-width: 760px;
 }
 
+.admin-creator-tools {
+  display: grid;
+  gap: 12px;
+  margin: 20px 0;
+  padding: 18px;
+  border: 1px solid rgba(255, 217, 90, .35);
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse at top right, rgba(255, 217, 90, .12), transparent 55%),
+    rgba(8, 7, 20, .58);
+  text-align: left;
+}
+
+.admin-creator-tools h3 {
+  margin: 0;
+  color: #ffe7a0;
+  font-size: 9px;
+}
+
+.admin-creator-tools .section-copy {
+  margin: 0;
+}
+
+.admin-player-search {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr) auto;
+  align-items: end;
+  gap: 10px;
+}
+
+.admin-player-search label {
+  display: grid;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 7px;
+}
+
+.admin-player-search input,
+.admin-player-search select {
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #090817;
+  color: var(--text);
+  font: inherit;
+}
+
+.creator-toggle-button {
+  justify-self: start;
+  border-color: rgba(255, 217, 90, .55);
+  color: #ffe7a0;
+}
+
+.admin-creator-tools[hidden],
+.creator-toggle-button[hidden] {
+  display: none;
+}
+
 .admin-banned-list {
   display: grid;
   gap: 8px;
@@ -3347,6 +3406,169 @@ body[data-quality="minimum"] .rarity-legendary {
   background: #090817;
   color: var(--text);
   font: inherit;
+}
+
+.friend-gift-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0 0;
+}
+
+.friend-gift-center {
+  display: grid;
+  gap: 7px;
+  margin: 14px 0;
+  padding: 16px;
+  border: 1px solid rgba(49, 234, 255, .24);
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse at top right, rgba(194, 123, 255, .1), transparent 55%),
+    rgba(8, 7, 20, .5);
+  text-align: left;
+}
+
+.friend-gift-center h3 {
+  margin: 0;
+  color: #d7faff;
+  font-size: 9px;
+}
+
+.friend-gift-center > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 7px;
+}
+
+.friend-gift-center[hidden] {
+  display: none;
+}
+
+.gift-recipient {
+  margin: 0;
+  color: #b6f7ff;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.gift-dialog-hint {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 7px;
+  line-height: 1.6;
+}
+
+.friend-gift-actions button {
+  min-height: 48px;
+  border: 1px solid rgba(49, 234, 255, .3);
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(49, 234, 255, .1), rgba(194, 123, 255, .08));
+  color: #d7faff;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color .2s ease, transform .2s ease, background .2s ease;
+}
+
+.friend-gift-actions button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--cyan);
+  background: rgba(49, 234, 255, .16);
+}
+
+.friend-gift-actions button:disabled {
+  cursor: not-allowed;
+  opacity: .58;
+}
+
+.daily-score-challenge {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 20px;
+  padding: 18px;
+  border: 1px solid rgba(255, 217, 90, .4);
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse at top right, rgba(255, 217, 90, .14), transparent 55%),
+    linear-gradient(135deg, rgba(26, 22, 43, .95), rgba(10, 9, 24, .95));
+  text-align: left;
+}
+
+.daily-score-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.daily-score-heading .eyebrow {
+  margin: 0 0 5px;
+  color: #ffdf79;
+}
+
+.daily-score-heading h3 {
+  margin: 0;
+  color: #fff3c2;
+  font-size: 10px;
+}
+
+.daily-score-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid rgba(255, 217, 90, .6);
+  border-radius: 50%;
+  background: rgba(255, 217, 90, .12);
+  color: #ffe27a;
+  font-size: 22px;
+  box-shadow: 0 0 20px rgba(255, 217, 90, .16);
+}
+
+.daily-score-challenge > p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.daily-score-progress-copy {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  color: #e8e5f3;
+  font-size: 7px;
+}
+
+.daily-score-progress-copy strong {
+  color: #ffe27a;
+}
+
+.daily-score-challenge progress {
+  width: 100%;
+  height: 9px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 99px;
+  background: #242038;
+}
+
+.daily-score-challenge progress::-webkit-progress-bar {
+  border-radius: 99px;
+  background: #242038;
+}
+
+.daily-score-challenge progress::-webkit-progress-value {
+  border-radius: 99px;
+  background: linear-gradient(90deg, #f8b840, #fff0a3);
+}
+
+.daily-score-challenge progress::-moz-progress-bar {
+  border-radius: 99px;
+  background: linear-gradient(90deg, #f8b840, #fff0a3);
+}
+
+.daily-score-reset {
+  margin: 0;
+  color: #a9a4bb;
+  font-size: 7px;
 }
 
 .admin-action-buttons {
@@ -4180,6 +4402,15 @@ body[data-quality="minimum"] .rarity-legendary {
   grid-column: auto;
   grid-row: auto;
   width: 37px;
+  height: 42px;
+}
+
+.lights-mode-previews {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.lights-mode-previews .skin-visual.christmas-lights {
+  width: 42px;
   height: 42px;
 }
 
@@ -5253,6 +5484,14 @@ body[data-quality="minimum"] .welcome-banner {
     grid-template-columns: 1fr;
   }
 
+  .admin-player-search {
+    grid-template-columns: 1fr;
+  }
+
+  .friend-gift-actions {
+    grid-template-columns: 1fr;
+  }
+
   .profile-badge-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -5662,6 +5901,18 @@ body[data-quality="minimum"] .welcome-banner {
 .stars-drop-box-controls {
   display: grid;
   gap: 12px;
+}
+
+.stars-drop-status {
+  min-height: 1em;
+  margin: 0;
+  color: #ffe7a0;
+  font-size: 7px;
+}
+
+.creator-name-gold {
+  color: #fff0a6 !important;
+  text-shadow: 0 0 7px rgba(255, 227, 133, .78), 0 0 18px rgba(255, 203, 63, .42);
 }
 
 .special-box-card::before {

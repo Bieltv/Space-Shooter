@@ -139,6 +139,15 @@ test("master approval grants provisional access and the sixth distinct gift revo
       banned: false,
       state: { inbox: { rewards: [] } }
     }],
+    ["root", {
+      uid: "root",
+      username: "Root",
+      normalizedName: "root",
+      bestScore: 0,
+      banned: false,
+      adminRole: "permanent",
+      state: { coins: 0, diamonds: 0, ownedSkins: [], inbox: { rewards: [] } }
+    }],
     ...Array.from({ length: 6 }, (_, index) => {
       const uid = `recipient-${index + 1}`;
       return [uid, {
@@ -158,7 +167,7 @@ test("master approval grants provisional access and the sixth distinct gift revo
     const url = new URL(input);
     if (url.hostname === "identitytoolkit.googleapis.com") {
       const { idToken } = JSON.parse(init.body);
-      return Response.json({ users: [{ localId: idToken.split("-")[0] }] });
+      return Response.json({ users: [{ localId: idToken.replace(/-token$/, "") }] });
     }
     if (url.hostname === "oauth2.googleapis.com") {
       return Response.json({ access_token: "test-access-token" });
@@ -243,6 +252,56 @@ test("master approval grants provisional access and the sixth distinct gift revo
       password: "test-password"
     });
     const masterToken = (await masterLogin.json()).token;
+    const rootLogin = await send("/api/admin/login", "POST", {}, { uid: "root" });
+    assert.equal(rootLogin.status, 200);
+    const rootToken = (await rootLogin.json()).token;
+    const creatorLookup = await send(
+      "/api/admin/players/lookup?identifierType=id&identifier=recipient-1",
+      "GET",
+      null,
+      { adminToken: rootToken }
+    );
+    assert.equal(creatorLookup.status, 200);
+    assert.equal((await creatorLookup.json()).profile.uid, "recipient-1");
+    const creatorGrant = await send("/api/admin/players/recipient-1/creator", "PUT", {
+      enabled: true
+    }, { adminToken: rootToken });
+    assert.equal(creatorGrant.status, 200);
+    let creatorProfile = profiles.get("recipient-1").profile;
+    assert.equal(creatorProfile.creatorOfficial, true);
+    assert.ok(creatorProfile.badges["creator-official"] > 0);
+    assert.equal(creatorProfile.state.diamonds, 5_000);
+    assert.ok(["ship-neon-pink", "shield-gray-dark", "shot-led"].every((skinId) =>
+      creatorProfile.state.ownedSkins.includes(skinId)));
+    const repeatedCreatorGrant = await send("/api/admin/players/recipient-1/creator", "PUT", {
+      enabled: true
+    }, { adminToken: rootToken });
+    assert.equal(repeatedCreatorGrant.status, 200);
+    assert.equal(profiles.get("recipient-1").profile.state.diamonds, 5_000);
+    const creatorRevoke = await send("/api/admin/players/recipient-1/creator", "PUT", {
+      enabled: false
+    }, { adminToken: rootToken });
+    assert.equal(creatorRevoke.status, 200);
+    creatorProfile = profiles.get("recipient-1").profile;
+    assert.equal(creatorProfile.creatorOfficial, false);
+    assert.equal(creatorProfile.state.diamonds, 5_000);
+    assert.equal(creatorProfile.badges["creator-official"], undefined);
+    const forgedCreatorState = await send("/api/me", "PUT", {
+      state: {
+        coins: 0,
+        diamonds: 5_000,
+        ownedSkins: [],
+        badges: { "creator-official": 123 },
+        equippedBadges: ["creator-official"],
+        inbox: { rewards: [] }
+      }
+    }, { uid: "recipient-1" });
+    assert.equal(forgedCreatorState.status, 200);
+    const savedCreatorState = (await forgedCreatorState.json()).state;
+    assert.equal(savedCreatorState.badges["creator-official"], undefined);
+    assert.ok(["ship-neon-pink", "shield-gray-dark", "shot-led"].every((skinId) =>
+      savedCreatorState.ownedSkins.includes(skinId)));
+
     const masterSkinGift = await send("/api/admin/players/recipient-1/gift", "POST", {
       type: "skin",
       skinId: "ship-special-flame"
@@ -264,6 +323,15 @@ test("master approval grants provisional access and the sixth distinct gift revo
     const adminLogin = await send("/api/admin/login", "POST", {}, { uid: "alice" });
     assert.equal(adminLogin.status, 200);
     const adminToken = (await adminLogin.json()).token;
+    assert.equal((await send(
+      "/api/admin/players/lookup?identifierType=id&identifier=recipient-1",
+      "GET",
+      null,
+      { adminToken }
+    )).status, 403);
+    assert.equal((await send("/api/admin/players/recipient-1/creator", "PUT", {
+      enabled: true
+    }, { adminToken })).status, 403);
     const adminSkinGift = await send("/api/admin/players/recipient-2/gift", "POST", {
       type: "skin",
       skinId: "ship-special-ice"

@@ -92,7 +92,9 @@
   },
   "starsDrop": {
     "title": { "pt-BR": "As Estrelas", "en": "The Stars" },
-    "priceCoins": 1000,
+    "startsAt": "2027-01-01T00:00:00-03:00",
+    "endsAt": "2027-01-15T00:00:00-03:00",
+    "priceDiamonds": 100,
     "multiSpinMax": 50,
     "planetSets": [
       {

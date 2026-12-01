@@ -46,6 +46,53 @@
           "description": { "pt-BR": "Derrote um chefe.", "en": "Defeat one boss." }
         }
       ]
+    },
+    {
+      "id": "daily-missions-2",
+      "missions": [
+        {
+          "id": "daily-kills-40",
+          "metric": "kills",
+          "goal": 40,
+          "title": { "pt-BR": "Tempestade de fogo", "en": "Firestorm" },
+          "description": { "pt-BR": "Derrote 40 inimigos.", "en": "Defeat 40 enemies." }
+        },
+        {
+          "id": "daily-score-2500",
+          "metric": "score",
+          "goal": 2500,
+          "title": { "pt-BR": "Além da órbita", "en": "Beyond Orbit" },
+          "description": { "pt-BR": "Marque 2.500 pontos em partidas.", "en": "Score 2,500 points across runs." }
+        },
+        {
+          "id": "daily-survival-300",
+          "metric": "survivalSeconds",
+          "goal": 300,
+          "title": { "pt-BR": "Resistência do vazio", "en": "Void Endurance" },
+          "description": { "pt-BR": "Sobreviva por 300 segundos em partidas.", "en": "Survive for 300 seconds across runs." }
+        },
+        {
+          "id": "daily-spend-coins-1500",
+          "metric": "coinsSpent",
+          "goal": 1500,
+          "title": { "pt-BR": "Investidor cósmico", "en": "Cosmic Investor" },
+          "description": { "pt-BR": "Gaste 1.500 Neon-moedas na loja ou em melhorias.", "en": "Spend 1,500 Neon Coins in the store or on upgrades." }
+        },
+        {
+          "id": "daily-boss-2",
+          "metric": "bossDefeats",
+          "goal": 2,
+          "title": { "pt-BR": "Caçador de titãs", "en": "Titan Hunter" },
+          "description": { "pt-BR": "Derrote dois chefes.", "en": "Defeat two bosses." }
+        },
+        {
+          "id": "daily-score-5000",
+          "metric": "score",
+          "goal": 5000,
+          "title": { "pt-BR": "Lenda estelar", "en": "Stellar Legend" },
+          "description": { "pt-BR": "Marque 5.000 pontos em partidas.", "en": "Score 5,000 points across runs." }
+        }
+      ]
     }
   ]
 }

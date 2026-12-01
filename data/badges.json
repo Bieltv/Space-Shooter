@@ -192,6 +192,17 @@
         "pt-BR": "Concedido por alcançar 900.000 pontos no evento A Joia do Sistema.",
         "en": "Awarded for reaching 900,000 points in the Jewel of the System event."
       }
+    },
+    {
+      "id": "creator-official",
+      "rarity": "mythic",
+      "symbol": "✦",
+      "secret": true,
+      "name": { "pt-BR": "Criador Oficial de Conteúdo", "en": "Official Content Creator" },
+      "description": {
+        "pt-BR": "Concedido pela equipe do Neon Void a criadores oficiais de conteúdo.",
+        "en": "Awarded by the Neon Void team to official content creators."
+      }
     }
   ]
 }
