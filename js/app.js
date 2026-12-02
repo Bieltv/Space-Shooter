@@ -1188,6 +1188,21 @@ function hasDevelopmentAccess() {
   return Boolean(account?.adminMode && adminSessionToken);
 }
 
+function versionIsAtLeast(version, minimumVersion) {
+  const currentParts = version.split(".").map(Number);
+  const minimumParts = minimumVersion.split(".").map(Number);
+  for (let index = 0; index < Math.max(currentParts.length, minimumParts.length); index += 1) {
+    const currentPart = currentParts[index] || 0;
+    const minimumPart = minimumParts[index] || 0;
+    if (currentPart !== minimumPart) return currentPart > minimumPart;
+  }
+  return true;
+}
+
+function canAccessStartingSkillShortcut() {
+  return versionIsAtLeast(GAME_VERSION_AFTER_PATCH, RANKED_RELEASE_VERSION) || hasDevelopmentAccess();
+}
+
 function isDevelopmentVersion() {
   return developmentModeActive && hasDevelopmentAccess();
 }
@@ -1245,6 +1260,7 @@ function renderAdminDevTools() {
   const tools = $("#admin-dev-tools");
   if (!tools) return;
   tools.hidden = !hasDevelopmentAccess();
+  $("#starting-skill-shortcut").hidden = !canAccessStartingSkillShortcut();
   const toggle = $("#dev-mode-toggle");
   if (toggle) toggle.textContent = t(isDevelopmentVersion() ? "devModeDisable" : "devModeEnable");
   $("#dev-mode-banner").hidden = !isDevelopmentVersion();
@@ -2915,6 +2931,7 @@ function requireAuthentication() {
   $("#adm-quick-button").hidden = true;
   $("#admin-player-actions").hidden = true;
   $("#admin-dev-tools").hidden = true;
+  $("#starting-skill-shortcut").hidden = !canAccessStartingSkillShortcut();
   $("#dev-mode-banner").hidden = true;
   $("#player-id").hidden = true;
   $("#player-id").textContent = "";
@@ -4627,7 +4644,6 @@ function renderOwnProfile() {
     .replace("{score}", Number(account.bestScore || 0).toLocaleString(language));
   renderRankedLobby();
   renderLeagueSummary($("#own-profile-league"), account.rankedLeague);
-  renderProfileFrames();
   renderOwnResources();
 
   const equippedBadges = Array.isArray(account.equippedBadges) ? account.equippedBadges : [];
@@ -11916,6 +11932,14 @@ document.addEventListener("click", (event) => {
     showScreen(target.dataset.screen);
   }
   if (target.dataset.action === "play") openStartingSkills();
+  if (target.dataset.action === "starting-skills") {
+    if (!canAccessStartingSkillShortcut()) {
+      showToast(t("devModeDenied"));
+      return;
+    }
+    if (!account || hasAnyStartingAbilityCharges()) openStartingSkills();
+    else showToast(t("startingSkillNoCharges"));
+  }
   if (target.dataset.action === "tutorial") openTutorial();
   if (target.dataset.action === "exit") showToast(t("exitNotice"));
   if (target.dataset.quality) {

@@ -325,17 +325,29 @@ body.ranked-mode-active.ranked-global-mode #screen-home {
 }
 
 .play-mode-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  align-items: stretch;
   width: min(100%, 470px);
   gap: 12px;
   margin: 28px auto 0;
 }
 
-.play-mode-row .neon-button {
+.play-mode-row #play-button,
+.play-mode-row #play-mode-toggle {
+  flex: 1 1 0;
   min-width: 0;
   padding-inline: 8px;
   font-size: clamp(8px, 1.4vw, 11px);
+}
+
+.starting-skill-shortcut {
+  flex: 0 0 48px;
+  width: 48px;
+  min-height: 48px;
+  padding: 8px;
+  border-color: rgba(49, 234, 255, .6);
+  color: var(--cyan);
+  font-size: 17px;
 }
 
 .ranked-lobby {
@@ -7238,9 +7250,24 @@ body.game-screen-active .login-event-side-button {
 
 @media (max-width: 650px) {
   .play-mode-row {
+    position: fixed;
+    z-index: 4;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+    left: 50%;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(470px, calc(100vw - 28px));
+    grid-template-columns: minmax(0, 1fr) 48px;
     gap: 8px;
+    margin: 0;
+    transform: translateX(-50%);
+  }
+
+  .play-mode-row #play-button {
+    min-height: 52px;
+  }
+
+  .play-mode-row #play-mode-toggle {
+    grid-column: 1 / -1;
   }
 
   .ranked-lobby {

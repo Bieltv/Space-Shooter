@@ -14,11 +14,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=48">
+  <link rel="stylesheet" href="css/style.css?v=49">
   <script defer src="js/config.js"></script>
   <script defer src="js/weekly-competition.js"></script>
   <script defer src="js/neon-league.js"></script>
-  <script defer src="js/app.js?v=61"></script>
+  <script defer src="js/app.js?v=62"></script>
 </head>
 
 <body>
@@ -196,11 +196,6 @@
                 data-i18n="diamonds">Diamantes</span></strong></span>
           <span class="wallet-arrow" aria-hidden="true">✦</span>
         </div>
-        <div class="play-mode-row">
-          <button class="neon-button pink" id="play-button" data-action="play" data-i18n="play" disabled>Jogar</button>
-          <button class="neon-button cyan" id="play-mode-toggle" data-action="ranked-mode" data-i18n="rankedModeEnter"
-            hidden>Modo Liga NEON</button>
-        </div>
         <section class="ranked-lobby" id="ranked-lobby" aria-labelledby="ranked-title" hidden>
           <div class="ranked-lobby-heading">
             <p class="eyebrow" data-i18n="rankedSeason">TEMPORADA 2</p>
@@ -249,6 +244,14 @@
         <p class="control-hint" data-i18n="homeHint">Mova o mouse ou toque para mover · Tiro automático</p>
         <button class="small-button tutorial-launch-button" type="button" data-action="tutorial"
           data-i18n="tutorialReplay">Ver tutorial</button>
+        <div class="play-mode-row">
+          <button class="neon-button pink" id="play-button" data-action="play" data-i18n="play" disabled>Jogar</button>
+          <button class="small-button starting-skill-shortcut" id="starting-skill-shortcut" type="button"
+            data-action="starting-skills" hidden
+            data-i18n-aria-label="startingSkills" aria-label="Habilidade inicial" title="Habilidade inicial">⚔</button>
+          <button class="neon-button cyan" id="play-mode-toggle" data-action="ranked-mode" data-i18n="rankedModeEnter"
+            hidden>Modo Liga NEON</button>
+        </div>
       </div>
     </section>
 
