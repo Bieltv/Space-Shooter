@@ -651,6 +651,20 @@ test("DEV mode does not persist or sync mission progress", () => {
   assert.deepEqual(calls, []);
 });
 
+test("localized text falls back safely when the selected translation is missing", () => {
+  const localizedTextSource = app.slice(
+    app.indexOf("function localizedText("),
+    app.indexOf("function updateInboxBadge(")
+  );
+  const context = { language: "en" };
+  runInNewContext(
+    `${localizedTextSource}\nglobalThis.localizedText = localizedText;`,
+    context
+  );
+  assert.equal(context.localizedText({ "pt-BR": "Texto em português" }), "Texto em português");
+  assert.equal(context.localizedText(undefined), "");
+});
+
 test("daily score challenge accumulates across runs and rewards only once per Sao Paulo day", () => {
   const challengeSource = app.slice(
     app.indexOf("function saoPauloDateKey("),
@@ -1538,6 +1552,14 @@ test("animated skins expose controls only when selected and accounts can switch 
   assert.match(app, /async function switchNeonAccount/);
   assert.match(app, /cloudRefreshToken/);
   assert.match(style, /@media \(min-width: 651px\)[\s\S]*\.quick-nav\s*\{[^}]*position:\s*fixed/);
+});
+
+test("play action stays in the desktop quick menu and mobile horizontal menu", () => {
+  assert.match(html, /id="quick-play-button"[^>]*data-action="play"[^>]*disabled/);
+  assert.match(html, /id="play-button"[^>]*data-action="play"/);
+  assert.match(style, /@media \(min-width: 651px\)[\s\S]*\.play-mode-row #play-button\s*\{\s*display:\s*none/);
+  assert.match(style, /@media \(max-width: 650px\)[\s\S]*\.quick-nav-play-button\s*\{\s*display:\s*none/);
+  assert.match(app, /const setPlayButtonsDisabled = \(disabled\) => \{\s*\$\$\('\[data-action="play"\]'\)/);
 });
 
 test("high-quality particles are capped and updated without replacing the array each frame", () => {

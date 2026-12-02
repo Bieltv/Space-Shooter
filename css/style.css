@@ -170,6 +170,11 @@ a:focus-visible {
   color: var(--cyan);
 }
 
+.quick-nav-play-button {
+  border-color: rgba(255, 60, 199, .75);
+  color: var(--pink);
+}
+
 .profile-side-button {
   position: fixed;
   z-index: 3;
@@ -211,6 +216,10 @@ body:not(.authenticated) .profile-side-button {
     top: 138px;
     left: 12px;
     flex-direction: column;
+  }
+
+  .play-mode-row #play-button {
+    display: none;
   }
 }
 
@@ -7028,6 +7037,10 @@ body[data-quality="minimum"] .welcome-banner {
     text-align: left;
   }
 
+  .quick-nav-play-button {
+    display: none;
+  }
+
   .quick-nav-button[hidden] {
     display: none;
   }
@@ -7261,6 +7274,7 @@ body.game-screen-active .login-event-side-button {
   }
 
   .play-mode-row #play-button {
+    display: block;
     min-height: 52px;
   }
 

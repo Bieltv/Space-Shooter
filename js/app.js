@@ -1181,7 +1181,10 @@ let weeklyAiScores = null;
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-const t = (key) => translations[language][key] || translations["pt-BR"][key] || key;
+const t = (key) => translations[language]?.[key] || translations["pt-BR"]?.[key] || key;
+const setPlayButtonsDisabled = (disabled) => {
+  $$('[data-action="play"]').forEach((button) => { button.disabled = disabled; });
+};
 const backgroundMusic = $("#background-music");
 
 function hasDevelopmentAccess() {
@@ -2828,6 +2831,7 @@ function updateAccount(nextAccount, { ephemeral = false } = {}) {
     }
   }
   account = normalizedAccount;
+  setPlayButtonsDisabled(false);
   if (friendsOwnerUid !== (account.cloudUid || null)) {
     friendsOwnerUid = account.cloudUid || null;
     friendsData = { friends: [], incoming: [], outgoing: [] };
@@ -2874,7 +2878,6 @@ function updateAccount(nextAccount, { ephemeral = false } = {}) {
     $("#debug-panel").hidden = true;
     $("#debug-toggle").setAttribute("aria-expanded", "false");
   }
-  $("#play-button").disabled = false;
   renderAdminDevTools();
   $("#player-id").textContent = account.playerId;
   $("#settings-player-id").textContent = account.playerId;
@@ -2938,7 +2941,7 @@ function requireAuthentication() {
   $("#settings-player-id").textContent = "";
   $("#leaderboard-button").hidden = true;
   $("#leaderboard-settings").hidden = true;
-  $("#play-button").disabled = true;
+  setPlayButtonsDisabled(true);
   updateWallet();
   updateInboxBadge();
 }
@@ -3265,7 +3268,7 @@ function renderStore() {
       }
       visual.setAttribute("aria-hidden", "true");
       const name = document.createElement("span");
-      name.textContent = skin.name[language];
+      name.textContent = localizedText(skin.name);
       reward.append(visual, name);
       return reward;
     }));
@@ -3282,8 +3285,8 @@ function renderStore() {
     return;
   }
   const pack = storeData.welcomePackage;
-  $("#package-title").textContent = pack.title[language];
-  $("#package-description").textContent = pack.description[language];
+  $("#package-title").textContent = localizedText(pack.title);
+  $("#package-description").textContent = localizedText(pack.description);
   $("#package-price").textContent = pack.priceCoins.toLocaleString(language);
   $("#banner-rewards").replaceChildren(...pack.items.map((item) => {
     const skin = skinData.categories[item.category].find((entry) => entry.id === item.skinId);
@@ -3296,10 +3299,10 @@ function renderStore() {
     visual.style.setProperty("--skin-color", skin.color);
     visual.setAttribute("aria-hidden", "true");
     const name = document.createElement("span");
-    name.textContent = skin.name[language];
+    name.textContent = localizedText(skin.name);
     const rarityLabel = document.createElement("small");
     rarityLabel.style.setProperty("--rarity-color", rarity.color);
-    rarityLabel.textContent = rarity[language];
+    rarityLabel.textContent = localizedText(rarity);
     reward.append(visual, name, rarityLabel);
     return reward;
   }));
@@ -4511,7 +4514,7 @@ function renderRankedLobby() {
   document.body.classList.toggle("ranked-global-mode", globalScope);
   $("#ranked-lobby").style.setProperty("--rank-primary", league.colorPrimary);
   $("#ranked-lobby").style.setProperty("--rank-secondary", league.colorSecondary);
-  $("#ranked-division-name").textContent = division.name[language] || division.name["pt-BR"];
+  $("#ranked-division-name").textContent = localizedText(division.name) || division.id;
   $("#ranked-trophy-count").textContent = String(progress.trophies);
   $("#ranked-progress").value = progress.trophies;
   $("#ranked-play-button").disabled = Date.now() < progress.startedAt;
@@ -4625,7 +4628,7 @@ function renderLeagueSummary(element, rawProgress) {
   shield.setAttribute("stroke-width", "7");
   icon.append(shield);
   const copy = document.createElement("span");
-  copy.textContent = `${division.name[language] || division.name["pt-BR"]} · ${progress.trophies} 🏆`;
+  copy.textContent = `${localizedText(division.name) || division.id} · ${progress.trophies} 🏆`;
   element.replaceChildren(icon, copy);
   element.style.setProperty("--rank-primary", league.colorPrimary);
   element.hidden = false;
@@ -5421,9 +5424,9 @@ function renderDiamondPackages() {
     card.className = "diamond-package diamond-skin-package";
     const description = document.createElement("div");
     const name = document.createElement("strong");
-    name.textContent = skin.name[language];
+    name.textContent = localizedText(skin.name);
     const detail = document.createElement("p");
-    detail.textContent = skin.description[language];
+    detail.textContent = localizedText(skin.description);
     const visual = document.createElement("span");
     visual.className = skinVisualClass(skin);
     visual.style.setProperty("--skin-color", skin.color);
@@ -6213,7 +6216,7 @@ function openDiamondSkinPurchase(offerId) {
   const skin = offer && skinData.categories[offer.category]?.find((entry) => entry.id === offer.skinId);
   if (!offer || !skin || !account || ownedSkins.has(skin.id)) return;
   pendingDiamondSkinId = offer.id;
-  $("#diamond-skin-purchase-title").textContent = skin.name[language];
+  $("#diamond-skin-purchase-title").textContent = localizedText(skin.name);
   $("#diamond-skin-purchase-balance").textContent = formatCurrencyBalance(diamonds);
   $("#diamond-skin-purchase-cost").textContent = `${offer.priceDiamonds.toLocaleString(language)} ${t("diamonds")}`;
   $("#diamond-skin-purchase-after").textContent =
@@ -6590,7 +6593,7 @@ function openPurchaseDialog() {
   if (!account?.welcomeOffer.available) return;
   const pack = storeData.welcomePackage;
   const afterPurchase = coins - pack.priceCoins;
-  $("#purchase-title").textContent = pack.title[language];
+  $("#purchase-title").textContent = localizedText(pack.title);
   $("#purchase-balance").textContent = coins.toLocaleString(language);
   $("#purchase-cost").textContent = pack.priceCoins.toLocaleString(language);
   $("#purchase-after").textContent = afterPurchase.toLocaleString(language);
@@ -6768,8 +6771,8 @@ function renderMissions() {
   $("#mission-list").innerHTML = set.missions.map((mission) => {
     const progress = missionProgress(mission);
     const done = progress >= mission.goal;
-    const title = mission.title[language];
-    const description = mission.description[language];
+    const title = localizedText(mission.title) || mission.id;
+    const description = localizedText(mission.description);
     return `<article class="mission-card${done ? " completed" : ""}">
       <div class="mission-card-head"><h3>${escapeHtml(title)}</h3><span class="mission-progress">${done ? t("missionDone") : `${progress} / ${mission.goal}`}</span></div>
       <p>${escapeHtml(description)}</p>
@@ -7919,7 +7922,7 @@ function renderSkins() {
           ? ` data-inscription="${language === "pt-BR" ? "NOVA ERA" : "NEW ERA"}"`
         : "";
     const card = `<button class="skin-card skin-card-layout rarity-${skin.rarity}${selected ? " selected" : ""}${skin.id === "ship-void-neon" ? " skin-card-void-neon" : ""}" type="button" data-skin-id="${escapeHtml(skin.id)}" style="--rarity-color:${escapeHtml(rarity.color)};--skin-color:${escapeHtml(skinColor)};--accent-color:${escapeHtml(skin.accentColor || skinColor)};--skin-opacity:${skin.opacity || 1}" aria-pressed="${selected}"${available && eligible ? "" : " disabled"}>
-      <span class="skin-card-copy"><strong>${escapeHtml(skin.name[language])}</strong><span>${escapeHtml(skin.description[language])}</span><small>${escapeHtml(t("rarity"))}: ${escapeHtml(rarity[language])}</small>${trialCopy}${attributeCopy}${ornamentCopy}</span>
+      <span class="skin-card-copy"><strong>${escapeHtml(localizedText(skin.name))}</strong><span>${escapeHtml(localizedText(skin.description))}</span><small>${escapeHtml(t("rarity"))}: ${escapeHtml(localizedText(rarity))}</small>${trialCopy}${attributeCopy}${ornamentCopy}</span>
       <span class="${escapeHtml(skinVisualClass(skin))}"${visualData} aria-hidden="true"></span>
       <span class="skin-card-action">${!available ? escapeHtml(t("luckDropExclusive")) : !eligible ? escapeHtml(t("iceHullRequirement")) : selected ? escapeHtml(t("equipped")) : escapeHtml(t("equip"))}</span>
     </button>`;
@@ -7939,7 +7942,7 @@ function renderSkins() {
     const skin = event.skin;
     const rarity = skinData.rarities[skin.rarity];
     return `<button class="skin-card skin-card-layout event-skin" type="button" data-event-skin="${escapeHtml(event.id)}" style="--rarity-color:${escapeHtml(rarity.color)};--skin-color:${escapeHtml(skin.color)}">
-      <span class="skin-card-copy"><strong>🔒 ${escapeHtml(skin.name[language])}</strong><span>${escapeHtml(skin.description[language])}</span><small>${escapeHtml(event.title[language])} · ${escapeHtml(formatDuration(event.endsAt - Date.now()))}</small></span>
+      <span class="skin-card-copy"><strong>🔒 ${escapeHtml(localizedText(skin.name))}</strong><span>${escapeHtml(localizedText(skin.description))}</span><small>${escapeHtml(localizedText(event.title))} · ${escapeHtml(formatDuration(event.endsAt - Date.now()))}</small></span>
       <span class="${escapeHtml(skinVisualClass(skin))}" aria-hidden="true"></span>
       <span class="skin-card-action">${escapeHtml(t("eventLocked"))}</span>
     </button>`;
@@ -8171,8 +8174,8 @@ function showEvent(eventId, allowEnded = false) {
   $("#event-progress").hidden = true;
   $("#play-event-button").hidden = true;
   activeEventCountdown = { startsAt: null, endsAt: timestamp(event.endsAt) };
-  $("#event-title").textContent = event.title[language];
-  $("#event-description").textContent = event.description[language];
+  $("#event-title").textContent = localizedText(event.title) || event.id;
+  $("#event-description").textContent = localizedText(event.description);
   $("#event-back").dataset.screen = "skins";
   showScreen("event");
   updateEventCountdown();
@@ -8186,7 +8189,7 @@ function renderPauseMissions() {
   });
   $("#pause-mission-list").innerHTML = remaining.length ? remaining.map((mission) => {
     const progress = missionProgress(mission) + (game.runMissionProgress[mission.id] || 0);
-    return `<article class="pause-mission"><strong>${escapeHtml(mission.title[language])}</strong><span>${progress} / ${mission.goal}</span></article>`;
+    return `<article class="pause-mission"><strong>${escapeHtml(localizedText(mission.title) || mission.id)}</strong><span>${progress} / ${mission.goal}</span></article>`;
   }).join("") : `<p>${escapeHtml(missionState.expiresAt ? t("missionCompleteToast") : t("allRunMissionsComplete"))}</p>`;
 }
 
@@ -8200,7 +8203,7 @@ function commitRunProgress(runProgress = game.runMissionProgress) {
   }
   if (newlyCompleted.length && settings.missionPopups) {
     newlyCompleted.forEach((mission, index) => {
-      setTimeout(() => showToast(`${t("missionComplete")}: ${mission.title[language]}`), index * 3800);
+      setTimeout(() => showToast(`${t("missionComplete")}: ${localizedText(mission.title) || mission.id}`), index * 3800);
     });
   }
   const wasComplete = missionState.expiresAt !== null;
@@ -11367,7 +11370,7 @@ async function initialize() {
     $("#test-game-over").disabled = true;
     $("#test-boss").disabled = true;
     $("#complete-missions").disabled = true;
-    $("#play-button").disabled = true;
+    setPlayButtonsDisabled(true);
     return;
   }
   try {
@@ -11417,7 +11420,7 @@ async function initialize() {
       } else if (adminSessionToken) {
         await endAdminSession();
       }
-      $("#play-button").disabled = false;
+      setPlayButtonsDisabled(false);
     } else {
       localStorage.removeItem(STORAGE_KEYS.activeAccount);
       if (adminSessionToken) await endAdminSession();
@@ -11427,7 +11430,7 @@ async function initialize() {
     }
   } catch (error) {
     $("#auth-status").textContent = error.message;
-    $("#play-button").disabled = true;
+    setPlayButtonsDisabled(true);
   }
 }
 
@@ -11531,7 +11534,7 @@ async function submitAuthForm(form, mode) {
     }
     else if (adminSessionToken) await endAdminSession();
     activateAccount(activeAccount);
-    $("#play-button").disabled = false;
+    setPlayButtonsDisabled(false);
     form.reset();
     if (mode === "register") showToast(t("accountCreated"));
   } catch (error) {
@@ -11615,7 +11618,7 @@ $("#backup-import-form").addEventListener("submit", async (event) => {
       throw new Error(`${t("localStorageUnavailable")} ${error.message} `);
     }
     activateAccount(importedAccount);
-    $("#play-button").disabled = false;
+    setPlayButtonsDisabled(false);
     form.reset();
     $("#auth-status").textContent = t("backupImported");
   } catch (error) {
@@ -11778,7 +11781,7 @@ document.addEventListener("click", (event) => {
     const list = $("#ranked-reward-list");
     list.replaceChildren(...rankedLeagueData.divisions.map((division) => {
       const row = document.createElement("p");
-      row.textContent = `${division.name[language] || division.name["pt-BR"]}: ${division.rewards.map((reward) => reward.type === "coins" || reward.type === "diamonds" ? `${reward.amount} ${reward.type}` : reward.type).join(" · ")}`;
+      row.textContent = `${localizedText(division.name) || division.id}: ${division.rewards.map((reward) => reward.type === "coins" || reward.type === "diamonds" ? `${reward.amount} ${reward.type}` : reward.type).join(" · ")}`;
       return row;
     }));
     $("#ranked-rewards-dialog").showModal();
