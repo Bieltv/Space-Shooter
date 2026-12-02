@@ -4486,7 +4486,14 @@ function renderMedals() {
 
 function renderRankedLobby() {
   const enabled = rankedFeaturesEnabled() && rankedLeagueData && account;
-  $("#play-mode-toggle").hidden = !enabled;
+  $$('[data-action="ranked-mode"]').forEach((button) => { button.hidden = !enabled; });
+  const modeLabelKey = rankedModeActive ? "rankedModeReturn" : "rankedModeEnter";
+  const modeLabel = t(modeLabelKey);
+  $("#play-mode-toggle").textContent = modeLabel;
+  const quickModeToggle = $("#quick-play-mode-toggle");
+  quickModeToggle.setAttribute("aria-label", modeLabel);
+  quickModeToggle.title = modeLabel;
+  $(".quick-nav-label", quickModeToggle).textContent = modeLabel;
   $("#profile-frame-section").hidden = !enabled;
   if (!enabled) {
     $("#ranked-lobby").hidden = true;
@@ -11725,10 +11732,9 @@ document.addEventListener("click", (event) => {
   const target = event.target.closest("button, a");
   if (!target) return;
   playSound("button");
-  if (target.id === "play-mode-toggle") {
+  if (target.dataset.action === "ranked-mode") {
     if (!rankedFeaturesEnabled() || !rankedLeagueData) return;
     rankedModeActive = !rankedModeActive;
-    target.textContent = t(rankedModeActive ? "rankedModeReturn" : "rankedModeEnter");
     renderRankedLobby();
     return;
   }

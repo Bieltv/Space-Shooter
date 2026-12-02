@@ -1562,6 +1562,16 @@ test("play action stays in the desktop quick menu and mobile horizontal menu", (
   assert.match(app, /const setPlayButtonsDisabled = \(disabled\) => \{\s*\$\$\('\[data-action="play"\]'\)/);
 });
 
+test("ranked mode stays release-gated and uses desktop drawer/mobile scroller controls", () => {
+  assert.match(html, /id="quick-play-mode-toggle"[^>]*data-action="ranked-mode"[^>]*hidden/);
+  assert.match(html, /id="play-mode-toggle"[^>]*data-action="ranked-mode"[^>]*hidden/);
+  assert.match(app, /const enabled = rankedFeaturesEnabled\(\) && rankedLeagueData && account;/);
+  assert.match(app, /\$\$\('\[data-action="ranked-mode"\]'\)\.forEach\(\(button\) => \{ button\.hidden = !enabled; \}\)/);
+  assert.match(style, /@media \(min-width: 651px\)[\s\S]*\.play-mode-row #play-mode-toggle\s*\{\s*display:\s*none/);
+  assert.match(style, /@media \(max-width: 650px\)[\s\S]*\.quick-nav-ranked-button\s*\{\s*display:\s*none/);
+  assert.match(style, /\.play-mode-row #play-button::before/);
+});
+
 test("high-quality particles are capped and updated without replacing the array each frame", () => {
   const particleSource = app.slice(
     app.indexOf("function updateGameParticles("),

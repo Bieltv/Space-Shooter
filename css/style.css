@@ -170,7 +170,8 @@ a:focus-visible {
   color: var(--cyan);
 }
 
-.quick-nav-play-button {
+.quick-nav-play-button,
+.quick-nav-ranked-button {
   border-color: rgba(255, 60, 199, .75);
   color: var(--pink);
 }
@@ -219,6 +220,10 @@ body:not(.authenticated) .profile-side-button {
   }
 
   .play-mode-row #play-button {
+    display: none;
+  }
+
+  .play-mode-row #play-mode-toggle {
     display: none;
   }
 }
@@ -563,14 +568,26 @@ body.ranked-mode-active.ranked-global-mode #screen-home {
   display: none;
 }
 
-.main-menu > .neon-button {
+.main-menu > .neon-button,
+.play-mode-row #play-button,
+.play-mode-row #play-mode-toggle,
+.quick-nav-play-button {
   border-color: #d94b55;
   background: linear-gradient(120deg, rgba(111, 21, 43, .9), rgba(11, 57, 42, .94));
   color: #fff3e1;
   box-shadow: inset 0 0 0 1px rgba(255, 213, 106, .14), 0 0 12px rgba(217, 75, 85, .16);
 }
 
-.main-menu > .neon-button::before {
+.quick-nav-ranked-button {
+  border-color: #d94b55;
+  background: linear-gradient(120deg, rgba(111, 21, 43, .9), rgba(11, 57, 42, .94));
+  color: #ffd56a;
+  box-shadow: inset 0 0 0 1px rgba(255, 213, 106, .14), 0 0 12px rgba(217, 75, 85, .16);
+}
+
+.main-menu > .neon-button::before,
+.play-mode-row #play-button::before,
+.play-mode-row #play-mode-toggle::before {
   content: "";
   display: inline-block;
   width: 11px;
@@ -585,7 +602,11 @@ body.ranked-mode-active.ranked-global-mode #screen-home {
   box-shadow: inset 0 0 0 1px rgba(255, 213, 106, .14), 0 0 12px rgba(49, 156, 104, .18);
 }
 
-.main-menu > .neon-button:hover {
+.main-menu > .neon-button:hover,
+.play-mode-row #play-button:hover,
+.play-mode-row #play-mode-toggle:hover,
+.quick-nav-play-button:hover,
+.quick-nav-ranked-button:hover {
   border-color: #ffd56a;
   background: linear-gradient(120deg, rgba(147, 29, 48, .96), rgba(14, 81, 53, .98));
   box-shadow: 0 0 18px rgba(255, 213, 106, .28);
@@ -7041,6 +7062,10 @@ body[data-quality="minimum"] .welcome-banner {
     display: none;
   }
 
+  .quick-nav-ranked-button {
+    display: none;
+  }
+
   .quick-nav-button[hidden] {
     display: none;
   }
@@ -7270,12 +7295,34 @@ body.game-screen-active .login-event-side-button {
   .play-mode-row #play-mode-toggle {
     flex: 0 0 auto;
     min-width: max-content;
+    order: -1;
     scroll-snap-align: start;
   }
 
   .play-mode-row #play-button {
     display: block;
     min-height: 52px;
+  }
+
+  .ranked-mode-active .main-menu {
+    display: flex;
+  }
+
+  .ranked-mode-active .main-menu > :not(.play-mode-row) {
+    display: none;
+  }
+
+  .ranked-mode-active .main-menu .play-mode-row {
+    display: contents;
+  }
+
+  .ranked-mode-active .main-menu #play-button,
+  .ranked-mode-active .main-menu #starting-skill-shortcut {
+    display: none;
+  }
+
+  .ranked-mode-active .main-menu #play-mode-toggle {
+    display: block;
   }
 
   .ranked-lobby {
