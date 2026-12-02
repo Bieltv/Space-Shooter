@@ -4674,7 +4674,7 @@ function renderOwnProfile() {
         button.type = "button";
         button.className = "profile-frame-option";
         button.setAttribute("aria-pressed", String(account.equippedProfileFrame === frame.id));
-        button.textContent = frame.name[language] || frame.name["pt-BR"];
+        button.textContent = localizedText(frame.nome);
         applyProfileFrame(button, frame.id);
         button.addEventListener("click", () => persistAccount({ ...account, equippedProfileFrame: frame.id }));
         return button;
@@ -7151,7 +7151,8 @@ function validateRankedData(data, frames) {
     throw new Error("Os limites das divisões ranqueadas não cobrem a faixa de troféus.");
   }
   if (!Array.isArray(frames?.frames) || !frames.frames.some((frame) => frame.id === "default_cyan") ||
-    !frames.frames.some((frame) => frame.id === "cyber_matrix")) {
+    !frames.frames.some((frame) => frame.id === "cyber_matrix") ||
+    frames.frames.some((frame) => !frame.nome?.["pt-BR"] || !frame.nome?.en)) {
     throw new Error("O catálogo de molduras da Liga NEON está incompleto.");
   }
 }

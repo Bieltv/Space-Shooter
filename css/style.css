@@ -7250,24 +7250,18 @@ body.game-screen-active .login-event-side-button {
 
 @media (max-width: 650px) {
   .play-mode-row {
-    position: fixed;
-    z-index: 4;
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
-    left: 50%;
-    display: grid;
-    width: min(470px, calc(100vw - 28px));
-    grid-template-columns: minmax(0, 1fr) 48px;
-    gap: 8px;
-    margin: 0;
-    transform: translateX(-50%);
+    display: contents;
+  }
+
+  .play-mode-row #play-button,
+  .play-mode-row #play-mode-toggle {
+    flex: 0 0 auto;
+    min-width: max-content;
+    scroll-snap-align: start;
   }
 
   .play-mode-row #play-button {
     min-height: 52px;
-  }
-
-  .play-mode-row #play-mode-toggle {
-    grid-column: 1 / -1;
   }
 
   .ranked-lobby {
