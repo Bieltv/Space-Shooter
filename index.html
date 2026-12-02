@@ -14,11 +14,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=47">
+  <link rel="stylesheet" href="css/style.css?v=48">
   <script defer src="js/config.js"></script>
   <script defer src="js/weekly-competition.js"></script>
   <script defer src="js/neon-league.js"></script>
-  <script defer src="js/app.js?v=60"></script>
+  <script defer src="js/app.js?v=61"></script>
 </head>
 
 <body>
@@ -75,6 +75,16 @@
           <span aria-hidden="true">⇄</span>
           <span class="quick-nav-label" data-i18n="neonAccounts">NEON CONTAS</span>
         </button>
+        <button class="quick-nav-button" type="button" data-action="training"
+          data-i18n-aria-label="trainingMode" title="Treinamento">
+          <span aria-hidden="true">◎</span>
+          <span class="quick-nav-label" data-i18n="trainingMode">Treinamento</span>
+        </button>
+        <button class="quick-nav-button" type="button" data-screen="credits"
+          data-i18n-aria-label="credits" title="Créditos">
+          <span aria-hidden="true">©</span>
+          <span class="quick-nav-label" data-i18n="credits">Créditos</span>
+        </button>
         <button class="quick-nav-button event-quick-button" type="button" data-screen="events"
           data-i18n-aria-label="events" title="Eventos">
           <span aria-hidden="true">✦</span><span class="quick-nav-badge inbox-badge" id="home-event-count"
@@ -109,6 +119,10 @@
       </nav>
     </div>
   </header>
+  <div class="dev-mode-banner" id="dev-mode-banner" role="status" hidden>
+    <span data-i18n="devModeBanner">VERSÃO DE DESENVOLVIMENTO · PROGRESSO NÃO É SALVO</span>
+    <button class="small-button" id="dev-mode-exit" type="button" data-i18n="devModeExit">Sair do DEV</button>
+  </div>
   <button class="profile-side-button" type="button" data-screen="profile" data-i18n-aria-label="profile" title="Perfil">
     <span aria-hidden="true">◉</span><span data-i18n="profile">Perfil</span>
   </button>
@@ -489,6 +503,20 @@
       </div>
     </section>
 
+    <section class="screen" id="screen-credits" aria-labelledby="credits-title" hidden>
+      <div class="panel credits-panel">
+        <p class="eyebrow" data-i18n="creditsKicker">EQUIPE DO JOGO</p>
+        <h2 id="credits-title" data-i18n="credits">Créditos</h2>
+        <dl class="credits-list">
+          <div><dt data-i18n="creditsIdeas">Diretora de ideias</dt><dd>ChatGPT</dd></div>
+          <div><dt data-i18n="creditsProgrammers">Programadores principais</dt><dd>Copilot e Gemini</dd></div>
+          <div><dt data-i18n="creditsArt">Design gráfico</dt><dd>Gemini</dd></div>
+          <div><dt data-i18n="creditsDirector">Diretor geral</dt><dd>RXZIN</dd></div>
+        </dl>
+        <button class="neon-button back-button" type="button" data-screen="home" data-i18n="back">Voltar</button>
+      </div>
+    </section>
+
     <section class="screen" id="screen-badges" aria-labelledby="badges-title" hidden>
       <div class="panel badges-panel">
         <p class="eyebrow" data-i18n="menuLabel">MENU</p>
@@ -593,6 +621,18 @@
         <h2 id="admin-title" data-i18n="adminPanel">Painel administrativo</h2>
         <p class="section-copy" data-i18n="adminPanelHint">Contas banidas podem ser reativadas nesta tela.</p>
         <p class="inline-status" id="admin-status" role="status" aria-live="polite"></p>
+        <section class="admin-dev-tools" id="admin-dev-tools" aria-labelledby="admin-dev-title" hidden>
+          <h3 id="admin-dev-title" data-i18n="devModeTitle">Versão de desenvolvimento</h3>
+          <p class="section-copy" data-i18n="devModeHint">Ative a interface DEV para testar a versão 1.2. O progresso de teste não será salvo na sua conta.</p>
+          <button class="neon-button cyan" id="dev-mode-toggle" type="button" data-i18n="devModeEnable">Ativar versão DEV</button>
+          <form id="dev-bug-report-form" class="dev-bug-report">
+            <label for="dev-bug-report" data-i18n="devBugReportLabel">Relatar um bug</label>
+            <textarea id="dev-bug-report" name="report" rows="5" maxlength="4000" required
+              data-i18n-placeholder="devBugReportPlaceholder" placeholder="Descreva o que aconteceu e como reproduzir."></textarea>
+            <button class="small-button" type="submit" data-i18n="devBugReportExport">Exportar relatório</button>
+          </form>
+          <p class="inline-status" id="dev-bug-report-status" role="status" aria-live="polite"></p>
+        </section>
         <section class="admin-creator-tools" id="admin-creator-tools" aria-labelledby="admin-creator-title">
           <h3 id="admin-creator-title" data-i18n="creatorAdminTitle">Criadores oficiais de conteúdo</h3>
           <p class="section-copy" data-i18n="creatorAdminHint">Busque por nome ou ID para conceder ou remover o selo de criador.</p>
@@ -1002,6 +1042,12 @@
           <strong id="shield-timer-value">0s</strong>
         </div>
         <span id="powerup-status" aria-live="polite"></span>
+        <div class="training-controls" id="training-controls" hidden>
+          <button class="small-button" id="training-shield" type="button" data-i18n="trainingShield">Testar escudo</button>
+          <button class="small-button" id="training-triple-shot" type="button" data-i18n="trainingTripleShot">Testar tiro triplo</button>
+          <span id="training-hit-counter" aria-live="polite"></span>
+          <button class="small-button" id="training-exit" type="button" data-i18n="trainingExit">Sair do treinamento</button>
+        </div>
         <button class="small-button" id="pause-button" type="button" data-i18n="pause">Pausar</button>
       </div>
       <div class="game-stage">

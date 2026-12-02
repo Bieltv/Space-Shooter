@@ -4,6 +4,7 @@ const SCHEDULED_UPDATE_END_AT = Date.parse("2026-12-01T02:00:00-03:00");
 const GAME_VERSION_BEFORE_PATCH = "1.0.15";
 const GAME_VERSION_AFTER_PATCH = "1.1";
 const RANKED_RELEASE_VERSION = "1.2";
+const DEVELOPMENT_VERSION = "1.2";
 const SAO_PAULO_TIME_ZONE = "America/Sao_Paulo";
 const SAO_PAULO_DATE_FORMATTER = new Intl.DateTimeFormat("en-US", {
   timeZone: SAO_PAULO_TIME_ZONE,
@@ -27,7 +28,9 @@ const translations = {
   "pt-BR": {
     debug: "Depuração", menuOpen: "Abrir menu", menuClose: "Fechar menu",
     tagline: "UM SHOOTER DE OUTRA GALÁXIA", subtitle: "O vazio está chamando. Você vai responder?",
-    play: "Jogar", rankedModeEnter: "Modo Liga NEON", rankedModeReturn: "Modo normal", rankedSeason: "TEMPORADA 2", rankedTitle: "Liga NEON", rankedShieldHint: "Toque no escudo para ver as recompensas", rankedRewards: "Recompensas das ligas", rankedRewardsHint: "Alcance uma divisão para desbloquear as recompensas da temporada.", rankedRewardsEarned: "{count} nova(s) recompensa(s) da Liga NEON desbloqueada(s)!", rankedGlobalUnlock: "Top Global liberado ao alcançar 3.400 troféus.", rankedTrophies: "Troféus", rankedPlay: "Jogar ranqueado", rankedNational: "Top Nacional", rankedGlobal: "Top Global", profileFrames: "Molduras de perfil", profileFramesHint: "Escolha uma moldura desbloqueada para o seu perfil.",
+    play: "Jogar", trainingMode: "Treinamento", trainingHint: "Treine com sua nave e suas skins. Você não perde vida nem progresso.", trainingShield: "Testar escudo", trainingTripleShot: "Testar tiro triplo", trainingExit: "Sair do treinamento", trainingHits: "Alvos atingidos: {count}", credits: "Créditos", creditsKicker: "EQUIPE DO JOGO", creditsIdeas: "Diretora de ideias", creditsProgrammers: "Programadores principais", creditsArt: "Design gráfico", creditsDirector: "Diretor geral",
+    devModeTitle: "Versão de desenvolvimento", devModeHint: "Ative a interface DEV para testar a versão 1.2. O progresso de teste não será salvo na sua conta.", devModeEnable: "Ativar versão DEV", devModeDisable: "Voltar para a versão normal", devModeBanner: "VERSÃO DE DESENVOLVIMENTO · PROGRESSO NÃO É SALVO", devModeExit: "Sair do DEV", devModeDenied: "A versão DEV requer uma sessão ADM provisória ou permanente ativa.", devModeEnabledToast: "Versão DEV 1.2 ativada. Progresso de teste não será salvo.", devModeDisabledToast: "Versão convencional restaurada.", devBugReportLabel: "Relatar um bug", devBugReportPlaceholder: "Descreva o que aconteceu e como reproduzir.", devBugReportExport: "Exportar relatório", devBugReportSaved: "Relatório de bug exportado.",
+    rankedModeEnter: "Modo Liga NEON", rankedModeReturn: "Modo normal", rankedSeason: "TEMPORADA 2", rankedTitle: "Liga NEON", rankedShieldHint: "Toque no escudo para ver as recompensas", rankedRewards: "Recompensas das ligas", rankedRewardsHint: "Alcance uma divisão para desbloquear as recompensas da temporada.", rankedRewardsEarned: "{count} nova(s) recompensa(s) da Liga NEON desbloqueada(s)!", rankedGlobalUnlock: "Top Global liberado ao alcançar 3.400 troféus.", rankedTrophies: "Troféus", rankedPlay: "Jogar ranqueado", rankedNational: "Top Nacional", rankedGlobal: "Top Global", profileFrames: "Molduras de perfil", profileFramesHint: "Escolha uma moldura desbloqueada para o seu perfil.",
     settings: "Configurações", skins: "Skins", store: "Loja", missions: "Missões", evolution: "Evolução", battlePass: "Passe do Néon", exit: "Sair",
     battlePassHint: "Colete fichas que caem durante as partidas para avançar até o nível 40.",
     passSeasonEndsIn: "Até o fim da temporada: {time}",
@@ -505,7 +508,9 @@ const translations = {
   en: {
     debug: "Debug", menuOpen: "Open menu", menuClose: "Close menu",
     tagline: "A SHOOTER FROM ANOTHER GALAXY", subtitle: "The void is calling. Will you answer?",
-    play: "Play", rankedModeEnter: "NEON League mode", rankedModeReturn: "Standard mode", rankedSeason: "SEASON 2", rankedTitle: "NEON League", rankedShieldHint: "Select the shield to see league rewards", rankedRewards: "League rewards", rankedRewardsHint: "Reach a division to unlock its season rewards.", rankedRewardsEarned: "{count} new NEON League reward(s) unlocked!", rankedGlobalUnlock: "The Global Top unlocks at 3,400 trophies.", rankedTrophies: "Trophies", rankedPlay: "Play ranked", rankedNational: "National Top", rankedGlobal: "Global Top", profileFrames: "Profile frames", profileFramesHint: "Choose an unlocked frame for your profile.",
+    play: "Play", trainingMode: "Training", trainingHint: "Practice with your ship and skins. You cannot lose lives or progress.", trainingShield: "Test shield", trainingTripleShot: "Test triple shot", trainingExit: "Exit training", trainingHits: "Targets hit: {count}", credits: "Credits", creditsKicker: "GAME TEAM", creditsIdeas: "Ideas director", creditsProgrammers: "Lead programmers", creditsArt: "Graphic design", creditsDirector: "Game director",
+    devModeTitle: "Development version", devModeHint: "Switch to the DEV interface to test version 1.2. Test progress will not be saved to your account.", devModeEnable: "Enable DEV version", devModeDisable: "Return to standard version", devModeBanner: "DEVELOPMENT VERSION · PROGRESS IS NOT SAVED", devModeExit: "Exit DEV", devModeDenied: "DEV mode requires an active provisional or permanent admin session.", devModeEnabledToast: "DEV version 1.2 enabled. Test progress will not be saved.", devModeDisabledToast: "Standard version restored.", devBugReportLabel: "Report a bug", devBugReportPlaceholder: "Describe what happened and how to reproduce it.", devBugReportExport: "Export report", devBugReportSaved: "Bug report exported.",
+    rankedModeEnter: "NEON League mode", rankedModeReturn: "Standard mode", rankedSeason: "SEASON 2", rankedTitle: "NEON League", rankedShieldHint: "Select the shield to see league rewards", rankedRewards: "League rewards", rankedRewardsHint: "Reach a division to unlock its season rewards.", rankedRewardsEarned: "{count} new NEON League reward(s) unlocked!", rankedGlobalUnlock: "The Global Top unlocks at 3,400 trophies.", rankedTrophies: "Trophies", rankedPlay: "Play ranked", rankedNational: "National Top", rankedGlobal: "Global Top", profileFrames: "Profile frames", profileFramesHint: "Choose an unlocked frame for your profile.",
     settings: "Settings", skins: "Skins", store: "Store", missions: "Missions", evolution: "Upgrades", battlePass: "Neon Pass", exit: "Exit",
     battlePassHint: "Collect tokens that fall during matches to advance to level 40.",
     passSeasonEndsIn: "Time until the season ends: {time}",
@@ -1079,8 +1084,14 @@ let rankedLeagueData = null;
 let rankedSkinData = null;
 let profileFrameData = null;
 let rankedModeActive = false;
+let developmentModeActive = false;
+let developmentSeasonStartAt = 0;
+let rankedCatalogIntegrated = false;
+let trainingRunPending = false;
 let rankedRunPending = false;
 let rankedRunActive = false;
+let developmentAccountSnapshot = null;
+let developmentMissionSnapshot = null;
 let missionState = { cycle: 0, progress: {}, expiresAt: null };
 let settings = { quality: "high", language: "pt-BR", missionPopups: true, soundEffects: true, musicMuted: false, musicVolume: 45, goldShieldRotates: false, canvasMode: "windowed" };
 let tutorialStep = 0;
@@ -1172,6 +1183,72 @@ const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const t = (key) => translations[language][key] || translations["pt-BR"][key] || key;
 const backgroundMusic = $("#background-music");
+
+function hasDevelopmentAccess() {
+  return Boolean(account?.adminMode && adminSessionToken);
+}
+
+function isDevelopmentVersion() {
+  return developmentModeActive && hasDevelopmentAccess();
+}
+
+function rankedFeaturesEnabled() {
+  return GAME_VERSION_AFTER_PATCH === RANKED_RELEASE_VERSION || isDevelopmentVersion();
+}
+
+function getRankedConfig() {
+  if (!rankedLeagueData) return null;
+  return isDevelopmentVersion() && developmentSeasonStartAt
+    ? { ...rankedLeagueData, season: { ...rankedLeagueData.season, startsAt: developmentSeasonStartAt } }
+    : rankedLeagueData;
+}
+
+function setDevelopmentMode(enabled) {
+  if (enabled && !hasDevelopmentAccess()) {
+    showToast(t("devModeDenied"));
+    return false;
+  }
+  if (enabled && !developmentModeActive) {
+    developmentAccountSnapshot = structuredClone(account);
+    developmentMissionSnapshot = structuredClone(missionState);
+    developmentSeasonStartAt = Date.now();
+  } else if (!enabled && developmentModeActive) {
+    const snapshot = developmentAccountSnapshot;
+    const missionSnapshot = developmentMissionSnapshot;
+    developmentAccountSnapshot = null;
+    developmentMissionSnapshot = null;
+    developmentSeasonStartAt = 0;
+    developmentModeActive = false;
+    if (snapshot && snapshot.id === account?.id) updateAccount(snapshot, { ephemeral: true });
+    if (missionSnapshot && missionOwnerId === account?.playerId) {
+      missionState = missionSnapshot;
+      renderMissions();
+    }
+  }
+  developmentModeActive = enabled;
+  if (!enabled) developmentSeasonStartAt = 0;
+  document.body.classList.toggle("development-mode", enabled);
+  $("#dev-mode-banner").hidden = !enabled;
+  const toggle = $("#dev-mode-toggle");
+  if (toggle) toggle.textContent = t(enabled ? "devModeDisable" : "devModeEnable");
+  if (enabled && rankedLeagueData && !rankedCatalogIntegrated) integrateRankedCatalog();
+  renderOwnProfile();
+  renderSkins();
+  renderBadges();
+  renderBattlePass();
+  updateBattlePassVisibility();
+  renderAdminDevTools();
+  return true;
+}
+
+function renderAdminDevTools() {
+  const tools = $("#admin-dev-tools");
+  if (!tools) return;
+  tools.hidden = !hasDevelopmentAccess();
+  const toggle = $("#dev-mode-toggle");
+  if (toggle) toggle.textContent = t(isDevelopmentVersion() ? "devModeDisable" : "devModeEnable");
+  $("#dev-mode-banner").hidden = !isDevelopmentVersion();
+}
 
 function showToast(message) {
   const toast = $("#toast");
@@ -1315,6 +1392,9 @@ function loadSettings() {
 
 function applyTranslations() {
   $$("[data-i18n]").forEach((element) => { element.textContent = t(element.dataset.i18n); });
+  $$("[data-i18n-placeholder]").forEach((element) => {
+    element.setAttribute("placeholder", t(element.dataset.i18nPlaceholder));
+  });
   $$("[data-i18n-aria-label]").forEach((element) => {
     element.setAttribute("aria-label", t(element.dataset.i18nAriaLabel));
     element.title = t(element.dataset.i18nAriaLabel);
@@ -1337,6 +1417,9 @@ function applyTranslations() {
   renderOwnProfile();
   if (game.overlayMode === "paused") renderPauseMissions();
   if (game.overlayMode) showGameOverlay(game.overlayMode);
+  if (game.trainingMode) {
+    $("#training-hit-counter").textContent = t("trainingHits").replace("{count}", String(game.trainingHits));
+  }
   if ($("#tutorial-dialog").open) renderTutorialStep();
   if (!$("#screen-starting-skills").hidden) renderStartingSkills();
   if (!$("#screen-leaderboard").hidden) void loadLeaderboard(activeLeaderboardScope);
@@ -1502,6 +1585,10 @@ async function refreshCloudSession() {
 
 async function cloudRequest(path, options = {}) {
   if (!API_BASE_URL) throw new Error("Configure a URL pública do Worker em js/config.js.");
+  const method = options.method || "GET";
+  if (isDevelopmentVersion() && !["GET", "HEAD"].includes(method)) {
+    throw new Error("Alterações na conta online estão desativadas durante a versão DEV.");
+  }
   if (options.auth !== false && cloudSession &&
     (!cloudSession.idToken || cloudSession.expiresAt <= Date.now() + 30_000)) {
     await refreshCloudSession();
@@ -1514,7 +1601,7 @@ async function cloudRequest(path, options = {}) {
   let response;
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
-      method: options.method || "GET",
+      method,
       headers,
       ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) })
     });
@@ -1578,7 +1665,9 @@ function saveAdminSession(token) {
 }
 
 function clearAdminSession() {
+  if (developmentModeActive) setDevelopmentMode(false);
   adminSessionToken = null;
+  renderAdminDevTools();
   try {
     sessionStorage.removeItem(STORAGE_KEYS.adminSession);
   } catch (error) {
@@ -1589,10 +1678,14 @@ function clearAdminSession() {
 async function adminRequest(path, options = {}) {
   if (!adminSessionToken) throw new Error(t("cloudApiUnavailable"));
   if (!API_BASE_URL) throw new Error("Configure a URL pública do Worker em js/config.js.");
+  const method = options.method || "GET";
+  if (isDevelopmentVersion() && method !== "GET" && path !== "/api/admin/session") {
+    throw new Error("Ações administrativas que alteram contas estão desativadas durante a versão DEV.");
+  }
   let response;
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
-      method: options.method || "GET",
+      method,
       headers: {
         "content-type": "application/json",
         "x-admin-session": adminSessionToken,
@@ -1762,6 +1855,7 @@ function mergeCloudFriendGiftState(localAccount, serverState) {
 }
 
 function scheduleCloudSync() {
+  if (isDevelopmentVersion()) return;
   if (!account?.cloudUid || cloudSession?.uid !== account.cloudUid) return;
   clearTimeout(cloudSyncTimer);
   cloudSyncTimer = setTimeout(() => { void flushCloudSync(); }, 500);
@@ -2615,6 +2709,10 @@ function activateAccount(nextAccount) {
 }
 
 function persistAccount(nextAccount) {
+  if (isDevelopmentVersion()) {
+    updateAccount(normalizeAccount(nextAccount), { ephemeral: true });
+    return;
+  }
   const accounts = readAccounts();
   const index = accounts.findIndex((entry) => entry.id === nextAccount.id);
   if (index < 0) throw new Error(t("invalidCredentials"));
@@ -2695,13 +2793,13 @@ function addNeonAccount() {
   showScreen("home");
 }
 
-function updateAccount(nextAccount) {
+function updateAccount(nextAccount, { ephemeral = false } = {}) {
   selectBattlePassCatalog(nextAccount);
   const normalizedAccount = evaluateAccountBadges(
     migrateLegacyInboxRewards(normalizeAccount(nextAccount))
   );
   const accountChanged = JSON.stringify(normalizedAccount) !== JSON.stringify(nextAccount);
-  if (accountChanged) {
+  if (accountChanged && !ephemeral && !isDevelopmentVersion()) {
     try {
       const accounts = readAccounts();
       const index = accounts.findIndex((entry) => entry.id === nextAccount.id);
@@ -2761,6 +2859,7 @@ function updateAccount(nextAccount) {
     $("#debug-toggle").setAttribute("aria-expanded", "false");
   }
   $("#play-button").disabled = false;
+  renderAdminDevTools();
   $("#player-id").textContent = account.playerId;
   $("#settings-player-id").textContent = account.playerId;
   $("#player-id").hidden = false;
@@ -2780,10 +2879,16 @@ function updateAccount(nextAccount) {
   updateBattlePassVisibility();
   renderLoginEvent();
   maybeShowReleaseNotes();
-  if (accountChanged) scheduleCloudSync();
+  renderAdminDevTools();
+  if (accountChanged && !ephemeral && !isDevelopmentVersion()) scheduleCloudSync();
 }
 
 function requireAuthentication() {
+  if (developmentModeActive) setDevelopmentMode(false);
+  developmentAccountSnapshot = null;
+  trainingRunPending = false;
+  rankedRunPending = false;
+  rankedRunActive = false;
   account = null;
   activeAdminProfileUid = null;
   activeAdminProfileBanned = false;
@@ -2809,6 +2914,8 @@ function requireAuthentication() {
   $("#admin-quick-button").hidden = true;
   $("#adm-quick-button").hidden = true;
   $("#admin-player-actions").hidden = true;
+  $("#admin-dev-tools").hidden = true;
+  $("#dev-mode-banner").hidden = true;
   $("#player-id").hidden = true;
   $("#player-id").textContent = "";
   $("#settings-player-id").textContent = "";
@@ -4358,7 +4465,7 @@ function renderMedals() {
 }
 
 function renderRankedLobby() {
-  const enabled = GAME_VERSION_AFTER_PATCH === RANKED_RELEASE_VERSION && rankedLeagueData && account;
+  const enabled = rankedFeaturesEnabled() && rankedLeagueData && account;
   $("#play-mode-toggle").hidden = !enabled;
   $("#profile-frame-section").hidden = !enabled;
   if (!enabled) {
@@ -4367,7 +4474,8 @@ function renderRankedLobby() {
     document.body.classList.remove("ranked-global-mode");
     return;
   }
-  const progress = NeonLeague.advanceSeason(account.rankedLeague, Date.now(), rankedLeagueData.season, rankedLeagueData.maxTrophies);
+  const rankedConfig = getRankedConfig();
+  const progress = NeonLeague.advanceSeason(account.rankedLeague, Date.now(), rankedConfig.season, rankedConfig.maxTrophies);
   if (JSON.stringify(progress) !== JSON.stringify(account.rankedLeague)) persistAccount({ ...account, rankedLeague: progress });
   const division = NeonLeague.currentDivision(rankedLeagueData.divisions, progress.trophies);
   const league = rankedLeagueData.leagues.find((item) => item.id === division.leagueId);
@@ -4392,7 +4500,7 @@ function renderRankedLobby() {
   $("#ranked-play-button").disabled = Date.now() < progress.startedAt;
   $("#ranked-shield").innerHTML = `<svg viewBox="0 0 100 110" role="img"><path d="M50 4 91 20v33c0 25-18 42-41 53C27 95 9 78 9 53V20Z" fill="${league.colorSecondary}" stroke="${league.colorPrimary}" stroke-width="7"/><text x="50" y="62" text-anchor="middle" fill="white" font-size="26" font-weight="bold">${division.level}</text></svg>`;
   const leaders = [
-    ...NeonLeague.aiTrophies(globalScope ? "global" : "national", rankedLeagueData, progress, Date.now()),
+    ...NeonLeague.aiTrophies(globalScope ? "global" : "national", rankedConfig, progress, Date.now()),
     { id: account.playerId, username: account.username, trophies: progress.trophies, isCurrentPlayer: true }
   ];
   $("#ranked-leaderboard-list").replaceChildren(...leaders.sort((a, b) => b.trophies - a.trophies).map((player, index) => {
@@ -4473,15 +4581,16 @@ function applyProfileFrame(element, frameId) {
 }
 
 function renderLeagueSummary(element, rawProgress) {
-  if (!element || !rankedLeagueData || GAME_VERSION_AFTER_PATCH !== RANKED_RELEASE_VERSION) {
+  if (!element || !rankedLeagueData || !rankedFeaturesEnabled()) {
     if (element) element.hidden = true;
     return;
   }
+  const rankedConfig = getRankedConfig();
   const progress = NeonLeague.advanceSeason(
     rawProgress,
     Date.now(),
-    rankedLeagueData.season,
-    rankedLeagueData.maxTrophies
+    rankedConfig.season,
+    rankedConfig.maxTrophies
   );
   const division = NeonLeague.currentDivision(rankedLeagueData.divisions, progress.trophies);
   const league = rankedLeagueData.leagues.find((entry) => entry.id === division.leagueId);
@@ -6563,6 +6672,7 @@ function loadMissionState(legacyProgress = null) {
 }
 
 function saveMissionState() {
+  if (isDevelopmentVersion()) return;
   saveStored(missionStorageKey, missionState);
   scheduleCloudSync();
 }
@@ -7031,7 +7141,7 @@ function validateRankedData(data, frames) {
 }
 
 function integrateRankedCatalog() {
-  if (GAME_VERSION_AFTER_PATCH !== RANKED_RELEASE_VERSION || !rankedSkinData || !rankedLeagueData) return;
+  if (!rankedFeaturesEnabled() || rankedCatalogIntegrated || !rankedSkinData || !rankedLeagueData) return;
   for (const category of skinCategories) {
     const rankedSkins = rankedSkinData.categories?.[category];
     if (!Array.isArray(rankedSkins)) throw new Error(`Catálogo ranqueado inválido: ${category}.`);
@@ -7091,6 +7201,7 @@ function integrateRankedCatalog() {
   rankedBadges.forEach((badge) => {
     if (!badgeIds.has(badge.id)) badgeData.badges.push(badge);
   });
+  rankedCatalogIntegrated = true;
 }
 
 function validateStoreData(data, skinCatalog) {
@@ -7345,7 +7456,9 @@ function hasSkinAccess(accountData, skinId) {
     accountData.ownedSkins.includes(skinId) ||
     (Number.isSafeInteger(accountData.trialSkinExpiresAt?.[skinId]) &&
       accountData.trialSkinExpiresAt[skinId] > Date.now()) ||
-    (accountData.adminMode === true && getAdminPreviewSkinIds(accountData).has(skinId))
+    (accountData.adminMode === true && getAdminPreviewSkinIds(accountData).has(skinId)) ||
+    (isDevelopmentVersion() && rankedSkinData &&
+      Object.values(rankedSkinData.categories).flat().some((skin) => skin.id === skinId))
   ));
 }
 
@@ -7363,11 +7476,15 @@ function getAdminPreviewSkinIds(accountData = account) {
   ];
   const starSetSkinIds = (storeData?.starsDrop?.planetSets || [])
     .flatMap((set) => set.skinIds || []);
+  const rankedSkinIds = isDevelopmentVersion()
+    ? Object.values(rankedSkinData?.categories || {}).flat().map((skin) => skin.id)
+    : [];
   const previewSkinIds = new Set([
     ...passSkinIds,
     ...passDropSkinIds,
     ...eventSkinIds,
     ...starSetSkinIds,
+    ...rankedSkinIds,
     "ship-sun-white",
     "ship-sun-red-giant"
   ]);
@@ -9029,6 +9146,7 @@ const game = {
   spawnElapsed: 0, shotElapsed: 0, score: 0, runStartingScore: 0, lives: 3, kills: 0, missionSeconds: 0,
   nextBossAt: BOSS_INTERVAL_SECONDS, shieldHits: 0, tripleShotUntil: 0, finalized: false, runMissionProgress: {},
   eventId: null, invulnerableUntil: 0, extraLivesUntil: 0, passTokenElapsed: 0,
+  trainingMode: false, trainingTargets: [], trainingHits: 0,
   specialAbilityReadyAt: 0, bossesDefeated: 0, iceFrozenUntil: 0, abilityFlashUntil: 0,
   player: { x: canvas.width / 2, y: canvas.height - 78 },
   bullets: [], enemies: [], enemyBullets: [], boss: null, damageCooldown: 0,
@@ -9158,6 +9276,8 @@ function confirmStartingSkill() {
 }
 
 async function startGame(eventId = null, startingAbilityId = null) {
+  const startTrainingRun = trainingRunPending;
+  trainingRunPending = false;
   const startRankedRun = rankedRunPending;
   rankedRunPending = false;
   if (isScheduledUpdateActive()) return;
@@ -9165,7 +9285,7 @@ async function startGame(eventId = null, startingAbilityId = null) {
     requireAuthentication();
     return;
   }
-  if (!await advanceWeeklyCompetition()) return;
+  if (!startTrainingRun && !isDevelopmentVersion() && !await advanceWeeklyCompetition()) return;
   const selectedEvent = eventId ? eventData.events.find((event) => event.id === eventId) : null;
   if (eventId && !isPlayableEvent(selectedEvent)) {
     showToast(t("eventNotAvailable"));
@@ -9174,7 +9294,7 @@ async function startGame(eventId = null, startingAbilityId = null) {
   const startingAbility = startingAbilityId
     ? STARTING_ABILITIES.find((ability) => ability.id === startingAbilityId)
     : null;
-  const specialAbility = selectedSpecialAbility();
+  const specialAbility = startTrainingRun ? null : selectedSpecialAbility();
   if (specialAbility?.id === "ice" && upgradeValue("hull") <= 4) {
     showToast(t("abilityNeedLives"));
     return;
@@ -9184,7 +9304,7 @@ async function startGame(eventId = null, startingAbilityId = null) {
     return;
   }
   if (game.starting) return;
-  if (startingAbility) {
+  if (startingAbility && !startTrainingRun) {
     try {
       const startingAbilityCharges = { ...account.battlePass.startingAbilityCharges };
       let abilityCharges = account.battlePass.abilityCharges;
@@ -9207,8 +9327,7 @@ async function startGame(eventId = null, startingAbilityId = null) {
       return;
     }
   }
-  rankedRunActive = startRankedRun && !selectedEvent &&
-    GAME_VERSION_AFTER_PATCH === RANKED_RELEASE_VERSION && Boolean(rankedLeagueData);
+  rankedRunActive = startRankedRun && !selectedEvent && rankedFeaturesEnabled() && Boolean(rankedLeagueData);
   game.starting = true;
   playSound("menu");
   showScreen("game");
@@ -9231,7 +9350,9 @@ async function startGame(eventId = null, startingAbilityId = null) {
   const shipLivesBonus = selectedSkin("ship").livesBonus || 0;
   const specialLifePenalty = specialAbility?.id === "flame" ? 1 :
     specialAbility?.id === "ice" ? 4 : 0;
-  game.lives = hullLives + shipLivesBonus - specialLifePenalty + (startingAbility?.id === "extra-lives" ? 2 : 0);
+  game.lives = startTrainingRun
+    ? 999
+    : hullLives + shipLivesBonus - specialLifePenalty + (startingAbility?.id === "extra-lives" ? 2 : 0);
   game.kills = 0;
   game.missionSeconds = 0;
   game.nextBossAt = BOSS_INTERVAL_SECONDS;
@@ -9247,6 +9368,20 @@ async function startGame(eventId = null, startingAbilityId = null) {
   game.damageCooldown = 0;
   game.finalized = false;
   game.runMissionProgress = {};
+  game.trainingMode = startTrainingRun;
+  game.trainingHits = 0;
+  game.trainingTargets = startTrainingRun
+    ? [0, 1, 2].map((index) => ({
+      x: canvas.width * (0.25 + index * 0.25),
+      baseX: canvas.width * (0.25 + index * 0.25),
+      y: 145 + index * 82,
+      baseY: 145 + index * 82,
+      direction: index % 2 === 0 ? 1 : -1,
+      speed: 36 + index * 12,
+      phase: index * 1.8,
+      flashUntil: 0
+    }))
+    : [];
   game.player.x = canvas.width / 2;
   game.player.y = canvas.height - 78;
   game.bullets = [];
@@ -9263,6 +9398,8 @@ async function startGame(eventId = null, startingAbilityId = null) {
   updatePowerupStatus();
   updateSpecialAbilityStatus();
   $("#game-overlay").hidden = true;
+  $("#training-controls").hidden = !game.trainingMode;
+  $("#training-hit-counter").textContent = t("trainingHits").replace("{count}", "0");
   showScreen("game");
   drawGame();
   game.animationId = requestAnimationFrame(gameFrame);
@@ -9335,8 +9472,17 @@ function togglePause() {
 function finishRun() {
   if (game.finalized) return;
   game.finalized = true;
-  const isRankedRun = rankedRunActive && GAME_VERSION_AFTER_PATCH === RANKED_RELEASE_VERSION;
+  const isRankedRun = rankedRunActive && rankedFeaturesEnabled();
   rankedRunActive = false;
+  if (game.trainingMode) {
+    game.running = false;
+    game.trainingMode = false;
+    game.trainingTargets = [];
+    $("#training-controls").hidden = true;
+    $("#game-overlay").hidden = true;
+    showScreen("home");
+    return;
+  }
   const score = game.score;
   const event = game.eventId
     ? eventData.events.find((entry) => entry.id === game.eventId)
@@ -9348,7 +9494,7 @@ function finishRun() {
       ? applyEventMilestoneRewards(account, game.eventId, score)
       : account;
     if (isRankedRun && rankedLeagueData) {
-      const rankedResult = NeonLeague.recordRun(updatedAccount.rankedLeague, score, Date.now(), rankedLeagueData);
+      const rankedResult = NeonLeague.recordRun(updatedAccount.rankedLeague, score, Date.now(), getRankedConfig());
       const rewards = grantRankedDivisionRewards(updatedAccount, rankedResult.progress);
       updatedAccount = { ...rewards.account, rankedLeague: rewards.progress };
       if (rankedResult.placement) showToast(`${rankedResult.placement}º · ${rankedResult.trophyChange >= 0 ? "+" : ""}${rankedResult.trophyChange} 🏆`);
@@ -9372,7 +9518,7 @@ function finishRun() {
     persistAccount(updatedAccount);
     renderDailyScoreChallenge();
     if (dailyChallenge.completed) showToast(t("dailyScoreComplete"));
-    if (standardRules) {
+    if (standardRules && !isDevelopmentVersion()) {
       refreshAiCompetition();
       commitRunProgress(runProgress);
     }
@@ -9390,6 +9536,9 @@ function gameUsesStandardRules() {
 
 function abandonRun() {
   rankedRunActive = false;
+  const trainingRun = game.trainingMode;
+  game.trainingMode = false;
+  game.trainingTargets = [];
   const eventId = game.eventId;
   const eventRun = Boolean(eventId);
   if (game.eventId && !game.finalized) {
@@ -9405,11 +9554,12 @@ function abandonRun() {
   game.runMissionProgress = {};
   cancelAnimationFrame(game.animationId);
   $("#game-overlay").hidden = true;
+  $("#training-controls").hidden = true;
   $("#settings-return-to-game").hidden = true;
   $("#settings-back-button").hidden = false;
   if (eventRun) showEvent(eventId, true);
   else showScreen("home");
-  showToast(t(eventRun ? "eventProgressSaved" : "abandoned"));
+  showToast(t(trainingRun ? "trainingMode" : eventRun ? "eventProgressSaved" : "abandoned"));
 }
 
 function gameFrame(timestamp) {
@@ -9499,7 +9649,7 @@ function updateGame(delta) {
     ? eventData.events.find((event) => event.id === FROST_TOKEN_EVENT_ID &&
       event.startsAt <= Date.now() && event.endsAt > Date.now())
     : null;
-  if (frostTokenEvent || canCollectPassTokens()) {
+  if (!game.trainingMode && (frostTokenEvent || canCollectPassTokens())) {
     game.passTokenElapsed += delta;
     const tokenInterval = frostTokenEvent?.tokenIntervalSeconds || battlePassData.tokenIntervalSeconds;
     if (game.passTokenElapsed >= tokenInterval) {
@@ -9513,8 +9663,10 @@ function updateGame(delta) {
       });
     }
   }
-  if (!game.boss && game.elapsed >= game.nextBossAt) spawnBoss();
-  updateBoss(delta);
+  if (!game.trainingMode) {
+    if (!game.boss && game.elapsed >= game.nextBossAt) spawnBoss();
+    updateBoss(delta);
+  }
 
   if (game.boss?.phase !== "arriving") {
     game.shotElapsed += delta;
@@ -9548,7 +9700,7 @@ function updateGame(delta) {
     }
   }
 
-  if (!game.boss) {
+  if (!game.trainingMode && !game.boss) {
     game.spawnElapsed += delta;
     if (game.spawnElapsed >= Math.max(0.42, 1.05 - game.elapsed * 0.008)) {
       game.spawnElapsed = 0;
@@ -9565,6 +9717,34 @@ function updateGame(delta) {
     if (bullet.radioWave) bullet.radius = Math.min(24, bullet.radius + delta * 42);
     return bullet.y > -30;
   });
+  if (game.trainingMode) {
+    for (const target of game.trainingTargets) {
+      target.x += target.direction * target.speed * delta;
+      if (target.x < 28 || target.x > canvas.width - 28) target.direction *= -1;
+      target.y = target.baseY + Math.sin(game.elapsed * 1.4 + target.phase) * 13;
+    }
+    for (let bulletIndex = game.bullets.length - 1; bulletIndex >= 0; bulletIndex--) {
+      const bullet = game.bullets[bulletIndex];
+      const hitTarget = game.trainingTargets.find((target) =>
+        Math.abs(bullet.x - target.x) < 16 + (bullet.radius || 0) &&
+        Math.abs(bullet.y - target.y) < 16 + (bullet.radius || 0));
+      if (!hitTarget) continue;
+      hitTarget.flashUntil = game.elapsed + 0.18;
+      game.bullets.splice(bulletIndex, 1);
+      game.trainingHits += 1;
+      $("#training-hit-counter").textContent = t("trainingHits").replace(
+        "{count}",
+        String(game.trainingHits)
+      );
+      burst(hitTarget.x, hitTarget.y);
+    }
+    game.stars.forEach((star) => {
+      star.y += star.speed * delta;
+      if (star.y > canvas.height) { star.y = 0; star.x = Math.random() * canvas.width; }
+    });
+    updateGameParticles(delta);
+    return;
+  }
   if (game.iceFrozenUntil <= game.elapsed) {
     game.enemies.forEach((enemy) => { enemy.y += enemy.speed * delta; });
   }
@@ -10447,6 +10627,24 @@ function drawGame() {
   context.shadowColor = snowEnemies ? "#b9f4ff" : "#ff354f";
   context.shadowBlur = settings.quality === "minimum" ? 0 : snowEnemies ? 15 : 12;
   context.lineWidth = 2;
+  for (const target of game.trainingTargets) {
+    const color = game.elapsed < target.flashUntil ? "#ffffff" : "#31eaff";
+    context.strokeStyle = color;
+    context.shadowColor = color;
+    context.beginPath();
+    context.arc(target.x, target.y, 13, 0, Math.PI * 2);
+    context.stroke();
+    context.beginPath();
+    context.moveTo(target.x - 19, target.y);
+    context.lineTo(target.x - 8, target.y);
+    context.moveTo(target.x + 8, target.y);
+    context.lineTo(target.x + 19, target.y);
+    context.moveTo(target.x, target.y - 19);
+    context.lineTo(target.x, target.y - 8);
+    context.moveTo(target.x, target.y + 8);
+    context.lineTo(target.x, target.y + 19);
+    context.stroke();
+  }
   for (const enemy of game.enemies) {
     if (snowEnemies) {
       context.fillStyle = "rgba(255, 255, 255, .16)";
@@ -10928,7 +11126,7 @@ function runDebugChecks() {
             skin.id === reward.skinId && skin.rarity === "epic")))))],
     ["Catálogo de emblemas válido",
       (badgeData?.badges.length === 23 ||
-        (GAME_VERSION_AFTER_PATCH === RANKED_RELEASE_VERSION && badgeData?.badges.length === 26)) &&
+        ((rankedFeaturesEnabled() || rankedCatalogIntegrated) && badgeData?.badges.length === 26)) &&
       badgeData.badges.some((badge) => badge.id === "player-beta" && badge.rarity === "legendary")],
     ["Códigos promocionais válidos", Array.isArray(promoCodeData?.codes)],
     ["Idioma suportado", Object.hasOwn(translations, language)],
@@ -11050,9 +11248,9 @@ async function initialize() {
       fetch("data/promo-codes.json"),
       fetch("data/battle-pass.json"),
       fetch("data/battle-pass-2027.json"),
-      GAME_VERSION_AFTER_PATCH === RANKED_RELEASE_VERSION ? fetch("data/ranked-leagues.json") : Promise.resolve({ ok: true, json: async () => null }),
-      GAME_VERSION_AFTER_PATCH === RANKED_RELEASE_VERSION ? fetch("data/ranked-skins.json") : Promise.resolve({ ok: true, json: async () => null }),
-      GAME_VERSION_AFTER_PATCH === RANKED_RELEASE_VERSION ? fetch("data/profile-frames.json") : Promise.resolve({ ok: true, json: async () => null })
+      fetch("data/ranked-leagues.json"),
+      fetch("data/ranked-skins.json"),
+      fetch("data/profile-frames.json")
     ]);
     if (!missionResponse.ok) throw new Error(`data / missions.json: HTTP ${missionResponse.status} `);
     if (!skinResponse.ok) throw new Error(`data / skins.json: HTTP ${skinResponse.status} `);
@@ -11062,8 +11260,7 @@ async function initialize() {
     if (!promoCodeResponse.ok) throw new Error(`data / promo - codes.json: HTTP ${promoCodeResponse.status} `);
     if (!battlePassResponse.ok) throw new Error(`data / battle - pass.json: HTTP ${battlePassResponse.status} `);
     if (!solarPassResponse.ok) throw new Error(`data / battle - pass-2027.json: HTTP ${solarPassResponse.status} `);
-    if (GAME_VERSION_AFTER_PATCH === RANKED_RELEASE_VERSION &&
-      (!rankedResponse.ok || !rankedSkinResponse.ok || !frameResponse.ok)) {
+    if (!rankedResponse.ok || !rankedSkinResponse.ok || !frameResponse.ok) {
       throw new Error("Não foi possível carregar os catálogos da Liga NEON 1.2.");
     }
     [missionData, skinData, storeData, eventData, badgeData, promoCodeData, originalBattlePassData, solarSystemBattlePassData, rankedLeagueData, rankedSkinData, profileFrameData] = await Promise.all([
@@ -11080,9 +11277,7 @@ async function initialize() {
     validatePromoCodeData(promoCodeData, skinData);
     validateBattlePassData(battlePassData);
     validateBattlePassData(solarSystemBattlePassData);
-    if (GAME_VERSION_AFTER_PATCH === RANKED_RELEASE_VERSION) {
-      validateRankedData(rankedLeagueData, profileFrameData);
-    }
+    validateRankedData(rankedLeagueData, profileFrameData);
     integrateRankedCatalog();
     selectBattlePassCatalog(account);
     populateAdminGiftSkins();
@@ -11511,20 +11706,58 @@ document.addEventListener("click", (event) => {
   if (!target) return;
   playSound("button");
   if (target.id === "play-mode-toggle") {
-    if (GAME_VERSION_AFTER_PATCH !== RANKED_RELEASE_VERSION || !rankedLeagueData) return;
+    if (!rankedFeaturesEnabled() || !rankedLeagueData) return;
     rankedModeActive = !rankedModeActive;
     target.textContent = t(rankedModeActive ? "rankedModeReturn" : "rankedModeEnter");
     renderRankedLobby();
     return;
   }
+  if (target.dataset.action === "training") {
+    if (!account) {
+      requireAuthentication();
+      return;
+    }
+    trainingRunPending = true;
+    void startGame();
+    return;
+  }
+  if (target.id === "training-shield") {
+    if (!game.trainingMode) return;
+    game.invulnerableUntil = Math.max(game.invulnerableUntil, game.elapsed + 60);
+    updatePowerupStatus();
+    return;
+  }
+  if (target.id === "training-triple-shot") {
+    if (!game.trainingMode) return;
+    game.tripleShotUntil = Math.max(game.tripleShotUntil, game.elapsed + 60);
+    updatePowerupStatus();
+    return;
+  }
+  if (target.id === "training-exit") {
+    abandonRun();
+    return;
+  }
+  if (target.id === "dev-mode-toggle") {
+    const enabled = !isDevelopmentVersion();
+    if (!setDevelopmentMode(enabled)) return;
+    showScreen(enabled ? "home" : "admin");
+    showToast(t(enabled ? "devModeEnabledToast" : "devModeDisabledToast"));
+    return;
+  }
+  if (target.id === "dev-mode-exit") {
+    if (!setDevelopmentMode(false)) return;
+    showScreen("home");
+    showToast(t("devModeDisabledToast"));
+    return;
+  }
   if (target.id === "ranked-play-button") {
-    if (GAME_VERSION_AFTER_PATCH !== RANKED_RELEASE_VERSION || !rankedLeagueData) return;
+    if (!rankedFeaturesEnabled() || !rankedLeagueData) return;
     rankedRunPending = true;
     openStartingSkills();
     return;
   }
   if (target.id === "ranked-shield-button") {
-    if (GAME_VERSION_AFTER_PATCH !== RANKED_RELEASE_VERSION || !rankedLeagueData) return;
+    if (!rankedFeaturesEnabled() || !rankedLeagueData) return;
     const list = $("#ranked-reward-list");
     list.replaceChildren(...rankedLeagueData.divisions.map((division) => {
       const row = document.createElement("p");
@@ -11777,6 +12010,34 @@ $("#cancel-friend-resource-gift").addEventListener("click", () => {
   $("#friend-resource-gift-dialog").close();
 });
 $("#admin-player-search-form").addEventListener("submit", (event) => void submitAdminPlayerSearch(event));
+$("#dev-bug-report-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!hasDevelopmentAccess()) {
+    $("#dev-bug-report-status").textContent = t("devModeDenied");
+    return;
+  }
+  const report = $("#dev-bug-report").value.trim();
+  if (!report) return;
+  const activeScreen = $(".screen.active")?.id?.replace(/^screen-/, "") || "unknown";
+  const contents = [
+    "Neon Void — DEV bug report",
+    `Date: ${new Date().toISOString()}`,
+    `Version: ${isDevelopmentVersion() ? DEVELOPMENT_VERSION : GAME_VERSION_AFTER_PATCH} (DEV)`,
+    `Screen: ${activeScreen}`,
+    `Browser: ${navigator.userAgent}`,
+    "",
+    "Description:",
+    report
+  ].join("\n");
+  const url = URL.createObjectURL(new Blob([contents], { type: "text/plain;charset=utf-8" }));
+  const download = document.createElement("a");
+  download.href = url;
+  download.download = `neon-void-dev-bug-${new Date().toISOString().replace(/[:.]/g, "-")}.txt`;
+  download.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  $("#dev-bug-report").value = "";
+  $("#dev-bug-report-status").textContent = t("devBugReportSaved");
+});
 $("#admin-gift-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!account?.adminMode || !activeAdminProfileUid) return;

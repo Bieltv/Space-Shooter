@@ -153,7 +153,7 @@ test("temporary skins expire, while name-color purchases charge the wallet only 
     app.indexOf("function hasSkinAccess("),
     app.indexOf("function expireSkinTrials(")
   );
-  const skinAccessContext = { Date: { now: () => 1000 } };
+  const skinAccessContext = { Date: { now: () => 1000 }, isDevelopmentVersion: () => false };
   runInNewContext(`${skinAccessSource}\nglobalThis.hasSkinAccess = hasSkinAccess;`, skinAccessContext);
   assert.equal(skinAccessContext.hasSkinAccess({
     ownedSkins: [],
@@ -635,6 +635,22 @@ test("daily mission sets validate and include twelve distinct missions", () => {
   assert.equal(missions.missionSets.reduce((total, set) => total + set.missions.length, 0), 12);
 });
 
+test("DEV mode does not persist or sync mission progress", () => {
+  const missionSaveSource = app.slice(
+    app.indexOf("function saveMissionState("),
+    app.indexOf("function missionProgress(")
+  );
+  const calls = [];
+  const context = {
+    isDevelopmentVersion: () => true,
+    saveStored: (...args) => calls.push(["save", ...args]),
+    scheduleCloudSync: () => calls.push(["sync"])
+  };
+  runInNewContext(`${missionSaveSource}\nglobalThis.saveMissionState = saveMissionState;`, context);
+  context.saveMissionState();
+  assert.deepEqual(calls, []);
+});
+
 test("daily score challenge accumulates across runs and rewards only once per Sao Paulo day", () => {
   const challengeSource = app.slice(
     app.indexOf("function saoPauloDateKey("),
@@ -1038,6 +1054,7 @@ test("ADM can preview and equip 2027 Pass and event skins without owning them", 
   );
   const context = {
     Date,
+    isDevelopmentVersion: () => false,
     solarSystemBattlePassData: solarPass,
     eventData: events,
     storeData: store,
