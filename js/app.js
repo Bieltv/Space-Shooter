@@ -29,7 +29,7 @@ const translations = {
     debug: "Depuração", menuOpen: "Abrir menu", menuClose: "Fechar menu",
     tagline: "UM SHOOTER DE OUTRA GALÁXIA", subtitle: "O vazio está chamando. Você vai responder?",
     play: "Jogar", trainingMode: "Treinamento", trainingHint: "Treine com sua nave e suas skins. Você não perde vida nem progresso.", trainingShield: "Testar escudo", trainingTripleShot: "Testar tiro triplo", trainingExit: "Sair do treinamento", trainingHits: "Alvos atingidos: {count}", credits: "Créditos", creditsKicker: "EQUIPE DO JOGO", creditsIdeas: "Diretora de ideias", creditsProgrammers: "Programadores principais", creditsArt: "Design gráfico", creditsDirector: "Diretor geral",
-    devModeTitle: "Versão de desenvolvimento", devModeHint: "Ative a interface DEV para testar a versão 1.2. O progresso de teste não será salvo na sua conta.", devModeEnable: "Ativar versão DEV", devModeDisable: "Voltar para a versão normal", devModeBanner: "VERSÃO DE DESENVOLVIMENTO · PROGRESSO NÃO É SALVO", devModeExit: "Sair do DEV", devModeDenied: "A versão DEV requer uma sessão ADM provisória ou permanente ativa.", devModeEnabledToast: "Versão DEV 1.2 ativada. Progresso de teste não será salvo.", devModeDisabledToast: "Versão convencional restaurada.", devBugReportLabel: "Relatar um bug", devBugReportPlaceholder: "Descreva o que aconteceu e como reproduzir.", devBugReportExport: "Exportar relatório", devBugReportSaved: "Relatório de bug exportado.",
+    devModeTitle: "Versão de desenvolvimento", devModeHint: "Ative a interface DEV para testar a versão 1.2. O progresso de teste não será salvo na sua conta.", devModeEnable: "Ativar versão DEV", devModeDisable: "Voltar para a versão normal", devModeBanner: "VERSÃO DE DESENVOLVIMENTO · PROGRESSO NÃO É SALVO", devModeExit: "Sair do DEV", devModeDenied: "A versão DEV requer uma sessão ADM ativa, concedida automaticamente às Contas ADM.", devModeEnabledToast: "Versão DEV 1.2 ativada. Progresso de teste não será salvo.", devModeDisabledToast: "Versão convencional restaurada.", devBugReportLabel: "Relatar um bug", devBugReportPlaceholder: "Descreva o que aconteceu e como reproduzir.", devBugReportExport: "Exportar relatório", devBugReportSaved: "Relatório de bug exportado.",
     rankedModeEnter: "Modo Liga NEON", rankedModeReturn: "Modo normal", rankedSeason: "TEMPORADA 2", rankedTitle: "Liga NEON", rankedShieldHint: "Toque no escudo para ver as recompensas", rankedRewards: "Recompensas das ligas", rankedRewardsHint: "Alcance uma divisão para desbloquear as recompensas da temporada.", rankedRewardsEarned: "{count} nova(s) recompensa(s) da Liga NEON desbloqueada(s)!", rankedGlobalUnlock: "Top Global liberado ao alcançar 3.400 troféus.", rankedTrophies: "Troféus", rankedPlay: "Jogar ranqueado", rankedNational: "Top Nacional", rankedGlobal: "Top Global", profileFrames: "Molduras de perfil", profileFramesHint: "Escolha uma moldura desbloqueada para o seu perfil.",
     settings: "Configurações", skins: "Skins", store: "Loja", missions: "Missões", evolution: "Evolução", battlePass: "Passe do Néon", exit: "Sair",
     battlePassHint: "Colete fichas que caem durante as partidas para avançar até o nível 40.",
@@ -194,7 +194,7 @@ const translations = {
     luckDayDropResult: "Luck Day: +{amount} diamantes.",
     adminMode: "Painel ADM", adminPanel: "Painel administrativo", adminRequestSite: "Solicitar acesso ADM",
     admMode: "Conta ADM", admAccount: "Conta ADM",
-    admDevHint: "A versão DEV fica no Painel ADM e requer acesso administrativo provisório ou permanente.",
+    admDevHint: "Contas ADM têm acesso automático ao Painel ADM e à versão DEV.",
     admOpenAdminPanel: "Abrir Painel ADM",
     admDescription: "Sua conta tem saldo infinito e pode presentear amigos.",
     admInfiniteWallet: "Neon-moedas e diamantes: infinitos",
@@ -207,7 +207,7 @@ const translations = {
     admGiftFree: "Grátis",
     admPassGiftLimit: "Passes presenteados: {sent} / 10",
     admResourceGiftLimits: "Limite por presente: 10.000 Neon-moedas ou 1.000 diamantes.",
-    admActivationSuccess: "Código ADM aceito. Reinicie o jogo para ativar a conta ADM.",
+    admActivationSuccess: "Código ADM aceito. A Conta ADM, o Painel e a versão DEV já estão disponíveis.",
     admAlreadyActive: "Esta conta já tem o modo ADM.",
     admRequiresCloud: "Entre em uma conta conectada à nuvem para ativar o modo ADM.",
     admActivationUnavailable: "A ativação ADM está indisponível. Tente novamente mais tarde.",
@@ -519,7 +519,7 @@ const translations = {
     debug: "Debug", menuOpen: "Open menu", menuClose: "Close menu",
     tagline: "A SHOOTER FROM ANOTHER GALAXY", subtitle: "The void is calling. Will you answer?",
     play: "Play", trainingMode: "Training", trainingHint: "Practice with your ship and skins. You cannot lose lives or progress.", trainingShield: "Test shield", trainingTripleShot: "Test triple shot", trainingExit: "Exit training", trainingHits: "Targets hit: {count}", credits: "Credits", creditsKicker: "GAME TEAM", creditsIdeas: "Ideas director", creditsProgrammers: "Lead programmers", creditsArt: "Graphic design", creditsDirector: "Game director",
-    devModeTitle: "Development version", devModeHint: "Switch to the DEV interface to test version 1.2. Test progress will not be saved to your account.", devModeEnable: "Enable DEV version", devModeDisable: "Return to standard version", devModeBanner: "DEVELOPMENT VERSION · PROGRESS IS NOT SAVED", devModeExit: "Exit DEV", devModeDenied: "DEV mode requires an active provisional or permanent admin session.", devModeEnabledToast: "DEV version 1.2 enabled. Test progress will not be saved.", devModeDisabledToast: "Standard version restored.", devBugReportLabel: "Report a bug", devBugReportPlaceholder: "Describe what happened and how to reproduce it.", devBugReportExport: "Export report", devBugReportSaved: "Bug report exported.",
+    devModeTitle: "Development version", devModeHint: "Switch to the DEV interface to test version 1.2. Test progress will not be saved to your account.", devModeEnable: "Enable DEV version", devModeDisable: "Return to standard version", devModeBanner: "DEVELOPMENT VERSION · PROGRESS IS NOT SAVED", devModeExit: "Exit DEV", devModeDenied: "DEV mode requires an active admin session, automatically granted to ADM accounts.", devModeEnabledToast: "DEV version 1.2 enabled. Test progress will not be saved.", devModeDisabledToast: "Standard version restored.", devBugReportLabel: "Report a bug", devBugReportPlaceholder: "Describe what happened and how to reproduce it.", devBugReportExport: "Export report", devBugReportSaved: "Bug report exported.",
     rankedModeEnter: "NEON League mode", rankedModeReturn: "Standard mode", rankedSeason: "SEASON 2", rankedTitle: "NEON League", rankedShieldHint: "Select the shield to see league rewards", rankedRewards: "League rewards", rankedRewardsHint: "Reach a division to unlock its season rewards.", rankedRewardsEarned: "{count} new NEON League reward(s) unlocked!", rankedGlobalUnlock: "The Global Top unlocks at 3,400 trophies.", rankedTrophies: "Trophies", rankedPlay: "Play ranked", rankedNational: "National Top", rankedGlobal: "Global Top", profileFrames: "Profile frames", profileFramesHint: "Choose an unlocked frame for your profile.",
     settings: "Settings", skins: "Skins", store: "Store", missions: "Missions", evolution: "Upgrades", battlePass: "Neon Pass", exit: "Exit",
     battlePassHint: "Collect tokens that fall during matches to advance to level 40.",
@@ -684,7 +684,7 @@ const translations = {
     luckDayDropResult: "Luck Day: +{amount} diamonds.",
     adminMode: "Admin panel", adminPanel: "Admin panel", adminRequestSite: "Request admin access",
     admMode: "ADM account", admAccount: "ADM account",
-    admDevHint: "The DEV version is in the Admin panel and requires provisional or permanent admin access.",
+    admDevHint: "ADM accounts automatically have access to the Admin panel and DEV version.",
     admOpenAdminPanel: "Open Admin panel",
     admDescription: "Your account has an infinite balance and can gift friends.",
     admInfiniteWallet: "Neon Coins and diamonds: unlimited",
@@ -697,7 +697,7 @@ const translations = {
     admGiftFree: "Free",
     admPassGiftLimit: "Passes gifted: {sent} / 10",
     admResourceGiftLimits: "Gift limit: 10,000 Neon Coins or 1,000 diamonds.",
-    admActivationSuccess: "Admin code accepted. Restart the game to activate the admin account.",
+    admActivationSuccess: "ADM code accepted. The ADM account, Admin panel, and DEV version are now available.",
     admAlreadyActive: "This account already has admin mode.",
     admRequiresCloud: "Sign in to a cloud-connected account to activate admin mode.",
     admActivationUnavailable: "Admin activation is unavailable. Try again later.",
@@ -1221,8 +1221,24 @@ function advanceBackgroundMusic() {
 
 backgroundMusic.addEventListener("ended", advanceBackgroundMusic);
 
+function hasAdminPanelAccess() {
+  return Boolean((account?.adminMode || account?.admEnabled) && adminSessionToken);
+}
+
+function hasPermanentAdminPanelAccess() {
+  return Boolean(hasAdminPanelAccess() &&
+    (account?.admEnabled || account?.adminRole === "permanent"));
+}
+
 function hasDevelopmentAccess() {
-  return Boolean(account?.adminMode && adminSessionToken);
+  return hasAdminPanelAccess();
+}
+
+function updateAdminPanelVisibility() {
+  const canAccess = hasAdminPanelAccess();
+  $("#admin-quick-button").hidden = !canAccess;
+  $("#admin-player-actions").hidden = !canAccess || !activeAdminProfileUid;
+  renderAdminDevTools();
 }
 
 function versionIsAtLeast(version, minimumVersion) {
@@ -1718,12 +1734,13 @@ function saveAdminSession(token) {
     adminSessionToken = null;
     throw new Error(`${t("localStorageUnavailable")} ${error.message}`);
   }
+  updateAdminPanelVisibility();
 }
 
 function clearAdminSession() {
   if (developmentModeActive) setDevelopmentMode(false);
   adminSessionToken = null;
-  renderAdminDevTools();
+  updateAdminPanelVisibility();
   try {
     sessionStorage.removeItem(STORAGE_KEYS.adminSession);
   } catch (error) {
@@ -1775,9 +1792,10 @@ async function refreshAdminSession() {
     session = await cloudRequest("/api/admin/login", { method: "POST", body: {} });
     saveAdminSession(session.token);
   }
-  if (session.role && account?.cloudUid) {
+  if (session.role && account?.cloudUid && !account.admEnabled) {
     updateAccount({ ...account, adminRole: session.role, adminMode: true });
   }
+  updateAdminPanelVisibility();
 }
 
 async function startAdminSession(expectedUid = account?.cloudUid) {
@@ -1786,9 +1804,10 @@ async function startAdminSession(expectedUid = account?.cloudUid) {
   }
   const session = await cloudRequest("/api/admin/login", { method: "POST", body: {} });
   saveAdminSession(session.token);
-  if (account?.cloudUid === expectedUid && session.role) {
+  if (account?.cloudUid === expectedUid && session.role && !account.admEnabled) {
     updateAccount({ ...account, adminRole: session.role, adminMode: true });
   }
+  updateAdminPanelVisibility();
   return session;
 }
 
@@ -2804,6 +2823,7 @@ async function switchNeonAccount(accountId) {
   game.overlayMode = null;
   $("#game-overlay").hidden = true;
   try {
+    if (adminSessionToken) await endAdminSession();
     if (savedAccount.cloudUid) {
       if (!savedAccount.cloudRefreshToken) {
         throw new Error(t("switchAccountCloudUnavailable"));
@@ -2816,13 +2836,23 @@ async function switchNeonAccount(accountId) {
       };
       localStorage.setItem(STORAGE_KEYS.cloudSession, JSON.stringify(cloudSession));
       const response = await refreshCloudSession();
-      const restored = normalizeCloudAccount(
+      let restored = normalizeCloudAccount(
         response,
         savedAccount.email || "",
         savedAccount.passwordSalt,
         savedAccount.passwordHash
       );
       cacheCloudAccount(restored);
+      if (restored.adminMode || restored.admEnabled) {
+        const session = await startAdminSession(restored.cloudUid);
+        if (!restored.admEnabled) {
+          restored = normalizeAccount({
+            ...restored,
+            adminRole: session.role,
+            adminMode: true
+          });
+        }
+      }
       activateAccount(restored);
     } else {
       clearCloudSession();
@@ -2836,7 +2866,14 @@ async function switchNeonAccount(accountId) {
   showToast(t("switchAccountSuccess"));
 }
 
-function addNeonAccount() {
+async function addNeonAccount() {
+  if (adminSessionToken) {
+    try {
+      await endAdminSession();
+    } catch (error) {
+      showToast(error.message);
+    }
+  }
   if (account) {
     clearTimeout(cloudSyncTimer);
     clearCloudSession();
@@ -2906,10 +2943,9 @@ function updateAccount(nextAccount, { ephemeral = false } = {}) {
   document.body.classList.add("authenticated");
   $("#auth-gate").hidden = true;
   $("#logout-button").hidden = false;
-  $("#admin-quick-button").hidden = !account.adminMode || !adminSessionToken;
+  updateAdminPanelVisibility();
   $("#adm-quick-button").hidden = !account.admEnabled;
   $("#friends-quick-button").hidden = !account.cloudUid;
-  $("#admin-player-actions").hidden = !account.adminMode || !activeAdminProfileUid;
   $("#debug-toggle").hidden = !account.debugEnabled;
   if (!account.debugEnabled) {
     $("#debug-panel").hidden = true;
@@ -6556,6 +6592,14 @@ async function redeemPromoCode(value) {
         body: { code: normalizedCode }
       });
       if (response.profile?.admEnabled !== true) throw new Error(t("cloudApiUnavailable"));
+      const activatedAccount = normalizeCloudAccount(
+        response,
+        account.email || "",
+        account.passwordSalt,
+        account.passwordHash
+      );
+      updateAccount(activatedAccount);
+      await startAdminSession(activatedAccount.cloudUid);
       status.textContent = t("admActivationSuccess");
       $("#promo-code-form").reset();
       return;
@@ -8403,7 +8447,7 @@ function escapeHtml(value) {
 
 function showScreen(name) {
   if (isScheduledUpdateActive()) return;
-  if (name === "admin" && (!account?.adminMode || !adminSessionToken)) return;
+  if (name === "admin" && !hasAdminPanelAccess()) return;
   if (name === "adm" && !account?.admEnabled) return;
   if (name === "friends" && !account?.cloudUid) {
     showToast(t("cloudApiUnavailable"));
@@ -8452,7 +8496,7 @@ function showScreen(name) {
   }
   if (name === "accounts") renderNeonAccounts();
   if (name === "admin") {
-    $("#admin-creator-tools").hidden = account?.adminRole !== "permanent";
+    $("#admin-creator-tools").hidden = !hasPermanentAdminPanelAccess();
     $("#admin-player-search-status").textContent = "";
     void loadBannedPlayers();
   }
@@ -8489,9 +8533,9 @@ async function openPublicProfile(uid) {
   activeAdminProfileUid = uid;
   activePublicProfile = null;
   activeAdminProfileBanned = false;
-  $("#admin-player-actions").hidden = !account?.adminMode;
+  $("#admin-player-actions").hidden = !hasAdminPanelAccess();
   $("#friend-gift-center").hidden = true;
-  $("#admin-toggle-creator").hidden = account?.adminRole !== "permanent";
+  $("#admin-toggle-creator").hidden = !hasPermanentAdminPanelAccess();
   $("#player-profile-inventory").hidden = true;
   $("#player-profile-inventory").replaceChildren();
   $("#friend-profile-action").hidden = true;
@@ -8504,7 +8548,7 @@ async function openPublicProfile(uid) {
   try {
     let response;
     let isFriend = false;
-    if (account?.adminMode) {
+    if (hasAdminPanelAccess()) {
       response = await adminRequest(`/api/admin/players/${encodeURIComponent(uid)}`);
     } else if (account?.cloudUid) {
       const social = await cloudRequest("/api/friends");
@@ -8532,10 +8576,10 @@ async function openPublicProfile(uid) {
     renderLeagueSummary($("#player-profile-league"), profile.rankedLeague);
     applyProfileFrame($("#player-profile-frame"), profile.equippedProfileFrame);
     activeAdminProfileBanned = profile.banned === true;
-    $("#admin-player-actions").hidden = !account?.adminMode;
+    $("#admin-player-actions").hidden = !hasAdminPanelAccess();
     $("#admin-toggle-ban").textContent = t(activeAdminProfileBanned ? "unbanAccount" : "banAccount");
     const creatorToggle = $("#admin-toggle-creator");
-    creatorToggle.hidden = account?.adminRole !== "permanent";
+    creatorToggle.hidden = !hasPermanentAdminPanelAccess();
     creatorToggle.textContent = t(profile.creatorOfficial === true ? "creatorRevoke" : "creatorGrant");
     $("#player-profile-title").textContent = profile.username;
     applyNameColor($("#player-profile-title"), profile.nameColor);
@@ -8549,7 +8593,7 @@ async function openPublicProfile(uid) {
       $("#player-profile-inventory").hidden = false;
     }
     const friendAction = $("#friend-profile-action");
-    const canManageFriend = Boolean(account?.cloudUid && !account.adminMode && profile.uid !== account.cloudUid);
+    const canManageFriend = Boolean(account?.cloudUid && !hasAdminPanelAccess() && profile.uid !== account.cloudUid);
     $("#friend-gift-center").hidden = !canManageFriend;
     friendAction.hidden = !canManageFriend;
     const resourceGiftAction = $("#friend-resource-gift-action");
@@ -8774,7 +8818,7 @@ async function confirmFriendGift() {
 
 async function loadBannedPlayers() {
   const list = $("#admin-banned-list");
-  if (!list || !account?.adminMode) return;
+  if (!list || !hasAdminPanelAccess()) return;
   $("#admin-status").textContent = t("leaderboardLoading");
   list.replaceChildren();
   try {
@@ -8809,7 +8853,7 @@ async function loadBannedPlayers() {
 async function submitAdminPlayerSearch(event) {
   event.preventDefault();
   const status = $("#admin-player-search-status");
-  if (account?.adminRole !== "permanent") {
+  if (!hasPermanentAdminPanelAccess()) {
     status.textContent = t("creatorAdminOnly");
     return;
   }
@@ -8839,7 +8883,7 @@ async function submitAdminPlayerSearch(event) {
 }
 
 async function toggleAdminCreatorStatus() {
-  if (account?.adminRole !== "permanent" || !activeAdminProfileUid) {
+  if (!hasPermanentAdminPanelAccess() || !activeAdminProfileUid) {
     $("#admin-player-status").textContent = t("creatorAdminOnly");
     return;
   }
@@ -8885,6 +8929,7 @@ async function toggleAdminCreatorStatus() {
 }
 
 async function changePlayerBan(uid, banned) {
+  if (!hasAdminPanelAccess()) return;
   try {
     const response = await adminRequest(`/api/admin/players/${encodeURIComponent(uid)}/ban`, {
       method: "PUT",
@@ -8987,7 +9032,7 @@ async function loadLeaderboard(scope) {
       let lastClickAt = 0;
       row.addEventListener("click", () => {
         if (!entry.uid) return;
-        if (account?.adminMode) {
+        if (hasAdminPanelAccess()) {
           void openPublicProfile(entry.uid);
           return;
         }
@@ -11446,7 +11491,7 @@ async function initialize() {
     }, 60000);
     setInterval(updateWeeklyCompetitionClock, 1000);
     setInterval(() => {
-      if (account?.adminMode && adminSessionToken) {
+      if (hasAdminPanelAccess()) {
         void refreshAdminSession().catch((error) => {
           $("#admin-status").textContent = error.message;
         });
@@ -11532,7 +11577,7 @@ async function initialize() {
       } else {
         updateAccount(activeAccount);
       }
-      if (account?.adminMode) {
+      if (account?.adminMode || account?.admEnabled) {
         try {
           if (adminSessionToken) await refreshAdminSession();
           else await startAdminSession(account.cloudUid);
@@ -11648,13 +11693,15 @@ async function submitAuthForm(form, mode) {
         activeAccount = existing;
       }
     }
-    if (activeAccount.adminMode) {
+    if (activeAccount.adminMode || (activeAccount.admEnabled && activeAccount.cloudUid)) {
       const session = await startAdminSession(activeAccount.cloudUid);
-      activeAccount = normalizeAccount({
-        ...activeAccount,
-        adminRole: session.role,
-        adminMode: true
-      });
+      if (!activeAccount.admEnabled) {
+        activeAccount = normalizeAccount({
+          ...activeAccount,
+          adminRole: session.role,
+          adminMode: true
+        });
+      }
     }
     else if (adminSessionToken) await endAdminSession();
     activateAccount(activeAccount);
@@ -12198,7 +12245,7 @@ $("#dev-bug-report-form").addEventListener("submit", (event) => {
 });
 $("#admin-gift-form").addEventListener("submit", async (event) => {
   event.preventDefault();
-  if (!account?.adminMode || !activeAdminProfileUid) return;
+  if (!hasAdminPanelAccess() || !activeAdminProfileUid) return;
   const form = event.currentTarget;
   const button = form.querySelector('button[type="submit"]');
   const data = new FormData(form);
@@ -12232,7 +12279,7 @@ $("#admin-gift-form").addEventListener("submit", async (event) => {
 });
 $("#admin-gift-form").elements.type.addEventListener("change", updateAdminGiftFields);
 $("#admin-remove-ranking").addEventListener("click", async () => {
-  if (!account?.adminMode || !activeAdminProfileUid) return;
+  if (!hasAdminPanelAccess() || !activeAdminProfileUid) return;
   try {
     await adminRequest(`/api/admin/players/${encodeURIComponent(activeAdminProfileUid)}/ranking`, {
       method: "DELETE"

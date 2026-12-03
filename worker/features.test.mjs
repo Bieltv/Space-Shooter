@@ -1013,7 +1013,7 @@ test("background music settings apply the saved volume, mute, and menu/game filt
   return readFile(new URL("../sw.js", import.meta.url), "utf8").then((serviceWorker) => {
     assert.match(serviceWorker, /"\.\/MUSICAS\/MusicaNatal\.mpeg"/);
     assert.match(serviceWorker, /"\.\/MUSICAS\/MusicaNatal2\.mpeg"/);
-    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v56`/);
+    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v57`/);
     assert.match(serviceWorker, /"\.\/data\/skins\.json\?v=115"/);
     assert.match(serviceWorker, /"\.\/data\/store\.json\?v=115"/);
   });
@@ -1304,7 +1304,7 @@ test("master access stays server-side and old admin settings links are removed",
   assert.match(worker, /30 \* 24 \* 60 \* 60 \* 1000/);
 });
 
-test("the new admin role is separate from the legacy admin panel and has bounded gifts", () => {
+test("ADM accounts receive the full admin panel while retaining bounded ADM gifts", () => {
   assert.match(worker, /admEnabled: profile\.admEnabled === true/);
   assert.match(worker, /O limite de 10 Passes do modo ADM foi atingido/);
   assert.match(worker, /body\.type === "coins" \? 10_000 : 1_000/);
@@ -1314,6 +1314,7 @@ test("the new admin role is separate from the legacy admin panel and has bounded
   assert.match(app, /account\.admEnabled \? \(type === "diamonds" \? 1_000 : 10_000\)/);
   assert.match(app, /admPassGiftCount >= 10/);
   assert.match(worker, /async function masterLogin/);
+  assert.match(worker, /function adminRoleForProfile\(profile\)[\s\S]*if \(profile\?\.admEnabled === true\) return "permanent"/);
   assert.match(worker, /ACCOUNT_SPECIAL_CODE/);
   assert.match(worker, /adminApprovedAt \+ 7 \* 24 \* 60 \* 60 \* 1000/);
   assert.match(worker, /recipients\.size > 5/);
@@ -1679,6 +1680,22 @@ test("DEV entry is distinguished from the separate ADM account screen", () => {
   assert.match(app, /if \(target\.id === "adm-open-admin-panel"\) \{\s*showScreen\("admin"\);/);
   assert.match(app, /adminMode: "Painel ADM"/);
   assert.match(app, /admMode: "Conta ADM"/);
+  const accessSource = app.slice(
+    app.indexOf("function hasAdminPanelAccess()"),
+    app.indexOf("function versionIsAtLeast(")
+  );
+  const context = { account: { admEnabled: true }, adminSessionToken: null };
+  runInNewContext(
+    `${accessSource}\nglobalThis.access = { hasAdminPanelAccess, hasPermanentAdminPanelAccess, hasDevelopmentAccess };`,
+    context
+  );
+  assert.equal(context.access.hasAdminPanelAccess(), false);
+  context.adminSessionToken = "active-admin-session";
+  assert.equal(context.access.hasAdminPanelAccess(), true);
+  assert.equal(context.access.hasPermanentAdminPanelAccess(), true);
+  assert.equal(context.access.hasDevelopmentAccess(), true);
+  assert.match(app, /if \(activeAccount\.adminMode \|\| \(activeAccount\.admEnabled && activeAccount\.cloudUid\)\)/);
+  assert.match(app, /const activatedAccount = normalizeCloudAccount\([\s\S]*await startAdminSession\(activatedAccount\.cloudUid\)/);
 });
 
 test("high-quality particles are capped and updated without replacing the array each frame", () => {

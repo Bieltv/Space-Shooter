@@ -148,6 +148,15 @@ test("master approval grants provisional access and the sixth distinct gift revo
       adminRole: "permanent",
       state: { coins: 0, diamonds: 0, ownedSkins: [], inbox: { rewards: [] } }
     }],
+    ["adm-owner", {
+      uid: "adm-owner",
+      username: "ADM Owner",
+      normalizedName: "adm-owner",
+      bestScore: 0,
+      banned: false,
+      admEnabled: true,
+      state: { coins: 0, diamonds: 0, ownedSkins: [], inbox: { rewards: [] } }
+    }],
     ...Array.from({ length: 6 }, (_, index) => {
       const uid = `recipient-${index + 1}`;
       return [uid, {
@@ -425,7 +434,21 @@ test("master approval grants provisional access and the sixth distinct gift revo
     assert.equal(savedAdmState.diamonds, 10_000_000_000);
     assert.equal(savedAdmState.admPassGiftCount, 10);
     assert.equal(profiles.get("alice").profile.admEnabled, true);
-    assert.equal((await send("/api/admin/login", "POST", {}, { uid: "alice" })).status, 403);
+    const admLogin = await send("/api/admin/login", "POST", {}, { uid: "alice" });
+    assert.equal(admLogin.status, 200);
+    const admPanel = await admLogin.json();
+    assert.equal(admPanel.role, "permanent");
+    assert.equal((await send("/api/admin/session", "POST", null, {
+      adminToken: admPanel.token
+    })).status, 200);
+    const admCreatorGrant = await send("/api/admin/players/recipient-3/creator", "PUT", {
+      enabled: true
+    }, { adminToken: admPanel.token });
+    assert.equal(admCreatorGrant.status, 200);
+
+    const directAdmLogin = await send("/api/admin/login", "POST", {}, { uid: "adm-owner" });
+    assert.equal(directAdmLogin.status, 200);
+    assert.equal((await directAdmLogin.json()).role, "permanent");
   } finally {
     globalThis.fetch = originalFetch;
   }

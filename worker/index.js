@@ -333,6 +333,12 @@ function publicProfile(profile) {
   };
 }
 
+function adminRoleForProfile(profile) {
+  if (!profile || profile.banned === true) return null;
+  if (profile?.admEnabled === true) return "permanent";
+  return ["provisional", "permanent"].includes(profile?.adminRole) ? profile.adminRole : null;
+}
+
 async function activateAdm(request, env, uid) {
   if (typeof env.ADM_ACTIVATION_CODE !== "string" || env.ADM_ACTIVATION_CODE.length < 24) {
     return jsonResponse({ error: "Ativação ADM indisponível." }, 503);
@@ -716,10 +722,10 @@ async function adminLogin(request, env) {
   const accessToken = await googleAccessToken(env);
   const document = await getProfileDocument(env, uid, accessToken);
   const profile = document?.profile;
-  if (!profile || !["provisional", "permanent"].includes(profile.adminRole)) {
+  let role = adminRoleForProfile(profile);
+  if (!role) {
     return jsonResponse({ error: "Esta conta não possui acesso ADM." }, 403);
   }
-  let role = profile.adminRole;
   if (role === "provisional" && Number.isSafeInteger(profile.adminApprovedAt) &&
       profile.adminApprovedAt + 7 * 24 * 60 * 60 * 1000 <= Date.now()) {
     role = "permanent";
@@ -744,8 +750,9 @@ async function verifyAdminSession(request, env) {
   if (!session.uid || !["provisional", "permanent"].includes(session.role)) return null;
   const document = await getProfileDocument(env, session.uid, accessToken);
   const profile = document?.profile;
-  if (!profile || profile.banned === true || !["provisional", "permanent"].includes(profile.adminRole)) return null;
-  let role = profile.adminRole;
+  if (!profile || profile.banned === true) return null;
+  let role = adminRoleForProfile(profile);
+  if (!role) return null;
   if (role === "provisional" && Number.isSafeInteger(profile.adminApprovedAt) &&
       profile.adminApprovedAt + 7 * 24 * 60 * 60 * 1000 <= Date.now()) {
     role = "permanent";
