@@ -2,7 +2,7 @@ const GAME_PATCH_RELEASE_AT = Date.parse("2026-12-01T00:00:00-03:00");
 const SCHEDULED_UPDATE_START_AT = Date.parse("2026-11-30T23:00:00-03:00");
 const SCHEDULED_UPDATE_END_AT = Date.parse("2026-12-01T02:00:00-03:00");
 const GAME_VERSION_BEFORE_PATCH = "1.0.15";
-const GAME_VERSION_AFTER_PATCH = "1.1";
+const GAME_VERSION_AFTER_PATCH = "1.1.5";
 const RANKED_RELEASE_VERSION = "1.2";
 const DEVELOPMENT_VERSION = "1.2";
 const SAO_PAULO_TIME_ZONE = "America/Sao_Paulo";
@@ -162,7 +162,7 @@ const translations = {
     missionPopups: "Avisos de missão", missionPopupsHint: "Exibe um aviso quando uma missão for concluída.", enabled: "Ativado",
     coins: "Neon-moedas", diamonds: "Diamantes", moneyVoid: "Money-Void", walletBalance: "CARTEIRA", score: "Pontos", lives: "Vidas", pause: "Pausar", resume: "Continuar",
     inbox: "Caixa de entrada", events: "Eventos", eventsHint: "Confira os eventos ativos e os próximos eventos.",
-    releaseNotes: "Novidades", releaseNotesKicker: "ATUALIZAÇÃO 1.1",
+    releaseNotes: "Novidades", releaseNotesKicker: "ATUALIZAÇÃO 1.1.5",
     releaseNotesTitle: "Novidades da atualização", releaseNotesAdded: "Novo conteúdo",
     releaseNotesFixed: "Correções e melhorias",
     releaseNotesLoginEvent: "Evento Login NEON com 15 recompensas e emblema Nova Era.",
@@ -652,7 +652,7 @@ const translations = {
     missionPopups: "Mission notifications", missionPopupsHint: "Show a message when a mission is completed.", enabled: "Enabled",
     coins: "Neon Coins", diamonds: "Diamonds", moneyVoid: "Money-Void", walletBalance: "WALLET", score: "Score", lives: "Lives", pause: "Pause", resume: "Resume",
     inbox: "Inbox", events: "Events", eventsHint: "Browse active and upcoming events.",
-    releaseNotes: "What's New", releaseNotesKicker: "UPDATE 1.1",
+    releaseNotes: "What's New", releaseNotesKicker: "UPDATE 1.1.5",
     releaseNotesTitle: "Update highlights", releaseNotesAdded: "New content",
     releaseNotesFixed: "Fixes and improvements",
     releaseNotesLoginEvent: "NEON Login event with 15 rewards and the New Era badge.",
@@ -11385,8 +11385,8 @@ async function initialize() {
   try {
     const [missionResponse, skinResponse, storeResponse, eventResponse, badgeResponse, promoCodeResponse, battlePassResponse, solarPassResponse, rankedResponse, rankedSkinResponse, frameResponse] = await Promise.all([
       fetch("data/missions.json"),
-      fetch("data/skins.json"),
-      fetch("data/store.json"),
+      fetch("data/skins.json?v=115", { cache: "no-store" }),
+      fetch("data/store.json?v=115", { cache: "no-store" }),
       fetch("data/events.json"),
       fetch("data/badges.json"),
       fetch("data/promo-codes.json"),

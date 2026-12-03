@@ -1013,6 +1013,9 @@ test("background music settings apply the saved volume, mute, and menu/game filt
   return readFile(new URL("../sw.js", import.meta.url), "utf8").then((serviceWorker) => {
     assert.match(serviceWorker, /"\.\/MUSICAS\/MusicaNatal\.mpeg"/);
     assert.match(serviceWorker, /"\.\/MUSICAS\/MusicaNatal2\.mpeg"/);
+    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v56`/);
+    assert.match(serviceWorker, /"\.\/data\/skins\.json\?v=115"/);
+    assert.match(serviceWorker, /"\.\/data\/store\.json\?v=115"/);
   });
 });
 
@@ -1184,6 +1187,8 @@ test("the Uncommon Pack grants its 15 unique skins for 10,000 coins", () => {
   );
   assert.equal(new Set(packSkins.map((skin) => skin.color)).size, 15);
   assert.ok(packSkins.every((skin) => skin.rarity === "uncommon"));
+  assert.match(app, /fetch\("data\/skins\.json\?v=115", \{ cache: "no-store" \}\)/);
+  assert.match(app, /fetch\("data\/store\.json\?v=115", \{ cache: "no-store" \}\)/);
   assert.match(html, /id="uncommon-pack-card"/);
   assert.match(html, /id="uncommon-pack-purchase-dialog"/);
   assert.match(style, /\.uncommon-pack-card/);
@@ -1285,7 +1290,7 @@ test("master access stays server-side and old admin settings links are removed",
   assert.match(worker, /url\.pathname === "\/api\/admin\/requests" \|\| url\.pathname === "\/api\/adm\/requests"/);
   assert.match(wrangler, /127\.0\.0\.1:8765/);
   assert.match(wrangler, /localhost:5500/);
-  assert.match(html, /settings-version[\s\S]*1\.0\.15/);
+  assert.match(html, /settings-version[\s\S]*1\.1\.5/);
   assert.match(app, /openGameSite\("SITES\/master\.html"\)/);
   assert.match(masterSite, /ACCOUNT_SPECIAL_CODE/);
   assert.match(masterSite, /MASTER_PASSWORD/);
@@ -1391,7 +1396,8 @@ test("the holiday inbox card updates from its announcement to the 1.1 release", 
   assert.equal(released[0].title.en, "Available");
   assert.equal(released[0].read, true);
   assert.equal(released[0].createdAt, announcedAt);
-  assert.match(html, /id="game-version">1\.0\.15/);
+  assert.match(app, /const GAME_VERSION_AFTER_PATCH = "1\.1\.5"/);
+  assert.match(html, /id="game-version">1\.1\.5/);
   assert.match(app, /version\.textContent = released \? GAME_VERSION_AFTER_PATCH : GAME_VERSION_BEFORE_PATCH/);
   assert.match(app, /christmas-update-message/);
 });
