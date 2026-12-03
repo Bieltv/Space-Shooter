@@ -96,7 +96,7 @@ const translations = {
     goldShieldRotation: "Rotação do escudo estrela dourada",
     rotateShield: "Girar o escudo durante a partida",
     soundEffects: "Efeitos sonoros", soundEffectsHint: "Ativa os sons dos menus, da roleta e das partidas.",
-    music: "Música", musicHint: "Trilha natalina: abafada nos menus e normal durante a partida.",
+    music: "Música", musicHint: "Duas trilhas natalinas alternam em sequência; abafadas nos menus e normais durante a partida.",
     musicVolume: "Volume", muteMusic: "Silenciar música", unmuteMusic: "Ativar música",
     musicUnsupported: "Este navegador não oferece suporte à reprodução da música.",
     musicPlaybackError: "Não foi possível reproduzir a música:",
@@ -192,8 +192,10 @@ const translations = {
     loginEventRewardBadge: "Emblema {name}",
     loginEventBadgeUnknown: "Nova Era",
     luckDayDropResult: "Luck Day: +{amount} diamantes.",
-    adminMode: "Modo ADM", adminPanel: "Painel administrativo", adminRequestSite: "Solicitar acesso ADM",
-    admMode: "Modo ADM", admAccount: "Conta ADM",
+    adminMode: "Painel ADM", adminPanel: "Painel administrativo", adminRequestSite: "Solicitar acesso ADM",
+    admMode: "Conta ADM", admAccount: "Conta ADM",
+    admDevHint: "A versão DEV fica no Painel ADM e requer acesso administrativo provisório ou permanente.",
+    admOpenAdminPanel: "Abrir Painel ADM",
     admDescription: "Sua conta tem saldo infinito e pode presentear amigos.",
     admInfiniteWallet: "Neon-moedas e diamantes: infinitos",
     admUnlockCollection: "Liberar coleção completa",
@@ -229,6 +231,14 @@ const translations = {
     yearEndPackPurchased: "Pacote Fim de Ano comprado! As três skins foram adicionadas à sua coleção.",
     yearEndPackInsufficient: "Você precisa de 1.000 diamantes para comprar o Pacote Fim de Ano.",
     yearEndPackConfirm: "Comprar o Pacote Fim de Ano por 1.000 diamantes?",
+    uncommonPackTitle: "Pacote Incomum",
+    uncommonPackKicker: "COLEÇÃO INCOMUM",
+    uncommonPackDescription: "Cinco naves, cinco escudos e cinco tiros incomuns, cada um com uma cor diferente.",
+    uncommonPackBuy: "Comprar pacote",
+    uncommonPackConfirm: "Comprar o Pacote Incomum por 10.000 Neon-moedas? Itens que você já possui não serão duplicados.",
+    uncommonPackPurchased: "Pacote Incomum comprado! As skins que faltavam foram adicionadas à coleção.",
+    uncommonPackOwned: "Você já possui todas as skins do Pacote Incomum.",
+    uncommonPackInsufficient: "Você precisa de 10.000 Neon-moedas para comprar o Pacote Incomum.",
     gameVersion: "Versão do jogo",
     scheduledUpdateKicker: "ATUALIZAÇÃO DE NATAL · VERSÃO 1.1",
     scheduledUpdateTitle: "Atualização do jogo em andamento",
@@ -576,7 +586,7 @@ const translations = {
     goldShieldRotation: "Golden Star Shield rotation",
     rotateShield: "Rotate the shield during a match",
     soundEffects: "Sound effects", soundEffectsHint: "Enable sounds for menus, the reward wheel, and matches.",
-    music: "Music", musicHint: "Christmas soundtrack: muffled in menus and normal during a match.",
+    music: "Music", musicHint: "Two Christmas tracks alternate in sequence; muffled in menus and normal during a match.",
     musicVolume: "Volume", muteMusic: "Mute music", unmuteMusic: "Turn on music",
     musicUnsupported: "This browser does not support music playback.",
     musicPlaybackError: "Could not play the music:",
@@ -672,8 +682,10 @@ const translations = {
     loginEventRewardBadge: "{name} badge",
     loginEventBadgeUnknown: "New Era",
     luckDayDropResult: "Luck Day: +{amount} diamonds.",
-    adminMode: "Admin mode", adminPanel: "Admin panel", adminRequestSite: "Request admin access",
-    admMode: "Admin mode", admAccount: "Admin account",
+    adminMode: "Admin panel", adminPanel: "Admin panel", adminRequestSite: "Request admin access",
+    admMode: "ADM account", admAccount: "ADM account",
+    admDevHint: "The DEV version is in the Admin panel and requires provisional or permanent admin access.",
+    admOpenAdminPanel: "Open Admin panel",
     admDescription: "Your account has an infinite balance and can gift friends.",
     admInfiniteWallet: "Neon Coins and diamonds: unlimited",
     admUnlockCollection: "Unlock full collection",
@@ -709,6 +721,14 @@ const translations = {
     yearEndPackPurchased: "Year-End Pack purchased! All three skins were added to your collection.",
     yearEndPackInsufficient: "You need 1,000 diamonds to buy the Year-End Pack.",
     yearEndPackConfirm: "Buy the Year-End Pack for 1,000 diamonds?",
+    uncommonPackTitle: "Uncommon Pack",
+    uncommonPackKicker: "UNCOMMON COLLECTION",
+    uncommonPackDescription: "Five uncommon ships, five shields, and five shots, each in a different color.",
+    uncommonPackBuy: "Buy pack",
+    uncommonPackConfirm: "Buy the Uncommon Pack for 10,000 Neon Coins? Items you already own will not be duplicated.",
+    uncommonPackPurchased: "Uncommon Pack purchased! The missing skins were added to your collection.",
+    uncommonPackOwned: "You already own all skins in the Uncommon Pack.",
+    uncommonPackInsufficient: "You need 10,000 Neon Coins to buy the Uncommon Pack.",
     gameVersion: "Game version",
     scheduledUpdateKicker: "CHRISTMAS UPDATE · VERSION 1.1",
     scheduledUpdateTitle: "Game update in progress",
@@ -1177,6 +1197,11 @@ let musicSource = null;
 let musicGain = null;
 let musicFilter = null;
 let musicInGame = false;
+const BACKGROUND_MUSIC_TRACKS = [
+  "./MUSICAS/MusicaNatal.mpeg",
+  "./MUSICAS/MusicaNatal2.mpeg"
+];
+let backgroundMusicTrackIndex = 0;
 let weeklyAiScores = null;
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -1186,6 +1211,15 @@ const setPlayButtonsDisabled = (disabled) => {
   $$('[data-action="play"]').forEach((button) => { button.disabled = disabled; });
 };
 const backgroundMusic = $("#background-music");
+backgroundMusic.loop = false;
+
+function advanceBackgroundMusic() {
+  backgroundMusicTrackIndex = (backgroundMusicTrackIndex + 1) % BACKGROUND_MUSIC_TRACKS.length;
+  backgroundMusic.src = BACKGROUND_MUSIC_TRACKS[backgroundMusicTrackIndex];
+  if (!settings.musicMuted) void startBackgroundMusic();
+}
+
+backgroundMusic.addEventListener("ended", advanceBackgroundMusic);
 
 function hasDevelopmentAccess() {
   return Boolean(account?.adminMode && adminSessionToken);
@@ -1262,7 +1296,10 @@ function setDevelopmentMode(enabled) {
 function renderAdminDevTools() {
   const tools = $("#admin-dev-tools");
   if (!tools) return;
-  tools.hidden = !hasDevelopmentAccess();
+  const canAccessDev = hasDevelopmentAccess();
+  tools.hidden = !canAccessDev;
+  const openAdminPanel = $("#adm-open-admin-panel");
+  if (openAdminPanel) openAdminPanel.hidden = !canAccessDev;
   $("#starting-skill-shortcut").hidden = !canAccessStartingSkillShortcut();
   const toggle = $("#dev-mode-toggle");
   if (toggle) toggle.textContent = t(isDevelopmentVersion() ? "devModeDisable" : "devModeEnable");
@@ -3247,11 +3284,35 @@ function renderStore() {
   const yearEndPack = storeData.yearEndPack;
   const yearEndAvailable = yearEndPackIsActive() &&
     !yearEndPack.items.every((item) => ownedSkins.has(item.skinId));
+  const uncommonPack = storeData.uncommonPack;
+  const uncommonPackItems = uncommonPack.items.filter((item) => !ownedSkins.has(item.skinId));
+  const uncommonPackAvailable = uncommonPackItems.length > 0;
   const passPresaleAvailable = passPresaleIsActive() &&
     !account.passPresalePurchased && !account.battlePass.premium;
   $("#year-end-pack-card").hidden = !yearEndAvailable;
+  $("#uncommon-pack-card").hidden = !uncommonPackAvailable;
   $("#store-empty").hidden = (account.welcomeOffer.available && !account.welcomeOffer.purchased) ||
-    yearEndAvailable || passPresaleAvailable;
+    yearEndAvailable || uncommonPackAvailable || passPresaleAvailable;
+  if (uncommonPackAvailable) {
+    $("#uncommon-pack-lineup").replaceChildren(...uncommonPack.items.map((item) => {
+      const skin = skinData.categories[item.category]?.find((entry) => entry.id === item.skinId);
+      if (!skin) throw new Error(`Skin de pacote não encontrada: ${item.skinId}.`);
+      const reward = document.createElement("div");
+      reward.className = "year-end-pack-item";
+      const visual = document.createElement("span");
+      visual.className = skinVisualClass(skin);
+      visual.style.setProperty("--skin-color", skin.color);
+      visual.style.setProperty("--accent-color", skin.accentColor || skin.color);
+      visual.setAttribute("aria-hidden", "true");
+      const name = document.createElement("span");
+      name.textContent = localizedText(skin.name);
+      reward.append(visual, name);
+      return reward;
+    }));
+    $("#buy-uncommon-pack").disabled = account.coins < uncommonPack.priceCoins;
+    $("#buy-uncommon-pack").textContent =
+      `${t("uncommonPackBuy")} · ${uncommonPack.priceCoins.toLocaleString(language)}`;
+  }
   if (yearEndAvailable) {
     const dateFormat = new Intl.DateTimeFormat(language, { dateStyle: "medium" });
     $("#year-end-pack-lineup").replaceChildren(...yearEndPack.items.map((item) => {
@@ -6278,6 +6339,48 @@ function openYearEndPackPurchase() {
   $("#year-end-pack-purchase-dialog").showModal();
 }
 
+function openUncommonPackPurchase() {
+  const pack = storeData?.uncommonPack;
+  if (!account || !pack) return;
+  if (pack.items.every((item) => ownedSkins.has(item.skinId))) {
+    showToast(t("uncommonPackOwned"));
+    return;
+  }
+  $("#uncommon-pack-balance").textContent = formatCurrencyBalance(account.coins);
+  $("#uncommon-pack-cost").textContent = `${pack.priceCoins.toLocaleString(language)} ${t("coins")}`;
+  $("#uncommon-pack-after").textContent =
+    `${Math.max(0, account.coins - pack.priceCoins).toLocaleString(language)} ${t("coins")}`;
+  $("#uncommon-pack-error").textContent =
+    account.coins < pack.priceCoins ? t("uncommonPackInsufficient") : "";
+  $("#confirm-uncommon-pack").disabled = account.coins < pack.priceCoins;
+  $("#uncommon-pack-purchase-dialog").showModal();
+}
+
+function purchaseUncommonPack() {
+  const pack = storeData?.uncommonPack;
+  if (!account || !pack) return;
+  const button = $("#confirm-uncommon-pack");
+  button.disabled = true;
+  try {
+    const missingItems = pack.items.filter((item) => !ownedSkins.has(item.skinId));
+    if (!missingItems.length) throw new Error(t("uncommonPackOwned"));
+    if (account.coins < pack.priceCoins) throw new Error(t("uncommonPackInsufficient"));
+    const updatedAccount = recordBadge({
+      ...account,
+      coins: account.admEnabled ? ADM_BALANCE : account.coins - pack.priceCoins,
+      ownedSkins: [...new Set([...account.ownedSkins, ...missingItems.map((item) => item.skinId)])]
+    }, "first-coin-purchase");
+    persistAccount(updatedAccount);
+    recordMissionMetric("coinsSpent", pack.priceCoins);
+    $("#uncommon-pack-purchase-dialog").close();
+    showToast(t("uncommonPackPurchased"));
+    renderStore();
+  } catch (error) {
+    $("#uncommon-pack-error").textContent = error.message;
+    button.disabled = account.coins < pack.priceCoins;
+  }
+}
+
 function purchaseYearEndPack() {
   const pack = storeData?.yearEndPack;
   if (!account || !pack) return;
@@ -7235,6 +7338,7 @@ function validateStoreData(data, skinCatalog) {
   const luckDrop = data?.luckDrop;
   const specialLootBox = data?.specialLootBox;
   const yearEndPack = data?.yearEndPack;
+  const uncommonPack = data?.uncommonPack;
   const rarityOrder = ["common", "uncommon", "rare", "epic", "legendary"];
   if (!data?.welcomePackage?.items?.length || !luckDrop ||
     !Number.isSafeInteger(luckDrop.priceCoins) || luckDrop.priceCoins <= 0 ||
@@ -7259,6 +7363,19 @@ function validateStoreData(data, skinCatalog) {
     yearEndPack.items.some((item) =>
       !skinCatalog.categories[item.category]?.some((skin) => skin.id === item.skinId))) {
     throw new Error("O Pacote Fim de Ano deve incluir as três skins, preço e datas configurados corretamente.");
+  }
+  const uncommonPackSkins = (uncommonPack?.items || []).map((item) =>
+    skinCatalog.categories[item.category]?.find((skin) => skin.id === item.skinId));
+  const uncommonPackColors = new Set(uncommonPackSkins.map((skin) => skin?.color));
+  if (uncommonPack?.title?.["pt-BR"] !== "Pacote Incomum" ||
+    !Number.isSafeInteger(uncommonPack.priceCoins) || uncommonPack.priceCoins !== 10000 ||
+    uncommonPack?.items?.length !== 15 ||
+    new Set(uncommonPack.items.map((item) => item.skinId)).size !== 15 ||
+    ["ship", "shield", "shot"].some((category) =>
+      uncommonPack.items.filter((item) => item.category === category).length !== 5) ||
+    uncommonPackSkins.some((skin) => !skin || skin.rarity !== "uncommon") ||
+    uncommonPackColors.size !== 15) {
+    throw new Error("O Pacote Incomum deve conter 15 skins incomuns de cores distintas por 10.000 moedas.");
   }
   const totalOdds = rarityOrder.reduce((total, rarity) => {
     const odds = luckDrop.rarityOdds[rarity];
@@ -11776,6 +11893,10 @@ document.addEventListener("click", (event) => {
     showToast(t("devModeDisabledToast"));
     return;
   }
+  if (target.id === "adm-open-admin-panel") {
+    showScreen("admin");
+    return;
+  }
   if (target.id === "ranked-play-button") {
     if (!rankedFeaturesEnabled() || !rankedLeagueData) return;
     rankedRunPending = true;
@@ -11839,6 +11960,9 @@ document.addEventListener("click", (event) => {
     openSpecialLootSpin(Number($("#special-box-quantity").value));
   }
   if (target.id === "buy-pass-presale") openPassPresalePurchase();
+  if (target.id === "buy-uncommon-pack") openUncommonPackPurchase();
+  if (target.id === "confirm-uncommon-pack") purchaseUncommonPack();
+  if (target.id === "cancel-uncommon-pack") $("#uncommon-pack-purchase-dialog").close();
   if (target.id === "buy-year-end-pack") openYearEndPackPurchase();
   if (target.id === "confirm-year-end-pack") purchaseYearEndPack();
   if (target.id === "cancel-year-end-pack") $("#year-end-pack-purchase-dialog").close();

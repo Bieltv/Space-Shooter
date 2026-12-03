@@ -796,6 +796,46 @@
         },
         "name": { "pt-BR": "Buraco Negro", "en": "Black Hole" },
         "description": { "pt-BR": "Um horizonte de eventos negro envolto em um disco de acreção.", "en": "A black event horizon surrounded by an accretion disk." }
+      },
+      {
+        "id": "ship-uncommon-ember",
+        "rarity": "uncommon",
+        "color": "#ff6b35",
+        "shape": "triangle-wide",
+        "name": { "pt-BR": "Brasa", "en": "Ember" },
+        "description": { "pt-BR": "Uma nave incomum que deixa um rastro cor de brasa.", "en": "An uncommon ship that leaves an ember-colored trail." }
+      },
+      {
+        "id": "ship-uncommon-amethyst",
+        "rarity": "uncommon",
+        "color": "#b14aed",
+        "shape": "diamond",
+        "name": { "pt-BR": "Ametista", "en": "Amethyst" },
+        "description": { "pt-BR": "Uma nave facetada em violeta luminoso.", "en": "A faceted ship in luminous violet." }
+      },
+      {
+        "id": "ship-uncommon-cobalt",
+        "rarity": "uncommon",
+        "color": "#3a86ff",
+        "shape": "star",
+        "name": { "pt-BR": "Cobalto", "en": "Cobalt" },
+        "description": { "pt-BR": "Uma silhueta estelar em azul cobalto.", "en": "A star-shaped silhouette in cobalt blue." }
+      },
+      {
+        "id": "ship-uncommon-lime",
+        "rarity": "uncommon",
+        "color": "#c7f464",
+        "shape": "triangle",
+        "name": { "pt-BR": "Lima", "en": "Lime" },
+        "description": { "pt-BR": "Uma nave ágil em verde-lima.", "en": "A nimble ship in lime green." }
+      },
+      {
+        "id": "ship-uncommon-fuchsia",
+        "rarity": "uncommon",
+        "color": "#f72585",
+        "shape": "triangle-wide",
+        "name": { "pt-BR": "Fúcsia", "en": "Fuchsia" },
+        "description": { "pt-BR": "Uma nave incomum de brilho rosa intenso.", "en": "An uncommon ship with a vivid pink glow." }
       }
     ],
     "shield": [
@@ -1457,6 +1497,46 @@
         },
         "name": { "pt-BR": "Disco de Acreção", "en": "Accretion Disk" },
         "description": { "pt-BR": "Um disco de acreção incandescente envolve o buraco negro.", "en": "A blazing accretion disk surrounds the black hole." }
+      },
+      {
+        "id": "shield-uncommon-turquoise",
+        "rarity": "uncommon",
+        "color": "#2ec4b6",
+        "shape": "hexagon",
+        "name": { "pt-BR": "Turquesa", "en": "Turquoise" },
+        "description": { "pt-BR": "Uma barreira hexagonal em tons de turquesa.", "en": "A hexagonal barrier in turquoise tones." }
+      },
+      {
+        "id": "shield-uncommon-solar",
+        "rarity": "uncommon",
+        "color": "#ffbe0b",
+        "shape": "double-circle",
+        "name": { "pt-BR": "Solar", "en": "Solar" },
+        "description": { "pt-BR": "Dois anéis dourados protegem a nave.", "en": "Two golden rings protect the ship." }
+      },
+      {
+        "id": "shield-uncommon-indigo",
+        "rarity": "uncommon",
+        "color": "#5a4fcf",
+        "shape": "petal-ring",
+        "name": { "pt-BR": "Índigo", "en": "Indigo" },
+        "description": { "pt-BR": "Um anel índigo de pétalas energéticas.", "en": "An indigo ring of energized petals." }
+      },
+      {
+        "id": "shield-uncommon-silver",
+        "rarity": "uncommon",
+        "color": "#e6e8e6",
+        "shape": "circle",
+        "name": { "pt-BR": "Prata Lunar", "en": "Moon Silver" },
+        "description": { "pt-BR": "Um escudo prateado com brilho lunar.", "en": "A silver shield with a lunar glow." }
+      },
+      {
+        "id": "shield-uncommon-coral",
+        "rarity": "uncommon",
+        "color": "#ef476f",
+        "shape": "double-circle",
+        "name": { "pt-BR": "Coral", "en": "Coral" },
+        "description": { "pt-BR": "Anéis corais formam uma defesa vibrante.", "en": "Coral rings form a vivid defense." }
       }
     ],
     "shot": [
@@ -1805,6 +1885,46 @@
         "shape": "asteroid",
         "name": { "pt-BR": "Asteroides de Vênus", "en": "Venus Asteroids" },
         "description": { "pt-BR": "Asteroides em chamas do conjunto mítico de Vênus.", "en": "Flaming asteroids from the mythic Venus set." }
+      },
+      {
+        "id": "shot-uncommon-lavender",
+        "rarity": "uncommon",
+        "color": "#9b5de5",
+        "shape": "star",
+        "name": { "pt-BR": "Centelha Lilás", "en": "Lilac Spark" },
+        "description": { "pt-BR": "Disparos incomuns em forma de estrela lilás.", "en": "Uncommon shots shaped like lilac stars." }
+      },
+      {
+        "id": "shot-uncommon-mint",
+        "rarity": "uncommon",
+        "color": "#80ed99",
+        "shape": "double-line",
+        "name": { "pt-BR": "Pulso Menta", "en": "Mint Pulse" },
+        "description": { "pt-BR": "Um disparo duplo em verde-menta.", "en": "A double shot in mint green." }
+      },
+      {
+        "id": "shot-uncommon-copper",
+        "rarity": "uncommon",
+        "color": "#bc6c25",
+        "shape": "line-wide",
+        "name": { "pt-BR": "Cobre", "en": "Copper" },
+        "description": { "pt-BR": "Um projétil largo em tom de cobre.", "en": "A wide projectile in a copper tone." }
+      },
+      {
+        "id": "shot-uncommon-sky",
+        "rarity": "uncommon",
+        "color": "#00bbf9",
+        "shape": "line-thin",
+        "name": { "pt-BR": "Raio Celeste", "en": "Sky Bolt" },
+        "description": { "pt-BR": "Um raio veloz em azul celeste.", "en": "A fast bolt in sky blue." }
+      },
+      {
+        "id": "shot-uncommon-ivory",
+        "rarity": "uncommon",
+        "color": "#f1faee",
+        "shape": "led",
+        "name": { "pt-BR": "Luz Marfim", "en": "Ivory Light" },
+        "description": { "pt-BR": "Um disparo luminoso em marfim.", "en": "A luminous shot in ivory." }
       }
     ]
   }

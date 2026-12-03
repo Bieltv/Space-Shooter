@@ -14,15 +14,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=52">
+  <link rel="stylesheet" href="css/style.css?v=53">
   <script defer src="js/config.js"></script>
   <script defer src="js/weekly-competition.js"></script>
   <script defer src="js/neon-league.js"></script>
-  <script defer src="js/app.js?v=65"></script>
+  <script defer src="js/app.js?v=67"></script>
 </head>
 
 <body>
-  <audio id="background-music" loop preload="none" aria-hidden="true">
+  <audio id="background-music" preload="none" aria-hidden="true">
     <source src="./MUSICAS/MusicaNatal.mpeg" type="audio/mpeg">
   </audio>
   <div class="starfield" aria-hidden="true"></div>
@@ -679,6 +679,10 @@
           <p id="adm-pass-gift-limit"></p>
           <p data-i18n="admResourceGiftLimits">Limite por presente: 10.000 Neon-moedas ou 1.000 diamantes.</p>
         </div>
+        <section class="adm-dev-shortcut" aria-label="Versão de desenvolvimento">
+          <p class="section-copy" data-i18n="admDevHint">A versão DEV fica no Painel ADM e requer acesso administrativo provisório ou permanente.</p>
+          <button class="neon-button cyan" id="adm-open-admin-panel" type="button" data-i18n="admOpenAdminPanel" hidden>Abrir Painel ADM</button>
+        </section>
         <section class="adm-collection-unlock" aria-labelledby="adm-unlock-collection-title">
           <h3 id="adm-unlock-collection-title" data-i18n="admUnlockCollection">Liberar coleção completa</h3>
           <p data-i18n="admUnlockCollectionHint">Desbloqueia todas as skins, emblemas e cores de nome sem alterar
@@ -789,6 +793,16 @@
               acerto</button>
           </div>
           <h3 class="store-section-title" data-i18n="specialPackages">Pacotes especiais</h3>
+          <article class="year-end-pack-card uncommon-pack-card" id="uncommon-pack-card" hidden>
+            <div>
+              <span class="banner-kicker" data-i18n="uncommonPackKicker">COLEÇÃO INCOMUM</span>
+              <h3 data-i18n="uncommonPackTitle">Pacote Incomum</h3>
+              <p data-i18n="uncommonPackDescription">Cinco naves, cinco escudos e cinco tiros incomuns, cada um com uma cor diferente.</p>
+            </div>
+            <div class="year-end-pack-lineup" id="uncommon-pack-lineup" aria-label="15 skins incomuns"></div>
+            <button type="button" class="neon-button gold-button" id="buy-uncommon-pack"
+              data-i18n="uncommonPackBuy">Comprar pacote · 10.000 moedas</button>
+          </article>
           <article class="year-end-pack-card" id="year-end-pack-card" hidden>
             <div>
               <span class="banner-kicker" data-i18n="yearEndPackKicker">EDIÇÃO ESPECIAL · 2027</span>
@@ -1303,6 +1317,25 @@
           data-i18n="cancel">Cancelar</button>
         <button type="button" class="neon-button gold-button" id="confirm-year-end-pack"
           data-i18n="buy">Comprar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="game-dialog" id="uncommon-pack-purchase-dialog" aria-labelledby="uncommon-pack-purchase-title">
+    <div class="dialog-panel">
+      <p class="eyebrow" data-i18n="uncommonPackKicker">COLEÇÃO INCOMUM</p>
+      <h2 id="uncommon-pack-purchase-title" data-i18n="uncommonPackTitle">Pacote Incomum</h2>
+      <p class="section-copy" data-i18n="uncommonPackConfirm">Comprar o Pacote Incomum por 10.000 Neon-moedas?</p>
+      <div class="purchase-breakdown">
+        <p><span data-i18n="yourBalance">Seu saldo</span><strong id="uncommon-pack-balance">0</strong></p>
+        <p><span data-i18n="packageCost">Custo</span><strong id="uncommon-pack-cost">10.000</strong></p>
+        <p class="purchase-remaining"><span data-i18n="balanceAfter">Saldo após comprar</span><strong
+            id="uncommon-pack-after">0</strong></p>
+      </div>
+      <p id="uncommon-pack-error" class="dialog-error" role="status"></p>
+      <div class="dialog-actions">
+        <button type="button" class="neon-button muted" id="cancel-uncommon-pack" data-i18n="cancel">Cancelar</button>
+        <button type="button" class="neon-button gold-button" id="confirm-uncommon-pack" data-i18n="buy">Comprar</button>
       </div>
     </div>
   </dialog>

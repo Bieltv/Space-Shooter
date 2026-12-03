@@ -53,6 +53,34 @@
       }
     ]
   },
+  "uncommonPack": {
+    "title": {
+      "pt-BR": "Pacote Incomum",
+      "en": "Uncommon Pack"
+    },
+    "description": {
+      "pt-BR": "Cinco naves, cinco escudos e cinco tiros incomuns, cada um com uma cor exclusiva.",
+      "en": "Five uncommon ships, five shields, and five shots, each in a distinct color."
+    },
+    "priceCoins": 10000,
+    "items": [
+      { "category": "ship", "skinId": "ship-uncommon-ember" },
+      { "category": "ship", "skinId": "ship-uncommon-amethyst" },
+      { "category": "ship", "skinId": "ship-uncommon-cobalt" },
+      { "category": "ship", "skinId": "ship-uncommon-lime" },
+      { "category": "ship", "skinId": "ship-uncommon-fuchsia" },
+      { "category": "shield", "skinId": "shield-uncommon-turquoise" },
+      { "category": "shield", "skinId": "shield-uncommon-solar" },
+      { "category": "shield", "skinId": "shield-uncommon-indigo" },
+      { "category": "shield", "skinId": "shield-uncommon-silver" },
+      { "category": "shield", "skinId": "shield-uncommon-coral" },
+      { "category": "shot", "skinId": "shot-uncommon-lavender" },
+      { "category": "shot", "skinId": "shot-uncommon-mint" },
+      { "category": "shot", "skinId": "shot-uncommon-copper" },
+      { "category": "shot", "skinId": "shot-uncommon-sky" },
+      { "category": "shot", "skinId": "shot-uncommon-ivory" }
+    ]
+  },
   "luckDrop": {
     "priceCoins": 1000,
     "multiSpinMax": 50,

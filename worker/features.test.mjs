@@ -982,6 +982,38 @@ test("background music settings apply the saved volume, mute, and menu/game filt
   assert.match(html, /id="music-mute"/);
   assert.match(html, /id="music-volume" type="range"/);
   assert.match(html, /<source src="\.\/MUSICAS\/MusicaNatal\.mpeg" type="audio\/mpeg">/);
+  assert.match(app, /backgroundMusic\.loop = false/);
+
+  const playlistSource = app.slice(
+    app.indexOf("function advanceBackgroundMusic()"),
+    app.indexOf("function hasDevelopmentAccess()")
+  );
+  let endedHandler;
+  const playlistContext = {};
+  Object.assign(playlistContext, {
+    BACKGROUND_MUSIC_TRACKS: ["./MUSICAS/MusicaNatal.mpeg", "./MUSICAS/MusicaNatal2.mpeg"],
+    backgroundMusicTrackIndex: 0,
+    backgroundMusic: {
+      src: "./MUSICAS/MusicaNatal.mpeg",
+      addEventListener(event, handler) {
+        assert.equal(event, "ended");
+        endedHandler = handler;
+      }
+    },
+    settings: { musicMuted: false },
+    startBackgroundMusic() { playlistContext.startedTrack = playlistContext.backgroundMusic.src; }
+  });
+  runInNewContext(playlistSource, playlistContext);
+  endedHandler();
+  assert.equal(playlistContext.backgroundMusic.src, "./MUSICAS/MusicaNatal2.mpeg");
+  assert.equal(playlistContext.startedTrack, "./MUSICAS/MusicaNatal2.mpeg");
+  endedHandler();
+  assert.equal(playlistContext.backgroundMusic.src, "./MUSICAS/MusicaNatal.mpeg");
+
+  return readFile(new URL("../sw.js", import.meta.url), "utf8").then((serviceWorker) => {
+    assert.match(serviceWorker, /"\.\/MUSICAS\/MusicaNatal\.mpeg"/);
+    assert.match(serviceWorker, /"\.\/MUSICAS\/MusicaNatal2\.mpeg"/);
+  });
 });
 
 test("mission Luck Drops open the Vault directly and wait until an active run ends", () => {
@@ -1138,6 +1170,68 @@ test("the store validator accepts the presale, coin-skin catalog, and updated bo
   };
   runInNewContext(`${validationSource}\nglobalThis.validateStoreData = validateStoreData;`, validationContext);
   validationContext.validateStoreData(JSON.parse(JSON.stringify(store)), skins);
+});
+
+test("the Uncommon Pack grants its 15 unique skins for 10,000 coins", () => {
+  const pack = store.uncommonPack;
+  const packSkins = pack.items.map(({ category, skinId }) =>
+    skins.categories[category].find((skin) => skin.id === skinId));
+  assert.equal(pack.priceCoins, 10000);
+  assert.deepEqual(
+    ["ship", "shield", "shot"].map((category) =>
+      pack.items.filter((item) => item.category === category).length),
+    [5, 5, 5]
+  );
+  assert.equal(new Set(packSkins.map((skin) => skin.color)).size, 15);
+  assert.ok(packSkins.every((skin) => skin.rarity === "uncommon"));
+  assert.match(html, /id="uncommon-pack-card"/);
+  assert.match(html, /id="uncommon-pack-purchase-dialog"/);
+  assert.match(style, /\.uncommon-pack-card/);
+
+  const purchaseSource = app.slice(
+    app.indexOf("function purchaseUncommonPack()"),
+    app.indexOf("function purchaseYearEndPack()")
+  );
+  const createContext = (coins) => {
+    const buttons = {
+      "#confirm-uncommon-pack": { disabled: false },
+      "#uncommon-pack-purchase-dialog": { close() { this.closed = true; } },
+      "#uncommon-pack-error": { textContent: "" }
+    };
+    const context = {
+      storeData: store,
+      account: { coins, admEnabled: false, ownedSkins: [pack.items[0].skinId] },
+      ownedSkins: new Set([pack.items[0].skinId]),
+      ADM_BALANCE: Number.MAX_SAFE_INTEGER,
+      recordBadge: (account) => account,
+      persistAccount(account) {
+        context.account = account;
+        context.ownedSkins = new Set(account.ownedSkins);
+      },
+      recordMissionMetric(metric, amount) { context.metric = [metric, amount]; },
+      $: (selector) => buttons[selector],
+      t: (key) => key,
+      showToast() {},
+      renderStore() {},
+      buttons
+    };
+    runInNewContext(`${purchaseSource}\nglobalThis.purchaseUncommonPack = purchaseUncommonPack;`, context);
+    return context;
+  };
+
+  const purchase = createContext(10000);
+  purchase.purchaseUncommonPack();
+  assert.equal(purchase.account.coins, 0);
+  assert.equal(purchase.account.ownedSkins.length, 15);
+  assert.equal(new Set(purchase.account.ownedSkins).size, 15);
+  assert.deepEqual([...purchase.metric], ["coinsSpent", 10000]);
+  assert.equal(purchase.buttons["#uncommon-pack-purchase-dialog"].closed, true);
+
+  const insufficient = createContext(9999);
+  insufficient.purchaseUncommonPack();
+  assert.equal(insufficient.account.coins, 9999);
+  assert.deepEqual(insufficient.account.ownedSkins, [pack.items[0].skinId]);
+  assert.equal(insufficient.buttons["#uncommon-pack-error"].textContent, "uncommonPackInsufficient");
 });
 
 test("the four-skin Special Box stays hidden outside its December 8–24 window", () => {
@@ -1570,6 +1664,15 @@ test("ranked mode stays release-gated and uses desktop drawer/mobile scroller co
   assert.match(style, /@media \(min-width: 651px\)[\s\S]*\.play-mode-row #play-mode-toggle\s*\{\s*display:\s*none/);
   assert.match(style, /@media \(max-width: 650px\)[\s\S]*\.quick-nav-ranked-button\s*\{\s*display:\s*none/);
   assert.match(style, /\.play-mode-row #play-button::before/);
+});
+
+test("DEV entry is distinguished from the separate ADM account screen", () => {
+  assert.match(html, /id="adm-open-admin-panel"[^>]*hidden/);
+  assert.match(html, /data-i18n="admDevHint"/);
+  assert.match(app, /const canAccessDev = hasDevelopmentAccess\(\);/);
+  assert.match(app, /if \(target\.id === "adm-open-admin-panel"\) \{\s*showScreen\("admin"\);/);
+  assert.match(app, /adminMode: "Painel ADM"/);
+  assert.match(app, /admMode: "Conta ADM"/);
 });
 
 test("high-quality particles are capped and updated without replacing the array each frame", () => {

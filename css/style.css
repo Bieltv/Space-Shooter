@@ -6525,6 +6525,29 @@ body[data-quality="minimum"] .welcome-banner {
   justify-self: center;
 }
 
+.uncommon-pack-card {
+  border-color: rgba(66, 238, 120, .65);
+  background:
+    radial-gradient(ellipse at 85% 0, rgba(66, 238, 120, .15), transparent 38%),
+    linear-gradient(125deg, rgba(66, 238, 120, .1), rgba(8, 7, 20, .96) 58%, rgba(0, 187, 249, .08));
+  box-shadow: 0 0 18px rgba(66, 238, 120, .12);
+}
+
+.uncommon-pack-card h3,
+.uncommon-pack-card .banner-kicker {
+  color: #42ee78;
+}
+
+.uncommon-pack-card > .gold-button {
+  border-color: #42ee78;
+  color: #b7ffca;
+}
+
+.uncommon-pack-card > .gold-button:hover {
+  background: rgba(66, 238, 120, .1);
+  box-shadow: 0 0 18px rgba(66, 238, 120, .2);
+}
+
 .vault-panel {
   max-width: 1040px;
 }

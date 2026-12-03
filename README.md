@@ -36,7 +36,7 @@ GitHub Actions pode atrasar o início de uma agenda em alguns minutos. Para uma 
 - `data/battle-pass.json` e `data/battle-pass-2027.json`: níveis, fichas e recompensas das temporadas do Passe.
 - `data/badges.json`: catálogo traduzido de emblemas, raridades e descrições.
 - `data/promo-codes.json`: códigos promocionais, prazos opcionais e recompensas.
-- `data/store.json`: Pacote Inicial, Luck Drop comum, caixa As Estrelas, Luck Drops de missão, Login NEON, Caixa Especial, chances/recompensas e pacotes de diamantes.
+- `data/store.json`: Pacote Inicial, Pacote Incomum, Luck Drop comum, caixa As Estrelas, Luck Drops de missão, Login NEON, Caixa Especial, chances/recompensas e pacotes de diamantes.
 - `manifest.webmanifest`, `sw.js` e `icons/`: instalação PWA, suporte offline e ícones do aplicativo.
 
 ## Contas e dados
@@ -75,7 +75,8 @@ GitHub Actions pode atrasar o início de uma agenda em alguns minutos. Para uma 
 - Cada trilha entrega 14 Luck Drops exclusivos e cinco cargas genéricas de habilidade; a trilha grátis também entrega três skins de nave e duas de escudo. Os Luck Drops do passe têm um catálogo separado, incluindo uma nave lendária branca neon e um escudo épico dourado pulsante; duplicatas viram 500 Neon-moedas.
 - Novas contas recebem uma carga de cada habilidade inicial. Escolha e confirme tiro triplo por 30 segundos, escudo invulnerável por 45 segundos ou duas vidas extras por 120 segundos; cada habilidade consome sua própria carga. Cargas genéricas recebidas no Passe podem ser usadas em qualquer habilidade. Sem cargas de nenhuma habilidade, a partida começa diretamente.
 - Ao concluir as missões e receber a Luck Drop, o jogo abre o Cofre diretamente e seleciona a recompensa, sem exibir o diálogo de aquisição. Se a missão concluir durante uma partida, a navegação aguarda o fim da rodada.
-- A trilha natalina em `MUSICAS/MusicaNatal.mpeg` repete em loop. Em Configurações, o botão de nota musical silencia ou ativa a música, e a barra ajusta o volume; menus usam filtro abafado e a partida toca sem o filtro. A trilha também faz parte do cache offline do app.
+- As trilhas natalinas em `MUSICAS/MusicaNatal.mpeg` e `MUSICAS/MusicaNatal2.mpeg` alternam em sequência. Em Configurações, o botão de nota musical silencia ou ativa a música, e a barra ajusta o volume; menus usam filtro abafado e a partida toca sem o filtro. As duas faixas fazem parte do cache offline do app.
+- O Pacote Incomum, na loja, inclui cinco naves, cinco escudos e cinco tiros de raridade Incomum, com 15 cores distintas, por 10.000 Neon-moedas. Skins já possuídas não são duplicadas.
 - A trilha Ouro concede o tiro Bengala Doce no nível 1, o escudo Pisca-Pisca no nível 15 e a nave Árvore de Natal no nível 30. Em Skins, escolha entre os quatro modos visuais do Pisca-Pisca no card do escudo e entre os estágios da Árvore no card da nave. Evolua a árvore do estágio 1 para 2 por 450 diamantes e do estágio 2 para 3 por 700 diamantes.
 - No Perfil, preto, branco e cinza podem ser escolhidos gratuitamente; roxo, verde, amarelo e azul custam 1.000 Neon-moedas cada. A cor selecionada também aparece no ranking, na lista de amigos e nos perfis públicos. Testes temporários de skins deixam de equipar automaticamente quando seus 14 dias acabam.
 - Emblemas hexagonais registram a data de conquista na conta. No Perfil, contas conectadas podem equipar até três emblemas; o servidor confere no Firestore se cada um foi conquistado antes de salvar. A versão do jogo é exibida em Configurações.
