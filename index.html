@@ -226,6 +226,12 @@
             <button class="neon-button ranked-play-button" id="ranked-play-button" type="button"
               data-action="play-ranked" data-i18n="rankedPlay">Jogar ranqueado</button>
           </div>
+          <section class="ranked-weekly-missions" aria-labelledby="ranked-weekly-title">
+            <h3 id="ranked-weekly-title" data-i18n="rankedWeeklyTitle">Missões ranqueadas da semana</h3>
+            <p class="section-copy" data-i18n="rankedWeeklyHint">Conclua partidas e metas de pontuação para ganhar moedas.
+              As missões reiniciam junto com a semana ranqueada.</p>
+            <div class="ranked-weekly-mission-list" id="ranked-weekly-mission-list"></div>
+          </section>
           <div class="ranked-leaderboard">
             <div class="ranked-leaderboard-tabs" role="tablist" aria-label="Rankings da Liga NEON">
               <button type="button" class="small-button" id="ranked-national-tab" data-ranked-scope="national"
@@ -388,6 +394,18 @@
               </select>
             </label>
             <p id="leaderboard-preference-status" class="inline-status" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="setting-row" id="ranked-profile-privacy-setting" hidden>
+          <div>
+            <h3 data-i18n="rankedProfilePrivacy">Exibir Liga NEON no perfil</h3>
+            <p data-i18n="rankedProfilePrivacyHint">Patente, troféus e histórico da temporada ficam ocultos para outras
+              pessoas até você permitir.</p>
+          </div>
+          <div class="leaderboard-preferences">
+            <label class="toggle-control"><input id="ranked-profile-opt-in" type="checkbox"><span
+                data-i18n="rankedProfileVisibility">Exibir patente, troféus e histórico no meu perfil</span></label>
+            <p id="ranked-profile-preference-status" class="inline-status" role="status" aria-live="polite"></p>
           </div>
         </div>
         <div class="setting-row">
@@ -558,6 +576,7 @@
           <span id="own-profile-player-id"></span>
           <span id="own-profile-score"></span>
           <div class="profile-league-summary" id="own-profile-league" hidden></div>
+          <section class="ranked-season-history" id="own-ranked-history" hidden></section>
         </div>
         <p class="profile-database-status inline-status" id="profile-database-status" role="status" aria-live="polite">
         </p>
@@ -1092,6 +1111,7 @@
         <div class="game-overlay" id="game-overlay" hidden>
           <h2 id="game-overlay-title"></h2>
           <p id="game-overlay-copy"></p>
+          <section class="run-summary" id="run-summary" aria-live="polite" hidden></section>
           <section class="pause-missions" id="pause-missions-wrap" hidden>
             <h3 data-i18n="activeMissions">Missões em andamento</h3>
             <div class="pause-mission-list" id="pause-mission-list"></div>
@@ -1613,6 +1633,7 @@
         <h2 id="player-profile-title"></h2>
         <p class="profile-league-summary" id="player-profile-league" hidden></p>
       </div>
+      <section class="ranked-season-history" id="player-profile-ranked-history" hidden></section>
       <p id="player-profile-score" class="section-copy"></p>
       <div id="player-profile-badges" class="player-profile-badges"></div>
       <section class="friend-profile-inventory" id="player-profile-inventory" hidden></section>

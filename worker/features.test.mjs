@@ -74,6 +74,74 @@ test("player-facing errors and help no longer expose internal file paths", () =>
   assert.doesNotMatch(adminRequestScript, /Configure a URL pública do Worker em js\/config\.js/);
 });
 
+test("public profiles hide ranked rank and history until the owner opts in", () => {
+  const publicProfileSource = worker.slice(
+    worker.indexOf("function publicProfile("),
+    worker.indexOf("\nfunction adminRoleForProfile(")
+  );
+  const context = {
+    MAX_GAME_SCORE: 10_000_000_000,
+    boundedInteger(value) {
+      return Number.isSafeInteger(value) && value >= 0 ? value : 0;
+    },
+    publicNameColor: () => "gray"
+  };
+  runInNewContext(`${publicProfileSource}\nglobalThis.publicProfile = publicProfile;`, context);
+  const profile = {
+    uid: "player",
+    username: "Player",
+    state: {
+      rankedProfileVisible: false,
+      rankedLeague: {
+        trophies: 700,
+        bestRunScore: 120000,
+        rewardedIds: ["division-1"],
+        history: [{ seasonId: "season-1", endedAt: 1, trophies: 700, nationalPlace: 2, globalPlace: 3 }]
+      }
+    }
+  };
+  assert.equal(context.publicProfile(profile).rankedLeague, null);
+  profile.state.rankedProfileVisible = true;
+  const publicLeague = context.publicProfile(profile).rankedLeague;
+  assert.equal(publicLeague.trophies, 700);
+  assert.equal(publicLeague.history.length, 1);
+  assert.equal("bestRunScore" in publicLeague, false);
+  assert.equal("rewardedIds" in publicLeague, false);
+});
+
+test("ranked weekly missions reward once per week and reset with the ranked week", () => {
+  const missionConfigStart = app.indexOf("const RANKED_WEEKLY_MISSIONS");
+  const missionConfigEnd = app.indexOf("\nconst DAILY_SCORE_REWARD", missionConfigStart);
+  const missionFunctionsStart = app.indexOf("function currentRankedWeeklyMissions(");
+  const missionFunctionsEnd = app.indexOf("\nfunction grantRankedDivisionRewards(", missionFunctionsStart);
+  const context = {
+    MAX_GAME_SCORE: 10_000_000_000,
+    MAX_CURRENCY_BALANCE: 10_000_000_000,
+    weekId: "2026-11-29",
+    currentWeekId: () => context.weekId
+  };
+  runInNewContext(
+    `${app.slice(missionConfigStart, missionConfigEnd)}\n${app.slice(missionFunctionsStart, missionFunctionsEnd)}\nglobalThis.progressRankedWeeklyMissions = progressRankedWeeklyMissions;`,
+    context
+  );
+  const first = context.progressRankedWeeklyMissions({
+    coins: 50,
+    rankedWeeklyMissions: { weekId: context.weekId, matches: 0, score: 0, rewardedIds: [] }
+  }, 15000);
+  assert.equal(first.completedCount, 3);
+  assert.equal(first.coinsEarned, 5600);
+  assert.equal(first.account.coins, 5650);
+  const repeated = context.progressRankedWeeklyMissions(first.account, 0);
+  assert.equal(repeated.coinsEarned, 0);
+  assert.equal(repeated.account.coins, first.account.coins);
+
+  context.weekId = "2026-12-06";
+  const nextWeek = context.progressRankedWeeklyMissions(first.account, 0);
+  assert.equal(nextWeek.account.rankedWeeklyMissions.weekId, context.weekId);
+  assert.equal(nextWeek.account.rankedWeeklyMissions.matches, 1);
+  assert.equal(nextWeek.coinsEarned, 100);
+});
+
 test("the weekly AI race opens Sundays at 10 in Sao Paulo and advances rival scores", () => {
   const beforeFirstRace = weeklyCompetition.currentWindow(Date.parse("2026-11-15T12:59:59Z"));
   assert.equal(beforeFirstRace.weekId, "2026-11-15");
@@ -1104,6 +1172,17 @@ test("mission Luck Drops open the Vault directly and wait until an active run en
   assert.equal(runContext.openedVault, undefined);
   assert.equal(runContext.pendingMissionVaultNavigation, true);
   assert.doesNotMatch(source, /promptVaultAcquisition/);
+  const gameOverSource = app.slice(
+    app.indexOf("function showGameOverlay("),
+    app.indexOf("function togglePause(", app.indexOf("function showGameOverlay("))
+  );
+  const menuActionSource = app.slice(
+    app.indexOf('$("#game-menu-button").addEventListener("click"'),
+    app.indexOf('$("#give-up-button").addEventListener("click"')
+  );
+  assert.match(gameOverSource, /renderRunSummary\(game\.runSummary\)/);
+  assert.match(gameOverSource, /pendingMissionVaultNavigation \? "openVault" : "mainMenu"/);
+  assert.match(menuActionSource, /if \(pendingMissionVaultNavigation\)[\s\S]*openMissionLuckDrop\(\)/);
 });
 
 test("skin evolution controls render in their cards and disable locked stages", () => {

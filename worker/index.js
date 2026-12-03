@@ -240,8 +240,39 @@ function sanitizeGameState(value) {
     bestTrophies: boundedInteger(ranked.bestTrophies, 3400),
     bestRunScore: boundedInteger(ranked.bestRunScore, MAX_GAME_SCORE),
     lastRunScore: boundedInteger(ranked.lastRunScore, MAX_GAME_SCORE),
+    played: ranked.played === true || boundedInteger(ranked.bestRunScore, MAX_GAME_SCORE) > 0 ||
+      boundedInteger(ranked.lastRunScore, MAX_GAME_SCORE) > 0 ||
+      boundedInteger(ranked.trophies, 3400) > 0,
     lastTrophyChange: Number.isSafeInteger(ranked.lastTrophyChange) ? Math.max(-100, Math.min(100, ranked.lastTrophyChange)) : 0,
+    history: Array.isArray(ranked.history)
+      ? ranked.history.filter((entry) => entry && typeof entry.seasonId === "string" &&
+        /^[a-z0-9-]{1,100}$/i.test(entry.seasonId) &&
+        Number.isSafeInteger(entry.endedAt) && entry.endedAt > 0 &&
+        Number.isSafeInteger(entry.trophies) && entry.trophies >= 0 &&
+        Number.isSafeInteger(entry.nationalPlace) && entry.nationalPlace > 0 &&
+        Number.isSafeInteger(entry.globalPlace) && entry.globalPlace > 0)
+        .map((entry) => ({
+          seasonId: entry.seasonId,
+          endedAt: entry.endedAt,
+          trophies: boundedInteger(entry.trophies, 3400),
+          nationalPlace: Math.min(entry.nationalPlace, 1000),
+          globalPlace: Math.min(entry.globalPlace, 1000)
+        })).slice(-12)
+      : [],
     rewardedIds: Array.isArray(ranked.rewardedIds) ? [...new Set(ranked.rewardedIds.filter((id) => typeof id === "string" && /^[a-z0-9_-]{1,80}$/i.test(id)))].slice(0, 100) : []
+  };
+  state.rankedProfileVisible = state.rankedProfileVisible === true;
+  const rankedWeeklyMissions = state.rankedWeeklyMissions && typeof state.rankedWeeklyMissions === "object" &&
+    !Array.isArray(state.rankedWeeklyMissions) ? state.rankedWeeklyMissions : {};
+  const rankedMissionIds = new Set(["play-one", "play-five", "score-3500", "score-15000"]);
+  state.rankedWeeklyMissions = {
+    weekId: typeof rankedWeeklyMissions.weekId === "string" && /^\d{4}-\d{2}-\d{2}$/.test(rankedWeeklyMissions.weekId)
+      ? rankedWeeklyMissions.weekId : "",
+    matches: boundedInteger(rankedWeeklyMissions.matches, 1000),
+    score: boundedInteger(rankedWeeklyMissions.score, MAX_GAME_SCORE),
+    rewardedIds: Array.isArray(rankedWeeklyMissions.rewardedIds)
+      ? [...new Set(rankedWeeklyMissions.rewardedIds.filter((id) => rankedMissionIds.has(id)))].slice(0, 4)
+      : []
   };
   state.ownedProfileFrames = [...new Set([
     "default_cyan",
@@ -326,7 +357,33 @@ function publicProfile(profile) {
     bestScore: boundedInteger(profile.bestScore, MAX_GAME_SCORE),
     badges: profile.badges && typeof profile.badges === "object" ? profile.badges : {},
     equippedBadges: Array.isArray(profile.equippedBadges) ? profile.equippedBadges : [],
-    rankedLeague: state.rankedLeague || null,
+    rankedLeague: state.rankedProfileVisible === true && state.rankedLeague
+      ? {
+        seasonId: typeof state.rankedLeague.seasonId === "string" &&
+          /^[a-z0-9-]{1,80}$/i.test(state.rankedLeague.seasonId) ? state.rankedLeague.seasonId : "",
+        startedAt: Number.isSafeInteger(state.rankedLeague.startedAt) && state.rankedLeague.startedAt > 0
+          ? state.rankedLeague.startedAt : 0,
+        trophies: boundedInteger(state.rankedLeague.trophies, 3400),
+        played: state.rankedLeague.played === true ||
+          Number.isSafeInteger(state.rankedLeague.bestRunScore) && state.rankedLeague.bestRunScore > 0 ||
+          Number.isSafeInteger(state.rankedLeague.lastRunScore) && state.rankedLeague.lastRunScore > 0 ||
+          Number.isSafeInteger(state.rankedLeague.trophies) && state.rankedLeague.trophies > 0,
+        history: Array.isArray(state.rankedLeague.history)
+          ? state.rankedLeague.history.filter((entry) => entry && typeof entry.seasonId === "string" &&
+            /^[a-z0-9-]{1,100}$/i.test(entry.seasonId) &&
+            Number.isSafeInteger(entry.endedAt) && entry.endedAt > 0 &&
+            Number.isSafeInteger(entry.nationalPlace) && entry.nationalPlace > 0 &&
+            Number.isSafeInteger(entry.globalPlace) && entry.globalPlace > 0)
+            .map((entry) => ({
+              seasonId: entry.seasonId,
+              endedAt: entry.endedAt,
+              trophies: boundedInteger(entry.trophies, 3400),
+              nationalPlace: Math.min(entry.nationalPlace, 1000),
+              globalPlace: Math.min(entry.globalPlace, 1000)
+            })).slice(-12)
+          : []
+      }
+      : null,
     equippedProfileFrame: state.ownedProfileFrames?.includes(state.equippedProfileFrame)
       ? state.equippedProfileFrame : "default_cyan",
     region: typeof profile.region === "string" ? profile.region : "",

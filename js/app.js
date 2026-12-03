@@ -14,6 +14,12 @@ const SAO_PAULO_DATE_FORMATTER = new Intl.DateTimeFormat("en-US", {
 });
 const LOGIN_EVENT_DAY_MS = 24 * 60 * 60 * 1000;
 const DAILY_SCORE_TARGET = 90_000;
+const RANKED_WEEKLY_MISSIONS = Object.freeze([
+  { id: "play-one", metric: "matches", goal: 1, reward: 100, title: "rankedMissionPlayOne" },
+  { id: "play-five", metric: "matches", goal: 5, reward: 500, title: "rankedMissionPlayFive" },
+  { id: "score-3500", metric: "score", goal: 3500, reward: 1500, title: "rankedMissionScore3500" },
+  { id: "score-15000", metric: "score", goal: 15000, reward: 4000, title: "rankedMissionScore15000" }
+]);
 const DAILY_SCORE_REWARD = 4_500;
 const CREATOR_BADGE_ID = "creator-official";
 const ACCUMULATION_BADGE_TARGETS = {
@@ -30,7 +36,7 @@ const translations = {
     tagline: "UM SHOOTER DE OUTRA GALÁXIA", subtitle: "O vazio está chamando. Você vai responder?",
     play: "Jogar", trainingMode: "Treinamento", trainingHint: "Treine com sua nave e suas skins. Você não perde vida nem progresso.", trainingShield: "Testar escudo", trainingTripleShot: "Testar tiro triplo", trainingExit: "Sair do treinamento", trainingHits: "Alvos atingidos: {count}", credits: "Créditos", creditsKicker: "EQUIPE DO JOGO", creditsIdeas: "Diretora de ideias", creditsProgrammers: "Programadores principais", creditsArt: "Design gráfico", creditsDirector: "Diretor geral",
     devModeTitle: "Versão de desenvolvimento", devModeHint: "Ative a interface DEV para testar a versão 1.2. O progresso de teste não será salvo na sua conta.", devModeEnable: "Ativar versão DEV", devModeDisable: "Voltar para a versão normal", devModeBanner: "VERSÃO DE DESENVOLVIMENTO · PROGRESSO NÃO É SALVO", devModeExit: "Sair do DEV", devModeDenied: "A versão DEV requer uma sessão ADM ativa, concedida automaticamente às Contas ADM.", devModeEnabledToast: "Versão DEV 1.2 ativada. Progresso de teste não será salvo.", devModeDisabledToast: "Versão convencional restaurada.", devBugReportLabel: "Relatar um bug", devBugReportPlaceholder: "Descreva o que aconteceu e como reproduzir.", devBugReportExport: "Exportar relatório", devBugReportSaved: "Relatório de bug exportado.",
-    rankedModeEnter: "Modo Liga NEON", rankedModeReturn: "Modo normal", rankedSeason: "TEMPORADA 2", rankedTitle: "Liga NEON", rankedShieldHint: "Toque no escudo para ver as recompensas", rankedRewards: "Recompensas das ligas", rankedRewardsHint: "Alcance uma divisão para desbloquear as recompensas da temporada.", rankedRewardsEarned: "{count} nova(s) recompensa(s) da Liga NEON desbloqueada(s)!", rankedGlobalUnlock: "Top Global liberado ao alcançar 3.400 troféus.", rankedTrophies: "Troféus", rankedPlay: "Jogar ranqueado", rankedNational: "Top Nacional", rankedGlobal: "Top Global", profileFrames: "Molduras de perfil", profileFramesHint: "Escolha uma moldura desbloqueada para o seu perfil.",
+    rankedModeEnter: "Modo Liga NEON", rankedModeReturn: "Modo normal", rankedSeason: "TEMPORADA 2", rankedTitle: "Liga NEON", rankedShieldHint: "Toque no escudo para ver as recompensas", rankedRewards: "Recompensas das ligas", rankedRewardsHint: "Alcance uma divisão para desbloquear as recompensas da temporada.", rankedRewardsEarned: "{count} nova(s) recompensa(s) da Liga NEON desbloqueada(s)!", rankedGlobalUnlock: "Top Global liberado ao alcançar 3.400 troféus.", rankedTrophies: "Troféus", rankedPlay: "Jogar ranqueado", rankedNational: "Top Nacional", rankedGlobal: "Top Global", rankedProfilePrivacy: "Exibir Liga NEON no perfil", rankedProfilePrivacyHint: "Patente, troféus e histórico da temporada ficam ocultos para outras pessoas até você permitir.", rankedProfileVisibility: "Exibir patente, troféus e histórico no meu perfil", rankedHistoryTitle: "Histórico de temporadas", rankedHistorySeason: "Temporada {number}", rankedHistoryEmpty: "Nenhuma temporada concluída ainda.", rankedHistoryEntry: "{season} · Nacional: {national}º · Global: {global}º · {trophies} troféus", rankedWeeklyTitle: "Missões ranqueadas da semana", rankedWeeklyHint: "Conclua partidas e metas de pontuação para ganhar moedas. As missões reiniciam junto com a semana ranqueada.", rankedMissionPlayOne: "Jogue 1 partida ranqueada", rankedMissionPlayFive: "Jogue 5 partidas ranqueadas", rankedMissionScore3500: "Some 3.500 pontos em partidas ranqueadas", rankedMissionScore15000: "Some 15.000 pontos em partidas ranqueadas", rankedMissionProgressMatches: "{current} / {goal} partidas", rankedMissionProgressScore: "{current} / {goal} pontos", rankedMissionCompleted: "Concluída", rankedMissionReward: "+{amount} moedas", rankedMissionsRewarded: "{count} missão(ões) ranqueada(s) concluída(s): +{amount} moedas.", rankedRewardSkin: "Skin", rankedRewardBadge: "Emblema", rankedRewardCharge: "Carga de habilidade", rankedRewardDivision: "Divisão {name}", runSummaryTitle: "Resumo da partida", runSummaryScore: "Pontuação", runSummaryRecord: "Recorde pessoal", runSummaryCoins: "Neon-moedas conquistadas", runSummaryPassTokens: "Fichas do Passe conquistadas", runSummaryPassLevel: "Nível do Passe", runSummaryTrophies: "Troféus conquistados", runSummaryTrophyTotal: "Total de troféus", runSummaryEvent: "Progresso do evento", runSummaryEventPoints: "Pontos nesta partida", runSummaryEventTotal: "Progresso total", runSummaryEventMilestones: "Metas de pontuação concluídas nesta partida", runSummaryEventMilestonesValue: "{completed} de {total}", profileFrames: "Molduras de perfil", profileFramesHint: "Escolha uma moldura desbloqueada para o seu perfil.",
     settings: "Configurações", skins: "Skins", store: "Loja", missions: "Missões", evolution: "Evolução", battlePass: "Passe do Néon", exit: "Sair",
     battlePassHint: "Colete fichas que caem durante as partidas para avançar até o nível 40.",
     passSeasonEndsIn: "Até o fim da temporada: {time}",
@@ -65,7 +71,7 @@ const translations = {
     startingSkillShop: "Cargas de habilidades iniciais", startingSkillShopHint: "Compre cargas para escolher uma habilidade antes da partida.",
     buyOneCharge: "Comprar x1", buyTenCharges: "Comprar x10", chargePrice: "{amount} moedas",
     chargesPurchased: "{amount} cargas adicionadas para {ability}.",
-    missionDrops: "Luck Drops de missão", openMissionDrop: "Abrir Luck Drop",
+    missionDrops: "Luck Drops de missão", openMissionDrop: "Abrir Luck Drop", openVault: "Abrir Cofre",
     dailyChallengeKicker: "DESAFIO DIÁRIO", dailyScoreTitle: "Corrida dos 90 mil",
     dailyScoreHint: "Some 90.000 pontos em partidas hoje para receber 4.500 Neon-moedas.",
     dailyScoreReward: "Recompensa: 4.500 moedas", dailyScoreReset: "O progresso reinicia à meia-noite, no horário de Brasília.",
@@ -508,6 +514,7 @@ const translations = {
     national: "Global", regional: "Estado", leaderboardLoading: "Carregando ranking compartilhado...",
     leaderboardEmpty: "Ainda não há jogadores participantes com pontuação.",
     leaderboardSaved: "Preferências do ranking compartilhado salvas.",
+    rankedProfileSaved: "Preferência de visibilidade da Liga NEON salva.",
     playerProfile: "Perfil do jogador", playerProfileScore: "Recorde: {score}",
     playerProfileBadges: "Emblemas equipados", playerProfileNoBadges: "Nenhum emblema equipado.",
     playerNotFound: "Jogador não encontrado.", selectPlayerHint: "Clique para selecionar; clique duas vezes ou use o botão direito para abrir o perfil.",
@@ -522,7 +529,7 @@ const translations = {
     tagline: "A SHOOTER FROM ANOTHER GALAXY", subtitle: "The void is calling. Will you answer?",
     play: "Play", trainingMode: "Training", trainingHint: "Practice with your ship and skins. You cannot lose lives or progress.", trainingShield: "Test shield", trainingTripleShot: "Test triple shot", trainingExit: "Exit training", trainingHits: "Targets hit: {count}", credits: "Credits", creditsKicker: "GAME TEAM", creditsIdeas: "Ideas director", creditsProgrammers: "Lead programmers", creditsArt: "Graphic design", creditsDirector: "Game director",
     devModeTitle: "Development version", devModeHint: "Switch to the DEV interface to test version 1.2. Test progress will not be saved to your account.", devModeEnable: "Enable DEV version", devModeDisable: "Return to standard version", devModeBanner: "DEVELOPMENT VERSION · PROGRESS IS NOT SAVED", devModeExit: "Exit DEV", devModeDenied: "DEV mode requires an active admin session, automatically granted to ADM accounts.", devModeEnabledToast: "DEV version 1.2 enabled. Test progress will not be saved.", devModeDisabledToast: "Standard version restored.", devBugReportLabel: "Report a bug", devBugReportPlaceholder: "Describe what happened and how to reproduce it.", devBugReportExport: "Export report", devBugReportSaved: "Bug report exported.",
-    rankedModeEnter: "NEON League mode", rankedModeReturn: "Standard mode", rankedSeason: "SEASON 2", rankedTitle: "NEON League", rankedShieldHint: "Select the shield to see league rewards", rankedRewards: "League rewards", rankedRewardsHint: "Reach a division to unlock its season rewards.", rankedRewardsEarned: "{count} new NEON League reward(s) unlocked!", rankedGlobalUnlock: "The Global Top unlocks at 3,400 trophies.", rankedTrophies: "Trophies", rankedPlay: "Play ranked", rankedNational: "National Top", rankedGlobal: "Global Top", profileFrames: "Profile frames", profileFramesHint: "Choose an unlocked frame for your profile.",
+    rankedModeEnter: "NEON League mode", rankedModeReturn: "Standard mode", rankedSeason: "SEASON 2", rankedTitle: "NEON League", rankedShieldHint: "Select the shield to see league rewards", rankedRewards: "League rewards", rankedRewardsHint: "Reach a division to unlock its season rewards.", rankedRewardsEarned: "{count} new NEON League reward(s) unlocked!", rankedGlobalUnlock: "The Global Top unlocks at 3,400 trophies.", rankedTrophies: "Trophies", rankedPlay: "Play ranked", rankedNational: "National Top", rankedGlobal: "Global Top", rankedProfilePrivacy: "Show NEON League on profile", rankedProfilePrivacyHint: "Your rank, trophies, and season history stay hidden from others until you allow them to be shown.", rankedProfileVisibility: "Show rank, trophies, and history on my profile", rankedHistoryTitle: "Season history", rankedHistorySeason: "Season {number}", rankedHistoryEmpty: "No completed seasons yet.", rankedHistoryEntry: "{season} · National: #{national} · Global: #{global} · {trophies} trophies", rankedWeeklyTitle: "Weekly ranked missions", rankedWeeklyHint: "Finish matches and score goals to earn coins. Missions reset with the ranked week.", rankedMissionPlayOne: "Play 1 ranked match", rankedMissionPlayFive: "Play 5 ranked matches", rankedMissionScore3500: "Score 3,500 points in ranked matches", rankedMissionScore15000: "Score 15,000 points in ranked matches", rankedMissionProgressMatches: "{current} / {goal} matches", rankedMissionProgressScore: "{current} / {goal} points", rankedMissionCompleted: "Completed", rankedMissionReward: "+{amount} coins", rankedMissionsRewarded: "{count} ranked mission(s) completed: +{amount} coins.", rankedRewardSkin: "Skin", rankedRewardBadge: "Badge", rankedRewardCharge: "Ability charge", rankedRewardDivision: "Division {name}", runSummaryTitle: "Match summary", runSummaryScore: "Score", runSummaryRecord: "Personal best", runSummaryCoins: "Neon Coins earned", runSummaryPassTokens: "Pass tokens earned", runSummaryPassLevel: "Pass level", runSummaryTrophies: "Trophies earned", runSummaryTrophyTotal: "Total trophies", runSummaryEvent: "Event progress", runSummaryEventPoints: "Points this match", runSummaryEventTotal: "Total progress", runSummaryEventMilestones: "Score milestones completed this match", runSummaryEventMilestonesValue: "{completed} of {total}", profileFrames: "Profile frames", profileFramesHint: "Choose an unlocked frame for your profile.",
     settings: "Settings", skins: "Skins", store: "Store", missions: "Missions", evolution: "Upgrades", battlePass: "Neon Pass", exit: "Exit",
     battlePassHint: "Collect tokens that fall during matches to advance to level 40.",
     passSeasonEndsIn: "Time until the season ends: {time}",
@@ -565,7 +572,7 @@ const translations = {
     missionDropCoinsReward: "Mission Luck Drop: {amount} Neon Coins.",
     missionDropChargesReward: "Mission Luck Drop: {amount} charges of {ability}.",
     missionDropNoCredits: "Complete all six daily missions to earn a Luck Drop.",
-    vault: "Vault", vaultHint: "Save Luck Drops and packs to open whenever you want.",
+    vault: "Vault", openVault: "Open Vault", vaultHint: "Save Luck Drops and packs to open whenever you want.",
     vaultItems: "Stored items", vaultEmpty: "No boxes or packs stored.", vaultOpen: "Open selected",
     vaultOpenNow: "Open now", vaultLater: "Save for later",
     vaultAcquireTitle: "Item received", vaultAcquireCopy: "You received {item}. Open it now or save it in the Vault?",
@@ -1000,6 +1007,7 @@ const translations = {
     national: "Global", regional: "State", leaderboardLoading: "Loading shared leaderboard...",
     leaderboardEmpty: "There are no participating players with a score yet.",
     leaderboardSaved: "Shared leaderboard preferences saved.",
+    rankedProfileSaved: "NEON League profile visibility preference saved.",
     playerProfile: "Player profile", playerProfileScore: "High score: {score}",
     playerProfileBadges: "Equipped badges", playerProfileNoBadges: "No badges equipped.",
     playerNotFound: "Player not found.", selectPlayerHint: "Click to select; double-click or right-click to open the profile.",
@@ -2208,6 +2216,21 @@ function normalizeAccount(nextAccount) {
       .map((code) => code.toUpperCase()))]
     : [];
   const rankedLeague = NeonLeague.normalizeProgress(nextAccount.rankedLeague, 3400);
+  const savedRankedWeeklyMissions = nextAccount.rankedWeeklyMissions &&
+    typeof nextAccount.rankedWeeklyMissions === "object"
+    ? nextAccount.rankedWeeklyMissions
+    : {};
+  const rankedWeeklyMissions = {
+    weekId: /^\d{4}-\d{2}-\d{2}$/.test(savedRankedWeeklyMissions.weekId)
+      ? savedRankedWeeklyMissions.weekId
+      : "",
+    matches: boundedInteger(savedRankedWeeklyMissions.matches, 1000),
+    score: boundedInteger(savedRankedWeeklyMissions.score, MAX_GAME_SCORE),
+    rewardedIds: Array.isArray(savedRankedWeeklyMissions.rewardedIds)
+      ? [...new Set(savedRankedWeeklyMissions.rewardedIds.filter((id) =>
+        RANKED_WEEKLY_MISSIONS.some((mission) => mission.id === id)))]
+      : []
+  };
   const ownedProfileFrames = [...new Set([
     "default_cyan",
     "cyber_matrix",
@@ -2446,6 +2469,7 @@ function normalizeAccount(nextAccount) {
       : 0,
     debugEnabled: nextAccount.debugEnabled === true,
     rankedModeUnlocked: nextAccount.rankedModeUnlocked === true,
+    rankedProfileVisible: nextAccount.rankedProfileVisible === true,
     coins: boundedInteger(nextAccount.coins, MAX_CURRENCY_BALANCE),
     diamonds: boundedInteger(nextAccount.diamonds, MAX_CURRENCY_BALANCE),
     bestScore: boundedInteger(nextAccount.bestScore, MAX_GAME_SCORE),
@@ -2494,6 +2518,7 @@ function normalizeAccount(nextAccount) {
         : []
     },
     rankedLeague,
+    rankedWeeklyMissions,
     ownedProfileFrames,
     equippedProfileFrame,
     weeklyHistory,
@@ -2924,8 +2949,10 @@ function updateAccount(nextAccount, { ephemeral = false } = {}) {
   $("#vault-quick-button").hidden = false;
   $("#login-event-side-button").hidden = !$("#screen-home").classList.contains("active");
   $("#leaderboard-settings").hidden = false;
+  $("#ranked-profile-privacy-setting").hidden = !rankedFeaturesEnabled();
   $("#leaderboard-region").value = account.region || "";
   $("#leaderboard-opt-in").checked = account.leaderboardOptIn === true;
+  $("#ranked-profile-opt-in").checked = account.rankedProfileVisible === true;
   $("#cloud-migration-row").hidden = Boolean(account.cloudUid);
   renderUsernameSettings();
   const migrationNotice = $("#cloud-migration-notice");
@@ -4607,7 +4634,13 @@ function renderRankedLobby() {
     return;
   }
   const rankedConfig = getRankedConfig();
-  const progress = NeonLeague.advanceSeason(account.rankedLeague, Date.now(), rankedConfig.season, rankedConfig.maxTrophies);
+  const progress = NeonLeague.advanceSeason(
+    account.rankedLeague,
+    Date.now(),
+    rankedConfig.season,
+    rankedConfig.maxTrophies,
+    rankedConfig.aiPlayers
+  );
   if (JSON.stringify(progress) !== JSON.stringify(account.rankedLeague)) persistAccount({ ...account, rankedLeague: progress });
   const division = NeonLeague.currentDivision(rankedLeagueData.divisions, progress.trophies);
   const league = rankedLeagueData.leagues.find((item) => item.id === division.leagueId);
@@ -4630,6 +4663,7 @@ function renderRankedLobby() {
   $("#ranked-trophy-count").textContent = String(progress.trophies);
   $("#ranked-progress").value = progress.trophies;
   $("#ranked-play-button").disabled = Date.now() < progress.startedAt;
+  renderRankedWeeklyMissions();
   $("#ranked-shield").innerHTML = `<svg viewBox="0 0 100 110" role="img"><path d="M50 4 91 20v33c0 25-18 42-41 53C27 95 9 78 9 53V20Z" fill="${league.colorSecondary}" stroke="${league.colorPrimary}" stroke-width="7"/><text x="50" y="62" text-anchor="middle" fill="white" font-size="26" font-weight="bold">${division.level}</text></svg>`;
   const leaders = [
     ...NeonLeague.aiTrophies(globalScope ? "global" : "national", rankedConfig, progress, Date.now()),
@@ -4650,6 +4684,124 @@ function renderRankedLobby() {
     row.append(place, name, trophies);
     return row;
   }));
+}
+
+function currentRankedWeeklyMissions(currentAccount = account) {
+  const weekId = currentWeekId();
+  const saved = currentAccount?.rankedWeeklyMissions;
+  if (!saved || saved.weekId !== weekId) {
+    return { weekId, matches: 0, score: 0, rewardedIds: [] };
+  }
+  return saved;
+}
+
+function rankedWeeklyMissionProgress(mission, progress) {
+  return mission.metric === "matches" ? progress.matches : progress.score;
+}
+
+function rankedWeeklyMissionComplete(mission, progress) {
+  return rankedWeeklyMissionProgress(mission, progress) >= mission.goal;
+}
+
+function renderRankedWeeklyMissions() {
+  const list = $("#ranked-weekly-mission-list");
+  if (!list || !account) return;
+  const progress = currentRankedWeeklyMissions();
+  list.replaceChildren(...RANKED_WEEKLY_MISSIONS.map((mission) => {
+    const item = document.createElement("article");
+    const complete = rankedWeeklyMissionComplete(mission, progress);
+    const rewarded = progress.rewardedIds.includes(mission.id);
+    item.className = `ranked-weekly-mission${complete ? " is-complete" : ""}`;
+    const title = document.createElement("strong");
+    title.textContent = t(mission.title);
+    const detail = document.createElement("span");
+    const progressKey = mission.metric === "matches" ? "rankedMissionProgressMatches" : "rankedMissionProgressScore";
+    detail.textContent = t(progressKey)
+      .replace("{current}", Math.min(rankedWeeklyMissionProgress(mission, progress), mission.goal).toLocaleString(language))
+      .replace("{goal}", mission.goal.toLocaleString(language));
+    const reward = document.createElement("span");
+    reward.className = "ranked-weekly-mission-reward";
+    reward.textContent = rewarded
+      ? t("rankedMissionCompleted")
+      : t("rankedMissionReward").replace("{amount}", mission.reward.toLocaleString(language));
+    item.append(title, detail, reward);
+    return item;
+  }));
+}
+
+function renderRankedRewardCards() {
+  const list = $("#ranked-reward-list");
+  if (!list || !rankedLeagueData) return;
+  list.replaceChildren(...rankedLeagueData.leagues.map((league) => {
+    const details = document.createElement("details");
+    details.className = "ranked-reward-league-card";
+    details.style.setProperty("--league-primary", league.colorPrimary);
+    details.style.setProperty("--league-secondary", league.colorSecondary);
+    const summary = document.createElement("summary");
+    const shield = document.createElement("span");
+    shield.className = "ranked-reward-shield";
+    shield.setAttribute("aria-hidden", "true");
+    shield.textContent = (localizedText(league.name) || league.id).slice(0, 1);
+    const title = document.createElement("strong");
+    title.textContent = localizedText(league.name) || league.id;
+    summary.append(shield, title);
+    const divisions = document.createElement("div");
+    divisions.className = "ranked-reward-divisions";
+    const leagueDivisions = rankedLeagueData.divisions
+      .filter((division) => division.leagueId === league.id)
+      .sort((left, right) => left.level - right.level);
+    for (const division of leagueDivisions) {
+      const card = document.createElement("article");
+      card.className = "ranked-reward-division";
+      const divisionTitle = document.createElement("strong");
+      divisionTitle.textContent = localizedText(division.name) || division.id;
+      const rewards = document.createElement("ul");
+      rewards.replaceChildren(...division.rewards.map((reward) => {
+        const item = document.createElement("li");
+        if (reward.type === "coins") {
+          item.textContent = `+${reward.amount.toLocaleString(language)} ${t("coins")}`;
+        } else if (reward.type === "diamonds") {
+          item.textContent = `+${reward.amount.toLocaleString(language)} ${t("diamonds")}`;
+        } else if (reward.type === "charge") {
+          item.textContent = `+${reward.amount} ${t("rankedRewardCharge")}`;
+        } else if (reward.type === "skin") {
+          const skin = findSkin(reward.skinId);
+          item.textContent = `${t("rankedRewardSkin")}: ${skin ? localizedText(skin.name) : t("rankedRewardSkin")}`;
+        } else {
+          const badge = badgeData?.badges.find((entry) => entry.id === reward.badgeId);
+          item.textContent = `${t("rankedRewardBadge")}: ${badge ? localizedText(badge.name) : t("rankedRewardBadge")}`;
+        }
+        return item;
+      }));
+      card.append(divisionTitle, rewards);
+      divisions.append(card);
+    }
+    details.append(summary, divisions);
+    return details;
+  }));
+}
+
+function progressRankedWeeklyMissions(nextAccount, runScore) {
+  const current = currentRankedWeeklyMissions(nextAccount);
+  const progress = {
+    weekId: current.weekId,
+    matches: Math.min(1000, current.matches + 1),
+    score: Math.min(MAX_GAME_SCORE, current.score + runScore),
+    rewardedIds: [...current.rewardedIds]
+  };
+  const newlyCompleted = RANKED_WEEKLY_MISSIONS.filter((mission) =>
+    !progress.rewardedIds.includes(mission.id) && rankedWeeklyMissionComplete(mission, progress));
+  const originalCoins = nextAccount.coins;
+  let coins = originalCoins;
+  for (const mission of newlyCompleted) {
+    coins = Math.min(MAX_CURRENCY_BALANCE, coins + mission.reward);
+    progress.rewardedIds.push(mission.id);
+  }
+  return {
+    account: { ...nextAccount, coins, rankedWeeklyMissions: progress },
+    completedCount: newlyCompleted.length,
+    coinsEarned: coins - originalCoins
+  };
 }
 
 function grantRankedDivisionRewards(nextAccount, progress) {
@@ -4722,7 +4874,8 @@ function renderLeagueSummary(element, rawProgress) {
     rawProgress,
     Date.now(),
     rankedConfig.season,
-    rankedConfig.maxTrophies
+    rankedConfig.maxTrophies,
+    rankedConfig.aiPlayers
   );
   const division = NeonLeague.currentDivision(rankedLeagueData.divisions, progress.trophies);
   const league = rankedLeagueData.leagues.find((entry) => entry.id === division.leagueId);
@@ -4746,6 +4899,42 @@ function renderLeagueSummary(element, rawProgress) {
   element.hidden = false;
 }
 
+function renderRankedSeasonHistory(element, rawProgress, visible) {
+  if (!element || !visible || !rankedFeaturesEnabled() || !rankedLeagueData) {
+    if (element) {
+      element.hidden = true;
+      element.replaceChildren();
+    }
+    return;
+  }
+  const rankedConfig = getRankedConfig();
+  const progress = NeonLeague.advanceSeason(
+    rawProgress,
+    Date.now(),
+    rankedConfig.season,
+    rankedConfig.maxTrophies,
+    rankedConfig.aiPlayers
+  );
+  const history = progress.history;
+  const heading = document.createElement("h3");
+  heading.textContent = t("rankedHistoryTitle");
+  const list = document.createElement("ul");
+  list.replaceChildren(...history.slice().reverse().map((entry) => {
+    const item = document.createElement("li");
+    const seasonNumber = entry.seasonId.match(/season-(\d+)/i)?.[1] || entry.seasonId;
+    item.textContent = t("rankedHistoryEntry")
+      .replace("{season}", t("rankedHistorySeason").replace("{number}", seasonNumber))
+      .replace("{national}", String(entry.nationalPlace))
+      .replace("{global}", String(entry.globalPlace))
+      .replace("{trophies}", entry.trophies.toLocaleString(language));
+    return item;
+  }));
+  element.replaceChildren(heading, ...(history.length ? [list] : [
+    Object.assign(document.createElement("p"), { textContent: t("rankedHistoryEmpty") })
+  ]));
+  element.hidden = false;
+}
+
 function renderOwnProfile() {
   const grid = $("#profile-badge-grid");
   if (!grid || !account || !badgeData || !skinData) return;
@@ -4759,6 +4948,7 @@ function renderOwnProfile() {
     .replace("{score}", Number(account.bestScore || 0).toLocaleString(language));
   renderRankedLobby();
   renderLeagueSummary($("#own-profile-league"), account.rankedLeague);
+  renderRankedSeasonHistory($("#own-ranked-history"), account.rankedLeague, true);
   renderOwnResources();
 
   const equippedBadges = Array.isArray(account.equippedBadges) ? account.equippedBadges : [];
@@ -8556,6 +8746,8 @@ async function openPublicProfile(uid) {
   $("#player-profile-title").textContent = t("playerProfile");
   $("#player-profile-score").textContent = t("leaderboardLoading");
   $("#player-profile-badges").replaceChildren();
+  $("#player-profile-ranked-history").hidden = true;
+  $("#player-profile-ranked-history").replaceChildren();
   if (!dialog.open) dialog.showModal();
   try {
     let response;
@@ -8586,6 +8778,7 @@ async function openPublicProfile(uid) {
     const profile = response.profile;
     activePublicProfile = { ...activePublicProfile, ...profile, isFriend };
     renderLeagueSummary($("#player-profile-league"), profile.rankedLeague);
+    renderRankedSeasonHistory($("#player-profile-ranked-history"), profile.rankedLeague, Boolean(profile.rankedLeague));
     applyProfileFrame($("#player-profile-frame"), profile.equippedProfileFrame);
     activeAdminProfileBanned = profile.banned === true;
     $("#admin-player-actions").hidden = !hasAdminPanelAccess();
@@ -9346,7 +9539,8 @@ const game = {
   running: false, overlayMode: null, animationId: 0, previousTime: 0, elapsed: 0,
   spawnElapsed: 0, shotElapsed: 0, score: 0, runStartingScore: 0, lives: 3, kills: 0, missionSeconds: 0,
   nextBossAt: BOSS_INTERVAL_SECONDS, shieldHits: 0, tripleShotUntil: 0, finalized: false, runMissionProgress: {},
-  eventId: null, invulnerableUntil: 0, extraLivesUntil: 0, passTokenElapsed: 0,
+  eventId: null, invulnerableUntil: 0, extraLivesUntil: 0, passTokenElapsed: 0, passTokensCollected: 0,
+  runStartingCoins: 0, runStartingPassLevel: 1, runStartingBestScore: 0, runSummary: null,
   trainingMode: false, trainingTargets: [], trainingHits: 0,
   specialAbilityReadyAt: 0, bossesDefeated: 0, iceFrozenUntil: 0, abilityFlashUntil: 0,
   player: { x: canvas.width / 2, y: canvas.height - 78 },
@@ -9547,6 +9741,11 @@ async function startGame(eventId = null, startingAbilityId = null) {
     ? Math.min(account.eventProgress[game.eventId] || 0, MAX_GAME_SCORE, eventScoreLimit(selectedEvent))
     : 0;
   game.runStartingScore = game.score;
+  game.passTokensCollected = 0;
+  game.runStartingCoins = account.coins;
+  game.runStartingPassLevel = account.battlePass.level;
+  game.runStartingBestScore = account.bestScore;
+  game.runSummary = null;
   const hullLives = upgradeValue("hull");
   const shipLivesBonus = selectedSkin("ship").livesBonus || 0;
   const specialLifePenalty = specialAbility?.id === "flame" ? 1 :
@@ -9633,27 +9832,26 @@ function showGameOverlay(mode) {
   game.overlayMode = mode;
   const overlay = $("#game-overlay");
   overlay.hidden = false;
-  $("#game-overlay-title").textContent = mode === "paused" ? t("paused") : t("gameOver");
+  $("#game-overlay-title").textContent = mode === "paused" ? t("paused") : t("runSummaryTitle");
   $("#game-overlay-copy").textContent = mode === "paused"
     ? t("pausedCopy")
-    : game.eventId
-      ? t("eventGameOverCopy").replace("{score}", game.score.toLocaleString(language))
-      : t("gameOverCopy").replace("{score}", String(game.score)).replace("{coins}", String(coinsForScore(game.score)));
+    : "";
   $("#resume-button").hidden = mode !== "paused";
   $("#restart-button").hidden = mode !== "over";
   $("#give-up-button").hidden = mode !== "paused";
   $("#game-menu-button").hidden = mode !== "over";
   $("#pause-missions-wrap").hidden = mode !== "paused";
+  $("#run-summary").hidden = mode !== "over";
   if (mode === "paused") renderPauseMissions();
   $("#pause-settings-button").hidden = mode !== "paused";
   if (mode === "over" && !game.finalized) finishRun();
+  if (mode === "over") {
+    renderRunSummary(game.runSummary);
+    $("#game-menu-button").textContent = t(pendingMissionVaultNavigation ? "openVault" : "mainMenu");
+  }
   game.running = false;
   updateSpecialAbilityStatus();
   cancelAnimationFrame(game.animationId);
-  if (mode === "over" && pendingMissionVaultNavigation) {
-    pendingMissionVaultNavigation = false;
-    openMissionLuckDrop();
-  }
 }
 
 function togglePause() {
@@ -9689,19 +9887,32 @@ function finishRun() {
     ? eventData.events.find((entry) => entry.id === game.eventId)
     : null;
   const standardRules = !event || event.gameMode !== "christmas";
+  const earnedScore = game.eventId ? Math.max(0, score - game.runStartingScore) : score;
   const runProgress = { ...game.runMissionProgress };
+  let updatedAccount = account;
+  let rankedTrophyChange = 0;
+  let rankedTrophyTotal = account.rankedLeague?.trophies || 0;
+  let rankedMissionCount = 0;
+  let rankedMissionCoins = 0;
   try {
-    let updatedAccount = game.eventId
+    updatedAccount = game.eventId
       ? applyEventMilestoneRewards(account, game.eventId, score)
       : account;
     if (isRankedRun && rankedLeagueData) {
       const rankedResult = NeonLeague.recordRun(updatedAccount.rankedLeague, score, Date.now(), getRankedConfig());
       const rewards = grantRankedDivisionRewards(updatedAccount, rankedResult.progress);
       updatedAccount = { ...rewards.account, rankedLeague: rewards.progress };
+      rankedTrophyChange = rankedResult.trophyChange;
+      rankedTrophyTotal = rankedResult.progress.trophies;
       if (rankedResult.placement) showToast(`${rankedResult.placement}º · ${rankedResult.trophyChange >= 0 ? "+" : ""}${rankedResult.trophyChange} 🏆`);
       if (rewards.count) showToast(t("rankedRewardsEarned").replace("{count}", String(rewards.count)));
+      if (!isDevelopmentVersion()) {
+        const missionRewards = progressRankedWeeklyMissions(updatedAccount, score);
+        updatedAccount = missionRewards.account;
+        rankedMissionCount = missionRewards.completedCount;
+        rankedMissionCoins = missionRewards.coinsEarned;
+      }
     }
-    const earnedScore = game.eventId ? Math.max(0, score - game.runStartingScore) : score;
     if (standardRules) {
       const currentWeek = rotateWeeklyCompetition(updatedAccount);
       updatedAccount = {
@@ -9718,6 +9929,12 @@ function finishRun() {
     updatedAccount = dailyChallenge.account;
     persistAccount(updatedAccount);
     renderDailyScoreChallenge();
+    if (rankedMissionCount) {
+      showToast(t("rankedMissionsRewarded")
+        .replace("{count}", String(rankedMissionCount))
+        .replace("{amount}", rankedMissionCoins.toLocaleString(language)));
+      renderRankedWeeklyMissions();
+    }
     if (dailyChallenge.completed) showToast(t("dailyScoreComplete"));
     if (standardRules && !isDevelopmentVersion()) {
       refreshAiCompetition();
@@ -9726,6 +9943,88 @@ function finishRun() {
   } catch (error) {
     showToast(`${t("gameFinishError")} ${error.message}`);
   }
+  const finalAccount = account;
+  const eventTotal = event
+    ? Math.max(finalAccount.eventProgress?.[event.id] || 0, score)
+    : 0;
+  const eventTargets = event?.phases?.flatMap((phase) => phase.scoreTargets || []) || [];
+  game.runSummary = {
+    score: earnedScore,
+    bestScore: standardRules ? finalAccount.bestScore : 0,
+    coinsEarned: Math.max(0, finalAccount.coins - game.runStartingCoins),
+    passTokens: game.passTokensCollected,
+    passLevelStart: game.runStartingPassLevel,
+    passLevelEnd: finalAccount.battlePass.level,
+    ranked: isRankedRun,
+    trophyChange: rankedTrophyChange,
+    trophyTotal: rankedTrophyTotal,
+    event: event?.phases?.length ? {
+      name: localizedText(event.name) || event.id,
+      points: earnedScore,
+      total: eventTotal,
+      milestonesCompleted: eventTargets.filter((target) =>
+        target > game.runStartingScore && target <= eventTotal).length,
+      milestoneCount: eventTargets.length
+    } : null
+  };
+}
+
+function renderRunSummary(summary) {
+  const section = $("#run-summary");
+  if (!section) return;
+  if (!summary) {
+    section.hidden = true;
+    section.replaceChildren();
+    return;
+  }
+  const grid = document.createElement("div");
+  grid.className = "run-summary-grid";
+  const addMetric = (label, value, className = "") => {
+    const metric = document.createElement("div");
+    metric.className = `run-summary-metric${className ? ` ${className}` : ""}`;
+    const title = document.createElement("span");
+    title.textContent = label;
+    const result = document.createElement("strong");
+    result.textContent = value;
+    metric.append(title, result);
+    grid.append(metric);
+  };
+  const score = summary.score.toLocaleString(language);
+  addMetric(t("runSummaryScore"), `= ${score}`, "is-primary");
+  if (summary.ranked) {
+    addMetric(t("runSummaryTrophies"), `+${summary.trophyChange} 🏆`);
+    addMetric(t("runSummaryTrophyTotal"), `${summary.trophyTotal.toLocaleString(language)} 🏆`);
+  }
+  addMetric(t("runSummaryCoins"), `+${summary.coinsEarned.toLocaleString(language)} N`);
+  addMetric(t("runSummaryPassTokens"), `+${summary.passTokens} ◈`);
+  const passLevel = summary.passLevelStart === summary.passLevelEnd
+    ? String(summary.passLevelEnd)
+    : `${summary.passLevelStart} → ${summary.passLevelEnd}`;
+  addMetric(t("runSummaryPassLevel"), passLevel);
+  if (summary.bestScore) {
+    addMetric(t("runSummaryRecord"), summary.bestScore.toLocaleString(language));
+  }
+  section.replaceChildren(grid);
+  if (summary.event) {
+    const eventSection = document.createElement("div");
+    eventSection.className = "run-summary-event";
+    const eventTitle = document.createElement("h3");
+    eventTitle.textContent = `${t("runSummaryEvent")} · ${summary.event.name}`;
+    const eventPoints = document.createElement("p");
+    eventPoints.textContent = `${t("runSummaryEventPoints")}: +${summary.event.points.toLocaleString(language)}`;
+    const eventTotal = document.createElement("p");
+    eventTotal.textContent = `${t("runSummaryEventTotal")}: ${summary.event.total.toLocaleString(language)}`;
+    eventSection.append(eventTitle, eventPoints, eventTotal);
+    if (summary.event.milestoneCount) {
+      const milestones = document.createElement("p");
+      milestones.textContent = `${t("runSummaryEventMilestones")}: ${t("runSummaryEventMilestonesValue")
+        .replace("{completed}", String(summary.event.milestonesCompleted))
+        .replace("{total}", String(summary.event.milestoneCount))}`;
+      eventSection.append(milestones);
+    }
+    section.append(eventSection);
+  }
+  section.hidden = false;
 }
 
 function gameUsesStandardRules() {
@@ -10046,7 +10345,7 @@ function updateGame(delta) {
     }
     if (Math.abs(powerUp.x - game.player.x) < 23 && Math.abs(powerUp.y - game.player.y) < 25) {
       if (powerUp.type === "pass-token") {
-        collectBattlePassToken();
+        if (collectBattlePassToken()) game.passTokensCollected += 1;
         game.powerUps.splice(index, 1);
         continue;
       }
@@ -11915,6 +12214,24 @@ async function saveLeaderboardPreferences() {
   }
 }
 
+function saveRankedProfilePreference() {
+  if (!account) return;
+  const optIn = $("#ranked-profile-opt-in");
+  const status = $("#ranked-profile-preference-status");
+  optIn.disabled = true;
+  status.textContent = "";
+  try {
+    persistAccount({ ...account, rankedProfileVisible: optIn.checked });
+    status.textContent = t("rankedProfileSaved");
+    renderOwnProfile();
+  } catch (error) {
+    optIn.checked = account.rankedProfileVisible === true;
+    status.textContent = error.message;
+  } finally {
+    optIn.disabled = false;
+  }
+}
+
 document.addEventListener("click", (event) => {
   const nav = $("#quick-nav");
   const navToggle = $("#quick-nav-toggle");
@@ -11983,12 +12300,7 @@ document.addEventListener("click", (event) => {
   }
   if (target.id === "ranked-shield-button") {
     if (!rankedFeaturesEnabled() || !rankedLeagueData) return;
-    const list = $("#ranked-reward-list");
-    list.replaceChildren(...rankedLeagueData.divisions.map((division) => {
-      const row = document.createElement("p");
-      row.textContent = `${localizedText(division.name) || division.id}: ${division.rewards.map((reward) => reward.type === "coins" || reward.type === "diamonds" ? `${reward.amount} ${reward.type}` : reward.type).join(" · ")}`;
-      return row;
-    }));
+    renderRankedRewardCards();
     $("#ranked-rewards-dialog").showModal();
     return;
   }
@@ -12437,6 +12749,7 @@ $("#start-accuracy-game").addEventListener("click", startAccuracyAttempt);
 $("#accuracy-hit-area").addEventListener("click", attemptAccuracyHit);
 $("#leaderboard-opt-in").addEventListener("change", () => void saveLeaderboardPreferences());
 $("#leaderboard-region").addEventListener("change", () => void saveLeaderboardPreferences());
+$("#ranked-profile-opt-in").addEventListener("change", saveRankedProfilePreference);
 $("#sound-effects").addEventListener("change", (event) => {
   settings.soundEffects = event.currentTarget.checked;
   saveSettings();
@@ -12551,6 +12864,11 @@ $("#pause-button").addEventListener("click", togglePause);
 $("#resume-button").addEventListener("click", togglePause);
 $("#restart-button").addEventListener("click", () => openStartingSkills(game.eventId));
 $("#game-menu-button").addEventListener("click", () => {
+  if (pendingMissionVaultNavigation) {
+    pendingMissionVaultNavigation = false;
+    openMissionLuckDrop();
+    return;
+  }
   const eventId = game.eventId;
   game.running = false;
   cancelAnimationFrame(game.animationId);
