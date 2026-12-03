@@ -663,6 +663,12 @@ test("friends can accept requests, view collections, and gift the premium pass a
         diamonds: maximum + 2,
         bestScore: maximum + 3,
         eventProgress: { event: maximum + 4 },
+        eventPhaseProgress: {
+          "natal-yeti-2026": 10,
+          "bad key": 2,
+          "unfinished-event": -1,
+          "other-valid-event": 2
+        },
         weeklyCompetition: { weekId: "2026-11-22", score: maximum + 5, aiScores: [maximum + 6] },
         weeklyHistory: [{ weekId: "2026-11-22", score: maximum + 7, aiScores: [maximum + 8] }],
         inbox: { messages: [], rewards: [] }
@@ -674,6 +680,10 @@ test("friends can accept requests, view collections, and gift the premium pass a
     assert.equal(cappedState.diamonds, maximum);
     assert.equal(cappedState.bestScore, maximum);
     assert.equal(cappedState.eventProgress.event, maximum);
+    assert.deepEqual(cappedState.eventPhaseProgress, {
+      "natal-yeti-2026": 3,
+      "other-valid-event": 2
+    });
     assert.equal(cappedState.weeklyCompetition.score, maximum);
     assert.equal(cappedState.weeklyCompetition.aiScores[0], maximum);
     assert.equal(cappedState.weeklyHistory[0].score, maximum);

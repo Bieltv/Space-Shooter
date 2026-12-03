@@ -441,6 +441,7 @@ test("Vault entries stack by item and weekly rarity while rejecting invalid quan
 test("the December events and Neon Pass are scheduled for the requested dates", () => {
   const frostRace = events.events.find((event) => event.id === "corrida-tokens-geada-2026");
   const christmas = events.events.find((event) => event.id === "natal-2026");
+  const yeti = events.events.find((event) => event.id === "natal-yeti-2026");
   assert.equal(Date.parse(frostRace.startsAt), Date.parse("2026-12-01T00:00:00-03:00"));
   assert.equal(Date.parse(frostRace.endsAt), Date.parse("2027-01-01T00:00:00-03:00"));
   assert.equal(frostRace.gameMode, "frost-tokens");
@@ -457,6 +458,18 @@ test("the December events and Neon Pass are scheduled for the requested dates", 
   assert.equal(Date.parse(christmas.startsAt), Date.parse("2026-12-01T00:00:00-03:00"));
   assert.equal(Date.parse(christmas.endsAt), Date.parse("2026-12-25T23:59:59-03:00"));
   assert.equal(christmas.phases.length, 4);
+  assert.equal(Date.parse(yeti.startsAt), Date.parse("2026-12-10T00:00:00-03:00"));
+  assert.equal(Date.parse(yeti.endsAt), Date.parse("2027-01-01T00:00:00-03:00"));
+  assert.deepEqual(yeti.phases.map((phase) => [
+    phase.hordes.easy, phase.hordes.medium, phase.hordes.hard
+  ]), [[20, 50, 100], [30, 75, 150], [40, 100, 200]]);
+  assert.deepEqual(yeti.phases.map((phase) => phase.kamikazesPerEnragedVolley), [3, 4, 5]);
+  assert.equal(yeti.arena.id, "arena_11_natal");
+  assert.equal(yeti.yeti.health, 400);
+  assert.equal(yeti.yeti.enragedLaserIntervalMs, 300);
+  assert.equal(yeti.completionReward.diamonds, 1000);
+  assert.equal(badges.badges.length, 24);
+  assert.equal(badges.badges.find((badge) => badge.id === yeti.completionReward.badgeId).rarity, "legendary");
   assert.equal(Date.parse(battlePass.visibleFrom), Date.parse("2026-12-01T00:00:00-03:00"));
   assert.ok(Date.parse(battlePass.visibleFrom) <= Date.parse("2026-12-01T00:00:00-03:00"));
   for (const [category, skinId] of [
@@ -950,6 +963,8 @@ test("the Solar System event has four cumulative phases and grants its badge at 
   const eventsContext = {
     badgeData: badges,
     skinData: skins,
+    YETI_EVENT_ID: "natal-yeti-2026",
+    KAMIKAZE_FUSE_SECONDS: 1.2,
     skinCategories: ["ship", "shield", "shot"],
     findSkin(skinId) {
       return Object.values(skins.categories).flat().find((skin) => skin.id === skinId);
@@ -997,6 +1012,72 @@ test("the Solar System event has four cumulative phases and grants its badge at 
   }, event.id, 900000);
   assert.ok(finalAccount.ownedSkins.includes("ship-jupiter-brown-dwarf"));
   assert.equal(finalAccount.badges["jewel-of-the-system"], 1);
+});
+
+test("the Yeti event validates its custom mode and unlocks each phase only after its boss", () => {
+  const validationSource = app.slice(
+    app.indexOf("function validateEventData("),
+    app.indexOf("function validateBadgeData(")
+  );
+  const context = {
+    badgeData: badges,
+    skinData: skins,
+    YETI_EVENT_ID: "natal-yeti-2026",
+    KAMIKAZE_FUSE_SECONDS: 1.2,
+    skinCategories: ["ship", "shield", "shot"],
+    findSkin(skinId) {
+      return Object.values(skins.categories).flat().find((skin) => skin.id === skinId);
+    }
+  };
+  runInNewContext(`${validationSource}\nglobalThis.validateEventData = validateEventData;`, context);
+  const catalog = JSON.parse(JSON.stringify(events));
+  context.validateEventData(catalog);
+  const event = catalog.events.find((entry) => entry.id === "natal-yeti-2026");
+  assert.equal(event.gameMode, "yeti-arena");
+
+  const playableSource = app.slice(app.indexOf("function isPlayableEvent("), app.indexOf("function tutorialStorageKey("));
+  let now = Date.parse("2026-12-10T00:00:00-03:00");
+  const accessContext = {
+    account: { adminMode: false, eventPhaseProgress: {} },
+    Date: { now: () => now }
+  };
+  runInNewContext(`${playableSource}\nglobalThis.isPlayableEvent = isPlayableEvent;`, accessContext);
+  assert.equal(accessContext.isPlayableEvent(event), true);
+  accessContext.account.eventPhaseProgress[event.id] = 3;
+  assert.equal(accessContext.isPlayableEvent(event), false);
+  now = Date.parse("2026-12-09T23:59:59-03:00");
+  accessContext.account.eventPhaseProgress[event.id] = 0;
+  assert.equal(accessContext.isPlayableEvent(event), false);
+
+  const completionSource = app.slice(
+    app.indexOf("function completeYetiEventPhase("),
+    app.indexOf("function applyEventMilestoneRewards(")
+  );
+  const completionContext = {
+    MAX_CURRENCY_BALANCE: 10_000_000_000,
+    boundedInteger(value, maximum) {
+      return Number.isSafeInteger(value) && value >= 0 ? Math.min(value, maximum) : 0;
+    },
+    recordBadge(nextAccount, badgeId, earnedAt) {
+      return nextAccount.badges?.[badgeId]
+        ? nextAccount
+        : { ...nextAccount, badges: { ...nextAccount.badges, [badgeId]: earnedAt } };
+    }
+  };
+  runInNewContext(`${completionSource}\nglobalThis.completeYetiEventPhase = completeYetiEventPhase;`, completionContext);
+  const initialAccount = { diamonds: 250, badges: {}, eventPhaseProgress: {} };
+  const firstPhase = completionContext.completeYetiEventPhase(initialAccount, event, 1, 100);
+  assert.equal(firstPhase.completed, true);
+  assert.equal(firstPhase.account.eventPhaseProgress[event.id], 1);
+  assert.equal(firstPhase.account.diamonds, 250);
+  assert.equal(completionContext.completeYetiEventPhase(firstPhase.account, event, 3, 200).completed, false);
+  const secondPhase = completionContext.completeYetiEventPhase(firstPhase.account, event, 2, 200);
+  const finalPhase = completionContext.completeYetiEventPhase(secondPhase.account, event, 3, 300);
+  assert.equal(finalPhase.account.eventPhaseProgress[event.id], 3);
+  assert.equal(finalPhase.account.badges[event.completionReward.badgeId], 300);
+  assert.equal(finalPhase.account.diamonds, 1250);
+  assert.equal(finalPhase.diamondsGranted, 1000);
+  assert.equal(completionContext.completeYetiEventPhase(finalPhase.account, event, 3, 400).diamondsGranted, 0);
 });
 
 test("Solar Crown stages stay locked until the matching Sun stage is purchased", () => {
@@ -1107,8 +1188,14 @@ test("background music settings apply the saved volume, mute, and menu/game filt
   assert.equal(values.frequency, 22000);
   assert.match(html, /id="music-mute"/);
   assert.match(html, /id="music-volume" type="range"/);
+  assert.match(html, /id="music-track"/);
+  assert.match(html, /data-score-animation="off"/);
+  assert.match(html, /data-score-animation="smooth"/);
   assert.match(html, /<source src="\.\/MUSICAS\/MusicaNatal\.mpeg" type="audio\/mpeg">/);
   assert.match(app, /backgroundMusic\.loop = false/);
+  assert.match(app, /settings\.scoreAnimation === "off"/);
+  assert.match(app, /UI_BUTTON_SOUND/);
+  assert.match(app, /STORE_ENTER_SOUND/);
 
   const playlistSource = app.slice(
     app.indexOf("function advanceBackgroundMusic()"),
@@ -1126,7 +1213,7 @@ test("background music settings apply the saved volume, mute, and menu/game filt
         endedHandler = handler;
       }
     },
-    settings: { musicMuted: false },
+    settings: { musicMuted: false, musicTrack: "all" },
     startBackgroundMusic() { playlistContext.startedTrack = playlistContext.backgroundMusic.src; }
   });
   runInNewContext(playlistSource, playlistContext);
@@ -1139,8 +1226,10 @@ test("background music settings apply the saved volume, mute, and menu/game filt
   return readFile(new URL("../sw.js", import.meta.url), "utf8").then((serviceWorker) => {
     assert.match(serviceWorker, /"\.\/MUSICAS\/MusicaNatal\.mpeg"/);
     assert.match(serviceWorker, /"\.\/MUSICAS\/MusicaNatal2\.mpeg"/);
-    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v62`/);
-    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=74"/);
+    assert.match(serviceWorker, /"\.\/SONS\/BotaoClicar\.mpeg"/);
+    assert.match(serviceWorker, /"\.\/SONS\/EntrarNaLoja\.mpeg"/);
+    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v64`/);
+    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=76"/);
     assert.match(serviceWorker, /"\.\/data\/skins\.json\?v=115"/);
     assert.match(serviceWorker, /"\.\/data\/store\.json\?v=115"/);
   });

@@ -289,6 +289,13 @@ function sanitizeGameState(value) {
       .filter(([eventId, score]) => typeof eventId === "string" && Number.isSafeInteger(score) && score >= 0)
       .map(([eventId, score]) => [eventId, boundedInteger(score, MAX_GAME_SCORE)]))
     : {};
+  state.eventPhaseProgress = state.eventPhaseProgress &&
+    typeof state.eventPhaseProgress === "object" && !Array.isArray(state.eventPhaseProgress)
+    ? Object.fromEntries(Object.entries(state.eventPhaseProgress)
+      .filter(([eventId, phase]) => /^[a-z0-9_-]{1,80}$/i.test(eventId) &&
+        Number.isSafeInteger(phase) && phase >= 0)
+      .map(([eventId, phase]) => [eventId, Math.min(phase, 3)]))
+    : {};
   if (state.weeklyCompetition && typeof state.weeklyCompetition === "object" &&
       !Array.isArray(state.weeklyCompetition)) {
     state.weeklyCompetition = {

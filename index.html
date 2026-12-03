@@ -14,11 +14,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=54">
+  <link rel="stylesheet" href="css/style.css?v=56">
   <script defer src="js/config.js"></script>
   <script defer src="js/weekly-competition.js"></script>
   <script defer src="js/neon-league.js"></script>
-  <script defer src="js/app.js?v=74"></script>
+  <script defer src="js/app.js?v=76"></script>
 </head>
 
 <body>
@@ -305,6 +305,15 @@
         </div>
         <div class="setting-row">
           <div>
+            <h3 data-i18n="scoreAnimation">Animação da pontuação</h3>
+          </div>
+          <div class="segmented" role="group" aria-label="Animação da pontuação">
+            <button type="button" data-score-animation="off" data-i18n="scoreAnimationOff">Desativada</button>
+            <button type="button" data-score-animation="smooth" data-i18n="scoreAnimationSmooth">Suave</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div>
             <h3 data-i18n="language">Idioma</h3>
             <p data-i18n="languageHint">Escolha o idioma da interface.</p>
           </div>
@@ -442,6 +451,14 @@
           <div class="music-setting-controls">
             <button class="music-mute-button" id="music-mute" type="button" aria-label="Silenciar música"
               aria-pressed="false">♫</button>
+            <label class="music-track-control" for="music-track">
+              <span data-i18n="musicTrack">Faixa</span>
+              <select id="music-track" aria-label="Faixa musical">
+                <option value="all" data-i18n="musicTrackAll">Alternar as duas</option>
+                <option value="1" data-i18n="musicTrackNatal1">MusicaNatal</option>
+                <option value="2" data-i18n="musicTrackNatal2">MusicaNatal2</option>
+              </select>
+            </label>
             <label class="music-volume-control" for="music-volume">
               <span data-i18n="musicVolume">Volume</span>
               <input id="music-volume" type="range" min="0" max="100" step="1" value="45">
@@ -1117,6 +1134,10 @@
           <span id="boss-hud-label">VIDA DO CHEFE</span>
           <div class="boss-health-track"><i id="boss-health-fill"></i></div>
           <span id="boss-guardian-count"></span>
+        </div>
+        <div class="event-stage-hud" id="yeti-event-stage" aria-live="polite" hidden>
+          <strong id="yeti-event-stage-title"></strong>
+          <span id="yeti-event-stage-count"></span>
         </div>
         <div class="game-overlay" id="game-overlay" hidden>
           <h2 id="game-overlay-title"></h2>

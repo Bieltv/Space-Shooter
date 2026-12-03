@@ -203,6 +203,17 @@
         "pt-BR": "Concedido pela equipe do Neon Void a criadores oficiais de conteúdo.",
         "en": "Awarded by the Neon Void team to official content creators."
       }
+    },
+    {
+      "id": "yeti-champion-2026",
+      "rarity": "legendary",
+      "symbol": "Y",
+      "secret": true,
+      "name": { "pt-BR": "Lenda do Yeti", "en": "Yeti Legend" },
+      "description": {
+        "pt-BR": "Concedido por concluir as três fases do evento natalino do Yeti em 2026.",
+        "en": "Awarded for completing all three phases of the 2026 Christmas Yeti event."
+      }
     }
   ]
 }

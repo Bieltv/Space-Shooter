@@ -107,6 +107,13 @@ const translations = {
     soundEffects: "Efeitos sonoros", soundEffectsHint: "Ativa os sons dos menus, da roleta e das partidas.",
     music: "Música", musicHint: "Duas trilhas natalinas alternam em sequência; abafadas nos menus e normais durante a partida.",
     musicVolume: "Volume", muteMusic: "Silenciar música", unmuteMusic: "Ativar música",
+    musicTrack: "Faixa",
+    musicTrackAll: "Alternar as duas",
+    musicTrackNatal1: "MusicaNatal",
+    musicTrackNatal2: "MusicaNatal2",
+    scoreAnimation: "Animação da pontuação",
+    scoreAnimationSmooth: "Suave",
+    scoreAnimationOff: "Desativada",
     musicUnsupported: "Este navegador não oferece suporte à reprodução da música.",
     musicPlaybackError: "Não foi possível reproduzir a música:",
     peopleCompetition: "Pessoas", aiCompetition: "IA",
@@ -191,6 +198,7 @@ const translations = {
     diamondWalletFull: "Sua carteira de diamantes atingiu o limite.",
     bossNameHexagon: "Hexágono Rubro", bossNameSolar: "Núcleo Solar",
     bossNamePrism: "Prisma Glacial", bossNameVoid: "Bastião do Vazio", bossNameHoliday: "Chefe Natalino",
+    bossNameYeti: "YETI",
     loginEventTitle: "Login NEON", loginEventKicker: "EVENTO DE LOGIN",
     loginEventHint: "Entre em dias diferentes para resgatar até 15 recompensas entre 1 e 20 de dezembro. Não precisa manter uma sequência.",
     loginEventStartsIn: "O evento começa em {time}.",
@@ -300,6 +308,28 @@ const translations = {
     eventScoreSummary: "Pontuação acumulada: {score}", playEvent: "Jogar evento",
     eventBossReward: "Chefe natalino: +{score} pontos",
     eventPhaseReward: "Recompensa: {name}",
+    eventYetiProgress: "Fases concluídas: {completed}/{total}",
+    eventYetiReward: "Recompensa final: Emblema lendário Lenda do Yeti + 1.000 diamantes",
+    eventYetiPhaseStatusComplete: "Concluída",
+    eventYetiPhaseStatusCurrent: "Disponível agora",
+    eventYetiPhaseStatusLocked: "Bloqueada",
+    eventYetiDifficultyEasy: "Fácil",
+    eventYetiDifficultyMedium: "Médio",
+    eventYetiDifficultyHard: "Difícil",
+    eventYetiDifficultyImpossible: "Impossível",
+    eventYetiHordeCount: "{difficulty}: {count} inimigos",
+    eventYetiBossInfo: "Impossível: YETI · {health} de vida",
+    eventYetiPhaseReward: "Emblema lendário Lenda do Yeti + 1.000 diamantes",
+    eventYetiStageHorde: "Fase {phase} · {difficulty}",
+    eventYetiStageBoss: "Fase {phase} · Impossível — YETI",
+    eventYetiEnemiesDefeated: "{defeated}/{target} inimigos derrotados",
+    eventYetiBossHealth: "{health}/{maximum} de vida",
+    eventYetiBossDefeated: "YETI derrotado! Fase concluída.",
+    eventYetiPhaseCompleted: "Fase {phase} do evento concluída.",
+    eventYetiRewardGranted: "Evento concluído! Emblema lendário e +{amount} diamantes.",
+    eventYetiPhaseProgress: "Fases concluídas: {completed}/{total}",
+    eventYetiPhaseWon: "YETI derrotado — fase concluída.",
+    eventYetiPhaseLost: "Fase não concluída; tente novamente.",
     eventGameOverCopy: "Pontuação acumulada do evento: {score}",
     eventNotAvailable: "Este evento não está disponível para jogar agora.",
     eventBossDefeated: "Chefe natalino derrotado! +5.000 pontos",
@@ -618,6 +648,13 @@ const translations = {
     soundEffects: "Sound effects", soundEffectsHint: "Enable sounds for menus, the reward wheel, and matches.",
     music: "Music", musicHint: "Two Christmas tracks alternate in sequence; muffled in menus and normal during a match.",
     musicVolume: "Volume", muteMusic: "Mute music", unmuteMusic: "Turn on music",
+    musicTrack: "Track",
+    musicTrackAll: "Alternate both",
+    musicTrackNatal1: "Christmas Music 1",
+    musicTrackNatal2: "Christmas Music 2",
+    scoreAnimation: "Score animation",
+    scoreAnimationSmooth: "Smooth",
+    scoreAnimationOff: "Off",
     musicUnsupported: "This browser does not support music playback.",
     musicPlaybackError: "Could not play the music:",
     peopleCompetition: "Players", aiCompetition: "AI",
@@ -702,6 +739,7 @@ const translations = {
     diamondWalletFull: "Your diamond wallet is at its limit.",
     bossNameHexagon: "Crimson Hex", bossNameSolar: "Solar Core",
     bossNamePrism: "Frost Prism", bossNameVoid: "Void Bastion", bossNameHoliday: "Holiday Boss",
+    bossNameYeti: "YETI",
     loginEventTitle: "NEON Login", loginEventKicker: "LOGIN EVENT",
     loginEventHint: "Log in on different days to claim up to 15 rewards between December 1 and 20. No streak required.",
     loginEventStartsIn: "The event starts in {time}.",
@@ -811,6 +849,28 @@ const translations = {
     eventScoreSummary: "Cumulative score: {score}", playEvent: "Play event",
     eventBossReward: "Christmas boss: +{score} points",
     eventPhaseReward: "Reward: {name}",
+    eventYetiProgress: "Phases completed: {completed}/{total}",
+    eventYetiReward: "Final reward: Yeti Legend legendary badge + 1,000 diamonds",
+    eventYetiPhaseStatusComplete: "Completed",
+    eventYetiPhaseStatusCurrent: "Available now",
+    eventYetiPhaseStatusLocked: "Locked",
+    eventYetiDifficultyEasy: "Easy",
+    eventYetiDifficultyMedium: "Medium",
+    eventYetiDifficultyHard: "Hard",
+    eventYetiDifficultyImpossible: "Impossible",
+    eventYetiHordeCount: "{difficulty}: {count} enemies",
+    eventYetiBossInfo: "Impossible: YETI · {health} health",
+    eventYetiPhaseReward: "Yeti Legend legendary badge + 1,000 diamonds",
+    eventYetiStageHorde: "Phase {phase} · {difficulty}",
+    eventYetiStageBoss: "Phase {phase} · Impossible — YETI",
+    eventYetiEnemiesDefeated: "{defeated}/{target} enemies defeated",
+    eventYetiBossHealth: "{health}/{maximum} health",
+    eventYetiBossDefeated: "YETI defeated! Phase complete.",
+    eventYetiPhaseCompleted: "Event phase {phase} completed.",
+    eventYetiRewardGranted: "Event complete! Legendary badge and +{amount} diamonds.",
+    eventYetiPhaseProgress: "Phases completed: {completed}/{total}",
+    eventYetiPhaseWon: "YETI defeated — phase complete.",
+    eventYetiPhaseLost: "Phase not completed; try again.",
     eventGameOverCopy: "Cumulative event score: {score}",
     eventNotAvailable: "This event is not available to play right now.",
     eventBossDefeated: "Christmas boss defeated! +5,000 points",
@@ -1078,6 +1138,8 @@ const MAX_GAME_SCORE = 10_000_000_000;
 const ADM_BALANCE = MAX_CURRENCY_BALANCE;
 const BOSS_INTERVAL_SECONDS = 60;
 const FROST_TOKEN_EVENT_ID = "corrida-tokens-geada-2026";
+const YETI_EVENT_ID = "natal-yeti-2026";
+const YETI_HORDE_SPAWN_INTERVAL_SECONDS = 0.6;
 const BOSS_MAX_HEALTH = 150;
 const GUARDIAN_MAX_HEALTH = 10;
 const BOSS_GUARDIAN_COUNT = 3;
@@ -1174,7 +1236,7 @@ let rankedRunActive = false;
 let developmentAccountSnapshot = null;
 let developmentMissionSnapshot = null;
 let missionState = { cycle: 0, progress: {}, expiresAt: null };
-let settings = { quality: "high", language: "pt-BR", missionPopups: true, soundEffects: true, musicMuted: false, musicVolume: 45, goldShieldRotates: false, canvasMode: "windowed" };
+let settings = { quality: "high", scoreAnimation: "smooth", language: "pt-BR", missionPopups: true, soundEffects: true, musicMuted: false, musicVolume: 45, musicTrack: "all", goldShieldRotates: false, canvasMode: "windowed" };
 let tutorialStep = 0;
 let tutorialContinuation = null;
 let selectedSkins = { ...defaultSkins };
@@ -1262,6 +1324,8 @@ const BACKGROUND_MUSIC_TRACKS = [
   "./MUSICAS/MusicaNatal.mpeg",
   "./MUSICAS/MusicaNatal2.mpeg"
 ];
+const UI_BUTTON_SOUND = "./SONS/BotaoClicar.mpeg";
+const STORE_ENTER_SOUND = "./SONS/EntrarNaLoja.mpeg";
 let backgroundMusicTrackIndex = 0;
 let weeklyAiScores = null;
 
@@ -1273,9 +1337,32 @@ const setPlayButtonsDisabled = (disabled) => {
 };
 const backgroundMusic = $("#background-music");
 backgroundMusic.loop = false;
+const eventAudio = {
+  bells: new Audio("./SONS/sinonatal.mpeg"),
+  yetiLaser: new Audio("./SONS/tirolaser.mpeg"),
+  button: new Audio(UI_BUTTON_SOUND),
+  store: new Audio(STORE_ENTER_SOUND)
+};
+Object.values(eventAudio).forEach((audio) => { audio.preload = "auto"; });
+let eventAudioErrorNotified = false;
+
+function playEventAudio(audioSource) {
+  if (!settings.soundEffects) return;
+  const playback = audioSource.cloneNode();
+  const result = playback.play();
+  if (result && typeof result.catch === "function") {
+    result.catch((error) => {
+      if (eventAudioErrorNotified) return;
+      eventAudioErrorNotified = true;
+      showToast(`${t("musicPlaybackError")} ${error.message}`);
+    });
+  }
+}
 
 function advanceBackgroundMusic() {
-  backgroundMusicTrackIndex = (backgroundMusicTrackIndex + 1) % BACKGROUND_MUSIC_TRACKS.length;
+  if (settings.musicTrack === "all") {
+    backgroundMusicTrackIndex = (backgroundMusicTrackIndex + 1) % BACKGROUND_MUSIC_TRACKS.length;
+  }
   backgroundMusic.src = BACKGROUND_MUSIC_TRACKS[backgroundMusicTrackIndex];
   if (!settings.musicMuted) void startBackgroundMusic();
 }
@@ -1402,6 +1489,7 @@ function updateBackgroundMusic() {
 
 function renderMusicSettings() {
   $("#music-volume").value = String(settings.musicVolume);
+  $("#music-track").value = settings.musicTrack;
   $("#music-mute").setAttribute("aria-pressed", String(settings.musicMuted));
   $("#music-mute").setAttribute("aria-label", t(settings.musicMuted ? "unmuteMusic" : "muteMusic"));
   $("#music-mute").classList.toggle("is-muted", settings.musicMuted);
@@ -1511,6 +1599,8 @@ function loadSettings() {
   if (saved && Number.isFinite(saved.musicVolume)) {
     settings.musicVolume = Math.max(0, Math.min(100, saved.musicVolume));
   }
+  if (saved && ["all", "1", "2"].includes(saved.musicTrack)) settings.musicTrack = saved.musicTrack;
+  if (saved && ["off", "smooth"].includes(saved.scoreAnimation)) settings.scoreAnimation = saved.scoreAnimation;
   if (saved && typeof saved.goldShieldRotates === "boolean") settings.goldShieldRotates = saved.goldShieldRotates;
   if (saved && ["windowed", "fullscreen"].includes(saved.canvasMode)) settings.canvasMode = saved.canvasMode;
   language = settings.language;
@@ -1522,6 +1612,10 @@ function loadSettings() {
   $("#sound-effects").checked = settings.soundEffects;
   renderMusicSettings();
   $$("[data-quality]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.quality === settings.quality)));
+  $$("[data-score-animation]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.scoreAnimation === settings.scoreAnimation)));
+  const selectedTrack = settings.musicTrack === "1" ? 0 : settings.musicTrack === "2" ? 1 : backgroundMusicTrackIndex;
+  backgroundMusicTrackIndex = selectedTrack;
+  backgroundMusic.src = BACKGROUND_MUSIC_TRACKS[selectedTrack];
   applyTranslations();
 }
 
@@ -2317,6 +2411,13 @@ function normalizeAccount(nextAccount) {
       .filter(([eventId, score]) => typeof eventId === "string" && Number.isSafeInteger(score) && score >= 0)
       .map(([eventId, score]) => [eventId, boundedInteger(score, MAX_GAME_SCORE)]))
     : {};
+  const eventPhaseProgress = nextAccount.eventPhaseProgress &&
+    typeof nextAccount.eventPhaseProgress === "object" && !Array.isArray(nextAccount.eventPhaseProgress)
+    ? Object.fromEntries(Object.entries(nextAccount.eventPhaseProgress)
+      .filter(([eventId, phase]) => /^[a-z0-9_-]{1,80}$/i.test(eventId) &&
+        Number.isSafeInteger(phase) && phase >= 0)
+      .map(([eventId, phase]) => [eventId, boundedInteger(phase, 3)]))
+    : {};
   const savedDailyScoreChallenge = nextAccount.dailyScoreChallenge &&
     typeof nextAccount.dailyScoreChallenge === "object"
     ? nextAccount.dailyScoreChallenge
@@ -2554,6 +2655,7 @@ function normalizeAccount(nextAccount) {
       : 0,
     moneyVoid: Number.isSafeInteger(nextAccount.moneyVoid) && nextAccount.moneyVoid >= 0 ? nextAccount.moneyVoid : 0,
     eventProgress,
+    eventPhaseProgress,
     dailyScoreChallenge,
     creatorOfficial: nextAccount.creatorOfficial === true,
     frostTokenRace: {
@@ -3147,7 +3249,7 @@ function renderScore(animate = true) {
   scoreFill.style.width = `${meterProgress * 100}%`;
   scoreElement.setAttribute("aria-label", `${t("score")}: ${game.score}`);
   cancelAnimationFrame(scoreAnimationId);
-  if (!animate || settings.quality === "minimum") {
+  if (!animate || settings.quality === "minimum" || settings.scoreAnimation === "off") {
     scoreElement.textContent = String(game.score);
     $("#score-display").classList.remove("score-pop");
     return;
@@ -3186,7 +3288,10 @@ function renderLives() {
 function renderBossHud() {
   const boss = game.boss;
   $("#boss-hud").hidden = !boss;
-  if (!boss) return;
+  if (!boss) {
+    renderYetiEventHud();
+    return;
+  }
   const status = boss.phase === "vulnerable" ? t("bossVulnerable") : t("bossHealth");
   $("#boss-hud-label").textContent = `${status} · ${t(boss.nameKey)}`;
   $("#boss-health-fill").style.width = `${Math.max(0, boss.health / boss.maxHealth) * 100}%`;
@@ -3194,6 +3299,7 @@ function renderBossHud() {
     ? `${t("guardians")}: ${boss.guards.length}`
     : "";
   $("#boss-hud").classList.toggle("boss-vulnerable", boss.phase === "vulnerable");
+  renderYetiEventHud();
 }
 
 function selectedSpecialAbility() {
@@ -3284,6 +3390,151 @@ function spawnBoss() {
   showBossAlert(game.boss);
 }
 
+function spawnYetiBoss(event) {
+  const immediate = settings.quality === "minimum";
+  game.boss = {
+    id: "yeti",
+    health: event.yeti.health,
+    maxHealth: event.yeti.health,
+    x: canvas.width / 2,
+    y: immediate ? 88 : -58,
+    targetY: 88,
+    nameKey: "bossNameYeti",
+    code: "YETI",
+    color: "#e8f7ff",
+    accentColor: event.arena.corBorda,
+    attack: "yeti",
+    attackInterval: event.yeti.calmAttackIntervalSeconds,
+    phase: immediate ? "vulnerable" : "arriving",
+    guards: [],
+    shotElapsed: 0,
+    kamikazeElapsed: 0,
+    enragedElapsed: 0,
+    enraged: false,
+    yeti: true
+  };
+  game.bullets = [];
+  game.enemyBullets = [];
+  game.shotElapsed = 0;
+  renderBossHud();
+  renderYetiEventHud();
+  showBossAlert(game.boss);
+}
+
+function updateYetiHorde(delta) {
+  const event = eventData.events.find((entry) => entry.id === YETI_EVENT_ID);
+  const phase = event?.phases[game.eventPhaseNumber - 1];
+  if (!phase) return;
+  if (game.yetiDifficultyIndex >= 3) {
+    if (!game.boss) spawnYetiBoss(event);
+    return;
+  }
+  const difficulty = ["easy", "medium", "hard"][game.yetiDifficultyIndex];
+  const target = phase.hordes[difficulty];
+  if (game.yetiEnemiesDefeated >= target && game.enemies.length === 0) {
+    game.yetiDifficultyIndex += 1;
+    game.yetiEnemiesDefeated = 0;
+    game.yetiSpawnElapsed = 0;
+    renderYetiEventHud();
+    if (game.yetiDifficultyIndex >= 3) spawnYetiBoss(event);
+    return;
+  }
+  if (game.yetiEnemiesDefeated + game.enemies.length >= target) return;
+  game.yetiSpawnElapsed += delta;
+  if (game.yetiSpawnElapsed < YETI_HORDE_SPAWN_INTERVAL_SECONDS) return;
+  game.yetiSpawnElapsed %= YETI_HORDE_SPAWN_INTERVAL_SECONDS;
+  game.enemies.push({
+    x: 18 + Math.random() * (canvas.width - 36),
+    y: -18,
+    speed: 70 + Math.random() * 65 + game.elapsed * 0.8,
+    health: 1,
+    type: "standard",
+    state: "approaching",
+    eventWaveEnemy: true
+  });
+}
+
+function launchYetiKamikazeVolley(boss, count, fuseDuration) {
+  for (let index = 0; index < count; index++) {
+    const offset = (index - (count - 1) / 2) * 24;
+    game.enemies.push({
+      x: clamp(boss.x + offset, 18, canvas.width - 18),
+      y: boss.y + 35,
+      speed: 100 + game.eventPhaseNumber * 8,
+      health: 2,
+      type: "kamikaze",
+      state: "approaching",
+      fuseDuration,
+      launchedByYeti: true
+    });
+  }
+}
+
+function updateYetiBoss(boss, delta) {
+  const event = eventData.events.find((entry) => entry.id === YETI_EVENT_ID);
+  const config = event?.yeti;
+  const phase = event?.phases[game.eventPhaseNumber - 1];
+  if (!config || !phase || boss.phase === "arriving") return;
+  boss.x = canvas.width / 2 + Math.sin(game.elapsed * 0.8) * 42;
+  if (!boss.enraged && boss.health <= config.health * config.enrageHealthRatio) {
+    boss.enraged = true;
+    boss.shotElapsed = 0;
+    boss.kamikazeElapsed = 0;
+    boss.enragedElapsed = 0;
+  }
+  boss.shotElapsed += delta;
+  boss.kamikazeElapsed += delta;
+  if (boss.enraged) {
+    const laserInterval = config.enragedLaserIntervalMs / 1000;
+    if (boss.shotElapsed >= laserInterval) {
+      boss.shotElapsed %= laserInterval;
+      const startX = boss.x;
+      const startY = boss.y + 34;
+      const angle = Math.atan2(game.player.y - startY, game.player.x - startX);
+      const speed = 440;
+      game.enemyBullets.push({
+        x: startX,
+        y: startY,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        color: event.arena.corInimigo,
+        shape: "laser"
+      });
+      playEventAudio(eventAudio.yetiLaser);
+    }
+    boss.enragedElapsed += delta;
+    if (boss.kamikazeElapsed >= config.enragedKamikazeIntervalSeconds) {
+      boss.kamikazeElapsed %= config.enragedKamikazeIntervalSeconds;
+      const fuseDuration = Math.max(
+        config.minimumKamikazeFuseSeconds,
+        config.enragedKamikazeFuseSeconds -
+          Math.floor(boss.enragedElapsed) * config.enragedFuseDecayPerSecond
+      );
+      launchYetiKamikazeVolley(boss, phase.kamikazesPerEnragedVolley, fuseDuration);
+    }
+    return;
+  }
+  if (boss.shotElapsed >= config.calmAttackIntervalSeconds) {
+    boss.shotElapsed %= config.calmAttackIntervalSeconds;
+    const startX = boss.x;
+    const startY = boss.y + 34;
+    const angle = Math.atan2(game.player.y - startY, game.player.x - startX);
+    const speed = 125;
+    game.enemyBullets.push({
+      x: startX,
+      y: startY,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      color: event.arena.corSecundaria,
+      shape: "orb"
+    });
+  }
+  if (boss.kamikazeElapsed >= config.calmKamikazeIntervalSeconds) {
+    boss.kamikazeElapsed %= config.calmKamikazeIntervalSeconds;
+    launchYetiKamikazeVolley(boss, phase.kamikazesPerCalmVolley, KAMIKAZE_FUSE_SECONDS);
+  }
+}
+
 function createBossGuardians() {
   if (!game.boss) return;
   game.boss.phase = "guarded";
@@ -3303,6 +3554,7 @@ function nextBossSpawnAt(defeatedAt) {
 
 function finishBoss() {
   const eventBoss = game.boss?.eventBoss;
+  const yetiBoss = game.boss?.yeti === true;
   game.boss = null;
   game.bossesDefeated += 1;
   game.enemyBullets = [];
@@ -3312,7 +3564,12 @@ function finishBoss() {
     game.specialAbilityReadyAt = game.elapsed;
   }
   $("#boss-hud").hidden = true;
-  if (eventBoss) {
+  if (yetiBoss) {
+    game.yetiRunWon = true;
+    $("#yeti-event-stage").hidden = true;
+    showToast(t("eventYetiBossDefeated"));
+    showGameOverlay("over");
+  } else if (eventBoss) {
     awardScore(eventBoss.bossScoreBonus);
     showToast(t("eventBossDefeated"));
   } else {
@@ -5543,6 +5800,8 @@ function openBadgeDetails(badgeId) {
 function renderEventDetails(event) {
   const phases = event.phases || [];
   const isActive = (account?.adminMode || event.startsAt <= Date.now()) && event.endsAt > Date.now();
+  const completedYetiPhases = account?.eventPhaseProgress?.[event.id] || 0;
+  const yetiCompleted = event.gameMode === "yeti-arena" && completedYetiPhases >= phases.length;
   const list = $("#event-phase-list");
   const hasShop = Boolean(event.shop);
   $("#event-tabs").hidden = !hasShop;
@@ -5551,10 +5810,64 @@ function renderEventDetails(event) {
   $("#event-details-panel").hidden = false;
   $("#event-shop-panel").hidden = true;
   $("#event-progress").hidden = phases.length === 0;
-  $("#play-event-button").hidden = !(isActive && (phases.length || event.gameMode === "frost-tokens"));
+  $("#play-event-button").hidden = !(isActive && (phases.length || event.gameMode === "frost-tokens")) ||
+    yetiCompleted;
   $("#play-event-button").dataset.eventId = event.id;
   if (hasShop) renderFrostShop(event);
   if (!phases.length) return;
+
+  if (event.gameMode === "yeti-arena") {
+    $("#event-score-summary").textContent = t("eventYetiProgress")
+      .replace("{completed}", String(completedYetiPhases))
+      .replace("{total}", String(phases.length));
+    $("#event-boss-reward").hidden = false;
+    $("#event-boss-reward").textContent = t("eventYetiReward");
+    const dateFormat = new Intl.DateTimeFormat(language, { day: "2-digit", month: "short" });
+    const difficultyLabels = [
+      ["easy", "eventYetiDifficultyEasy"],
+      ["medium", "eventYetiDifficultyMedium"],
+      ["hard", "eventYetiDifficultyHard"]
+    ];
+    list.replaceChildren(...phases.map((phase, index) => {
+      const card = document.createElement("article");
+      const completed = index < completedYetiPhases;
+      const current = !completed && index === completedYetiPhases && !yetiCompleted;
+      card.className = "event-phase-card";
+      card.classList.toggle("event-phase-current", current);
+      card.classList.toggle("event-phase-completed", completed);
+      const heading = document.createElement("h3");
+      heading.textContent = t("eventPhase").replace("{number}", String(phase.number));
+      const status = document.createElement("small");
+      status.textContent = t(completed
+        ? "eventYetiPhaseStatusComplete"
+        : current ? "eventYetiPhaseStatusCurrent" : "eventYetiPhaseStatusLocked");
+      const dates = document.createElement("small");
+      dates.textContent = t("eventDates")
+        .replace("{start}", dateFormat.format(event.startsAt))
+        .replace("{end}", dateFormat.format(event.endsAt));
+      const levels = document.createElement("ul");
+      levels.replaceChildren(...difficultyLabels.map(([difficulty, label]) => {
+        const item = document.createElement("li");
+        item.textContent = t("eventYetiHordeCount")
+          .replace("{difficulty}", t(label))
+          .replace("{count}", phase.hordes[difficulty].toLocaleString(language));
+        return item;
+      }));
+      const boss = document.createElement("li");
+      boss.textContent = t("eventYetiBossInfo")
+        .replace("{health}", event.yeti.health.toLocaleString(language));
+      levels.append(boss);
+      card.append(heading, status, dates, levels);
+      if (index === phases.length - 1) {
+        const reward = document.createElement("p");
+        reward.className = "event-phase-reward";
+        reward.textContent = t("eventYetiPhaseReward");
+        card.append(reward);
+      }
+      return card;
+    }));
+    return;
+  }
 
   const score = account?.eventProgress?.[event.id] || 0;
   $("#event-score-summary").textContent = t("eventScoreSummary")
@@ -5693,6 +6006,38 @@ function purchaseFrostShopItem(kind, value) {
     return;
   }
   renderFrostShop(event);
+}
+
+function completeYetiEventPhase(nextAccount, event, phaseNumber, earnedAt = Date.now()) {
+  if (event?.gameMode !== "yeti-arena" || !event.phases?.length || !event.completionReward) {
+    throw new Error("Os dados de conclusão do evento do Yeti estão incompletos.");
+  }
+  const completedPhases = boundedInteger(
+    nextAccount.eventPhaseProgress?.[event.id],
+    event.phases.length
+  );
+  if (phaseNumber !== completedPhases + 1) {
+    return { account: nextAccount, completed: false, diamondsGranted: 0 };
+  }
+  let updatedAccount = {
+    ...nextAccount,
+    eventPhaseProgress: {
+      ...nextAccount.eventPhaseProgress,
+      [event.id]: phaseNumber
+    }
+  };
+  let diamondsGranted = 0;
+  if (phaseNumber === event.phases.length && !updatedAccount.badges?.[event.completionReward.badgeId]) {
+    diamondsGranted = Math.min(
+      event.completionReward.diamonds,
+      MAX_CURRENCY_BALANCE - (updatedAccount.diamonds || 0)
+    );
+    updatedAccount = recordBadge({
+      ...updatedAccount,
+      diamonds: (updatedAccount.diamonds || 0) + diamondsGranted
+    }, event.completionReward.badgeId, earnedAt);
+  }
+  return { account: updatedAccount, completed: true, diamondsGranted };
 }
 
 function applyEventMilestoneRewards(nextAccount, eventId, score) {
@@ -7457,7 +7802,8 @@ function validateEventData(data) {
     }
     event.startsAt = startsAt;
     event.endsAt = endsAt;
-    if (event.gameMode !== undefined && !["standard", "christmas", "frost-tokens"].includes(event.gameMode)) {
+    if (event.gameMode !== undefined &&
+      !["standard", "christmas", "frost-tokens", "yeti-arena"].includes(event.gameMode)) {
       throw new Error(`Modo de jogo inválido no evento ${event.id}.`);
     }
     if (event.gameMode === "christmas") {
@@ -7481,6 +7827,40 @@ function validateEventData(data) {
         shop.tokenBoost?.multiplier !== 3 || shop.tokenBoost.priceTokens !== 15 ||
         shop.tokenBoost.durationMs !== 24 * 60 * 60 * 1000 || event.phases || event.milestoneRewards) {
         throw new Error(`Configuração da loja de tokens inválida no evento ${event.id}.`);
+      }
+    } else if (event.gameMode === "yeti-arena") {
+      const expectedHordes = [
+        { easy: 20, medium: 50, hard: 100 },
+        { easy: 30, medium: 75, hard: 150 },
+        { easy: 40, medium: 100, hard: 200 }
+      ];
+      const arena = event.arena;
+      const yeti = event.yeti;
+      const rewardBadge = badgeData?.badges.find((badge) => badge.id === event.completionReward?.badgeId);
+      if (event.id !== YETI_EVENT_ID || event.phases?.length !== 3 ||
+        event.milestoneRewards || event.completionReward?.diamonds !== 1000 ||
+        rewardBadge?.rarity !== "legendary" ||
+        arena?.id !== "arena_11_natal" || arena.patente !== "Natal Neon 🎄" ||
+        arena.tema !== "Noite Estrelada Polar" || arena.corBorda !== "#22c55e" ||
+        arena.corSecundaria !== "#dc2626" || arena.fundoHex !== "#06130e" ||
+        arena.corNave !== "#4ade80" || arena.corInimigo !== "#ef4444" ||
+        arena.particula !== "neve" || arena.piscaPisca !== true ||
+        arena.escudo?.forma !== "natal" || arena.escudo.asas !== 2 ||
+        arena.escudo.gema !== false || arena.som?.nome !== "Sinos de Natal" ||
+        arena.som.freqBase !== 659.25 || arena.som.tipoOnda !== "sine" ||
+        arena.som.melodiaNatal !== true ||
+        yeti?.health !== 400 || yeti.enrageHealthRatio !== 0.5 ||
+        yeti.calmAttackIntervalSeconds !== 1.6 || yeti.calmKamikazeIntervalSeconds !== 7 ||
+        yeti.enragedLaserIntervalMs !== 300 || yeti.enragedKamikazeIntervalSeconds !== 4 ||
+        yeti.enragedKamikazeFuseSeconds !== KAMIKAZE_FUSE_SECONDS ||
+        yeti.enragedFuseDecayPerSecond !== 0.05 || yeti.minimumKamikazeFuseSeconds !== 0.45 ||
+        event.phases.some((phase, index) => phase.number !== index + 1 ||
+          !phase.hordes || Object.keys(phase.hordes).length !== 3 ||
+          Object.entries(expectedHordes[index]).some(([difficulty, count]) =>
+            phase.hordes[difficulty] !== count) ||
+          phase.kamikazesPerCalmVolley !== index + 1 ||
+          phase.kamikazesPerEnragedVolley !== index + 3)) {
+        throw new Error(`Configuração do evento do Yeti inválida: ${event.id}.`);
       }
     }
     if (["christmas", "standard"].includes(event.gameMode)) {
@@ -7526,8 +7906,8 @@ function validateEventData(data) {
 }
 
 function validateBadgeData(data) {
-  if (!Array.isArray(data?.badges) || data.badges.length !== 23) {
-    throw new Error("O catálogo deve conter os vinte e três emblemas configurados.");
+  if (!Array.isArray(data?.badges) || data.badges.length !== 24) {
+    throw new Error("O catálogo deve conter os vinte e quatro emblemas configurados.");
   }
   const ids = new Set();
   for (const badge of data.badges) {
@@ -9645,7 +10025,9 @@ const game = {
   running: false, overlayMode: null, animationId: 0, previousTime: 0, elapsed: 0,
   spawnElapsed: 0, shotElapsed: 0, score: 0, runStartingScore: 0, lives: 3, kills: 0, missionSeconds: 0,
   nextBossAt: BOSS_INTERVAL_SECONDS, shieldHits: 0, tripleShotUntil: 0, finalized: false, runMissionProgress: {},
-  eventId: null, invulnerableUntil: 0, initialShieldUntil: 0, extraLivesUntil: 0, passTokenElapsed: 0, diamondTokenElapsed: 0, passTokensCollected: 0,
+  eventId: null, eventArena: null, eventPhaseNumber: 0, yetiRunWon: false,
+  yetiDifficultyIndex: 0, yetiEnemiesDefeated: 0, yetiSpawnElapsed: 0, christmasBellElapsed: 0,
+  invulnerableUntil: 0, initialShieldUntil: 0, extraLivesUntil: 0, passTokenElapsed: 0, diamondTokenElapsed: 0, passTokensCollected: 0,
   runStartingCoins: 0, runStartingPassLevel: 1, runStartingBestScore: 0, runSummary: null,
   trainingMode: false, trainingTargets: [], trainingHits: 0,
   specialAbilityReadyAt: 0, bossesDefeated: 0, iceFrozenUntil: 0, abilityFlashUntil: 0,
@@ -9657,10 +10039,59 @@ game.stars = Array.from({ length: 75 }, () => ({
   x: Math.random() * canvas.width, y: Math.random() * canvas.height, speed: 15 + Math.random() * 45
 }));
 
+function configureEventArena(event) {
+  const stage = $("#screen-game .game-stage");
+  if (!stage) return;
+  const arena = event?.gameMode === "yeti-arena" ? event.arena : null;
+  stage.classList.toggle("yeti-arena-active", Boolean(arena));
+  for (const property of ["--arena-bg", "--arena-border", "--arena-secondary", "--arena-ship"]) {
+    stage.style.removeProperty(property);
+  }
+  if (!arena) return;
+  stage.style.setProperty("--arena-bg", arena.fundoHex);
+  stage.style.setProperty("--arena-border", arena.corBorda);
+  stage.style.setProperty("--arena-secondary", arena.corSecundaria);
+  stage.style.setProperty("--arena-ship", arena.corNave);
+}
+
+function renderYetiEventHud() {
+  const container = $("#yeti-event-stage");
+  if (!container) return;
+  const active = game.eventId === YETI_EVENT_ID;
+  container.hidden = !active;
+  if (!active) return;
+  const event = eventData.events.find((entry) => entry.id === YETI_EVENT_ID);
+  const phase = event?.phases[game.eventPhaseNumber - 1];
+  if (!phase) return;
+  const title = $("#yeti-event-stage-title");
+  const count = $("#yeti-event-stage-count");
+  if (game.yetiDifficultyIndex >= 3) {
+    title.textContent = t("eventYetiStageBoss").replace("{phase}", String(game.eventPhaseNumber));
+    count.textContent = t("eventYetiBossHealth")
+      .replace("{health}", String(Math.max(0, Math.ceil(game.boss?.health ?? event.yeti.health))))
+      .replace("{maximum}", String(event.yeti.health));
+    return;
+  }
+  const difficultyKeys = [
+    "eventYetiDifficultyEasy",
+    "eventYetiDifficultyMedium",
+    "eventYetiDifficultyHard"
+  ];
+  const difficulty = ["easy", "medium", "hard"][game.yetiDifficultyIndex];
+  title.textContent = t("eventYetiStageHorde")
+    .replace("{phase}", String(game.eventPhaseNumber))
+    .replace("{difficulty}", t(difficultyKeys[game.yetiDifficultyIndex]));
+  count.textContent = t("eventYetiEnemiesDefeated")
+    .replace("{defeated}", String(game.yetiEnemiesDefeated))
+    .replace("{target}", phase.hordes[difficulty].toLocaleString(language));
+}
+
 function isPlayableEvent(event) {
-  return Boolean(event && ["standard", "christmas", "frost-tokens"].includes(event.gameMode) &&
+  const phaseProgress = account?.eventPhaseProgress?.[event?.id] || 0;
+  return Boolean(event && ["standard", "christmas", "frost-tokens", "yeti-arena"].includes(event.gameMode) &&
     (account?.adminMode || event.startsAt <= Date.now()) && event.endsAt > Date.now() &&
-    (event.gameMode === "frost-tokens" || event.phases?.length));
+    (event.gameMode === "frost-tokens" || event.phases?.length) &&
+    (event.gameMode !== "yeti-arena" || phaseProgress < event.phases.length));
 }
 
 function tutorialStorageKey() {
@@ -9843,7 +10274,16 @@ async function startGame(eventId = null, startingAbilityId = null) {
   game.spawnElapsed = 0;
   game.shotElapsed = 0;
   game.eventId = selectedEvent?.id || null;
-  game.score = game.eventId
+  game.eventArena = selectedEvent?.arena || null;
+  game.eventPhaseNumber = selectedEvent?.gameMode === "yeti-arena"
+    ? (account.eventPhaseProgress?.[selectedEvent.id] || 0) + 1
+    : 0;
+  game.yetiRunWon = false;
+  game.yetiDifficultyIndex = 0;
+  game.yetiEnemiesDefeated = 0;
+  game.yetiSpawnElapsed = 0;
+  game.christmasBellElapsed = 0;
+  game.score = game.eventId && selectedEvent?.gameMode !== "yeti-arena"
     ? Math.min(account.eventProgress[game.eventId] || 0, MAX_GAME_SCORE, eventScoreLimit(selectedEvent))
     : 0;
   game.runStartingScore = game.score;
@@ -9898,6 +10338,8 @@ async function startGame(eventId = null, startingAbilityId = null) {
   game.boss = null;
   game.powerUps = [];
   game.particles = [];
+  configureEventArena(selectedEvent);
+  renderYetiEventHud();
   $("#boss-hud").hidden = true;
   $("#boss-alert").hidden = true;
   clearTimeout(bossAlertTimeout);
@@ -9995,6 +10437,7 @@ function finishRun() {
     ? eventData.events.find((entry) => entry.id === game.eventId)
     : null;
   const standardRules = !event || event.gameMode !== "christmas";
+  const yetiEvent = event?.gameMode === "yeti-arena";
   const earnedScore = game.eventId ? Math.max(0, score - game.runStartingScore) : score;
   const runProgress = { ...game.runMissionProgress };
   let updatedAccount = account;
@@ -10002,10 +10445,28 @@ function finishRun() {
   let rankedTrophyTotal = account.rankedLeague?.trophies || 0;
   let rankedMissionCount = 0;
   let rankedMissionCoins = 0;
+  let yetiPhaseCompleted = false;
+  let yetiDiamondsGranted = 0;
   try {
-    updatedAccount = game.eventId
-      ? applyEventMilestoneRewards(account, game.eventId, score)
-      : account;
+    if (yetiEvent) {
+      if (game.yetiRunWon) {
+        const phaseResult = completeYetiEventPhase(account, event, game.eventPhaseNumber);
+        updatedAccount = phaseResult.account;
+        yetiPhaseCompleted = phaseResult.completed;
+        yetiDiamondsGranted = phaseResult.diamondsGranted;
+      }
+      updatedAccount = {
+        ...updatedAccount,
+        eventProgress: {
+          ...updatedAccount.eventProgress,
+          [event.id]: Math.min(MAX_GAME_SCORE, (updatedAccount.eventProgress?.[event.id] || 0) + earnedScore)
+        }
+      };
+    } else {
+      updatedAccount = game.eventId
+        ? applyEventMilestoneRewards(account, game.eventId, score)
+        : account;
+    }
     if (isRankedRun && rankedLeagueData) {
       const rankedResult = NeonLeague.recordRun(updatedAccount.rankedLeague, score, Date.now(), getRankedConfig());
       const rewards = grantRankedDivisionRewards(updatedAccount, rankedResult.progress);
@@ -10037,6 +10498,15 @@ function finishRun() {
     updatedAccount = dailyChallenge.account;
     persistAccount(updatedAccount);
     renderDailyScoreChallenge();
+    if (yetiPhaseCompleted) {
+      showToast(t("eventYetiPhaseCompleted").replace("{phase}", String(game.eventPhaseNumber)));
+    }
+    if (yetiDiamondsGranted) {
+      showToast(t("eventYetiRewardGranted").replace(
+        "{amount}",
+        yetiDiamondsGranted.toLocaleString(language)
+      ));
+    }
     if (rankedMissionCount) {
       showToast(t("rankedMissionsRewarded")
         .replace("{count}", String(rankedMissionCount))
@@ -10067,9 +10537,12 @@ function finishRun() {
     trophyChange: rankedTrophyChange,
     trophyTotal: rankedTrophyTotal,
     event: event?.phases?.length ? {
-      name: localizedText(event.name) || event.id,
+      name: localizedText(event.title) || event.id,
       points: earnedScore,
       total: eventTotal,
+      phasesCompleted: finalAccount.eventPhaseProgress?.[event.id] || 0,
+      phaseCount: yetiEvent ? event.phases.length : 0,
+      phaseWon: yetiEvent && game.yetiRunWon,
       milestonesCompleted: eventTargets.filter((target) =>
         target > game.runStartingScore && target <= eventTotal).length,
       milestoneCount: eventTargets.length
@@ -10123,7 +10596,15 @@ function renderRunSummary(summary) {
     const eventTotal = document.createElement("p");
     eventTotal.textContent = `${t("runSummaryEventTotal")}: ${summary.event.total.toLocaleString(language)}`;
     eventSection.append(eventTitle, eventPoints, eventTotal);
-    if (summary.event.milestoneCount) {
+    if (summary.event.phaseCount) {
+      const progress = document.createElement("p");
+      progress.textContent = t("eventYetiPhaseProgress")
+        .replace("{completed}", String(summary.event.phasesCompleted))
+        .replace("{total}", String(summary.event.phaseCount));
+      const result = document.createElement("p");
+      result.textContent = t(summary.event.phaseWon ? "eventYetiPhaseWon" : "eventYetiPhaseLost");
+      eventSection.append(progress, result);
+    } else if (summary.event.milestoneCount) {
       const milestones = document.createElement("p");
       milestones.textContent = `${t("runSummaryEventMilestones")}: ${t("runSummaryEventMilestonesValue")
         .replace("{completed}", String(summary.event.milestonesCompleted))
@@ -10211,6 +10692,11 @@ function updateBoss(delta) {
     guardian.x = boss.x + guardian.offsetX + Math.sin(game.elapsed * 1.8 + guardian.phase) * 13;
     guardian.y = boss.y + guardian.offsetY + Math.sin(game.elapsed * 1.1 + guardian.phase) * 7;
   });
+  if (boss.yeti) {
+    updateYetiBoss(boss, delta);
+    renderBossHud();
+    return;
+  }
   if (!boss.eventBoss && boss.phase !== "arriving") {
     boss.shotElapsed += delta;
     if (boss.shotElapsed >= boss.attackInterval) {
@@ -10284,7 +10770,7 @@ function updateKamikaze(enemy, delta) {
   }
   if (Math.hypot(game.player.x - enemy.x, game.player.y - enemy.y) <= KAMIKAZE_BLAST_RADIUS) {
     enemy.state = "arming";
-    enemy.fuseRemaining = KAMIKAZE_FUSE_SECONDS;
+    enemy.fuseRemaining = enemy.fuseDuration ?? KAMIKAZE_FUSE_SECONDS;
   }
 }
 
@@ -10345,6 +10831,14 @@ function updateGame(delta) {
     ? eventData.events.find((event) => event.id === FROST_TOKEN_EVENT_ID &&
       event.startsAt <= Date.now() && event.endsAt > Date.now())
     : null;
+  const yetiEvent = game.eventId === YETI_EVENT_ID;
+  if (yetiEvent) {
+    game.christmasBellElapsed += delta;
+    if (game.christmasBellElapsed >= 20) {
+      game.christmasBellElapsed %= 20;
+      if (game.eventArena?.som?.melodiaNatal) playEventAudio(eventAudio.bells);
+    }
+  }
   if (!game.trainingMode && (frostTokenEvent || canCollectPassTokens())) {
     game.passTokenElapsed += delta;
     const tokenInterval = frostTokenEvent?.tokenIntervalSeconds || battlePassData.tokenIntervalSeconds;
@@ -10361,7 +10855,7 @@ function updateGame(delta) {
   }
   scheduleDiamondTokenDrop(delta);
   if (!game.trainingMode) {
-    if (!game.boss && game.elapsed >= game.nextBossAt) spawnBoss();
+    if (!yetiEvent && !game.boss && game.elapsed >= game.nextBossAt) spawnBoss();
     updateBoss(delta);
   }
 
@@ -10398,18 +10892,22 @@ function updateGame(delta) {
   }
 
   if (!game.trainingMode && !game.boss) {
-    game.spawnElapsed += delta;
-    if (game.spawnElapsed >= Math.max(0.42, 1.05 - game.elapsed * 0.008)) {
-      game.spawnElapsed = 0;
-      const kamikaze = Math.random() < KAMIKAZE_SPAWN_CHANCE;
-      game.enemies.push({
-        x: 18 + Math.random() * (canvas.width - 36),
-        y: -18,
-        speed: kamikaze ? 96 + Math.random() * 35 + game.elapsed * 0.35 : 70 + Math.random() * 65 + game.elapsed * 0.8,
-        health: kamikaze ? 2 : 1,
-        type: kamikaze ? "kamikaze" : "standard",
-        state: "approaching"
-      });
+    if (yetiEvent) {
+      updateYetiHorde(delta);
+    } else {
+      game.spawnElapsed += delta;
+      if (game.spawnElapsed >= Math.max(0.42, 1.05 - game.elapsed * 0.008)) {
+        game.spawnElapsed = 0;
+        const kamikaze = Math.random() < KAMIKAZE_SPAWN_CHANCE;
+        game.enemies.push({
+          x: 18 + Math.random() * (canvas.width - 36),
+          y: -18,
+          speed: kamikaze ? 96 + Math.random() * 35 + game.elapsed * 0.35 : 70 + Math.random() * 65 + game.elapsed * 0.8,
+          health: kamikaze ? 2 : 1,
+          type: kamikaze ? "kamikaze" : "standard",
+          state: "approaching"
+        });
+      }
     }
   }
   game.bullets = game.bullets.filter((bullet) => {
@@ -10504,6 +11002,10 @@ function updateGame(delta) {
       if (enemy.health <= 0) {
         game.enemies.splice(enemyIndex, 1);
         game.kills += 1;
+        if (enemy.eventWaveEnemy) {
+          game.yetiEnemiesDefeated += 1;
+          renderYetiEventHud();
+        }
         awardScore(ENEMY_SCORE);
         if (gameUsesStandardRules()) {
           stageMissionMetric("kills", 1);
@@ -10916,10 +11418,19 @@ function drawSkinArtwork(artwork, x, y, scale) {
 
 function drawGame() {
   context.clearRect(0, 0, canvas.width, canvas.height);
-  context.fillStyle = "#080714";
+  context.fillStyle = game.eventArena?.fundoHex || "#080714";
   context.fillRect(0, 0, canvas.width, canvas.height);
-  context.fillStyle = "rgba(224, 232, 255, .7)";
-  for (const star of game.stars) context.fillRect(star.x, star.y, 1.5, 1.5);
+  if (game.eventArena?.particula === "neve") {
+    context.fillStyle = "rgba(240, 255, 246, .78)";
+    for (const star of game.stars) {
+      context.beginPath();
+      context.arc(star.x, star.y, 1 + star.speed / 60, 0, Math.PI * 2);
+      context.fill();
+    }
+  } else {
+    context.fillStyle = "rgba(224, 232, 255, .7)";
+    for (const star of game.stars) context.fillRect(star.x, star.y, 1.5, 1.5);
+  }
   const shipSkin = selectedSkin("ship");
   context.save();
   context.globalAlpha = shipSkin.opacity ?? 1;
@@ -11175,6 +11686,18 @@ function drawGame() {
       context.stroke();
     }
   }
+  if (game.eventArena) {
+    context.save();
+    context.globalAlpha = 0.8;
+    context.strokeStyle = game.eventArena.corNave;
+    context.shadowColor = game.eventArena.corNave;
+    context.shadowBlur = settings.quality === "minimum" ? 0 : 8;
+    context.lineWidth = 1.5;
+    context.beginPath();
+    context.arc(game.player.x, game.player.y, 22, Math.PI * 1.12, Math.PI * 1.88);
+    context.stroke();
+    context.restore();
+  }
   if (game.shieldHits > 0 || game.invulnerableUntil > game.elapsed) {
     context.save();
     context.globalAlpha = selectedSkin("shield").opacity ?? 1;
@@ -11333,6 +11856,29 @@ function drawGame() {
     context.strokeStyle = color;
     context.fillStyle = color;
     context.shadowColor = color;
+    if (bullet.shape === "laser") {
+      const angle = Math.atan2(bullet.vy, bullet.vx);
+      const halfLength = 14;
+      context.save();
+      context.lineCap = "round";
+      context.lineWidth = 5;
+      context.globalAlpha = 0.45;
+      context.beginPath();
+      context.moveTo(
+        bullet.x - Math.cos(angle) * halfLength,
+        bullet.y - Math.sin(angle) * halfLength
+      );
+      context.lineTo(
+        bullet.x + Math.cos(angle) * halfLength,
+        bullet.y + Math.sin(angle) * halfLength
+      );
+      context.stroke();
+      context.globalAlpha = 1;
+      context.lineWidth = 2;
+      context.stroke();
+      context.restore();
+      continue;
+    }
     context.beginPath();
     if (bullet.shape === "diamond") {
       context.moveTo(bullet.x, bullet.y - 6);
@@ -11354,8 +11900,9 @@ function drawGame() {
 
   context.save();
   const snowEnemies = game.eventId === "natal-2026";
-  context.strokeStyle = snowEnemies ? "#f5fbff" : "#ff354f";
-  context.shadowColor = snowEnemies ? "#b9f4ff" : "#ff354f";
+  const themedEnemies = game.eventArena;
+  context.strokeStyle = themedEnemies?.corInimigo || (snowEnemies ? "#f5fbff" : "#ff354f");
+  context.shadowColor = themedEnemies?.corInimigo || (snowEnemies ? "#b9f4ff" : "#ff354f");
   context.shadowBlur = settings.quality === "minimum" ? 0 : snowEnemies ? 15 : 12;
   context.lineWidth = 2;
   for (const target of game.trainingTargets) {
@@ -11384,6 +11931,12 @@ function drawGame() {
     if (snowEnemies) {
       context.fillStyle = "rgba(255, 255, 255, .16)";
       context.fillRect(enemy.x - 12, enemy.y - 12, 24, 24);
+    } else if (themedEnemies) {
+      context.save();
+      context.globalAlpha = 0.22;
+      context.fillStyle = themedEnemies.corInimigo;
+      context.fillRect(enemy.x - 12, enemy.y - 12, 24, 24);
+      context.restore();
     }
     context.strokeRect(enemy.x - 12, enemy.y - 12, 24, 24);
   }
@@ -11545,6 +12098,13 @@ function drawBoss() {
     context.lineTo(boss.x - 24, boss.y + 22);
     context.lineTo(boss.x - 32, boss.y - 13);
     context.closePath();
+  } else if (boss.id === "yeti") {
+    context.moveTo(boss.x - 37, boss.y - 8);
+    context.bezierCurveTo(boss.x - 42, boss.y - 35, boss.x - 18, boss.y - 43, boss.x, boss.y - 37);
+    context.bezierCurveTo(boss.x + 19, boss.y - 44, boss.x + 42, boss.y - 31, boss.x + 37, boss.y - 7);
+    context.lineTo(boss.x + 31, boss.y + 25);
+    context.bezierCurveTo(boss.x + 18, boss.y + 43, boss.x - 18, boss.y + 43, boss.x - 31, boss.y + 25);
+    context.closePath();
   }
   if (boss.eventBoss) {
     context.save();
@@ -11579,6 +12139,30 @@ function drawBoss() {
     context.lineWidth = 2;
     context.strokeRect(-19, -19, 38, 38);
     context.restore();
+  } else if (boss.id === "yeti") {
+    context.fillStyle = boss.color;
+    context.globalAlpha = 0.96;
+    context.fill();
+    context.globalAlpha = 1;
+    context.strokeStyle = boss.accentColor;
+    context.shadowColor = boss.accentColor;
+    context.shadowBlur = settings.quality === "minimum" ? 0 : 14;
+    context.stroke();
+    context.save();
+    context.shadowBlur = 0;
+    context.fillStyle = "#163c54";
+    context.beginPath();
+    context.arc(boss.x - 13, boss.y - 7, 3, 0, Math.PI * 2);
+    context.arc(boss.x + 13, boss.y - 7, 3, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = "#dc2626";
+    context.beginPath();
+    context.moveTo(boss.x, boss.y - 1);
+    context.lineTo(boss.x - 5, boss.y + 6);
+    context.lineTo(boss.x + 5, boss.y + 6);
+    context.closePath();
+    context.fill();
+    context.restore();
   } else {
     context.strokeStyle = boss.color;
     context.fillStyle = boss.color;
@@ -11602,7 +12186,7 @@ function drawBoss() {
   context.font = "8px 'Press Start 2P', monospace";
   context.textAlign = "center";
   context.fillStyle = boss.eventBoss ? "#ef3340" : boss.accentColor;
-  context.fillText(boss.eventBoss ? "NATAL" : boss.code, boss.x, boss.y + 3);
+  context.fillText(boss.eventBoss ? "NATAL" : boss.code, boss.x, boss.y + (boss.id === "yeti" ? 49 : 3));
   context.restore();
 }
 
@@ -11663,6 +12247,30 @@ function drawShield() {
   const shieldSkin = selectedSkin("shield");
   context.strokeStyle = shieldSkin.color;
   context.shadowColor = shieldSkin.color;
+  if (game.eventArena?.escudo?.forma === "natal") {
+    context.save();
+    context.lineWidth = 2;
+    context.shadowBlur = settings.quality === "minimum" ? 0 : 9;
+    context.strokeStyle = game.eventArena.corBorda;
+    context.beginPath();
+    context.arc(game.player.x, game.player.y, 27, 0.18 * Math.PI, 0.82 * Math.PI);
+    context.stroke();
+    context.strokeStyle = game.eventArena.corSecundaria;
+    context.beginPath();
+    context.arc(game.player.x, game.player.y, 27, 1.18 * Math.PI, 1.82 * Math.PI);
+    context.stroke();
+    context.lineWidth = 3;
+    for (const side of [-1, 1]) {
+      context.beginPath();
+      context.moveTo(game.player.x + side * 20, game.player.y - 14);
+      context.lineTo(game.player.x + side * 34, game.player.y - 22);
+      context.lineTo(game.player.x + side * 37, game.player.y - 5);
+      context.lineTo(game.player.x + side * 23, game.player.y + 5);
+      context.stroke();
+    }
+    context.restore();
+    return;
+  }
   if (shieldSkin.artwork) {
     drawSkinArtwork(shieldSkin.artwork, game.player.x, game.player.y, 0.46);
     return;
@@ -11998,6 +12606,13 @@ function runDebugChecks() {
       Boolean(eventData?.events.some((event) =>
         event.id === "natal-2026" && event.phases?.length === 4 && event.bossScoreBonus === 5000 &&
         event.milestoneRewards?.length === 3))],
+    ["Evento Yeti tem três fases, Arena 11 e recompensa lendária",
+      Boolean(eventData?.events.some((event) =>
+        event.id === YETI_EVENT_ID && event.gameMode === "yeti-arena" &&
+        event.phases?.length === 3 && event.yeti?.health === 400 &&
+        event.yeti.enragedLaserIntervalMs === 300 &&
+        event.completionReward?.badgeId === "yeti-champion-2026" &&
+        event.completionReward.diamonds === 1000))],
     ["Desafio Neon Cinza tem três etapas e pacote épico na meta de 440.000",
       Boolean(eventData?.events.some((event) =>
         event.id === "neon-cinza-2026" && event.gameMode === "standard" &&
@@ -12007,8 +12622,8 @@ function runDebugChecks() {
           skinCategories.some((category) => skinData.categories[category].some((skin) =>
             skin.id === reward.skinId && skin.rarity === "epic")))))],
     ["Catálogo de emblemas válido",
-      (badgeData?.badges.length === 23 ||
-        ((rankedFeaturesEnabled() || rankedCatalogIntegrated) && badgeData?.badges.length === 26)) &&
+      (badgeData?.badges.length === 24 ||
+        ((rankedFeaturesEnabled() || rankedCatalogIntegrated) && badgeData?.badges.length === 27)) &&
       badgeData.badges.some((badge) => badge.id === "player-beta" && badge.rarity === "legendary")],
     ["Códigos promocionais válidos", Array.isArray(promoCodeData?.codes)],
     ["Idioma suportado", Object.hasOwn(translations, language)],
@@ -12339,6 +12954,7 @@ async function submitAuthForm(form, mode) {
         diamonds: 0,
         moneyVoid: 0,
         eventProgress: {},
+        eventPhaseProgress: {},
         ownedSkins: Object.values(defaultSkins),
         equippedSkins: { ...defaultSkins },
         upgrades: { damage: 1, hull: 1, shield: 1 },
@@ -12678,7 +13294,11 @@ document.addEventListener("click", (event) => {
   }
   const target = event.target.closest("button, a");
   if (!target) return;
-  playSound("button");
+  if (target.dataset.screen === "store") {
+    playEventAudio(eventAudio.store);
+  } else {
+    playEventAudio(eventAudio.button);
+  }
   if (target.dataset.action === "ranked-mode") {
     if (!rankedFeaturesEnabled() || !rankedLeagueData) return;
     rankedModeActive = !rankedModeActive;
@@ -12905,6 +13525,11 @@ document.addEventListener("click", (event) => {
     settings.quality = target.dataset.quality;
     document.body.dataset.quality = settings.quality;
     $$("[data-quality]").forEach((button) => button.setAttribute("aria-pressed", String(button === target)));
+    saveSettings();
+  }
+  if (target.dataset.scoreAnimation) {
+    settings.scoreAnimation = target.dataset.scoreAnimation;
+    $$("[data-score-animation]").forEach((button) => button.setAttribute("aria-pressed", String(button === target)));
     saveSettings();
   }
   if (target.dataset.upgradeType) purchaseUpgrade(target.dataset.upgradeType);
@@ -13201,6 +13826,13 @@ $("#music-volume").addEventListener("input", (event) => {
   saveSettings();
   updateBackgroundMusic();
   if (settings.musicVolume > 0 && !settings.musicMuted) void startBackgroundMusic();
+});
+$("#music-track").addEventListener("change", (event) => {
+  settings.musicTrack = event.currentTarget.value;
+  backgroundMusicTrackIndex = settings.musicTrack === "2" ? 1 : 0;
+  backgroundMusic.src = BACKGROUND_MUSIC_TRACKS[backgroundMusicTrackIndex];
+  saveSettings();
+  if (!settings.musicMuted) void startBackgroundMusic();
 });
 document.addEventListener("pointerdown", unlockBackgroundMusic, { once: true });
 document.addEventListener("keydown", unlockBackgroundMusic, { once: true });

@@ -87,6 +87,79 @@
       ]
     },
     {
+      "id": "natal-yeti-2026",
+      "title": {
+        "pt-BR": "Natal Neon: Noite Estrelada Polar",
+        "en": "Neon Christmas: Polar Starry Night"
+      },
+      "description": {
+        "pt-BR": "Entre na Arena 11 natalina, vença três fases de hordas em quatro dificuldades e derrote o Yeti. A conclusão da terceira fase concede um emblema lendário e 1.000 diamantes.",
+        "en": "Enter the Christmas Arena 11, clear three phases of enemy hordes across four difficulties, and defeat the Yeti. Completing phase three grants a legendary badge and 1,000 diamonds."
+      },
+      "startsAt": "2026-12-10T00:00:00-03:00",
+      "endsAt": "2027-01-01T00:00:00-03:00",
+      "scheduledDaysBefore": 7,
+      "gameMode": "yeti-arena",
+      "arena": {
+        "id": "arena_11_natal",
+        "patente": "Natal Neon 🎄",
+        "tema": "Noite Estrelada Polar",
+        "corBorda": "#22c55e",
+        "corSecundaria": "#dc2626",
+        "fundoHex": "#06130e",
+        "corNave": "#4ade80",
+        "corInimigo": "#ef4444",
+        "particula": "neve",
+        "piscaPisca": true,
+        "escudo": {
+          "forma": "natal",
+          "asas": 2,
+          "gema": false
+        },
+        "som": {
+          "nome": "Sinos de Natal",
+          "freqBase": 659.25,
+          "tipoOnda": "sine",
+          "melodiaNatal": true
+        }
+      },
+      "phases": [
+        {
+          "number": 1,
+          "hordes": { "easy": 20, "medium": 50, "hard": 100 },
+          "kamikazesPerCalmVolley": 1,
+          "kamikazesPerEnragedVolley": 3
+        },
+        {
+          "number": 2,
+          "hordes": { "easy": 30, "medium": 75, "hard": 150 },
+          "kamikazesPerCalmVolley": 2,
+          "kamikazesPerEnragedVolley": 4
+        },
+        {
+          "number": 3,
+          "hordes": { "easy": 40, "medium": 100, "hard": 200 },
+          "kamikazesPerCalmVolley": 3,
+          "kamikazesPerEnragedVolley": 5
+        }
+      ],
+      "yeti": {
+        "health": 400,
+        "enrageHealthRatio": 0.5,
+        "calmAttackIntervalSeconds": 1.6,
+        "calmKamikazeIntervalSeconds": 7,
+        "enragedLaserIntervalMs": 300,
+        "enragedKamikazeIntervalSeconds": 4,
+        "enragedKamikazeFuseSeconds": 1.2,
+        "enragedFuseDecayPerSecond": 0.05,
+        "minimumKamikazeFuseSeconds": 0.45
+      },
+      "completionReward": {
+        "badgeId": "yeti-champion-2026",
+        "diamonds": 1000
+      }
+    },
+    {
       "id": "neon-cinza-2026",
       "title": {
         "pt-BR": "Desafio Neon Cinza",
