@@ -18,7 +18,7 @@
   <script defer src="js/config.js"></script>
   <script defer src="js/weekly-competition.js"></script>
   <script defer src="js/neon-league.js"></script>
-  <script defer src="js/app.js?v=71"></script>
+  <script defer src="js/app.js?v=72"></script>
 </head>
 
 <body>
@@ -160,6 +160,8 @@
             autocomplete="current-password"></label>
         <button class="neon-button pink" type="submit" data-i18n="login">Entrar</button>
       </form>
+      <p class="form-hint" data-i18n="accountPersistenceHint">Contas criadas com e-mail ficam salvas na nuvem. Entre com o
+        mesmo e-mail e senha após limpar os dados do navegador; contas locais antigas precisam ser migradas primeiro.</p>
       <form class="account-import" id="backup-import-form">
         <h2 data-i18n="backupImport">Importar conta JSON</h2>
         <p data-i18n="backupImportHint">Selecione seu backup criptografado e informe seu nome e senha.</p>
@@ -343,6 +345,13 @@
           </div>
           <button class="small-button" id="open-export-account" type="button" data-i18n="exportAccountButton">Exportar
             backup</button>
+        </div>
+        <div class="setting-row" id="account-cloud-status" hidden>
+          <div>
+            <h3 data-i18n="accountCloudHeading">Conta salva na nuvem</h3>
+            <p data-i18n="accountCloudSaved">Esta conta está salva na nuvem. Em outro navegador, entre com o e-mail e
+              a senha cadastrados.</p>
+          </div>
         </div>
         <div class="setting-row" id="cloud-migration-row">
           <div>

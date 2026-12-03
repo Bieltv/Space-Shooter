@@ -456,9 +456,10 @@ const translations = {
     grantTestCoins: "Adicionar 25.000 moedas de teste",
     accountSystem: "SISTEMA NEON VOID", welcomeBack: "Entre na sua conta", login: "Entrar",
     register: "Criar conta", playerName: "Nome de jogador", password: "Senha", emailAddress: "E-mail",
-    loginIdentifier: "E-mail ou nome salvo neste dispositivo",
+    loginIdentifier: "E-mail da conta na nuvem ou nome local antigo",
+    accountPersistenceHint: "Contas criadas com e-mail ficam salvas na nuvem: entre com o mesmo e-mail e senha depois de limpar os dados do navegador. Contas antigas locais precisam ser migradas nas Configurações antes disso.",
     cloudMigration: "Migrar conta local", cloudMigrationTitle: "Migrar conta para Firebase",
-    cloudMigrationHint: "Vincule esta conta local ao Firebase e sincronize seu progresso.",
+    cloudMigrationHint: "Vincule esta conta local ao Firebase e sincronize seu progresso. Depois, entre com o e-mail e a senha da nuvem para recuperar a conta em outro navegador.",
     cloudMigrationButton: "Migrar para a nuvem", localPassword: "Senha atual da conta local",
     newCloudPassword: "Nova senha da conta na nuvem", cloudMigrationSuccess: "Conta migrada e sincronizada com Firebase.",
     cloudMigrationAlreadyDone: "Esta conta já está vinculada ao Firebase.",
@@ -466,12 +467,15 @@ const translations = {
     gameDataLoadError: "Não foi possível iniciar o jogo agora. Atualize a página e tente novamente.",
     playerId: "ID do jogador",
     passwordHint: "Use ao menos 10 caracteres. A conta usa Firebase Authentication; guarde seu e-mail e senha.",
-    backupImport: "Importar conta JSON", backupImportHint: "Selecione seu backup criptografado e informe seu nome e senha acima.",
+    backupImport: "Importar conta JSON", backupImportHint: "Backups locais restauram esta cópia. Se o backup for de uma conta na nuvem, a conta será reconectada e o progresso online mais recente será carregado.",
     backupImportButton: "Importar conta", backupFile: "Arquivo de backup criptografado",
     backupFileRequired: "Selecione um arquivo JSON de backup.",
     backupInvalid: "Backup inválido ou senha incorreta. Confira os dados e tente novamente.",
     backupImported: "Backup importado. Sua conta está pronta neste aparelho.",
-    exportAccount: "Exportar conta JSON", exportHint: "Crie um backup criptografado para transferir sua conta para outro aparelho.",
+    backupCloudRestored: "Conta da nuvem reconectada; o progresso mais recente foi carregado.",
+    exportAccount: "Exportar conta JSON", exportHint: "Crie um backup criptografado extra. Contas na nuvem são recuperadas entrando com e-mail e senha.",
+    accountCloudHeading: "Conta salva na nuvem",
+    accountCloudSaved: "Esta conta está salva na nuvem. Em outro navegador, entre com o e-mail e a senha cadastrados.",
     exportAccountButton: "Exportar backup", backupExportTitle: "Exportar conta criptografada",
     backupExportHint: "Confirme sua senha. Ela será usada para criptografar o arquivo e não será incluída nele.",
     backupExported: "Backup criptografado exportado.",
@@ -952,9 +956,10 @@ const translations = {
     grantTestCoins: "Add 25,000 test coins",
     accountSystem: "NEON VOID ACCOUNT", welcomeBack: "Sign in to your account", login: "Sign in",
     register: "Create account", playerName: "Player name", password: "Password", emailAddress: "Email",
-    loginIdentifier: "Email or player name saved on this device",
+    loginIdentifier: "Cloud account email or old local player name",
+    accountPersistenceHint: "Accounts created with an email are saved in the cloud. Sign in with the same email and password after clearing browser data. Older local accounts must be migrated in Settings first.",
     cloudMigration: "Migrate local account", cloudMigrationTitle: "Migrate account to Firebase",
-    cloudMigrationHint: "Link this local account to Firebase and sync its progress.",
+    cloudMigrationHint: "Link this local account to Firebase and sync its progress. Then sign in with the cloud email and password to recover it in another browser.",
     cloudMigrationButton: "Migrate to cloud", localPassword: "Current local account password",
     newCloudPassword: "New cloud account password", cloudMigrationSuccess: "Account migrated and synced with Firebase.",
     cloudMigrationAlreadyDone: "This account is already linked to Firebase.",
@@ -962,12 +967,15 @@ const translations = {
     gameDataLoadError: "The game could not start right now. Refresh the page and try again.",
     playerId: "Player ID",
     passwordHint: "Use at least 10 characters. Accounts use Firebase Authentication; keep your email and password safe.",
-    backupImport: "Import JSON account", backupImportHint: "Choose your encrypted backup and enter your player name and password above.",
+    backupImport: "Import JSON account", backupImportHint: "Local backups restore this copy. If the backup is from a cloud account, it reconnects and loads the latest online progress.",
     backupImportButton: "Import account", backupFile: "Encrypted backup file",
     backupFileRequired: "Choose a JSON backup file.",
     backupInvalid: "Invalid backup or wrong password. Check your details and try again.",
     backupImported: "Backup imported. Your account is ready on this device.",
-    exportAccount: "Export JSON account", exportHint: "Create an encrypted backup to transfer your account to another device.",
+    backupCloudRestored: "Cloud account reconnected; the latest progress has been loaded.",
+    exportAccount: "Export JSON account", exportHint: "Create an extra encrypted backup. Cloud accounts are recovered by signing in with email and password.",
+    accountCloudHeading: "Account saved in the cloud",
+    accountCloudSaved: "This account is saved in the cloud. Sign in with its registered email and password in another browser.",
     exportAccountButton: "Export backup", backupExportTitle: "Export encrypted account",
     backupExportHint: "Confirm your password. It encrypts the file and is not included in it.",
     backupExported: "Encrypted backup exported.",
@@ -2960,6 +2968,7 @@ function updateAccount(nextAccount, { ephemeral = false } = {}) {
   $("#leaderboard-opt-in").checked = account.leaderboardOptIn === true;
   $("#ranked-profile-opt-in").checked = account.rankedProfileVisible === true;
   $("#cloud-migration-row").hidden = Boolean(account.cloudUid);
+  $("#account-cloud-status").hidden = !account.cloudUid;
   renderUsernameSettings();
   const migrationNotice = $("#cloud-migration-notice");
   migrationNotice.hidden = Boolean(account.cloudUid);
@@ -12140,22 +12149,68 @@ $("#backup-import-form").addEventListener("submit", async (event) => {
   $("#auth-status").textContent = "";
   try {
     if (!(file instanceof File) || !file.size) throw new Error(t("backupFileRequired"));
+    const password = String(formData.get("password") || "");
     const { account: importedAccount, missions: importedMissions } =
-      await decryptBackup(file, String(formData.get("password") || ""), String(formData.get("username") || ""));
+      await decryptBackup(file, password, String(formData.get("username") || ""));
     const previousAccounts = readAccounts();
+    if (importedAccount.cloudUid) {
+      if (!importedAccount.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(importedAccount.email)) {
+        throw new Error(t("backupInvalid"));
+      }
+      const response = await cloudRequest("/api/auth/login", {
+        method: "POST",
+        auth: false,
+        body: { email: importedAccount.email, password }
+      });
+      if (!response.profile || response.profile.uid !== importedAccount.cloudUid) {
+        throw new Error(t("backupInvalid"));
+      }
+      const salt = randomHex(16);
+      const passwordHash = await hashPassword(password, salt);
+      saveCloudSession(response);
+      let restoredAccount = normalizeCloudAccount(response, importedAccount.email, salt, passwordHash);
+      if (restoredAccount.adminMode || restoredAccount.admEnabled) {
+        const session = await startAdminSession(restoredAccount.cloudUid);
+        if (!restoredAccount.admEnabled) {
+          restoredAccount = normalizeAccount({
+            ...restoredAccount,
+            adminRole: session.role,
+            adminMode: true
+          });
+        }
+      }
+      const retainedAccounts = previousAccounts.filter((entry) =>
+        entry.normalizedName !== restoredAccount.normalizedName && entry.cloudUid !== restoredAccount.cloudUid
+      );
+      writeAccounts([...retainedAccounts, restoredAccount]);
+      activateAccount(restoredAccount);
+      setPlayButtonsDisabled(false);
+      form.reset();
+      $("#auth-status").textContent = t("backupCloudRestored");
+      return;
+    }
+    const localAccount = { ...importedAccount };
+    for (const key of [
+      "cloudUid", "cloudRefreshToken", "cloudIdToken", "cloudSessionExpiresAt",
+      "email", "adminMode", "adminRole", "admEnabled"
+    ]) delete localAccount[key];
+    const restoredLocalAccount = normalizeAccount(localAccount);
     const replacementIds = new Set(previousAccounts
-      .filter((entry) => entry.normalizedName === importedAccount.normalizedName || entry.id === importedAccount.id)
+      .filter((entry) => entry.normalizedName === restoredLocalAccount.normalizedName ||
+        entry.id === restoredLocalAccount.id)
       .map((entry) => entry.id));
     const updatedAccounts = previousAccounts.filter((entry) => !replacementIds.has(entry.id));
-    updatedAccounts.push(importedAccount);
+    updatedAccounts.push(restoredLocalAccount);
     writeAccounts(updatedAccounts);
     try {
-      localStorage.setItem(`${STORAGE_KEYS.missions}.${importedAccount.playerId} `, JSON.stringify(importedMissions));
+      localStorage.setItem(`${STORAGE_KEYS.missions}.${restoredLocalAccount.playerId}`, JSON.stringify(importedMissions));
     } catch (error) {
       writeAccounts(previousAccounts);
       throw new Error(`${t("localStorageUnavailable")} ${error.message} `);
     }
-    activateAccount(importedAccount);
+    if (adminSessionToken) await endAdminSession();
+    clearCloudSession();
+    activateAccount(restoredLocalAccount);
     setPlayButtonsDisabled(false);
     form.reset();
     $("#auth-status").textContent = t("backupImported");

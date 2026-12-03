@@ -493,6 +493,16 @@ test("new account registration uses Firebase without a misleading local-only gre
   assert.doesNotMatch(app, /inboxWelcomeBody: "Your local account is ready/);
 });
 
+test("account backups reconnect cloud profiles and restore local mission progress", () => {
+  assert.match(html, /data-i18n="accountPersistenceHint"/);
+  assert.match(html, /id="account-cloud-status"/);
+  assert.match(app, /if \(importedAccount\.cloudUid\)[\s\S]*cloudRequest\("\/api\/auth\/login"/);
+  assert.match(app, /response\.profile\.uid !== importedAccount\.cloudUid/);
+  assert.match(app, /localStorage\.setItem\(`\$\{STORAGE_KEYS\.missions\}\.\$\{restoredLocalAccount\.playerId\}`, JSON\.stringify\(importedMissions\)\)/);
+  assert.match(app, /"cloudUid", "cloudRefreshToken", "cloudIdToken", "cloudSessionExpiresAt"/);
+  assert.doesNotMatch(app, /STORAGE_KEYS\.missions\}\.\$\{restoredLocalAccount\.playerId\} `/);
+});
+
 test("the diamond shop sells the three requested skins at their configured prices", () => {
   assert.deepEqual(store.diamondSkins.map(({ category, skinId, priceDiamonds }) =>
     [category, skinId, priceDiamonds]), [
@@ -1129,7 +1139,8 @@ test("background music settings apply the saved volume, mute, and menu/game filt
   return readFile(new URL("../sw.js", import.meta.url), "utf8").then((serviceWorker) => {
     assert.match(serviceWorker, /"\.\/MUSICAS\/MusicaNatal\.mpeg"/);
     assert.match(serviceWorker, /"\.\/MUSICAS\/MusicaNatal2\.mpeg"/);
-    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v59`/);
+    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v60`/);
+    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=72"/);
     assert.match(serviceWorker, /"\.\/data\/skins\.json\?v=115"/);
     assert.match(serviceWorker, /"\.\/data\/store\.json\?v=115"/);
   });
