@@ -382,6 +382,12 @@ body.ranked-mode-active.ranked-global-mode #screen-home {
   font-size: clamp(16px, 3vw, 24px);
 }
 
+.ranked-season-countdown {
+  margin: 0;
+  color: var(--muted);
+  font-size: clamp(7px, 1.4vw, 10px);
+}
+
 .ranked-shield-button {
   display: grid;
   justify-items: center;

@@ -21,6 +21,25 @@ test("ranked trophies award five for each complete 700-point block", () => {
   assert.equal(league.recordRun({ ...initial, trophies: 3398 }, 2800, startsAt + 1, config).progress.trophies, 3400);
 });
 
+test("scheduled seasons begin at their configured start and roll over after 14 days", () => {
+  const beforeStart = league.advanceSeason({}, startsAt - 1, config.season, config.maxTrophies, config.aiPlayers);
+  assert.equal(beforeStart.startedAt, startsAt);
+
+  const atStart = league.advanceSeason(beforeStart, startsAt, config.season, config.maxTrophies, config.aiPlayers);
+  assert.equal(atStart.startedAt, startsAt);
+
+  const nextStart = startsAt + 14 * 24 * 60 * 60 * 1000;
+  const nextSeason = league.advanceSeason(
+    { ...atStart, played: true, trophies: 5 },
+    nextStart,
+    config.season,
+    config.maxTrophies,
+    config.aiPlayers
+  );
+  assert.equal(nextSeason.startedAt, nextStart);
+  assert.equal(nextSeason.trophies, 0);
+});
+
 test("season rollover records national and global finishing places", () => {
   const previous = {
     ...league.advanceSeason({}, startsAt, config.season, config.maxTrophies, config.aiPlayers),

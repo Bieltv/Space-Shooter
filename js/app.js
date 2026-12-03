@@ -42,6 +42,9 @@ const translations = {
     passSeasonEndsIn: "Até o fim da temporada: {time}",
     passSeasonCountdownFormat: "{days}d {hours}h {minutes}min {seconds}s",
     passSeasonEnded: "Esta temporada terminou.",
+    rankedSeasonStartsIn: "A temporada começa em: {time}",
+    rankedSeasonEndsIn: "A temporada termina em: {time}",
+    rankedSeasonCountdownFormat: "{days}d {hours}h {minutes}min {seconds}s",
     battlePassUnavailable: "O Passe do Néon estará disponível em 1º de dezembro.",
     passDropAcquired: "Você ganhou uma Luck Drop do Passe. Ela foi guardada no Cofre.",
     battlePassLevel: "Nível do passe", battlePassTokens: "Fichas", battlePassPremium: "Passe Neon Ouro",
@@ -535,6 +538,9 @@ const translations = {
     passSeasonEndsIn: "Time until the season ends: {time}",
     passSeasonCountdownFormat: "{days}d {hours}h {minutes}m {seconds}s",
     passSeasonEnded: "This season has ended.",
+    rankedSeasonStartsIn: "Season starts in: {time}",
+    rankedSeasonEndsIn: "Season ends in: {time}",
+    rankedSeasonCountdownFormat: "{days}d {hours}h {minutes}m {seconds}s",
     battlePassUnavailable: "The Neon Pass will be available on December 1.",
     passDropAcquired: "You earned a Pass Luck Drop. It has been saved to your Vault.",
     battlePassLevel: "Pass level", battlePassTokens: "Tokens", battlePassPremium: "Neon Pass Gold",
@@ -4642,6 +4648,7 @@ function renderRankedLobby() {
     rankedConfig.aiPlayers
   );
   if (JSON.stringify(progress) !== JSON.stringify(account.rankedLeague)) persistAccount({ ...account, rankedLeague: progress });
+  updateRankedSeasonCountdown();
   const division = NeonLeague.currentDivision(rankedLeagueData.divisions, progress.trophies);
   const league = rankedLeagueData.leagues.find((item) => item.id === division.leagueId);
   let globalScope = $("#ranked-global-tab").getAttribute("aria-selected") === "true" &&
@@ -4684,6 +4691,35 @@ function renderRankedLobby() {
     row.append(place, name, trophies);
     return row;
   }));
+}
+
+function updateRankedSeasonCountdown(now = Date.now()) {
+  const countdown = $("#ranked-season-countdown");
+  if (!rankedFeaturesEnabled() || !rankedLeagueData || !account) {
+    countdown.hidden = true;
+    countdown.textContent = "";
+    return;
+  }
+  const config = getRankedConfig();
+  const durationMs = config.season.durationDays * 24 * 60 * 60 * 1000;
+  const progress = NeonLeague.advanceSeason(
+    account.rankedLeague,
+    now,
+    config.season,
+    config.maxTrophies,
+    config.aiPlayers
+  );
+  if (!Number.isSafeInteger(progress.startedAt) || !Number.isSafeInteger(durationMs) || durationMs <= 0) {
+    countdown.hidden = true;
+    countdown.textContent = "";
+    return;
+  }
+  const startsAt = progress.startedAt;
+  const startsIn = now < startsAt;
+  const targetAt = startsIn ? startsAt : startsAt + durationMs;
+  const label = t(startsIn ? "rankedSeasonStartsIn" : "rankedSeasonEndsIn");
+  countdown.hidden = false;
+  countdown.textContent = label.replace("{time}", formatSeasonCountdown(targetAt - now, "rankedSeasonCountdownFormat"));
 }
 
 function currentRankedWeeklyMissions(currentAccount = account) {
@@ -7945,13 +7981,13 @@ function renderBattlePassReward(reward, level, track, unlocked, claimed) {
   </div>`;
 }
 
-function formatSeasonCountdown(milliseconds) {
+function formatSeasonCountdown(milliseconds, formatKey = "passSeasonCountdownFormat") {
   const totalSeconds = Math.ceil(Math.max(0, milliseconds) / 1000);
   const days = Math.floor(totalSeconds / 86400);
   const hours = Math.floor((totalSeconds % 86400) / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
   const seconds = totalSeconds % 60;
-  return t("passSeasonCountdownFormat")
+  return t(formatKey)
     .replace("{days}", String(days))
     .replace("{hours}", String(hours).padStart(2, "0"))
     .replace("{minutes}", String(minutes).padStart(2, "0"))
@@ -11784,6 +11820,7 @@ async function initialize() {
     renderOwnProfile();
     updateBattlePassVisibility();
     setInterval(updateBattlePassCountdown, 1000);
+    setInterval(updateRankedSeasonCountdown, 1000);
     updateWeeklyCompetitionClock();
     setInterval(updateMissionClock, 1000);
     setInterval(expireSkinTrials, 60 * 1000);
