@@ -42,7 +42,7 @@ GitHub Actions pode atrasar o início de uma agenda em alguns minutos. Para uma 
 ## Contas e dados
 
 - Novas contas usam e-mail/senha no Firebase Authentication e armazenam seus dados de jogo no Firestore via Worker. Uma cópia local permite continuar no aparelho; a sessão é renovada automaticamente quando há conexão.
-- Contas antigas continuam disponíveis pelo nome de jogador e senha locais. Entre na conta antiga e use **Migrar conta local** nas Configurações para transferir os dados para o Firebase; progresso de missões também é migrado.
+- Contas antigas continuam disponíveis pelo nome de jogador e senha locais. Entre na conta antiga e use **Migrar conta local** nas Configurações para transferir os dados para o Firebase; progresso de missões também é migrado. Contas Firebase já salvas neste navegador também podem ser acessadas pelo nome de jogador; em outro dispositivo, use o e-mail cadastrado.
 - Ao abrir esta versão pela primeira vez, cada conta local sem migração recebe prazo de 3 dias. Se não for migrada, seus dados locais e o progresso separado de missões são removidos ao fim do prazo. Exporte um backup antes de continuar se quiser preservar uma cópia.
 - Configurações permanecem locais. A autenticação do Firebase permite recuperação de senha pelas ferramentas do Firebase, mas o jogo ainda não inclui fluxo próprio de redefinição.
 - Em Configurações, exporte a conta para um JSON criptografado com AES-GCM/PBKDF2. A senha não é gravada no arquivo; a mesma senha é necessária para importar. Proteja o arquivo e guarde a senha: não há recuperação se perder ambos.

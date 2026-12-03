@@ -1013,7 +1013,7 @@ test("background music settings apply the saved volume, mute, and menu/game filt
   return readFile(new URL("../sw.js", import.meta.url), "utf8").then((serviceWorker) => {
     assert.match(serviceWorker, /"\.\/MUSICAS\/MusicaNatal\.mpeg"/);
     assert.match(serviceWorker, /"\.\/MUSICAS\/MusicaNatal2\.mpeg"/);
-    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v57`/);
+    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v58`/);
     assert.match(serviceWorker, /"\.\/data\/skins\.json\?v=115"/);
     assert.match(serviceWorker, /"\.\/data\/store\.json\?v=115"/);
   });
@@ -1653,6 +1653,30 @@ test("animated skins expose controls only when selected and accounts can switch 
   assert.match(app, /async function switchNeonAccount/);
   assert.match(app, /cloudRefreshToken/);
   assert.match(style, /@media \(min-width: 651px\)[\s\S]*\.quick-nav\s*\{[^}]*position:\s*fixed/);
+});
+
+test("cached cloud accounts can sign in by player name", () => {
+  const helperStart = app.indexOf("function findCachedCloudAccountByUsername(");
+  const helperEnd = app.indexOf("\nasync function submitAuthForm(", helperStart);
+  const context = {};
+  runInNewContext(
+    `${app.slice(helperStart, helperEnd)}\nglobalThis.findCachedCloudAccountByUsername = findCachedCloudAccountByUsername;`,
+    context
+  );
+  const cloudAccount = {
+    cloudUid: "cloud-user-1",
+    normalizedName: "jogador",
+    email: "player@example.test"
+  };
+  assert.equal(context.findCachedCloudAccountByUsername([cloudAccount], "JOGADOR").email, cloudAccount.email);
+  assert.equal(context.findCachedCloudAccountByUsername([
+    { normalizedName: "jogador", email: "legacy@example.test" }
+  ], "jogador"), null);
+  assert.equal(context.findCachedCloudAccountByUsername([
+    { cloudUid: "cloud-user-2", normalizedName: "jogador", email: "" }
+  ], "jogador"), null);
+  assert.match(app, /cloudAccount = findCachedCloudAccountByUsername\(accounts, normalizedName\)/);
+  assert.match(app, /body: \{ email: cloudAccount\.email, password \}/);
 });
 
 test("play action stays in the desktop quick menu and mobile horizontal menu", () => {

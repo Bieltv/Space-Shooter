@@ -446,7 +446,7 @@ const translations = {
     grantTestCoins: "Adicionar 25.000 moedas de teste",
     accountSystem: "SISTEMA NEON VOID", welcomeBack: "Entre na sua conta", login: "Entrar",
     register: "Criar conta", playerName: "Nome de jogador", password: "Senha", emailAddress: "E-mail",
-    loginIdentifier: "E-mail ou nome antigo",
+    loginIdentifier: "E-mail ou nome salvo neste dispositivo",
     cloudMigration: "Migrar conta local", cloudMigrationTitle: "Migrar conta para Firebase",
     cloudMigrationHint: "Vincule esta conta local ao Firebase e sincronize seu progresso.",
     cloudMigrationButton: "Migrar para a nuvem", localPassword: "Senha atual da conta local",
@@ -936,7 +936,7 @@ const translations = {
     grantTestCoins: "Add 25,000 test coins",
     accountSystem: "NEON VOID ACCOUNT", welcomeBack: "Sign in to your account", login: "Sign in",
     register: "Create account", playerName: "Player name", password: "Password", emailAddress: "Email",
-    loginIdentifier: "Email or legacy player name",
+    loginIdentifier: "Email or player name saved on this device",
     cloudMigration: "Migrate local account", cloudMigrationTitle: "Migrate account to Firebase",
     cloudMigrationHint: "Link this local account to Firebase and sync its progress.",
     cloudMigrationButton: "Migrate to cloud", localPassword: "Current local account password",
@@ -11603,6 +11603,16 @@ async function initialize() {
   }
 }
 
+function findCachedCloudAccountByUsername(accounts, username) {
+  const normalizedName = username.toLocaleLowerCase("pt-BR");
+  return accounts.find((entry) =>
+    entry.cloudUid &&
+    entry.normalizedName === normalizedName &&
+    typeof entry.email === "string" &&
+    entry.email.includes("@")
+  ) || null;
+}
+
 async function submitAuthForm(form, mode) {
   const data = new FormData(form);
   const username = String(data.get("username") || "").trim();
@@ -11685,12 +11695,26 @@ async function submitAuthForm(form, mode) {
         cacheCloudAccount(activeAccount);
       } else {
         const normalizedName = identity.toLocaleLowerCase("pt-BR");
-        const existing = accounts.find((entry) => entry.normalizedName === normalizedName && !entry.cloudUid);
-        if (!existing || await hashPassword(password, existing.passwordSalt) !== existing.passwordHash) {
-          throw new Error(t("invalidCredentials"));
+        const cloudAccount = findCachedCloudAccountByUsername(accounts, normalizedName);
+        if (cloudAccount) {
+          const response = await cloudRequest("/api/auth/login", {
+            method: "POST",
+            auth: false,
+            body: { email: cloudAccount.email, password }
+          });
+          const salt = cloudAccount.passwordSalt || randomHex(16);
+          const passwordHash = cloudAccount.passwordHash || await hashPassword(password, salt);
+          saveCloudSession(response);
+          activeAccount = normalizeCloudAccount(response, cloudAccount.email, salt, passwordHash);
+          cacheCloudAccount(activeAccount);
+        } else {
+          const existing = accounts.find((entry) => entry.normalizedName === normalizedName && !entry.cloudUid);
+          if (!existing || await hashPassword(password, existing.passwordSalt) !== existing.passwordHash) {
+            throw new Error(t("invalidCredentials"));
+          }
+          clearCloudSession();
+          activeAccount = existing;
         }
-        clearCloudSession();
-        activeAccount = existing;
       }
     }
     if (activeAccount.adminMode || (activeAccount.admEnabled && activeAccount.cloudUid)) {
