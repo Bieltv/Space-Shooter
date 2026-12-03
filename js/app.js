@@ -2,7 +2,7 @@ const GAME_PATCH_RELEASE_AT = Date.parse("2026-12-01T00:00:00-03:00");
 const SCHEDULED_UPDATE_START_AT = Date.parse("2026-11-30T23:00:00-03:00");
 const SCHEDULED_UPDATE_END_AT = Date.parse("2026-12-01T02:00:00-03:00");
 const GAME_VERSION_BEFORE_PATCH = "1.0.15";
-const GAME_VERSION_AFTER_PATCH = "1.1.5";
+const GAME_VERSION_AFTER_PATCH = "1.1.7";
 const RANKED_RELEASE_VERSION = "1.2";
 const DEVELOPMENT_VERSION = "1.2";
 const SAO_PAULO_TIME_ZONE = "America/Sao_Paulo";
@@ -171,7 +171,7 @@ const translations = {
     missionPopups: "Avisos de missão", missionPopupsHint: "Exibe um aviso quando uma missão for concluída.", enabled: "Ativado",
     coins: "Neon-moedas", diamonds: "Diamantes", moneyVoid: "Money-Void", walletBalance: "CARTEIRA", score: "Pontos", lives: "Vidas", pause: "Pausar", resume: "Continuar",
     inbox: "Caixa de entrada", events: "Eventos", eventsHint: "Confira os eventos ativos e os próximos eventos.",
-    releaseNotes: "Novidades", releaseNotesKicker: "ATUALIZAÇÃO 1.1.5",
+    releaseNotes: "Novidades", releaseNotesKicker: "ATUALIZAÇÃO 1.1.7",
     releaseNotesTitle: "Novidades da atualização", releaseNotesAdded: "Novo conteúdo",
     releaseNotesFixed: "Correções e melhorias",
     releaseNotesLoginEvent: "Evento Login NEON com 15 recompensas e emblema Nova Era.",
@@ -180,6 +180,17 @@ const translations = {
     releaseNotesShop: "Skins básicas por Neon-moedas e compras de caixas em lote.",
     releaseNotesMobile: "Menu mobile recolhível e HUD da partida com vidas e tempo do escudo.",
     releaseNotesVault: "Caixas de recompensa podem ficar guardadas no Cofre para abrir depois.",
+    releaseNotesBosses: "Três novos chefes alternam com o chefe hexagonal em partidas casuais, ranqueadas e eventos.",
+    releaseNotesKamikaze: "Bolas kamikazes avisam antes de explodir; desvie do raio de explosão para preservar vidas.",
+    releaseNotesLifeBar: "Barra de vida acompanha a nave e usa a cor do escudo, ficando cinza durante a carga inicial.",
+    releaseNotesMobileHud: "No celular, saldos saem do HUD da partida e os tempos dos poderes ficam visíveis.",
+    releaseNotesDiamondToken: "Em partidas casuais e ranqueadas, uma ficha pode cair a cada cinco segundos; colete-a para ganhar 10 diamantes.",
+    diamondTokenMessageTitle: "Nova ficha de diamantes",
+    diamondTokenMessageBody: "Em partidas casuais e ranqueadas, a cada 5 segundos há 1 chance em 10 de cair uma ficha. Colete-a para receber 10 diamantes.",
+    diamondTokenCollected: "Ficha coletada: +{amount} diamantes!",
+    diamondWalletFull: "Sua carteira de diamantes atingiu o limite.",
+    bossNameHexagon: "Hexágono Rubro", bossNameSolar: "Núcleo Solar",
+    bossNamePrism: "Prisma Glacial", bossNameVoid: "Bastião do Vazio", bossNameHoliday: "Chefe Natalino",
     loginEventTitle: "Login NEON", loginEventKicker: "EVENTO DE LOGIN",
     loginEventHint: "Entre em dias diferentes para resgatar até 15 recompensas entre 1 e 20 de dezembro. Não precisa manter uma sequência.",
     loginEventStartsIn: "O evento começa em {time}.",
@@ -484,7 +495,7 @@ const translations = {
     level: "Nível", damageValue: "de dano por tiro", hullValue: "vidas", hullValueSingular: "vida",
     shieldValue: "acertos absorvidos", shieldValueSingular: "acerto absorvido",
     upgrade: "Evoluir", maxLevel: "Nível máximo", upgradePurchased: "Melhoria comprada!",
-    bossAlert: "CHEFE SE APROXIMANDO!", bossShielded: "Derrote os protetores para atingir o chefe",
+    bossAlert: "CHEFE SE APROXIMANDO: {name}!", bossShielded: "Derrote os protetores para atingir o chefe",
     bossVulnerable: "CHEFE VULNERÁVEL", bossHealth: "VIDA DO CHEFE", bossDefeated: "Chefe derrotado!",
     guardians: "Protetores", testBoss: "Testar chefe",
     faq: "FAQ do jogo", openFaq: "Abrir FAQ",
@@ -671,7 +682,7 @@ const translations = {
     missionPopups: "Mission notifications", missionPopupsHint: "Show a message when a mission is completed.", enabled: "Enabled",
     coins: "Neon Coins", diamonds: "Diamonds", moneyVoid: "Money-Void", walletBalance: "WALLET", score: "Score", lives: "Lives", pause: "Pause", resume: "Resume",
     inbox: "Inbox", events: "Events", eventsHint: "Browse active and upcoming events.",
-    releaseNotes: "What's New", releaseNotesKicker: "UPDATE 1.1.5",
+    releaseNotes: "What's New", releaseNotesKicker: "UPDATE 1.1.7",
     releaseNotesTitle: "Update highlights", releaseNotesAdded: "New content",
     releaseNotesFixed: "Fixes and improvements",
     releaseNotesLoginEvent: "NEON Login event with 15 rewards and the New Era badge.",
@@ -680,6 +691,17 @@ const translations = {
     releaseNotesShop: "Basic Neon Coin skins and bulk loot-box purchases.",
     releaseNotesMobile: "Collapsible mobile menu and match HUD with lives and shield timer.",
     releaseNotesVault: "Save reward boxes in the Vault and open them later.",
+    releaseNotesBosses: "Three new bosses rotate with the hexagonal boss in casual, ranked, and event matches.",
+    releaseNotesKamikaze: "Kamikaze orbs warn before exploding; dodge their blast radius to protect your lives.",
+    releaseNotesLifeBar: "A life bar follows your ship and matches the shield color, turning gray during the starting charge.",
+    releaseNotesMobileHud: "On mobile, match HUD balances are hidden and power-up timers are visible.",
+    releaseNotesDiamondToken: "In casual and ranked matches, a token may drop every five seconds; collect it to earn 10 diamonds.",
+    diamondTokenMessageTitle: "New diamond token",
+    diamondTokenMessageBody: "In casual and ranked matches, there is a 1-in-10 chance for a token to drop every 5 seconds. Collect it to receive 10 diamonds.",
+    diamondTokenCollected: "Token collected: +{amount} diamonds!",
+    diamondWalletFull: "Your diamond wallet is at its limit.",
+    bossNameHexagon: "Crimson Hex", bossNameSolar: "Solar Core",
+    bossNamePrism: "Frost Prism", bossNameVoid: "Void Bastion", bossNameHoliday: "Holiday Boss",
     loginEventTitle: "NEON Login", loginEventKicker: "LOGIN EVENT",
     loginEventHint: "Log in on different days to claim up to 15 rewards between December 1 and 20. No streak required.",
     loginEventStartsIn: "The event starts in {time}.",
@@ -984,7 +1006,7 @@ const translations = {
     level: "Level", damageValue: "damage per shot", hullValue: "lives", hullValueSingular: "life",
     shieldValue: "hits absorbed", shieldValueSingular: "hit absorbed",
     upgrade: "Upgrade", maxLevel: "Max level", upgradePurchased: "Upgrade purchased!",
-    bossAlert: "BOSS APPROACHING!", bossShielded: "Defeat the guardians to hit the boss",
+    bossAlert: "BOSS APPROACHING: {name}!", bossShielded: "Defeat the guardians to hit the boss",
     bossVulnerable: "BOSS VULNERABLE", bossHealth: "BOSS HEALTH", bossDefeated: "Boss defeated!",
     guardians: "Guardians", testBoss: "Test boss",
     faq: "Game FAQ", openFaq: "Open FAQ",
@@ -1059,12 +1081,25 @@ const FROST_TOKEN_EVENT_ID = "corrida-tokens-geada-2026";
 const BOSS_MAX_HEALTH = 150;
 const GUARDIAN_MAX_HEALTH = 10;
 const BOSS_GUARDIAN_COUNT = 3;
+const BOSS_TYPES = [
+  { id: "hexagon", health: 150, nameKey: "bossNameHexagon", code: "HEX", color: "#ff344f", accentColor: "#ffb8c2", attack: "spread", attackInterval: 1.15 },
+  { id: "solar", health: 210, nameKey: "bossNameSolar", code: "SOL", color: "#ff8c28", accentColor: "#ffe178", attack: "aimed", attackInterval: 0.95 },
+  { id: "prism", health: 280, nameKey: "bossNamePrism", code: "ICE", color: "#35d5ff", accentColor: "#d7fbff", attack: "fan", attackInterval: 1.5 },
+  { id: "void", health: 380, nameKey: "bossNameVoid", code: "VOID", color: "#bd54ff", accentColor: "#f1b8ff", attack: "radial", attackInterval: 2 }
+];
+const KAMIKAZE_SPAWN_CHANCE = 0.12;
+const KAMIKAZE_FUSE_SECONDS = 1.2;
+const KAMIKAZE_BLAST_RADIUS = 56;
+const KAMIKAZE_EXPLOSION_SECONDS = 0.36;
 const BACKUP_ITERATIONS = 250000;
 const ENEMY_SCORE = 50;
 const SCORE_PER_COIN_REWARD = 100;
 const COINS_PER_REWARD = 10;
 const SHIELD_DROP_CHANCE = 1 / 50;
 const TRIPLE_SHOT_DROP_CHANCE = 1 / 20;
+const DIAMOND_TOKEN_INTERVAL_SECONDS = 5;
+const DIAMOND_TOKEN_DROP_CHANCE = 1 / 10;
+const DIAMOND_TOKEN_REWARD = 10;
 const TRIPLE_SHOT_DURATION_SECONDS = 15;
 const STARTING_ABILITIES = [
   { id: "triple", title: "abilityTripleShot", description: "abilityTripleShotHint", duration: 30 },
@@ -2142,7 +2177,7 @@ function updatePatchAnnouncement(messages, now = Date.now()) {
   const released = now >= GAME_PATCH_RELEASE_AT;
   const titleKey = released ? "patchMessageReleasedTitle" : "patchMessageUpcomingTitle";
   const bodyKey = released ? "patchMessageReleasedBody" : "patchMessageUpcomingBody";
-  const announcement = {
+  const announcements = [{
     id: "christmas-update-1-1",
     title: {
       "pt-BR": translations["pt-BR"][titleKey],
@@ -2152,16 +2187,34 @@ function updatePatchAnnouncement(messages, now = Date.now()) {
       "pt-BR": translations["pt-BR"][bodyKey],
       en: translations.en[bodyKey]
     }
-  };
-  const index = messages.findIndex((message) => message.id === announcement.id);
-  if (index < 0) {
-    return [...messages, { ...announcement, createdAt: now, read: false }].slice(-100);
+  }];
+  if (released) {
+    announcements.push({
+      id: "diamond-token-update-1-1-7",
+      title: {
+        "pt-BR": translations["pt-BR"].diamondTokenMessageTitle,
+        en: translations.en.diamondTokenMessageTitle
+      },
+      body: {
+        "pt-BR": translations["pt-BR"].diamondTokenMessageBody,
+        en: translations.en.diamondTokenMessageBody
+      }
+    });
   }
-  const current = messages[index];
-  if (JSON.stringify(current.title) === JSON.stringify(announcement.title) &&
-    JSON.stringify(current.body) === JSON.stringify(announcement.body)) return messages;
-  const updated = messages.slice();
-  updated[index] = { ...current, ...announcement };
+  let updated = messages;
+  for (const announcement of announcements) {
+    const index = updated.findIndex((message) => message.id === announcement.id);
+    if (index < 0) {
+      updated = [...updated, { ...announcement, createdAt: now, read: false }].slice(-100);
+      continue;
+    }
+    const current = updated[index];
+    if (JSON.stringify(current.title) === JSON.stringify(announcement.title) &&
+      JSON.stringify(current.body) === JSON.stringify(announcement.body)) continue;
+    const next = updated.slice();
+    next[index] = { ...current, ...announcement };
+    updated = next;
+  }
   return updated;
 }
 
@@ -3134,7 +3187,8 @@ function renderBossHud() {
   const boss = game.boss;
   $("#boss-hud").hidden = !boss;
   if (!boss) return;
-  $("#boss-hud-label").textContent = boss.phase === "vulnerable" ? t("bossVulnerable") : t("bossHealth");
+  const status = boss.phase === "vulnerable" ? t("bossVulnerable") : t("bossHealth");
+  $("#boss-hud-label").textContent = `${status} · ${t(boss.nameKey)}`;
   $("#boss-health-fill").style.width = `${Math.max(0, boss.health / boss.maxHealth) * 100}%`;
   $("#boss-guardian-count").textContent = boss.guards.length
     ? `${t("guardians")}: ${boss.guards.length}`
@@ -3174,9 +3228,9 @@ function updateSpecialAbilityStatus() {
   button.setAttribute("aria-label", button.title);
 }
 
-function showBossAlert() {
+function showBossAlert(boss) {
   const alert = $("#boss-alert");
-  alert.textContent = t("bossAlert");
+  alert.textContent = t("bossAlert").replace("{name}", t(boss.nameKey));
   alert.classList.toggle("boss-alert-minimum", settings.quality === "minimum");
   alert.hidden = false;
   alert.classList.remove("boss-alert-visible");
@@ -3204,25 +3258,30 @@ function awardScore(points) {
 function spawnBoss() {
   if (game.boss) return;
   const immediate = settings.quality === "minimum";
-  const eventBoss = game.eventId
+  const bossType = BOSS_TYPES[game.bossesDefeated % BOSS_TYPES.length];
+  const holidayEvent = game.eventId
     ? eventData.events.find((event) => event.id === game.eventId && event.gameMode === "christmas")
     : null;
+  const eventBoss = bossType.id === "hexagon" ? holidayEvent : null;
+  const guarded = bossType.id === "hexagon" && !eventBoss;
   game.boss = {
+    ...bossType,
     x: canvas.width / 2,
     y: immediate ? 88 : -58,
     targetY: 88,
-    maxHealth: eventBoss ? 100 : BOSS_MAX_HEALTH,
-    health: eventBoss ? 100 : BOSS_MAX_HEALTH,
-    phase: eventBoss ? (immediate ? "vulnerable" : "arriving") : (immediate ? "guarded" : "arriving"),
+    nameKey: eventBoss ? "bossNameHoliday" : bossType.nameKey,
+    maxHealth: eventBoss ? 100 : bossType.health,
+    health: eventBoss ? 100 : bossType.health,
+    phase: immediate ? (guarded ? "guarded" : "vulnerable") : "arriving",
     guards: [],
     shotElapsed: 0,
     eventBoss
   };
   game.bullets = [];
   game.shotElapsed = 0;
-  if (immediate && !eventBoss) createBossGuardians();
+  if (immediate && guarded) createBossGuardians();
   renderBossHud();
-  showBossAlert();
+  showBossAlert(game.boss);
 }
 
 function createBossGuardians() {
@@ -3270,7 +3329,7 @@ function finishBoss() {
   updateSpecialAbilityStatus();
 }
 
-function damagePlayer() {
+function damagePlayer(damage = 1) {
   if (game.iceFrozenUntil > game.elapsed) return;
   if (game.invulnerableUntil > game.elapsed) return;
   if (game.damageCooldown > 0) return;
@@ -3278,8 +3337,10 @@ function damagePlayer() {
   playSound("hit");
   if (game.shieldHits > 0) {
     game.shieldHits -= 1;
-  } else {
-    game.lives -= 1;
+    damage = damage === 1 ? 0 : Math.max(0, damage - 2);
+  }
+  if (damage > 0) {
+    game.lives = Math.max(0, game.lives - damage);
     renderLives();
     if (game.lives <= 0) showGameOverlay("over");
   }
@@ -9584,7 +9645,7 @@ const game = {
   running: false, overlayMode: null, animationId: 0, previousTime: 0, elapsed: 0,
   spawnElapsed: 0, shotElapsed: 0, score: 0, runStartingScore: 0, lives: 3, kills: 0, missionSeconds: 0,
   nextBossAt: BOSS_INTERVAL_SECONDS, shieldHits: 0, tripleShotUntil: 0, finalized: false, runMissionProgress: {},
-  eventId: null, invulnerableUntil: 0, extraLivesUntil: 0, passTokenElapsed: 0, passTokensCollected: 0,
+  eventId: null, invulnerableUntil: 0, initialShieldUntil: 0, extraLivesUntil: 0, passTokenElapsed: 0, diamondTokenElapsed: 0, passTokensCollected: 0,
   runStartingCoins: 0, runStartingPassLevel: 1, runStartingBestScore: 0, runSummary: null,
   trainingMode: false, trainingTargets: [], trainingHits: 0,
   specialAbilityReadyAt: 0, bossesDefeated: 0, iceFrozenUntil: 0, abilityFlashUntil: 0,
@@ -9808,8 +9869,10 @@ async function startGame(eventId = null, startingAbilityId = null) {
   game.shieldHits = 0;
   game.tripleShotUntil = startingAbility?.id === "triple" ? 30 : 0;
   game.invulnerableUntil = startingAbility?.id === "shield" ? 45 : 0;
+  game.initialShieldUntil = startingAbility?.id === "shield" ? 45 : 0;
   game.extraLivesUntil = startingAbility?.id === "extra-lives" ? 120 : 0;
   game.passTokenElapsed = 0;
+  game.diamondTokenElapsed = 0;
   game.damageCooldown = 0;
   game.finalized = false;
   game.runMissionProgress = {};
@@ -10132,8 +10195,11 @@ function updateBoss(delta) {
       if (boss.eventBoss) {
         boss.phase = "vulnerable";
         renderBossHud();
-      } else {
+      } else if (boss.id === "hexagon") {
         createBossGuardians();
+      } else {
+        boss.phase = "vulnerable";
+        renderBossHud();
       }
     }
   }
@@ -10147,19 +10213,31 @@ function updateBoss(delta) {
   });
   if (!boss.eventBoss && boss.phase !== "arriving") {
     boss.shotElapsed += delta;
-    if (boss.shotElapsed >= 1.15) {
-      boss.shotElapsed %= 1.15;
+    if (boss.shotElapsed >= boss.attackInterval) {
+      boss.shotElapsed %= boss.attackInterval;
       const startX = boss.x;
       const startY = boss.y + 35;
       const angle = Math.atan2(game.player.y - startY, game.player.x - startX);
-      for (const spread of [-0.2, 0, 0.2]) {
-        const shotAngle = angle + spread;
+      const fire = (shotAngle, speed, shape) => {
         game.enemyBullets.push({
           x: startX,
           y: startY,
-          vx: Math.cos(shotAngle) * 185,
-          vy: Math.sin(shotAngle) * 185
+          vx: Math.cos(shotAngle) * speed,
+          vy: Math.sin(shotAngle) * speed,
+          color: boss.color,
+          shape
         });
+      };
+      if (boss.attack === "spread") {
+        for (const spread of [-0.2, 0, 0.2]) fire(angle + spread, 185, "orb");
+      } else if (boss.attack === "aimed") {
+        for (const spread of [-0.07, 0.07]) fire(angle + spread, 220, "orb");
+      } else if (boss.attack === "fan") {
+        for (const spread of [-0.42, -0.21, 0, 0.21, 0.42]) fire(angle + spread, 165, "diamond");
+      } else if (boss.attack === "radial") {
+        for (let index = 0; index < 8; index++) {
+          fire(index * Math.PI / 4 + game.elapsed * 0.12, 145, "square");
+        }
       }
     }
   }
@@ -10181,6 +10259,79 @@ function updateGameParticles(delta) {
     game.particles.copyWithin(0, excess);
     game.particles.length = maximum;
   }
+}
+
+function updateKamikaze(enemy, delta) {
+  if (enemy.state === "exploding") {
+    enemy.explosionRemaining = Math.max(0, enemy.explosionRemaining - delta);
+    return;
+  }
+  if (enemy.state === "arming") {
+    enemy.fuseRemaining -= delta;
+    if (enemy.fuseRemaining <= 0) {
+      enemy.state = "exploding";
+      enemy.explosionRemaining = KAMIKAZE_EXPLOSION_SECONDS;
+    }
+    return;
+  }
+
+  const deltaX = game.player.x - enemy.x;
+  const deltaY = game.player.y - enemy.y;
+  const distance = Math.hypot(deltaX, deltaY);
+  if (distance > 0) {
+    enemy.x += deltaX / distance * enemy.speed * delta;
+    enemy.y += deltaY / distance * enemy.speed * delta;
+  }
+  if (Math.hypot(game.player.x - enemy.x, game.player.y - enemy.y) <= KAMIKAZE_BLAST_RADIUS) {
+    enemy.state = "arming";
+    enemy.fuseRemaining = KAMIKAZE_FUSE_SECONDS;
+  }
+}
+
+function detonateKamikaze(enemy) {
+  if (enemy.detonated) return;
+  enemy.detonated = true;
+  if (Math.hypot(game.player.x - enemy.x, game.player.y - enemy.y) <= KAMIKAZE_BLAST_RADIUS) {
+    damagePlayer(6);
+  }
+  burst(enemy.x, enemy.y, "#ff8c28");
+}
+
+function scheduleDiamondTokenDrop(delta) {
+  if (game.eventId || game.trainingMode) return;
+  game.diamondTokenElapsed += delta;
+  while (game.diamondTokenElapsed >= DIAMOND_TOKEN_INTERVAL_SECONDS) {
+    game.diamondTokenElapsed -= DIAMOND_TOKEN_INTERVAL_SECONDS;
+    if (Math.random() < DIAMOND_TOKEN_DROP_CHANCE) {
+      game.powerUps.push({
+        x: 18 + Math.random() * (canvas.width - 36),
+        y: -16,
+        speed: 88,
+        type: "diamond-token"
+      });
+    }
+  }
+}
+
+function collectDiamondToken(powerUp) {
+  if (game.elapsed < (powerUp.nextAttemptAt || 0)) return false;
+  const rewardAmount = Math.min(DIAMOND_TOKEN_REWARD, MAX_CURRENCY_BALANCE - account.diamonds);
+  if (rewardAmount <= 0) {
+    showToast(t("diamondWalletFull"));
+    return true;
+  }
+  try {
+    persistAccount({
+      ...account,
+      diamonds: account.diamonds + rewardAmount
+    });
+  } catch (error) {
+    powerUp.nextAttemptAt = game.elapsed + 2;
+    showToast(error.message);
+    return false;
+  }
+  showToast(t("diamondTokenCollected").replace("{amount}", String(rewardAmount)));
+  return true;
 }
 
 function updateGame(delta) {
@@ -10208,6 +10359,7 @@ function updateGame(delta) {
       });
     }
   }
+  scheduleDiamondTokenDrop(delta);
   if (!game.trainingMode) {
     if (!game.boss && game.elapsed >= game.nextBossAt) spawnBoss();
     updateBoss(delta);
@@ -10249,11 +10401,14 @@ function updateGame(delta) {
     game.spawnElapsed += delta;
     if (game.spawnElapsed >= Math.max(0.42, 1.05 - game.elapsed * 0.008)) {
       game.spawnElapsed = 0;
+      const kamikaze = Math.random() < KAMIKAZE_SPAWN_CHANCE;
       game.enemies.push({
         x: 18 + Math.random() * (canvas.width - 36),
         y: -18,
-        speed: 70 + Math.random() * 65 + game.elapsed * 0.8,
-        health: 1
+        speed: kamikaze ? 96 + Math.random() * 35 + game.elapsed * 0.35 : 70 + Math.random() * 65 + game.elapsed * 0.8,
+        health: kamikaze ? 2 : 1,
+        type: kamikaze ? "kamikaze" : "standard",
+        state: "approaching"
       });
     }
   }
@@ -10291,7 +10446,10 @@ function updateGame(delta) {
     return;
   }
   if (game.iceFrozenUntil <= game.elapsed) {
-    game.enemies.forEach((enemy) => { enemy.y += enemy.speed * delta; });
+    game.enemies.forEach((enemy) => {
+      if (enemy.type === "kamikaze") updateKamikaze(enemy, delta);
+      else enemy.y += enemy.speed * delta;
+    });
   }
   game.enemyBullets = game.enemyBullets.filter((bullet) => {
     bullet.x += bullet.vx * delta;
@@ -10366,6 +10524,16 @@ function updateGame(delta) {
   }
   for (let enemyIndex = game.enemies.length - 1; enemyIndex >= 0; enemyIndex--) {
     const enemy = game.enemies[enemyIndex];
+    if (enemy.type === "kamikaze") {
+      if (enemy.state === "exploding") {
+        detonateKamikaze(enemy);
+        if (game.lives <= 0) return;
+        if (enemy.explosionRemaining <= 0) game.enemies.splice(enemyIndex, 1);
+      } else if (enemy.y > canvas.height + 20) {
+        game.enemies.splice(enemyIndex, 1);
+      }
+      continue;
+    }
     if (enemy.y > canvas.height + 20 || (Math.abs(enemy.x - game.player.x) < 19 && Math.abs(enemy.y - game.player.y) < 21)) {
       game.enemies.splice(enemyIndex, 1);
       if (enemy.y < canvas.height) {
@@ -10397,6 +10565,12 @@ function updateGame(delta) {
       if (powerUp.type === "frost-token") {
         collectFrostEventToken();
         game.powerUps.splice(index, 1);
+        continue;
+      }
+      if (powerUp.type === "diamond-token") {
+        if (!collectDiamondToken(powerUp)) continue;
+        game.powerUps.splice(index, 1);
+        playSound("success");
         continue;
       }
       if (powerUp.type === "shield") game.shieldHits += upgradeValue("shield");
@@ -11008,6 +11182,7 @@ function drawGame() {
     context.restore();
   }
   context.restore();
+  drawPlayerLifeBar();
 
   if (game.iceFrozenUntil > game.elapsed) {
     const remaining = (game.iceFrozenUntil - game.elapsed) / 50;
@@ -11151,14 +11326,25 @@ function drawGame() {
   context.restore();
 
   context.save();
-  context.strokeStyle = "#ff344f";
-  context.fillStyle = "rgba(255, 52, 79, .2)";
-  context.shadowColor = "#ff344f";
   context.shadowBlur = settings.quality === "minimum" ? 0 : 13;
   context.lineWidth = 2;
   for (const bullet of game.enemyBullets) {
+    const color = bullet.color || "#ff344f";
+    context.strokeStyle = color;
+    context.fillStyle = color;
+    context.shadowColor = color;
     context.beginPath();
-    context.arc(bullet.x, bullet.y, 5, 0, Math.PI * 2);
+    if (bullet.shape === "diamond") {
+      context.moveTo(bullet.x, bullet.y - 6);
+      context.lineTo(bullet.x + 5, bullet.y);
+      context.lineTo(bullet.x, bullet.y + 6);
+      context.lineTo(bullet.x - 5, bullet.y);
+      context.closePath();
+    } else if (bullet.shape === "square") {
+      context.rect(bullet.x - 4, bullet.y - 4, 8, 8);
+    } else {
+      context.arc(bullet.x, bullet.y, 5, 0, Math.PI * 2);
+    }
     context.fill();
     context.stroke();
   }
@@ -11191,6 +11377,10 @@ function drawGame() {
     context.stroke();
   }
   for (const enemy of game.enemies) {
+    if (enemy.type === "kamikaze") {
+      drawKamikaze(enemy);
+      continue;
+    }
     if (snowEnemies) {
       context.fillStyle = "rgba(255, 255, 255, .16)";
       context.fillRect(enemy.x - 12, enemy.y - 12, 24, 24);
@@ -11219,6 +11409,31 @@ function drawGame() {
   context.font = "12px 'Press Start 2P', monospace";
   context.textAlign = "center";
   for (const powerUp of game.powerUps) {
+    if (powerUp.type === "diamond-token") {
+      const pulse = settings.quality === "minimum" ? 1 : 0.8 + Math.sin(game.elapsed * 8) * 0.2;
+      context.save();
+      context.globalAlpha = pulse;
+      context.strokeStyle = "#e7c2ff";
+      context.fillStyle = "#9c4dff";
+      context.shadowColor = "#bf72ff";
+      context.shadowBlur = settings.quality === "minimum" ? 0 : 14;
+      context.lineWidth = 2;
+      context.beginPath();
+      context.moveTo(powerUp.x, powerUp.y - 12);
+      context.lineTo(powerUp.x + 10, powerUp.y);
+      context.lineTo(powerUp.x, powerUp.y + 12);
+      context.lineTo(powerUp.x - 10, powerUp.y);
+      context.closePath();
+      context.fill();
+      context.stroke();
+      context.shadowBlur = 0;
+      context.fillStyle = "#fff";
+      context.font = "5px 'Press Start 2P', monospace";
+      context.textBaseline = "middle";
+      context.fillText("10", powerUp.x, powerUp.y + 1);
+      context.restore();
+      continue;
+    }
     if (powerUp.type === "pass-token" || powerUp.type === "frost-token") {
       const pulse = settings.quality === "minimum" ? 1 : 0.75 + Math.sin(game.elapsed * 7) * 0.25;
       context.save();
@@ -11303,14 +11518,34 @@ function drawBoss() {
   context.save();
   context.lineWidth = 4;
   context.beginPath();
-  for (let index = 0; index < 6; index++) {
-    const angle = Math.PI / 3 * index - Math.PI / 6;
-    const x = boss.x + Math.cos(angle) * 44;
-    const y = boss.y + Math.sin(angle) * 38;
-    if (index === 0) context.moveTo(x, y);
-    else context.lineTo(x, y);
+  if (boss.id === "hexagon") {
+    for (let index = 0; index < 6; index++) {
+      const angle = Math.PI / 3 * index - Math.PI / 6;
+      const x = boss.x + Math.cos(angle) * 44;
+      const y = boss.y + Math.sin(angle) * 38;
+      if (index === 0) context.moveTo(x, y);
+      else context.lineTo(x, y);
+    }
+    context.closePath();
+  } else if (boss.id === "solar") {
+    for (let index = 0; index < 16; index++) {
+      const angle = index * Math.PI / 8 - Math.PI / 2;
+      const radius = index % 2 === 0 ? 45 : 34;
+      const x = boss.x + Math.cos(angle) * radius;
+      const y = boss.y + Math.sin(angle) * radius;
+      if (index === 0) context.moveTo(x, y);
+      else context.lineTo(x, y);
+    }
+    context.closePath();
+  } else if (boss.id === "prism") {
+    context.moveTo(boss.x, boss.y - 44);
+    context.lineTo(boss.x + 32, boss.y - 13);
+    context.lineTo(boss.x + 24, boss.y + 22);
+    context.lineTo(boss.x, boss.y + 42);
+    context.lineTo(boss.x - 24, boss.y + 22);
+    context.lineTo(boss.x - 32, boss.y - 13);
+    context.closePath();
   }
-  context.closePath();
   if (boss.eventBoss) {
     context.save();
     context.clip();
@@ -11329,18 +11564,98 @@ function drawBoss() {
     context.shadowColor = "#b9f4ff";
     context.shadowBlur = settings.quality === "minimum" ? 0 : 18;
     context.stroke();
+  } else if (boss.id === "void") {
+    context.save();
+    context.translate(boss.x, boss.y);
+    context.rotate(game.elapsed * 0.22);
+    context.fillStyle = boss.color;
+    context.globalAlpha = 0.16;
+    context.fillRect(-34, -34, 68, 68);
+    context.globalAlpha = 1;
+    context.strokeStyle = boss.color;
+    context.shadowColor = boss.color;
+    context.shadowBlur = settings.quality === "minimum" ? 0 : 18;
+    context.strokeRect(-34, -34, 68, 68);
+    context.lineWidth = 2;
+    context.strokeRect(-19, -19, 38, 38);
+    context.restore();
   } else {
-    context.strokeStyle = "#ff344f";
-    context.fillStyle = "rgba(255, 52, 79, .13)";
-    context.shadowColor = "#ff344f";
-    context.shadowBlur = settings.quality === "minimum" ? 0 : 18 + Math.sin(game.elapsed * 3) * 5;
+    context.strokeStyle = boss.color;
+    context.fillStyle = boss.color;
+    context.globalAlpha = 0.16;
     context.fill();
+    context.globalAlpha = 1;
+    context.shadowColor = boss.color;
+    context.shadowBlur = settings.quality === "minimum" ? 0 : 18 + Math.sin(game.elapsed * 3) * 5;
     context.stroke();
+    if (boss.id === "prism") {
+      context.lineWidth = 1.5;
+      context.beginPath();
+      context.moveTo(boss.x, boss.y - 35);
+      context.lineTo(boss.x, boss.y + 34);
+      context.moveTo(boss.x - 23, boss.y - 9);
+      context.lineTo(boss.x + 23, boss.y - 9);
+      context.strokeStyle = boss.accentColor;
+      context.stroke();
+    }
   }
   context.font = "8px 'Press Start 2P', monospace";
   context.textAlign = "center";
-  context.fillStyle = boss.eventBoss ? "#ef3340" : "#ffb8c2";
-  context.fillText(boss.eventBoss ? "NATAL" : "BOSS", boss.x, boss.y + 3);
+  context.fillStyle = boss.eventBoss ? "#ef3340" : boss.accentColor;
+  context.fillText(boss.eventBoss ? "NATAL" : boss.code, boss.x, boss.y + 3);
+  context.restore();
+}
+
+function drawKamikaze(enemy) {
+  context.save();
+  context.lineWidth = 2;
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  if (enemy.state === "exploding") {
+    const progress = 1 - enemy.explosionRemaining / KAMIKAZE_EXPLOSION_SECONDS;
+    const radius = Math.max(2, KAMIKAZE_BLAST_RADIUS * progress);
+    context.globalAlpha = Math.max(0, enemy.explosionRemaining / KAMIKAZE_EXPLOSION_SECONDS);
+    context.strokeStyle = "#ff8c28";
+    context.fillStyle = "rgba(255, 140, 40, .15)";
+    context.shadowColor = "#ff6b22";
+    context.shadowBlur = settings.quality === "minimum" ? 0 : 18;
+    context.beginPath();
+    context.arc(enemy.x, enemy.y, radius, 0, Math.PI * 2);
+    context.fill();
+    context.stroke();
+    context.beginPath();
+    context.arc(enemy.x, enemy.y, radius * 0.62, 0, Math.PI * 2);
+    context.stroke();
+  } else {
+    const arming = enemy.state === "arming";
+    const pulse = arming && settings.quality !== "minimum"
+      ? 0.65 + Math.sin(game.elapsed * 24) * 0.35
+      : 1;
+    context.globalAlpha = pulse;
+    context.strokeStyle = arming ? "#ffd45c" : "#ff8c28";
+    context.fillStyle = arming ? "#ff8c28" : "#ec6b1f";
+    context.shadowColor = "#ff6b22";
+    context.shadowBlur = settings.quality === "minimum" ? 0 : 12;
+    if (arming) {
+      context.beginPath();
+      context.arc(enemy.x, enemy.y, KAMIKAZE_BLAST_RADIUS, 0, Math.PI * 2);
+      context.stroke();
+    }
+    context.beginPath();
+    context.arc(enemy.x, enemy.y, 10, 0, Math.PI * 2);
+    context.fill();
+    context.stroke();
+    context.fillStyle = "#fff1bd";
+    context.beginPath();
+    context.arc(enemy.x, enemy.y, 3, 0, Math.PI * 2);
+    context.fill();
+    if (arming) {
+      context.shadowBlur = 0;
+      context.fillStyle = "#fff";
+      context.font = "8px 'Press Start 2P', monospace";
+      context.fillText(String(Math.max(1, Math.ceil(enemy.fuseRemaining))), enemy.x, enemy.y - 18);
+    }
+  }
   context.restore();
 }
 
@@ -11601,7 +11916,29 @@ function drawShield() {
   }
 }
 
-function burst(x, y) {
+function drawPlayerLifeBar() {
+  const maximumLives = upgradeValue("hull") + (selectedSkin("ship").livesBonus || 0) +
+    (game.extraLivesUntil > game.elapsed ? 2 : 0);
+  const width = 46;
+  const height = 4;
+  const x = game.player.x - width / 2;
+  const y = Math.min(canvas.height - 8, game.player.y + 35);
+  const fraction = Math.max(0, Math.min(1, game.lives / Math.max(1, maximumLives)));
+  const color = game.elapsed < game.initialShieldUntil ? "#a4a9b5" : selectedSkin("shield").color;
+  context.save();
+  context.fillStyle = "rgba(5, 5, 20, .9)";
+  context.fillRect(x, y, width, height);
+  context.strokeStyle = "rgba(220, 230, 245, .8)";
+  context.lineWidth = 0.7;
+  context.strokeRect(x, y, width, height);
+  context.fillStyle = color;
+  context.shadowColor = color;
+  context.shadowBlur = settings.quality === "minimum" ? 0 : 6;
+  context.fillRect(x + 1, y + 1, Math.max(0, (width - 2) * fraction), height - 2);
+  context.restore();
+}
+
+function burst(x, y, color = null) {
   const amount = settings.quality === "high" ? 14 : settings.quality === "medium" ? 5 : 0;
   for (let index = 0; index < amount; index++) {
     const angle = Math.random() * Math.PI * 2;
@@ -11609,7 +11946,7 @@ function burst(x, y) {
     game.particles.push({
       x, y, vx: Math.cos(angle) * (30 + Math.random() * 110),
       vy: Math.sin(angle) * (30 + Math.random() * 110),
-      life, maxLife: life, color: index % 2 ? "#31eaff" : "#ff3cc7"
+      life, maxLife: life, color: color || (index % 2 ? "#31eaff" : "#ff3cc7")
     });
   }
 }
@@ -11771,8 +12108,14 @@ function runDebugChecks() {
     ["Conta possui saldos e caixa de entrada", Boolean(account && Number.isSafeInteger(account.diamonds) &&
       Number.isSafeInteger(account.moneyVoid) &&
       Array.isArray(account.inbox?.messages) && Array.isArray(account.inbox?.rewards))],
-    ["Chefe tem 150 de vida", BOSS_MAX_HEALTH === 150],
-    ["Chefe tem três protetores de 10 de vida", BOSS_GUARDIAN_COUNT === 3 && GUARDIAN_MAX_HEALTH === 10]
+    ["Quatro chefes têm ataques diferentes e no máximo 400 de vida",
+      BOSS_TYPES.length === 4 && BOSS_TYPES[0].health === BOSS_MAX_HEALTH &&
+      new Set(BOSS_TYPES.map((boss) => boss.attack)).size === BOSS_TYPES.length &&
+      Math.max(...BOSS_TYPES.map((boss) => boss.health)) <= 400],
+    ["Chefe hexagonal tem três protetores de 10 de vida",
+      BOSS_GUARDIAN_COUNT === 3 && GUARDIAN_MAX_HEALTH === 10],
+    ["Kamikaze avisa por 1,2 segundo e explode em raio de 56",
+      KAMIKAZE_FUSE_SECONDS === 1.2 && KAMIKAZE_BLAST_RADIUS === 56]
   ];
   const passed = checks.every(([, result]) => result);
   $("#debug-output").textContent = checks.map(([label, result]) => `${result ? t("checkPassed") : t("checkFailed")}: ${label} `).join("\n");

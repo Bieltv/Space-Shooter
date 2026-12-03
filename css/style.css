@@ -6392,6 +6392,14 @@ body[data-quality="minimum"] .welcome-banner {
   }
 
   #powerup-status {
+    display: block;
+    max-width: 100%;
+    grid-column: 1 / -1;
+    min-height: 1em;
+    font-size: 7px;
+  }
+
+  #shield-timer-display {
     display: none;
   }
 
@@ -7332,6 +7340,7 @@ body[data-quality="minimum"] .welcome-banner {
   body.game-screen-active .quick-nav,
   body.game-screen-active #debug-toggle,
   body.game-screen-active .account-logout,
+  body.game-screen-active .wallet-currencies,
   body.game-screen-active #screen-game .special-ability-button {
     display: none;
   }

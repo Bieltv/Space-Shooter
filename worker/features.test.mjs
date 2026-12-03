@@ -54,7 +54,7 @@ test("NEONRANK promo unlocks ranked for the redeeming account", () => {
     app.indexOf("\nfunction getRankedConfig()")
   );
   const context = {
-    GAME_VERSION_AFTER_PATCH: "1.1.5",
+    GAME_VERSION_AFTER_PATCH: "1.1.7",
     RANKED_RELEASE_VERSION: "1.2",
     account: { rankedModeUnlocked: false },
     isDevelopmentVersion: () => false
@@ -1139,8 +1139,8 @@ test("background music settings apply the saved volume, mute, and menu/game filt
   return readFile(new URL("../sw.js", import.meta.url), "utf8").then((serviceWorker) => {
     assert.match(serviceWorker, /"\.\/MUSICAS\/MusicaNatal\.mpeg"/);
     assert.match(serviceWorker, /"\.\/MUSICAS\/MusicaNatal2\.mpeg"/);
-    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v60`/);
-    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=72"/);
+    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v62`/);
+    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=74"/);
     assert.match(serviceWorker, /"\.\/data\/skins\.json\?v=115"/);
     assert.match(serviceWorker, /"\.\/data\/store\.json\?v=115"/);
   });
@@ -1428,7 +1428,7 @@ test("master access stays server-side and old admin settings links are removed",
   assert.match(worker, /url\.pathname === "\/api\/admin\/requests" \|\| url\.pathname === "\/api\/adm\/requests"/);
   assert.match(wrangler, /127\.0\.0\.1:8765/);
   assert.match(wrangler, /localhost:5500/);
-  assert.match(html, /settings-version[\s\S]*1\.1\.5/);
+  assert.match(html, /settings-version[\s\S]*1\.1\.7/);
   assert.match(app, /openGameSite\("SITES\/master\.html"\)/);
   assert.match(masterSite, /ACCOUNT_SPECIAL_CODE/);
   assert.match(masterSite, /MASTER_PASSWORD/);
@@ -1509,13 +1509,17 @@ test("the holiday inbox card updates from its announcement to the 1.1 release", 
         patchMessageUpcomingTitle: "Chegando",
         patchMessageUpcomingBody: "Em breve",
         patchMessageReleasedTitle: "Disponível",
-        patchMessageReleasedBody: "Chegou"
+        patchMessageReleasedBody: "Chegou",
+        diamondTokenMessageTitle: "Nova ficha de diamantes",
+        diamondTokenMessageBody: "Colete para receber 10 diamantes."
       },
       en: {
         patchMessageUpcomingTitle: "Coming",
         patchMessageUpcomingBody: "Soon",
         patchMessageReleasedTitle: "Available",
-        patchMessageReleasedBody: "Here"
+        patchMessageReleasedBody: "Here",
+        diamondTokenMessageTitle: "New diamond token",
+        diamondTokenMessageBody: "Collect it for 10 diamonds."
       }
     }
   };
@@ -1530,15 +1534,78 @@ test("the holiday inbox card updates from its announcement to the 1.1 release", 
     [{ ...upcoming[0], read: true }],
     Date.parse("2026-12-01T00:00:00-03:00")
   );
-  assert.equal(released.length, 1);
+  assert.equal(released.length, 2);
   assert.equal(released[0].title["pt-BR"], "Disponível");
   assert.equal(released[0].title.en, "Available");
   assert.equal(released[0].read, true);
   assert.equal(released[0].createdAt, announcedAt);
-  assert.match(app, /const GAME_VERSION_AFTER_PATCH = "1\.1\.5"/);
-  assert.match(html, /id="game-version">1\.1\.5/);
+  assert.equal(released[1].id, "diamond-token-update-1-1-7");
+  assert.equal(released[1].title["pt-BR"], "Nova ficha de diamantes");
+  assert.equal(released[1].title.en, "New diamond token");
+  assert.equal(released[1].read, false);
+  assert.equal(context.updatePatchAnnouncement(released, Date.parse("2026-12-03T00:00:00-03:00")).length, 2);
+  assert.match(app, /const GAME_VERSION_AFTER_PATCH = "1\.1\.7"/);
+  assert.match(html, /id="game-version">1\.1\.7/);
   assert.match(app, /version\.textContent = released \? GAME_VERSION_AFTER_PATCH : GAME_VERSION_BEFORE_PATCH/);
   assert.match(app, /christmas-update-message/);
+  assert.match(html, /data-i18n="releaseNotesDiamondToken"/);
+});
+
+test("diamond token rolls every five seconds only in casual and ranked matches", () => {
+  const source = app.slice(
+    app.indexOf("function scheduleDiamondTokenDrop("),
+    app.indexOf("\nfunction collectDiamondToken(", app.indexOf("function scheduleDiamondTokenDrop("))
+  );
+  const randomValues = [0.09, 0.5];
+  const context = {
+    DIAMOND_TOKEN_INTERVAL_SECONDS: 5,
+    DIAMOND_TOKEN_DROP_CHANCE: 0.1,
+    game: { eventId: null, trainingMode: false, diamondTokenElapsed: 0, powerUps: [] },
+    canvas: { width: 360 },
+    Math: { random: () => randomValues.shift() }
+  };
+  runInNewContext(`${source}\nglobalThis.scheduleDiamondTokenDrop = scheduleDiamondTokenDrop;`, context);
+  context.scheduleDiamondTokenDrop(4.99);
+  assert.equal(context.game.powerUps.length, 0);
+  context.scheduleDiamondTokenDrop(0.01);
+  assert.equal(context.game.powerUps.length, 1);
+  assert.equal(context.game.powerUps[0].type, "diamond-token");
+  assert.equal(context.game.powerUps[0].x, 180);
+  assert.equal(context.game.diamondTokenElapsed, 0);
+  randomValues.push(0.5);
+  context.scheduleDiamondTokenDrop(5);
+  assert.equal(context.game.powerUps.length, 1);
+  context.game.eventId = "event";
+  context.scheduleDiamondTokenDrop(5);
+  assert.equal(context.game.powerUps.length, 1);
+  context.game.eventId = null;
+  context.game.trainingMode = true;
+  context.scheduleDiamondTokenDrop(5);
+  assert.equal(context.game.powerUps.length, 1);
+});
+
+test("collecting a diamond token credits ten diamonds to the account", () => {
+  const source = app.slice(
+    app.indexOf("function collectDiamondToken("),
+    app.indexOf("\nfunction updateGame(", app.indexOf("function collectDiamondToken("))
+  );
+  const notices = [];
+  const context = {
+    DIAMOND_TOKEN_REWARD: 10,
+    MAX_CURRENCY_BALANCE: 10_000_000_000,
+    game: { elapsed: 2 },
+    account: { id: "player", diamonds: 30 },
+    persistAccount(updated) { context.account = updated; },
+    showToast: (message) => notices.push(message),
+    t: () => "Token collected: +{amount} diamonds!"
+  };
+  runInNewContext(`${source}\nglobalThis.collectDiamondToken = collectDiamondToken;`, context);
+  assert.equal(context.collectDiamondToken({}), true);
+  assert.equal(context.account.diamonds, 40);
+  assert.equal(notices[0], "Token collected: +10 diamonds!");
+  context.account.diamonds = context.MAX_CURRENCY_BALANCE;
+  assert.equal(context.collectDiamondToken({}), true);
+  assert.equal(context.account.diamonds, context.MAX_CURRENCY_BALANCE);
 });
 
 test("pass tokens stay unavailable before December 1 and pass drops do not open automatically", () => {
@@ -1640,6 +1707,111 @@ test("seasonal skin definitions validate and the Christmas Luck Drop skin waits 
   now = releaseAt;
   assert.equal(eligibilityContext.getLuckDropEligibleSkins("common")
     .some((skin) => skin.id === "ship-christmas-diamond"), true);
+});
+
+test("bosses rotate through distinct attacks and stay below the health cap", () => {
+  const catalogStart = app.indexOf("const BOSS_TYPES =");
+  const catalogEnd = app.indexOf("\nconst KAMIKAZE_SPAWN_CHANCE", catalogStart);
+  const bossContext = {};
+  runInNewContext(
+    `${app.slice(catalogStart, catalogEnd)}\nglobalThis.BOSS_TYPES = BOSS_TYPES;`,
+    bossContext
+  );
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(bossContext.BOSS_TYPES.map(({ id, health, attack }) => ({ id, health, attack })))),
+    [
+      { id: "hexagon", health: 150, attack: "spread" },
+      { id: "solar", health: 210, attack: "aimed" },
+      { id: "prism", health: 280, attack: "fan" },
+      { id: "void", health: 380, attack: "radial" }
+    ]
+  );
+  assert.match(app, /BOSS_TYPES\[game\.bossesDefeated % BOSS_TYPES\.length\]/);
+  assert.match(app, /bossType\.id === "hexagon" \? holidayEvent : null/);
+
+  const attackSource = app.slice(
+    app.indexOf("function updateBoss("),
+    app.indexOf("\nfunction updateGameParticles(", app.indexOf("function updateBoss("))
+  );
+  for (const [attack, expectedCount, expectedShape] of [
+    ["spread", 3, "orb"], ["aimed", 2, "orb"], ["fan", 5, "diamond"], ["radial", 8, "square"]
+  ]) {
+    const attackContext = {
+      game: {
+        boss: {
+          id: "test", phase: "vulnerable", eventBoss: null, shotElapsed: 0,
+          attackInterval: 0.1, attack, color: "#fff", x: 180, y: 88, guards: []
+        },
+        iceFrozenUntil: 0, elapsed: 0, player: { x: 180, y: 500 }, enemyBullets: []
+      },
+      renderBossHud() {}, createBossGuardians() {}
+    };
+    runInNewContext(`${attackSource}\nglobalThis.updateBoss = updateBoss;`, attackContext);
+    attackContext.updateBoss(0.1);
+    assert.equal(attackContext.game.enemyBullets.length, expectedCount);
+    assert.equal(attackContext.game.enemyBullets.every(({ shape }) => shape === expectedShape), true);
+  }
+});
+
+test("kamikazes give a 1.2 second escape window and apply shield-reduced blast damage", () => {
+  const kamikazeSource = app.slice(
+    app.indexOf("function updateKamikaze("),
+    app.indexOf("\nfunction updateGame(", app.indexOf("function updateKamikaze("))
+  );
+  let receivedDamage = 0;
+  const kamikazeContext = {
+    KAMIKAZE_BLAST_RADIUS: 56,
+    KAMIKAZE_FUSE_SECONDS: 1.2,
+    KAMIKAZE_EXPLOSION_SECONDS: 0.36,
+    game: { player: { x: 0, y: 0 } },
+    damagePlayer: (damage) => { receivedDamage = damage; },
+    burst() {}
+  };
+  runInNewContext(
+    `${kamikazeSource}\nglobalThis.updateKamikaze = updateKamikaze; globalThis.detonateKamikaze = detonateKamikaze;`,
+    kamikazeContext
+  );
+  const enemy = { x: 0, y: 100, speed: 100, state: "approaching", fuseRemaining: 0 };
+  kamikazeContext.updateKamikaze(enemy, 0.5);
+  assert.equal(enemy.state, "arming");
+  assert.equal(enemy.fuseRemaining, 1.2);
+  kamikazeContext.updateKamikaze(enemy, 1.2);
+  assert.equal(enemy.state, "exploding");
+  kamikazeContext.detonateKamikaze(enemy);
+  assert.equal(receivedDamage, 6);
+  const damageSource = app.slice(
+    app.indexOf("function damagePlayer("),
+    app.indexOf("\nfunction useSpecialAbility(", app.indexOf("function damagePlayer("))
+  );
+  const damageContext = {
+    game: {
+      iceFrozenUntil: 0, invulnerableUntil: 0, elapsed: 0, damageCooldown: 0,
+      shieldHits: 1, lives: 8, player: { x: 0, y: 0 }
+    },
+    playSound() {}, renderLives() {}, showGameOverlay() {}, burst() {},
+    updatePowerupStatus() {}, updateSpecialAbilityStatus() {}
+  };
+  runInNewContext(`${damageSource}\nglobalThis.damagePlayer = damagePlayer;`, damageContext);
+  damageContext.damagePlayer(6);
+  assert.equal(damageContext.game.lives, 4);
+  damageContext.game.shieldHits = 0;
+  damageContext.game.damageCooldown = 0;
+  damageContext.damagePlayer(6);
+  assert.equal(damageContext.game.lives, 0);
+  damageContext.game.lives = 8;
+  damageContext.game.shieldHits = 1;
+  damageContext.game.invulnerableUntil = 45;
+  damageContext.game.damageCooldown = 0;
+  damageContext.damagePlayer(6);
+  assert.equal(damageContext.game.lives, 8);
+  assert.equal(damageContext.game.shieldHits, 1);
+});
+
+test("mobile match HUD hides wallet balances and shows power-up timers", () => {
+  assert.match(style, /body\.game-screen-active \.wallet-currencies/);
+  assert.match(style, /#powerup-status\s*\{\s*display: block;/);
+  assert.match(app, /function drawPlayerLifeBar\(\)/);
+  assert.match(app, /game\.elapsed < game\.initialShieldUntil/);
 });
 
 test("currency and game scores are capped at ten billion", () => {
