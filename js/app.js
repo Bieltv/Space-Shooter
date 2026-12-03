@@ -366,7 +366,8 @@ const translations = {
     promoCodeInvalid: "Código inválido ou inativo.", promoCodeUsed: "Este código já foi resgatado nesta conta.",
     promoCodeSuccess: "Código resgatado! Sua recompensa está na caixa de entrada.",
     debugCodeSuccess: "Modo de depuração ativado. O botão está disponível no topo.",
-    promoCodePublicNotice: "Códigos promocionais comuns ficam visíveis no JSON do jogo.",
+    rankedCodeSuccess: "Modo ranqueado desbloqueado para esta conta!",
+    promoCodePublicNotice: "Códigos promocionais são públicos e não devem ser usados para conceder acesso privilegiado.",
     changeUsername: "Mudar nome", usernameChangeHint: "Seu nome pode ser alterado uma vez a cada 30 dias.",
     usernameChangeNext: "Você poderá mudar seu nome novamente em {date}.",
     usernameChangeSuccess: "Nome alterado. A próxima alteração estará disponível em 30 dias.",
@@ -453,6 +454,7 @@ const translations = {
     newCloudPassword: "Nova senha da conta na nuvem", cloudMigrationSuccess: "Conta migrada e sincronizada com Firebase.",
     cloudMigrationAlreadyDone: "Esta conta já está vinculada ao Firebase.",
     cloudApiUnavailable: "Não foi possível conectar ao serviço de contas. Tente novamente.",
+    gameDataLoadError: "Não foi possível iniciar o jogo agora. Atualize a página e tente novamente.",
     playerId: "ID do jogador",
     passwordHint: "Use ao menos 10 caracteres. A conta usa Firebase Authentication; guarde seu e-mail e senha.",
     backupImport: "Importar conta JSON", backupImportHint: "Selecione seu backup criptografado e informe seu nome e senha acima.",
@@ -856,7 +858,8 @@ const translations = {
     promoCodeInvalid: "This code is invalid or inactive.", promoCodeUsed: "This code has already been redeemed on this account.",
     promoCodeSuccess: "Code redeemed! Your reward is waiting in the inbox.",
     debugCodeSuccess: "Debug mode enabled. The button is now available at the top.",
-    promoCodePublicNotice: "Regular promo codes are visible in the game's JSON files.",
+    rankedCodeSuccess: "Ranked mode unlocked for this account!",
+    promoCodePublicNotice: "Promo codes are public and should not be used to grant privileged access.",
     changeUsername: "Change name", usernameChangeHint: "Your name can be changed once every 30 days.",
     usernameChangeNext: "You can change your name again on {date}.",
     usernameChangeSuccess: "Name changed. You can change it again in 30 days.",
@@ -943,6 +946,7 @@ const translations = {
     newCloudPassword: "New cloud account password", cloudMigrationSuccess: "Account migrated and synced with Firebase.",
     cloudMigrationAlreadyDone: "This account is already linked to Firebase.",
     cloudApiUnavailable: "Could not connect to the account service. Please try again.",
+    gameDataLoadError: "The game could not start right now. Refresh the page and try again.",
     playerId: "Player ID",
     passwordHint: "Use at least 10 characters. Accounts use Firebase Authentication; keep your email and password safe.",
     backupImport: "Import JSON account", backupImportHint: "Choose your encrypted backup and enter your player name and password above.",
@@ -1261,7 +1265,9 @@ function isDevelopmentVersion() {
 }
 
 function rankedFeaturesEnabled() {
-  return GAME_VERSION_AFTER_PATCH === RANKED_RELEASE_VERSION || isDevelopmentVersion();
+  return GAME_VERSION_AFTER_PATCH === RANKED_RELEASE_VERSION ||
+    account?.rankedModeUnlocked === true ||
+    isDevelopmentVersion();
 }
 
 function getRankedConfig() {
@@ -1638,7 +1644,7 @@ function clearCloudSession() {
 
 async function refreshCloudSession() {
   if (!cloudSession?.refreshToken) throw new Error(t("cloudApiUnavailable"));
-  if (!API_BASE_URL) throw new Error("Configure a URL pública do Worker em js/config.js.");
+  if (!API_BASE_URL) throw new Error(t("cloudApiUnavailable"));
   const response = await fetch(`${API_BASE_URL}/api/auth/refresh`, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -1656,7 +1662,7 @@ async function refreshCloudSession() {
 }
 
 async function cloudRequest(path, options = {}) {
-  if (!API_BASE_URL) throw new Error("Configure a URL pública do Worker em js/config.js.");
+  if (!API_BASE_URL) throw new Error(t("cloudApiUnavailable"));
   const method = options.method || "GET";
   if (isDevelopmentVersion() && !["GET", "HEAD"].includes(method)) {
     throw new Error("Alterações na conta online estão desativadas durante a versão DEV.");
@@ -1750,7 +1756,7 @@ function clearAdminSession() {
 
 async function adminRequest(path, options = {}) {
   if (!adminSessionToken) throw new Error(t("cloudApiUnavailable"));
-  if (!API_BASE_URL) throw new Error("Configure a URL pública do Worker em js/config.js.");
+  if (!API_BASE_URL) throw new Error(t("cloudApiUnavailable"));
   const method = options.method || "GET";
   if (isDevelopmentVersion() && method !== "GET" && path !== "/api/admin/session") {
     throw new Error("Ações administrativas que alteram contas estão desativadas durante a versão DEV.");
@@ -2439,6 +2445,7 @@ function normalizeAccount(nextAccount) {
       ? nextAccount.migrationDeadlineAt
       : 0,
     debugEnabled: nextAccount.debugEnabled === true,
+    rankedModeUnlocked: nextAccount.rankedModeUnlocked === true,
     coins: boundedInteger(nextAccount.coins, MAX_CURRENCY_BALANCE),
     diamonds: boundedInteger(nextAccount.diamonds, MAX_CURRENCY_BALANCE),
     bestScore: boundedInteger(nextAccount.bestScore, MAX_GAME_SCORE),
@@ -2905,6 +2912,7 @@ function updateAccount(nextAccount, { ephemeral = false } = {}) {
     }
   }
   account = normalizedAccount;
+  if (rankedFeaturesEnabled() && rankedLeagueData) integrateRankedCatalog();
   setPlayButtonsDisabled(false);
   if (friendsOwnerUid !== (account.cloudUid || null)) {
     friendsOwnerUid = account.cloudUid || null;
@@ -6566,7 +6574,7 @@ async function redeemPromoCode(value) {
   const now = Date.now();
   if (!promo) {
     try {
-      if (!API_BASE_URL) throw new Error("Configure a URL pública do Worker em js/config.js.");
+      if (!API_BASE_URL) throw new Error(t("cloudApiUnavailable"));
       const response = await fetch(`${API_BASE_URL}/api/master/verify-code`, {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -6628,6 +6636,7 @@ async function redeemPromoCode(value) {
   }
   try {
     const unlocksDebug = promo.unlockFeatures?.includes("debug") === true;
+    const unlocksRanked = promo.unlockFeatures?.includes("ranked") === true;
     const rewards = promo.rewards.map((reward) => makeInboxReward({
       ...reward,
       source: "promo-code",
@@ -6637,13 +6646,16 @@ async function redeemPromoCode(value) {
     persistAccount({
       ...account,
       debugEnabled: account.debugEnabled || unlocksDebug,
+      rankedModeUnlocked: account.rankedModeUnlocked || unlocksRanked,
       redeemedPromoCodes: [...account.redeemedPromoCodes, normalizedCode],
       inbox: {
         ...account.inbox,
         rewards: trimInboxRewards([...account.inbox.rewards, ...rewards])
       }
     });
-    status.textContent = unlocksDebug ? t("debugCodeSuccess") : t("promoCodeSuccess");
+    status.textContent = unlocksRanked
+      ? t("rankedCodeSuccess")
+      : unlocksDebug ? t("debugCodeSuccess") : t("promoCodeSuccess");
     $("#promo-code-form").reset();
     activeInboxTab = "rewards";
     renderInbox();
@@ -6763,10 +6775,10 @@ const faqEntries = {
     ["Como funcionam Luck Drops e diamantes?", "A Luck Drop comum custa 1.000 Neon-moedas e pode entregar o Conjunto Luz Azul (1,4%), moedas ou cargas de habilidades iniciais; ela não inclui skins de eventos, Passe ou loja de diamantes. As Estrelas é uma caixa separada na aba Loot Boxes, com conjuntos planetários, diamantes, moedas e cargas. Os pacotes de diamantes usam Money-Void, uma moeda virtual; não há compras com dinheiro real."],
     ["Como ganho Money-Void no minigame?", "Uma tentativa de precisão fica disponível a cada 6 horas. Acerte o alvo móvel para receber 100 Money-Void; errar não concede prêmio. O saldo aparece na loja de diamantes e em Eventos."],
     ["Como funciona o evento de Natal?", "O Natal Neon fica visível sete dias antes de começar, de 1 a 25 de dezembro. As quatro fases usam metas cumulativas salvas entre partidas; inimigos de neve valem pontos e o chefe sem ataques concede 5.000 pontos ao ser derrotado."],
-    ["Para que serve a caixa de entrada?", "A caixa mantém mensagens e recompensas resgatáveis por códigos promocionais. Luck Drops e o minigame creditam seus prêmios diretamente na conta. Neste protótipo estático, os códigos podem ser vistos no arquivo data/promo-codes.json e não são seguros contra alterações locais."],
+    ["Para que serve a caixa de entrada?", "A caixa mantém mensagens e recompensas resgatáveis por códigos promocionais. Luck Drops e o minigame creditam seus prêmios diretamente na conta. Códigos promocionais são públicos e não servem como controle de acesso."],
     ["As skins compradas expiram junto com a oferta?", "Não. Os 45 dias limitam apenas o prazo para comprar o pacote. As skins compradas permanecem na conta."],
     ["Onde ficam meus dados da conta?", "Contas novas e contas migradas usam Firebase Authentication e Firestore por meio do Worker. Uma cópia local permite jogar neste aparelho; configurações gerais permanecem no navegador. Contas antigas só são sincronizadas depois da migração. Quem tem acesso ao navegador pode alterar os dados locais, e recordes não têm validação antitrapaça autoritativa."],
-    ["As contas são compartilhadas no GitHub Pages?", "Sim, depois de criar uma conta Firebase ou migrar uma conta antiga. Entre com e-mail e senha para acessar o progresso em outro dispositivo; o GitHub Pages hospeda somente os arquivos do jogo."],
+    ["As contas são compartilhadas entre dispositivos?", "Sim, depois de criar uma conta Firebase ou migrar uma conta antiga. Entre com o mesmo e-mail e senha para acessar seu progresso em outro dispositivo."],
     ["Como transfiro minha conta para outro aparelho?", "Entre com o mesmo e-mail e senha Firebase no outro aparelho para carregar o progresso sincronizado. Também é possível exportar um JSON criptografado em Configurações como backup local."],
     ["O que as melhorias fazem?", "Na tela Evolução, dano aumenta o dano por tiro, vida da nave aumenta as vidas iniciais e vida do escudo aumenta quantos acertos o power-up de escudo absorve. Cada melhoria vai até o nível 10; o primeiro nível custa 100 moedas e os seguintes têm preços aleatórios."],
     ["Quando aparece o chefe?", "Um chefe hexagonal aparece após 60 segundos de partida e o próximo só aparece 60 segundos depois que o anterior for derrotado. Ele atira contra a nave e é protegido por três quadrados com 10 de vida. Durante a chegada os tiros da nave pausam; depois, elimine os protetores para poder atingir o chefe, que tem 150 de vida."],
@@ -6781,10 +6793,10 @@ const faqEntries = {
     ["How do Luck Drops and diamonds work?", "The regular Luck Drop costs 1,000 Neon Coins and can grant the Blue Light Set (1.4%), coins, or starting ability charges; it has no event, Pass, or diamond-store skins. The Stars is a separate box in the Loot Boxes tab with planet sets, diamonds, coins, and charges. Diamond packs use Money-Void, a virtual currency; no real-money purchases are available."],
     ["How do I earn Money-Void in the minigame?", "One accuracy attempt is available every 6 hours. Hit the moving target to receive 100 Money-Void; a miss grants no reward. The balance appears in the diamond store and Events."],
     ["How does the Christmas event work?", "Neon Christmas appears seven days before it starts and runs from December 1 to 25. Its four phases use cumulative goals saved between runs; snow enemies award points and the non-attacking boss grants 5,000 points when defeated."],
-    ["What is the inbox for?", "It stores messages and rewards claimable from promo codes. Luck Drops and the minigame credit prizes directly to your account. In this static prototype, codes are visible in data/promo-codes.json and are not secure against local changes."],
+    ["What is the inbox for?", "It stores messages and rewards claimable from promo codes. Luck Drops and the minigame credit prizes directly to your account. Promo codes are public and are not an access-control mechanism."],
     ["Do purchased skins expire with the offer?", "No. The 45-day limit only applies to buying the pack. Purchased skins remain in your account."],
     ["Where is my account data stored?", "New and migrated accounts use Firebase Authentication and Firestore through the Worker. A local copy lets you play on this device; general settings stay in the browser. Legacy accounts sync only after migration. Local data can be changed by anyone with browser access, and high scores are not authoritatively validated against cheating."],
-    ["Are accounts shared on GitHub Pages?", "Yes, after creating a Firebase account or migrating a legacy account. Sign in with the same email and password on another device to access synced progress; GitHub Pages only hosts the game files."],
+    ["Are accounts shared between devices?", "Yes, after creating a Firebase account or migrating a legacy account. Sign in with the same email and password to access your progress on another device."],
     ["How do I transfer my account to another device?", "Sign in with the same Firebase email and password on the other device to load synced progress. You can also export an encrypted JSON file in Settings as a local backup."],
     ["What do upgrades do?", "On the Upgrades screen, damage increases damage per shot, ship health increases starting lives, and shield capacity increases the hits absorbed by a shield power-up. Each upgrade goes up to level 10; the first level costs 100 coins and later prices are random."],
     ["When does the boss appear?", "A hexagonal boss appears after 60 seconds of a run, and the next one appears 60 seconds after the previous boss is defeated. It fires at the ship and is protected by three 10-health squares. The ship pauses firing while the boss arrives; then defeat the guardians to damage the boss, which has 150 health."],
@@ -6812,7 +6824,7 @@ function currentSet() {
 
 function validateMissionData(data) {
   if (!data || !Array.isArray(data.missionSets) || data.missionSets.length === 0) {
-    throw new Error("O arquivo de missões não contém conjuntos válidos.");
+    throw new Error("Os dados das missões estão incompletos.");
   }
   const ids = new Set();
   for (const set of data.missionSets) {
@@ -6957,7 +6969,7 @@ function renderDailyScoreChallenge(now = Date.now()) {
 }
 
 function validateSkinData(data) {
-  if (!data?.rarities || !data.categories) throw new Error("O arquivo de skins está incompleto.");
+  if (!data?.rarities || !data.categories) throw new Error("O catálogo de skins está incompleto.");
   const ids = new Set();
   const validArtworkShapes = ["none", "circle", "ellipse", "square", "polygon", "star", "hexagon"];
   const validateArtwork = (artwork) => {
@@ -7134,7 +7146,7 @@ function validateBattlePassData(data) {
 }
 
 function validateEventData(data) {
-  if (!Array.isArray(data?.events)) throw new Error("O arquivo de eventos deve conter uma lista.");
+  if (!Array.isArray(data?.events)) throw new Error("A lista de eventos está incompleta.");
   const ids = new Set();
   for (const event of data.events) {
     const startsAt = Date.parse(event.startsAt);
@@ -7234,7 +7246,7 @@ function validateBadgeData(data) {
 }
 
 function validatePromoCodeData(data, skinCatalog) {
-  if (!Array.isArray(data?.codes)) throw new Error("O arquivo de códigos promocionais deve conter uma lista.");
+  if (!Array.isArray(data?.codes)) throw new Error("A lista de códigos promocionais está incompleta.");
   const codes = new Set();
   for (const promo of data.codes) {
     const code = typeof promo.code === "string" ? promo.code.trim().toUpperCase() : "";
@@ -7248,7 +7260,7 @@ function validatePromoCodeData(data, skinCatalog) {
         (!Array.isArray(promo.unlockFeatures) || !promo.unlockFeatures.length)) ||
       (promo.unlockFeatures !== undefined &&
         (!Array.isArray(promo.unlockFeatures) ||
-          promo.unlockFeatures.some((feature) => feature !== "debug"))) ||
+          promo.unlockFeatures.some((feature) => !["debug", "ranked"].includes(feature)))) ||
       !Number.isFinite(startsAt) || !(Number.isFinite(endsAt) || endsAt === Infinity) ||
       endsAt <= startsAt) {
       throw new Error(`Código promocional inválido ou repetido: ${promo.code || "(sem código)"}.`);
@@ -7389,7 +7401,7 @@ function validateStoreData(data, skinCatalog) {
     luckDrop.multiSpinMax !== 50 ||
     !luckDrop.rarityOdds || !luckDrop.coinRewards || !Array.isArray(luckDrop.shopRewards) ||
     !Array.isArray(data.diamondPackages) || data.diamondPackages.length !== 5) {
-    throw new Error("O arquivo da loja está incompleto.");
+    throw new Error("O catálogo da loja está incompleto.");
   }
   const yearEndStart = timestamp(yearEndPack?.startsAt);
   const yearEndEnd = timestamp(yearEndPack?.endsAt);
@@ -7426,7 +7438,7 @@ function validateStoreData(data, skinCatalog) {
     const coinsReward = luckDrop.coinRewards[rarity];
     if (!Number.isFinite(odds) || odds < 0 ||
       !Number.isSafeInteger(coinsReward) || coinsReward <= 0) {
-      throw new Error(`Configuração inválida para a raridade "${rarity}" no arquivo da loja.`);
+      throw new Error(`Configuração inválida para a raridade "${rarity}" no catálogo da loja.`);
     }
     return total + odds;
   }, 0);
@@ -7538,7 +7550,7 @@ function validateStoreData(data, skinCatalog) {
     if (!pack.id || packageIds.has(pack.id) ||
       !Number.isSafeInteger(pack.diamonds) || pack.diamonds < 100 || pack.diamonds > 4500 ||
       !Number.isSafeInteger(pack.priceMoneyVoid) || pack.priceMoneyVoid <= 0) {
-      throw new Error("Pacote de diamantes inválido no arquivo da loja.");
+      throw new Error("Pacote de diamantes inválido no catálogo da loja.");
     }
     packageIds.add(pack.id);
   }
@@ -11441,16 +11453,10 @@ async function initialize() {
       fetch("data/ranked-skins.json"),
       fetch("data/profile-frames.json")
     ]);
-    if (!missionResponse.ok) throw new Error(`data / missions.json: HTTP ${missionResponse.status} `);
-    if (!skinResponse.ok) throw new Error(`data / skins.json: HTTP ${skinResponse.status} `);
-    if (!storeResponse.ok) throw new Error(`data / store.json: HTTP ${storeResponse.status} `);
-    if (!eventResponse.ok) throw new Error(`data / events.json: HTTP ${eventResponse.status} `);
-    if (!badgeResponse.ok) throw new Error(`data / badges.json: HTTP ${badgeResponse.status} `);
-    if (!promoCodeResponse.ok) throw new Error(`data / promo - codes.json: HTTP ${promoCodeResponse.status} `);
-    if (!battlePassResponse.ok) throw new Error(`data / battle - pass.json: HTTP ${battlePassResponse.status} `);
-    if (!solarPassResponse.ok) throw new Error(`data / battle - pass-2027.json: HTTP ${solarPassResponse.status} `);
-    if (!rankedResponse.ok || !rankedSkinResponse.ok || !frameResponse.ok) {
-      throw new Error("Não foi possível carregar os catálogos da Liga NEON 1.2.");
+    if ([missionResponse, skinResponse, storeResponse, eventResponse, badgeResponse,
+      promoCodeResponse, battlePassResponse, solarPassResponse, rankedResponse,
+      rankedSkinResponse, frameResponse].some((response) => !response.ok)) {
+      throw new Error(t("gameDataLoadError"));
     }
     [missionData, skinData, storeData, eventData, badgeData, promoCodeData, originalBattlePassData, solarSystemBattlePassData, rankedLeagueData, rankedSkinData, profileFrameData] = await Promise.all([
       missionResponse.json(), skinResponse.json(), storeResponse.json(),
@@ -11529,10 +11535,11 @@ async function initialize() {
     setInterval(updateReleaseUi, 60000);
     offerTimer = setInterval(renderOfferCountdown, 1000);
   } catch (error) {
-    $("#mission-list").textContent = `Não foi possível carregar as missões: ${error.message} `;
+    console.error("Game startup failed.", error);
+    $("#mission-list").textContent = t("gameDataLoadError");
     $("#mission-timer").textContent = "";
-    $("#skin-grid").textContent = `Não foi possível carregar os dados: ${error.message} `;
-    $("#auth-status").textContent = `Erro ao carregar os arquivos do jogo: ${error.message}`;
+    $("#skin-grid").textContent = t("gameDataLoadError");
+    $("#auth-status").textContent = t("gameDataLoadError");
     $("#test-shield").disabled = true;
     $("#test-triple").disabled = true;
     $("#test-pass-token").disabled = true;

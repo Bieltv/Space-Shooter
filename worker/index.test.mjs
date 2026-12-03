@@ -426,13 +426,20 @@ test("master approval grants provisional access and the sixth distinct gift revo
     assert.equal((await send("/api/me/username", "PUT", { username: "AliceNova2" }, { uid: "alice" })).status, 409);
 
     const forgedAdmState = await send("/api/me", "PUT", {
-      state: { coins: 5, diamonds: 7, admEnabled: false, admPassGiftCount: 0 }
+      state: {
+        coins: 5,
+        diamonds: 7,
+        admEnabled: false,
+        admPassGiftCount: 0,
+        rankedModeUnlocked: true
+      }
     }, { uid: "alice" });
     assert.equal(forgedAdmState.status, 200);
     const savedAdmState = (await forgedAdmState.json()).state;
     assert.equal(savedAdmState.coins, 10_000_000_000);
     assert.equal(savedAdmState.diamonds, 10_000_000_000);
     assert.equal(savedAdmState.admPassGiftCount, 10);
+    assert.equal(savedAdmState.rankedModeUnlocked, true);
     assert.equal(profiles.get("alice").profile.admEnabled, true);
     const admLogin = await send("/api/admin/login", "POST", {}, { uid: "alice" });
     assert.equal(admLogin.status, 200);

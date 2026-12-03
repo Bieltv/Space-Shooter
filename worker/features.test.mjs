@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
 
-const [store, skins, badges, events, battlePass, solarPass, app, html, style, masterSite, adminRequestSite, adminRequestScript, worker, wrangler, weeklyCompetitionSource, missions] = await Promise.all([
+const [store, skins, badges, events, battlePass, solarPass, app, html, style, masterSite, adminRequestSite, adminRequestScript, worker, wrangler, weeklyCompetitionSource, missions, promoCodes] = await Promise.all([
   readFile(new URL("../data/store.json", import.meta.url), "utf8").then(JSON.parse),
   readFile(new URL("../data/skins.json", import.meta.url), "utf8").then(JSON.parse),
   readFile(new URL("../data/badges.json", import.meta.url), "utf8").then(JSON.parse),
@@ -19,12 +19,60 @@ const [store, skins, badges, events, battlePass, solarPass, app, html, style, ma
   readFile(new URL("./index.js", import.meta.url), "utf8"),
   readFile(new URL("./wrangler.toml", import.meta.url), "utf8"),
   readFile(new URL("../js/weekly-competition.js", import.meta.url), "utf8"),
-  readFile(new URL("../data/missions.json", import.meta.url), "utf8").then(JSON.parse)
+  readFile(new URL("../data/missions.json", import.meta.url), "utf8").then(JSON.parse),
+  readFile(new URL("../data/promo-codes.json", import.meta.url), "utf8").then(JSON.parse)
 ]);
 
 const weeklyCompetitionContext = {};
 runInNewContext(weeklyCompetitionSource, weeklyCompetitionContext);
 const weeklyCompetition = weeklyCompetitionContext.WeeklyCompetition;
+
+test("NEONRANK promo unlocks ranked for the redeeming account", () => {
+  const promo = promoCodes.codes.find((entry) => entry.code === "NEONRANK");
+  assert.equal(promo.active, true);
+  assert.deepEqual(promo.unlockFeatures, ["ranked"]);
+  assert.deepEqual(promo.rewards, []);
+  const promoValidationStart = app.indexOf("function validatePromoCodeData(");
+  const promoValidationEnd = app.indexOf("\nfunction validateRankedData(", promoValidationStart);
+  const validationContext = { skinCategories: ["ship", "shield", "shot"] };
+  runInNewContext(
+    `${app.slice(promoValidationStart, promoValidationEnd)}\nglobalThis.validatePromoCodeData = validatePromoCodeData;`,
+    validationContext
+  );
+  assert.doesNotThrow(() => validationContext.validatePromoCodeData(promoCodes, skins));
+  const invalidCodes = JSON.parse(JSON.stringify(promoCodes));
+  invalidCodes.codes.find((entry) => entry.code === "NEONRANK").unlockFeatures.push("master");
+  assert.throws(() => validationContext.validatePromoCodeData(invalidCodes, skins));
+  assert.match(app, /rankedModeUnlocked: account\.rankedModeUnlocked \|\| unlocksRanked/);
+  assert.match(app, /rankedModeUnlocked: nextAccount\.rankedModeUnlocked === true/);
+  assert.match(app, /account = normalizedAccount;\s+if \(rankedFeaturesEnabled\(\) && rankedLeagueData\) integrateRankedCatalog\(\);/);
+  assert.match(app, /promo\.unlockFeatures\.some\(\(feature\) => !\["debug", "ranked"\]\.includes\(feature\)\)/);
+  assert.match(worker, /state\.rankedModeUnlocked = state\.rankedModeUnlocked === true/);
+
+  const source = app.slice(
+    app.indexOf("function rankedFeaturesEnabled()"),
+    app.indexOf("\nfunction getRankedConfig()")
+  );
+  const context = {
+    GAME_VERSION_AFTER_PATCH: "1.1.5",
+    RANKED_RELEASE_VERSION: "1.2",
+    account: { rankedModeUnlocked: false },
+    isDevelopmentVersion: () => false
+  };
+  runInNewContext(`${source}\nglobalThis.rankedFeaturesEnabled = rankedFeaturesEnabled;`, context);
+  assert.equal(context.rankedFeaturesEnabled(), false);
+  context.account.rankedModeUnlocked = true;
+  assert.equal(context.rankedFeaturesEnabled(), true);
+});
+
+test("player-facing errors and help no longer expose internal file paths", () => {
+  assert.doesNotMatch(app, /Configure a URL pública do Worker em js\/config\.js/);
+  assert.doesNotMatch(app, /códigos podem ser vistos no arquivo data\/promo-codes\.json/i);
+  assert.doesNotMatch(app, /Erro ao carregar os arquivos do jogo/);
+  assert.doesNotMatch(app, /no arquivo da loja/i);
+  assert.doesNotMatch(app, /hospeda somente os arquivos do jogo/i);
+  assert.doesNotMatch(adminRequestScript, /Configure a URL pública do Worker em js\/config\.js/);
+});
 
 test("the weekly AI race opens Sundays at 10 in Sao Paulo and advances rival scores", () => {
   const beforeFirstRace = weeklyCompetition.currentWindow(Date.parse("2026-11-15T12:59:59Z"));
@@ -1013,7 +1061,7 @@ test("background music settings apply the saved volume, mute, and menu/game filt
   return readFile(new URL("../sw.js", import.meta.url), "utf8").then((serviceWorker) => {
     assert.match(serviceWorker, /"\.\/MUSICAS\/MusicaNatal\.mpeg"/);
     assert.match(serviceWorker, /"\.\/MUSICAS\/MusicaNatal2\.mpeg"/);
-    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v58`/);
+    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v59`/);
     assert.match(serviceWorker, /"\.\/data\/skins\.json\?v=115"/);
     assert.match(serviceWorker, /"\.\/data\/store\.json\?v=115"/);
   });

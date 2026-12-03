@@ -49,7 +49,7 @@ document.querySelector("#request-form").addEventListener("submit", async (event)
   button.disabled = true;
   statusElement.textContent = "";
   try {
-    if (!apiBaseUrl) throw new Error("Configure a URL pública do Worker em js/config.js.");
+    if (!apiBaseUrl) throw new Error("O serviço administrativo está indisponível. Tente novamente.");
     const session = await getCloudSession();
     const response = await fetch(`${apiBaseUrl}/api/admin/requests`, {
       method: "POST",

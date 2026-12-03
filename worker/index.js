@@ -227,6 +227,7 @@ function sanitizeGameState(value) {
   delete state.admEnabled;
   delete state.admPassGiftCount;
   delete state.creatorOfficial;
+  state.rankedModeUnlocked = state.rankedModeUnlocked === true;
   state.coins = boundedInteger(state.coins, MAX_CURRENCY_BALANCE);
   state.diamonds = boundedInteger(state.diamonds, MAX_CURRENCY_BALANCE);
   state.bestScore = boundedInteger(state.bestScore, MAX_GAME_SCORE);

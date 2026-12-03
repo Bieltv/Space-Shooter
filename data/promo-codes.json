@@ -28,6 +28,16 @@
           "fallbackCoins": 250
         }
       ]
+    },
+    {
+      "code": "NEONRANK",
+      "active": true,
+      "title": {
+        "pt-BR": "Acesso antecipado ao modo ranqueado",
+        "en": "Early access to ranked mode"
+      },
+      "unlockFeatures": ["ranked"],
+      "rewards": []
     }
   ]
 }

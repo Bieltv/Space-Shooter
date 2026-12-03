@@ -17,7 +17,7 @@ if (storedCode) {
 }
 
 async function apiRequest(path, options = {}) {
-  if (!apiBaseUrl) throw new Error("Configure a URL pública do Worker em js/config.js.");
+  if (!apiBaseUrl) throw new Error("O serviço administrativo está indisponível. Tente novamente.");
   const token = sessionStorage.getItem(sessionKey);
   const response = await fetch(`${apiBaseUrl}${path}`, {
     method: options.method || "GET",
