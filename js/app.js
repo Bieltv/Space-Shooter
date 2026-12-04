@@ -136,6 +136,17 @@ const translations = {
     abilityTripleShot: "Tiro triplo", abilityTripleShotHint: "Dispara três tiros por 30 segundos.",
     abilityShield: "Escudo infinito", abilityShieldHint: "Bloqueia todo o dano por 45 segundos.",
     abilityExtraLives: "+2 vidas", abilityExtraLivesHint: "Recebe duas vidas extras, válidas por 120 segundos.",
+    abilityX100: "Carga x100", abilityX100Hint: "Cada inimigo derrotado concede 300 pontos por 60 segundos.",
+    comboLabel: "COMBO", comboTimer: "COMBO x{count} · {seconds}s",
+    arenaEventAsteroids: "EVENTO: CHUVA DE ASTEROIDES",
+    arenaEventEnergy: "EVENTO: ÁREA ENERGIZADA",
+    reviveTitle: "Você perdeu!",
+    reviveCopy: "Quer voltar para a partida?",
+    revivePay: "Reviver por {amount} diamante(s)",
+    reviveCancel: "Cancelar e ver resultados",
+    reviveCountdown: "Tempo para decidir: {seconds}s",
+    reviveInsufficientDiamonds: "Diamantes insuficientes para voltar à partida.",
+    reviveInvulnerability: "INVULNERÁVEL · {seconds}s",
     abilityTimer: "{ability} · {seconds}s",
     treeEvolution: "Evolução da Árvore de Natal", treeEvolutionHint: "Visualize os três estágios e evolua com diamantes.",
     treeLevel: "Estágio {level}", treeEvolutionBuy: "Evoluir · {amount} diamantes",
@@ -681,6 +692,17 @@ const translations = {
     abilityTripleShot: "Triple shot", abilityTripleShotHint: "Fires three shots for 30 seconds.",
     abilityShield: "Infinite shield", abilityShieldHint: "Blocks all damage for 45 seconds.",
     abilityExtraLives: "+2 lives", abilityExtraLivesHint: "Grants two extra lives, which expire after 120 seconds.",
+    abilityX100: "x100 Charge", abilityX100Hint: "Each enemy defeated grants 300 points for 60 seconds.",
+    comboLabel: "COMBO", comboTimer: "COMBO x{count} · {seconds}s",
+    arenaEventAsteroids: "EVENT: ASTEROID SHOWER",
+    arenaEventEnergy: "EVENT: ENERGIZED AREA",
+    reviveTitle: "You lost!",
+    reviveCopy: "Do you want to return to the match?",
+    revivePay: "Revive for {amount} diamond(s)",
+    reviveCancel: "Cancel and view results",
+    reviveCountdown: "Time to decide: {seconds}s",
+    reviveInsufficientDiamonds: "Not enough diamonds to return to the match.",
+    reviveInvulnerability: "INVULNERABLE · {seconds}s",
     abilityTimer: "{ability} · {seconds}s",
     treeEvolution: "Christmas Tree Evolution", treeEvolutionHint: "Preview all three stages and evolve with diamonds.",
     treeLevel: "Stage {level}", treeEvolutionBuy: "Evolve · {amount} diamonds",
@@ -1144,7 +1166,7 @@ const MAX_UPGRADE_LEVEL = 10;
 const MAX_CURRENCY_BALANCE = 10_000_000_000;
 const MAX_GAME_SCORE = 10_000_000_000;
 const ADM_BALANCE = MAX_CURRENCY_BALANCE;
-const BOSS_INTERVAL_SECONDS = 60;
+const BOSS_INTERVAL_SECONDS = 70;
 const FROST_TOKEN_EVENT_ID = "corrida-tokens-geada-2026";
 const YETI_EVENT_ID = "natal-yeti-2026";
 const YETI_HORDE_SPAWN_INTERVAL_SECONDS = 0.6;
@@ -1171,10 +1193,15 @@ const DIAMOND_TOKEN_INTERVAL_SECONDS = 5;
 const DIAMOND_TOKEN_DROP_CHANCE = 1 / 10;
 const DIAMOND_TOKEN_REWARD = 10;
 const TRIPLE_SHOT_DURATION_SECONDS = 15;
+const COMBO_TIMEOUT_SECONDS = 3;
+const COMBO_MAXIMUM = 50;
+const ARENA_EVENT_INTERVAL_SECONDS = 30;
+const ARENA_EVENT_DURATION_SECONDS = 8;
 const STARTING_ABILITIES = [
   { id: "triple", title: "abilityTripleShot", description: "abilityTripleShotHint", duration: 30 },
   { id: "shield", title: "abilityShield", description: "abilityShieldHint", duration: 45 },
-  { id: "extra-lives", title: "abilityExtraLives", description: "abilityExtraLivesHint", duration: 120 }
+  { id: "extra-lives", title: "abilityExtraLives", description: "abilityExtraLivesHint", duration: 120 },
+  { id: "x100", title: "abilityX100", description: "abilityX100Hint", duration: 60 }
 ];
 const TUTORIAL_STEPS = [
   { icon: "👆", title: "tutorialMovementTitle", description: "tutorialMovementCopy" },
@@ -1319,6 +1346,7 @@ let toastTimeout;
 let offerTimer;
 let passPresaleTimeout;
 let bossAlertTimeout;
+let reviveOfferTimer = null;
 let luckSpinTimeout;
 let luckTickTimer;
 let luckSpinAnimationId = 0;
@@ -1337,6 +1365,9 @@ const UI_BUTTON_SOUND = "./SONS/BotaoClicar.mpeg";
 const STORE_ENTER_SOUND = "./SONS/EntrarNaLoja.mpeg";
 const EVENTS_ENTER_SOUND = "./SONS/entraremeventos.mpeg";
 const SKINS_ENTER_SOUND = "./SONS/entraremskins.mpeg";
+const RANKED_ENTER_SOUND = "./SONS/EntrarModoRanqueado.mpeg";
+const SHIP_EXPLOSION_SOUND = "./SONS/NaveEspacialExplosão.mpeg";
+const SHIP_MOTOR_SOUND = "./SONS/NaveEspacialMotor.mpeg";
 let backgroundMusicTrackIndex = 0;
 let weeklyAiScores = null;
 
@@ -1354,9 +1385,13 @@ const eventAudio = {
   button: new Audio(UI_BUTTON_SOUND),
   store: new Audio(STORE_ENTER_SOUND),
   events: new Audio(EVENTS_ENTER_SOUND),
-  skins: new Audio(SKINS_ENTER_SOUND)
+  skins: new Audio(SKINS_ENTER_SOUND),
+  ranked: new Audio(RANKED_ENTER_SOUND),
+  explosion: new Audio(SHIP_EXPLOSION_SOUND),
+  motor: new Audio(SHIP_MOTOR_SOUND)
 };
 Object.values(eventAudio).forEach((audio) => { audio.preload = "auto"; });
+eventAudio.motor.loop = true;
 let eventAudioErrorNotified = false;
 
 function playEventAudio(audioSource) {
@@ -1370,6 +1405,28 @@ function playEventAudio(audioSource) {
       showToast(`${t("musicPlaybackError")} ${error.message}`);
     });
   }
+}
+
+function updateShipMotorAudio() {
+  const motor = eventAudio.motor;
+  if (!settings.soundEffects || !game?.running) {
+    motor.pause();
+    return;
+  }
+  if (!motor.paused) return;
+  motor.currentTime = 0;
+  const result = motor.play();
+  if (result && typeof result.catch === "function") {
+    result.catch((error) => {
+      if (eventAudioErrorNotified) return;
+      eventAudioErrorNotified = true;
+      showToast(`${t("musicPlaybackError")} ${error.message}`);
+    });
+  }
+}
+
+function stopShipMotorAudio() {
+  eventAudio.motor.pause();
 }
 
 function advanceBackgroundMusic() {
@@ -3387,6 +3444,40 @@ function awardScore(points) {
   renderScore();
 }
 
+function renderCombo() {
+  const display = $("#combo-display");
+  if (!display) return;
+  display.hidden = game.combo <= 0;
+  if (game.combo > 0) {
+    display.textContent = t("comboTimer")
+      .replace("{count}", String(game.combo))
+      .replace("{seconds}", String(Math.ceil(game.comboTimer)));
+  }
+}
+
+function registerComboKill() {
+  game.combo = Math.min(COMBO_MAXIMUM, game.combo + 1);
+  game.comboTimer = COMBO_TIMEOUT_SECONDS;
+  renderCombo();
+  return game.combo;
+}
+
+function scoreForEnemyKill() {
+  if (game.x100Until > game.elapsed) return 300;
+  return Math.max(ENEMY_SCORE, Math.min(COMBO_MAXIMUM * 3, game.combo * 3));
+}
+
+function awardEnemyKill() {
+  registerComboKill();
+  const points = scoreForEnemyKill();
+  awardScore(points);
+  if (gameUsesStandardRules()) {
+    stageMissionMetric("kills", 1);
+    stageMissionMetric("score", points);
+  }
+  return points;
+}
+
 function spawnBoss() {
   if (game.boss) return;
   const immediate = settings.quality === "minimum";
@@ -3612,20 +3703,28 @@ function finishBoss() {
   updateSpecialAbilityStatus();
 }
 
-function damagePlayer(damage = 1) {
+function damagePlayer(damage = 1, { shieldAbsorbs = false, shieldDamage = 1 } = {}) {
   if (game.iceFrozenUntil > game.elapsed) return;
   if (game.invulnerableUntil > game.elapsed) return;
   if (game.damageCooldown > 0) return;
   game.damageCooldown = 0.65;
   playSound("hit");
   if (game.shieldHits > 0) {
-    game.shieldHits -= 1;
-    damage = damage === 1 ? 0 : Math.max(0, damage - 2);
+    if (shieldAbsorbs) {
+      game.shieldHits = Math.max(0, game.shieldHits - shieldDamage);
+      damage = 0;
+    } else {
+      game.shieldHits -= 1;
+      damage = damage === 1 ? 0 : Math.max(0, damage - 2);
+    }
   }
   if (damage > 0) {
     game.lives = Math.max(0, game.lives - damage);
     renderLives();
-    if (game.lives <= 0) showGameOverlay("over");
+    if (game.lives <= 0) {
+      playEventAudio(eventAudio.explosion);
+      showReviveOffer();
+    }
   }
   burst(game.player.x, game.player.y);
   updatePowerupStatus();
@@ -4412,7 +4511,7 @@ function updateSpecialLootQuantity() {
   $("#buy-special-box-quantity").disabled = !account || account.diamonds < price || !specialBoxIsActive();
 }
 
-const STARTING_ABILITY_PRICES = { "extra-lives": 500, shield: 400, triple: 300 };
+const STARTING_ABILITY_PRICES = { "extra-lives": 500, shield: 400, triple: 300, x100: 1200 };
 
 function renderStartingSkillShop() {
   const list = $("#starting-skill-shop-list");
@@ -4980,7 +5079,6 @@ function renderRankedLobby() {
   $$('[data-action="ranked-mode"]').forEach((button) => { button.hidden = !enabled; });
   const modeLabelKey = rankedModeActive ? "rankedModeReturn" : "rankedModeEnter";
   const modeLabel = t(modeLabelKey);
-  $("#play-mode-toggle").textContent = modeLabel;
   const quickModeToggle = $("#quick-play-mode-toggle");
   quickModeToggle.setAttribute("aria-label", modeLabel);
   quickModeToggle.title = modeLabel;
@@ -7633,6 +7731,18 @@ function renderDailyScoreChallenge(now = Date.now()) {
     : t("dailyScoreReward");
   $("#daily-score-reset").textContent = t("dailyScoreReset");
   card.classList.toggle("completed", challenge.rewarded);
+  const pauseChallenge = $("#pause-daily-score-challenge");
+  if (pauseChallenge) {
+    $("#pause-daily-score-progress").textContent =
+      `${progress.toLocaleString(language)} / ${DAILY_SCORE_TARGET.toLocaleString(language)}`;
+    $("#pause-daily-score-progress-bar").max = DAILY_SCORE_TARGET;
+    $("#pause-daily-score-progress-bar").value = progress;
+    $("#pause-daily-score-reward").textContent = challenge.rewarded
+      ? t("dailyScoreComplete")
+      : t("dailyScoreReward");
+    $("#pause-daily-score-reset").textContent = t("dailyScoreReset");
+    pauseChallenge.classList.toggle("completed", challenge.rewarded);
+  }
 }
 
 function validateSkinData(data) {
@@ -9105,6 +9215,7 @@ function showEvent(eventId, allowEnded = false) {
 
 function renderPauseMissions() {
   if (!missionData) return;
+  renderDailyScoreChallenge();
   const remaining = currentSet().missions.filter((mission) => {
     const total = missionProgress(mission) + (game.runMissionProgress[mission.id] || 0);
     return total < mission.goal;
@@ -10091,6 +10202,9 @@ const game = {
   running: false, overlayMode: null, animationId: 0, previousTime: 0, elapsed: 0,
   spawnElapsed: 0, shotElapsed: 0, score: 0, runStartingScore: 0, lives: 3, kills: 0, missionSeconds: 0,
   nextBossAt: BOSS_INTERVAL_SECONDS, shieldHits: 0, tripleShotUntil: 0, finalized: false, runMissionProgress: {},
+  combo: 0, comboTimer: 0, x100Until: 0, nextArenaEventAt: ARENA_EVENT_INTERVAL_SECONDS,
+  activeArenaEvent: null, arenaEventElapsed: 0, meteorSpawnElapsed: 0, meteors: [],
+  reviveCost: 1, reviveOfferEndsAt: 0, reviveInvulnerabilityUntil: 0,
   eventId: null, eventArena: null, eventPhaseNumber: 0, yetiRunWon: false,
   yetiDifficultyIndex: 0, yetiEnemiesDefeated: 0, yetiSpawnElapsed: 0, christmasBellElapsed: 0,
   invulnerableUntil: 0, initialShieldUntil: 0, extraLivesUntil: 0, passTokenElapsed: 0, diamondTokenElapsed: 0, passTokensCollected: 0,
@@ -10358,6 +10472,19 @@ async function startGame(eventId = null, startingAbilityId = null) {
   game.runStartingPassLevel = account.battlePass.level;
   game.runStartingBestScore = account.bestScore;
   game.runSummary = null;
+  game.combo = 0;
+  game.comboTimer = 0;
+  game.x100Until = startingAbility?.id === "x100" ? 60 : 0;
+  game.nextArenaEventAt = ARENA_EVENT_INTERVAL_SECONDS;
+  game.activeArenaEvent = null;
+  game.arenaEventElapsed = 0;
+  game.meteorSpawnElapsed = 0;
+  game.meteors = [];
+  game.reviveCost = 1;
+  game.reviveOfferEndsAt = 0;
+  game.reviveInvulnerabilityUntil = 0;
+  if (reviveOfferTimer) clearInterval(reviveOfferTimer);
+  reviveOfferTimer = null;
   const hullLives = upgradeValue("hull");
   const shipLivesBonus = selectedSkin("ship").livesBonus || 0;
   const specialLifePenalty = specialAbility?.id === "flame" ? 1 :
@@ -10414,11 +10541,13 @@ async function startGame(eventId = null, startingAbilityId = null) {
   updatePowerupStatus();
   updateSpecialAbilityStatus();
   $("#game-overlay").hidden = true;
+  $("#revive-offer").hidden = true;
   $("#training-controls").hidden = !game.trainingMode;
   $("#training-hit-counter").textContent = t("trainingHits").replace("{count}", "0");
   showScreen("game");
   drawGame();
   game.animationId = requestAnimationFrame(gameFrame);
+  updateShipMotorAudio();
 }
 
 function updatePowerupStatus() {
@@ -10440,11 +10569,100 @@ function updatePowerupStatus() {
   if (extraLifeRemaining > 0) {
     status.push(t("abilityTimer").replace("{ability}", t("abilityExtraLives")).replace("{seconds}", String(Math.ceil(extraLifeRemaining))));
   }
+  const x100Remaining = Math.max(0, game.x100Until - game.elapsed);
+  if (x100Remaining > 0) {
+    status.push(t("abilityTimer")
+      .replace("{ability}", t("abilityX100"))
+      .replace("{seconds}", String(Math.ceil(x100Remaining))));
+  }
   $("#powerup-status").textContent = status.join(" · ");
+  const reviveRemaining = Math.max(0, game.reviveInvulnerabilityUntil - game.elapsed);
+  const reviveStatus = $("#revive-status");
+  reviveStatus.hidden = reviveRemaining <= 0;
+  if (reviveRemaining > 0) {
+    reviveStatus.textContent = t("reviveInvulnerability")
+      .replace("{seconds}", String(Math.ceil(reviveRemaining)));
+  }
+  renderCombo();
+}
+
+function renderReviveOffer() {
+  const remaining = Math.max(0, Math.ceil((game.reviveOfferEndsAt - Date.now()) / 1000));
+  $("#revive-countdown").textContent = t("reviveCountdown").replace("{seconds}", String(remaining));
+  const reviveButton = $("#revive-pay-button");
+  reviveButton.textContent = t("revivePay").replace("{amount}", game.reviveCost.toLocaleString(language));
+  reviveButton.disabled = !account || account.diamonds < game.reviveCost;
+  if (remaining <= 0) cancelReviveOffer();
+}
+
+function showReviveOffer() {
+  if (game.reviveOfferEndsAt > Date.now()) return;
+  stopShipMotorAudio();
+  game.running = false;
+  game.overlayMode = "revive";
+  game.reviveOfferEndsAt = Date.now() + 10_000;
+  $("#game-overlay").hidden = false;
+  $("#game-overlay-title").textContent = t("reviveTitle");
+  $("#game-overlay-copy").textContent = t("reviveCopy");
+  $("#revive-offer").hidden = false;
+  $("#run-summary").hidden = true;
+  $("#pause-missions-wrap").hidden = true;
+  $("#resume-button").hidden = true;
+  $("#restart-button").hidden = true;
+  $("#give-up-button").hidden = true;
+  $("#game-menu-button").hidden = true;
+  $("#pause-settings-button").hidden = true;
+  renderReviveOffer();
+  if (reviveOfferTimer) clearInterval(reviveOfferTimer);
+  reviveOfferTimer = setInterval(renderReviveOffer, 250);
+  updateSpecialAbilityStatus();
+  cancelAnimationFrame(game.animationId);
+}
+
+function cancelReviveOffer() {
+  if (!game.reviveOfferEndsAt) return;
+  if (reviveOfferTimer) clearInterval(reviveOfferTimer);
+  reviveOfferTimer = null;
+  game.reviveOfferEndsAt = 0;
+  showGameOverlay("over");
+}
+
+function purchaseRevive() {
+  if (!account || !game.reviveOfferEndsAt || game.reviveOfferEndsAt <= Date.now()) {
+    cancelReviveOffer();
+    return;
+  }
+  if (account.diamonds < game.reviveCost) {
+    showToast(t("reviveInsufficientDiamonds"));
+    return;
+  }
+  try {
+    persistAccount({ ...account, diamonds: account.diamonds - game.reviveCost });
+  } catch (error) {
+    showToast(error.message);
+    return;
+  }
+  if (reviveOfferTimer) clearInterval(reviveOfferTimer);
+  reviveOfferTimer = null;
+  game.reviveOfferEndsAt = 0;
+  game.reviveCost = Math.min(MAX_CURRENCY_BALANCE, game.reviveCost * 2);
+  game.lives = 1;
+  game.damageCooldown = 0;
+  game.reviveInvulnerabilityUntil = game.elapsed + 15;
+  game.invulnerableUntil = Math.max(game.invulnerableUntil, game.reviveInvulnerabilityUntil);
+  game.overlayMode = null;
+  game.running = true;
+  game.previousTime = 0;
+  $("#game-overlay").hidden = true;
+  $("#revive-offer").hidden = true;
+  renderLives();
+  updatePowerupStatus();
+  updateShipMotorAudio();
+  game.animationId = requestAnimationFrame(gameFrame);
 }
 
 function showGameOverlay(mode) {
-  if (mode === "over") playSound("hit");
+  if (mode === "over" && game.lives > 0) playSound("hit");
   game.overlayMode = mode;
   const overlay = $("#game-overlay");
   overlay.hidden = false;
@@ -10452,6 +10670,7 @@ function showGameOverlay(mode) {
   $("#game-overlay-copy").textContent = mode === "paused"
     ? t("pausedCopy")
     : "";
+  $("#revive-offer").hidden = true;
   $("#resume-button").hidden = mode !== "paused";
   $("#restart-button").hidden = mode !== "over";
   $("#give-up-button").hidden = mode !== "paused";
@@ -10466,6 +10685,7 @@ function showGameOverlay(mode) {
     $("#game-menu-button").textContent = t(pendingMissionVaultNavigation ? "openVault" : "mainMenu");
   }
   game.running = false;
+  stopShipMotorAudio();
   updateSpecialAbilityStatus();
   cancelAnimationFrame(game.animationId);
 }
@@ -10478,6 +10698,7 @@ function togglePause() {
     $("#game-overlay").hidden = true;
     $("#pause-missions-wrap").hidden = true;
     updateSpecialAbilityStatus();
+    updateShipMotorAudio();
     game.animationId = requestAnimationFrame(gameFrame);
   } else if (game.running) {
     showGameOverlay("paused");
@@ -10844,9 +11065,96 @@ function detonateKamikaze(enemy) {
   if (enemy.detonated) return;
   enemy.detonated = true;
   if (Math.hypot(game.player.x - enemy.x, game.player.y - enemy.y) <= KAMIKAZE_BLAST_RADIUS) {
-    damagePlayer(6);
+    damagePlayer(6, { shieldAbsorbs: true, shieldDamage: 4 });
   }
   burst(enemy.x, enemy.y, "#ff8c28");
+}
+
+function startRandomArenaEvent() {
+  const type = Math.random() < 0.5 ? "asteroids" : "energy";
+  game.activeArenaEvent = {
+    type,
+    remaining: ARENA_EVENT_DURATION_SECONDS,
+    x: type === "energy" ? 24 : 0,
+    direction: 1,
+    width: 58,
+    displayedSeconds: 0
+  };
+  game.arenaEventElapsed = 0;
+  game.meteorSpawnElapsed = 0;
+  const copy = type === "asteroids" ? t("arenaEventAsteroids") : t("arenaEventEnergy");
+  showToast(copy);
+  renderArenaEventHud();
+}
+
+function renderArenaEventHud() {
+  const hud = $("#arena-event-hud");
+  if (!hud) return;
+  const activeEvent = game.activeArenaEvent;
+  hud.hidden = !activeEvent;
+  if (!activeEvent) return;
+  const seconds = Math.ceil(activeEvent.remaining);
+  if (activeEvent.displayedSeconds === seconds) return;
+  activeEvent.displayedSeconds = seconds;
+  $("#arena-event-label").textContent = t(
+    activeEvent.type === "asteroids" ? "arenaEventAsteroids" : "arenaEventEnergy"
+  );
+  $("#arena-event-time").textContent = `${seconds}s`;
+}
+
+function updateArenaEvents(delta) {
+  if (game.trainingMode || game.eventId) return;
+  if (!game.activeArenaEvent && game.elapsed >= game.nextArenaEventAt) {
+    game.nextArenaEventAt += ARENA_EVENT_INTERVAL_SECONDS;
+    startRandomArenaEvent();
+  }
+  const activeEvent = game.activeArenaEvent;
+  if (activeEvent) {
+    activeEvent.remaining = Math.max(0, activeEvent.remaining - delta);
+    if (activeEvent.type === "asteroids") {
+      game.meteorSpawnElapsed += delta;
+      while (game.meteorSpawnElapsed >= 0.35) {
+        game.meteorSpawnElapsed -= 0.35;
+        game.meteors.push({
+          x: 14 + Math.random() * (canvas.width - 28),
+          y: -18,
+          vx: (Math.random() - 0.5) * 55,
+          vy: 150 + Math.random() * 100,
+          radius: 8 + Math.random() * 7,
+          rotation: Math.random() * Math.PI
+        });
+      }
+    } else {
+      activeEvent.x += activeEvent.direction * 52 * delta;
+      if (activeEvent.x <= 14 || activeEvent.x + activeEvent.width >= canvas.width - 14) {
+        activeEvent.direction *= -1;
+        activeEvent.x = clamp(activeEvent.x, 14, canvas.width - activeEvent.width - 14);
+      }
+      const zoneTop = 118;
+      const zoneBottom = canvas.height - 70;
+      if (game.player.y + 13 >= zoneTop && game.player.y - 13 <= zoneBottom &&
+        game.player.x + 13 >= activeEvent.x && game.player.x - 13 <= activeEvent.x + activeEvent.width) {
+        damagePlayer(1, { shieldAbsorbs: true });
+      }
+    }
+    if (activeEvent.remaining <= 0) game.activeArenaEvent = null;
+    renderArenaEventHud();
+  }
+  for (let index = game.meteors.length - 1; index >= 0; index--) {
+    const meteor = game.meteors[index];
+    meteor.x += meteor.vx * delta;
+    meteor.y += meteor.vy * delta;
+    meteor.rotation += delta * 2;
+    if (meteor.y - meteor.radius > canvas.height) {
+      game.meteors.splice(index, 1);
+      continue;
+    }
+    if (Math.hypot(game.player.x - meteor.x, game.player.y - meteor.y) <= meteor.radius + 12) {
+      game.meteors.splice(index, 1);
+      damagePlayer(1, { shieldAbsorbs: true });
+      if (game.lives <= 0) return;
+    }
+  }
 }
 
 function scheduleDiamondTokenDrop(delta) {
@@ -10888,6 +11196,11 @@ function collectDiamondToken(powerUp) {
 
 function updateGame(delta) {
   game.damageCooldown = Math.max(0, game.damageCooldown - delta);
+  if (game.combo > 0) {
+    game.comboTimer = Math.max(0, game.comboTimer - delta);
+    if (game.comboTimer <= 0) game.combo = 0;
+    renderCombo();
+  }
   if (game.extraLivesUntil > 0 && game.elapsed >= game.extraLivesUntil) {
     game.extraLivesUntil = 0;
     game.lives = Math.min(game.lives, upgradeValue("hull"));
@@ -10898,6 +11211,8 @@ function updateGame(delta) {
       event.startsAt <= Date.now() && event.endsAt > Date.now())
     : null;
   const yetiEvent = game.eventId === YETI_EVENT_ID;
+  updateArenaEvents(delta);
+  if (game.lives <= 0) return;
   if (yetiEvent) {
     game.christmasBellElapsed += delta;
     if (game.christmasBellElapsed >= 20) {
@@ -11047,11 +11362,7 @@ function updateGame(delta) {
       if (guardian.health <= 0) {
         game.boss.guards.splice(guardianIndex, 1);
         game.kills += 1;
-        awardScore(ENEMY_SCORE);
-        if (gameUsesStandardRules()) {
-          stageMissionMetric("kills", 1);
-          stageMissionMetric("score", ENEMY_SCORE);
-        }
+        awardEnemyKill();
       }
       renderBossHud();
       continue;
@@ -11072,10 +11383,12 @@ function updateGame(delta) {
           game.yetiEnemiesDefeated += 1;
           renderYetiEventHud();
         }
-        awardScore(ENEMY_SCORE);
+        registerComboKill();
+        const killPoints = scoreForEnemyKill();
+        awardScore(killPoints);
         if (gameUsesStandardRules()) {
           stageMissionMetric("kills", 1);
-          stageMissionMetric("score", ENEMY_SCORE);
+          stageMissionMetric("score", scoreForEnemyKill());
         }
         burst(enemy.x, enemy.y);
         if (Math.random() < SHIELD_DROP_CHANCE) game.powerUps.push({ x: enemy.x, y: enemy.y, type: "shield", speed: 80 });
@@ -11159,6 +11472,56 @@ function updateGame(delta) {
     if (star.y > canvas.height) { star.y = 0; star.x = Math.random() * canvas.width; }
   });
   updateGameParticles(delta);
+}
+
+function drawArenaEvents() {
+  const activeEvent = game.activeArenaEvent;
+  if (activeEvent?.type === "energy") {
+    const top = 118;
+    const height = canvas.height - top - 70;
+    context.save();
+    context.fillStyle = "rgba(49, 234, 255, .16)";
+    context.strokeStyle = "#5ef5ff";
+    context.shadowColor = "#31eaff";
+    context.shadowBlur = settings.quality === "minimum" ? 0 : 18;
+    context.lineWidth = 2;
+    context.fillRect(activeEvent.x, top, activeEvent.width, height);
+    context.strokeRect(activeEvent.x, top, activeEvent.width, height);
+    context.globalAlpha = 0.55;
+    for (let y = top + 8; y < top + height; y += 24) {
+      context.beginPath();
+      context.moveTo(activeEvent.x + 5, y);
+      context.lineTo(activeEvent.x + activeEvent.width - 5, y + 10);
+      context.stroke();
+    }
+    context.restore();
+  }
+  if (!game.meteors.length) return;
+  context.save();
+  context.fillStyle = "#a99480";
+  context.strokeStyle = "#f3d9b8";
+  context.shadowColor = "#ffb76d";
+  context.shadowBlur = settings.quality === "minimum" ? 0 : 9;
+  context.lineWidth = 1.5;
+  for (const meteor of game.meteors) {
+    context.save();
+    context.translate(meteor.x, meteor.y);
+    context.rotate(meteor.rotation);
+    context.beginPath();
+    for (let point = 0; point < 8; point++) {
+      const angle = point * Math.PI / 4;
+      const radius = meteor.radius * (point % 2 ? 0.78 : 1);
+      const x = Math.cos(angle) * radius;
+      const y = Math.sin(angle) * radius;
+      if (point === 0) context.moveTo(x, y);
+      else context.lineTo(x, y);
+    }
+    context.closePath();
+    context.fill();
+    context.stroke();
+    context.restore();
+  }
+  context.restore();
 }
 
 function drawPlanetBands(skin, x, y, radius) {
@@ -11497,9 +11860,12 @@ function drawGame() {
     context.fillStyle = "rgba(224, 232, 255, .7)";
     for (const star of game.stars) context.fillRect(star.x, star.y, 1.5, 1.5);
   }
+  drawArenaEvents();
   const shipSkin = selectedSkin("ship");
   context.save();
-  context.globalAlpha = shipSkin.opacity ?? 1;
+  const reviveBlink = game.reviveInvulnerabilityUntil > game.elapsed &&
+    Math.floor(game.elapsed * 8) % 2 === 0;
+  context.globalAlpha = (shipSkin.opacity ?? 1) * (reviveBlink ? 0.28 : 1);
   context.shadowBlur = settings.quality === "minimum" ? 0 : 12;
   context.shadowColor = shipSkin.color;
   context.strokeStyle = shipSkin.color;
@@ -13360,10 +13726,18 @@ document.addEventListener("click", (event) => {
   }
   const target = event.target.closest("button, a");
   if (!target) return;
+  if (target.closest("#quick-nav") && target.id !== "quick-nav-toggle") {
+    nav.classList.remove("is-open");
+    navToggle.setAttribute("aria-expanded", "false");
+    navToggle.setAttribute("aria-label", t("menuOpen"));
+    navToggle.querySelector("span").textContent = "☰";
+  }
   if (target.dataset.screen === "events") {
     playEventAudio(eventAudio.events);
   } else if (target.dataset.screen === "skins") {
     playEventAudio(eventAudio.skins);
+  } else if (target.dataset.action === "ranked-mode" && !rankedModeActive) {
+    playEventAudio(eventAudio.ranked);
   } else if (target.dataset.screen === "store") {
     playEventAudio(eventAudio.store);
   } else {
@@ -13376,6 +13750,14 @@ document.addEventListener("click", (event) => {
   }
   if (target.dataset.skinFavorite) {
     toggleSkinFavorite(target.dataset.skinFavorite);
+    return;
+  }
+  if (target.id === "revive-pay-button") {
+    purchaseRevive();
+    return;
+  }
+  if (target.id === "revive-cancel-button") {
+    cancelReviveOffer();
     return;
   }
   if (target.dataset.action === "ranked-mode") {
@@ -13892,6 +14274,7 @@ $("#ranked-profile-opt-in").addEventListener("change", saveRankedProfilePreferen
 $("#sound-effects").addEventListener("change", (event) => {
   settings.soundEffects = event.currentTarget.checked;
   saveSettings();
+  updateShipMotorAudio();
   if (settings.soundEffects) playSound("success");
 });
 $("#music-mute").addEventListener("click", () => {

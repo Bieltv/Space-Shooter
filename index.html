@@ -14,11 +14,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=57">
+  <link rel="stylesheet" href="css/style.css?v=58">
   <script defer src="js/config.js"></script>
   <script defer src="js/weekly-competition.js"></script>
   <script defer src="js/neon-league.js"></script>
-  <script defer src="js/app.js?v=77"></script>
+  <script defer src="js/app.js?v=78"></script>
 </head>
 
 <body>
@@ -53,6 +53,12 @@
           data-action="play" data-i18n-aria-label="play" title="Jogar" disabled>
           <span aria-hidden="true">▶</span>
           <span class="quick-nav-label" data-i18n="play">Jogar</span>
+        </button>
+        <button class="quick-nav-button starting-skill-shortcut" id="starting-skill-shortcut" type="button"
+          data-action="starting-skills" hidden
+          data-i18n-aria-label="startingSkills" aria-label="Habilidade inicial" title="Habilidade inicial">
+          <span aria-hidden="true">⚔</span>
+          <span class="quick-nav-label" data-i18n="startingSkills">Habilidade inicial</span>
         </button>
         <button class="quick-nav-button quick-nav-ranked-button" id="quick-play-mode-toggle" type="button"
           data-action="ranked-mode" data-i18n-aria-label="rankedModeEnter" title="Modo Liga NEON" hidden>
@@ -259,14 +265,6 @@
           <button class="neon-button gold-button" data-screen="battle-pass" data-i18n="battlePass" hidden>Passe do
             Néon</button>
           <button class="neon-button muted" data-action="exit" data-i18n="exit">Sair</button>
-          <div class="play-mode-row">
-            <button class="neon-button pink" id="play-button" data-action="play" data-i18n="play" disabled>Jogar</button>
-            <button class="small-button starting-skill-shortcut" id="starting-skill-shortcut" type="button"
-              data-action="starting-skills" hidden
-              data-i18n-aria-label="startingSkills" aria-label="Habilidade inicial" title="Habilidade inicial">⚔</button>
-            <button class="neon-button cyan" id="play-mode-toggle" data-action="ranked-mode" data-i18n="rankedModeEnter"
-              hidden>Modo Liga NEON</button>
-          </div>
         </nav>
         <p class="control-hint" data-i18n="homeHint">Mova o mouse ou toque para mover · Tiro automático</p>
         <button class="small-button tutorial-launch-button" type="button" data-action="tutorial"
@@ -1101,6 +1099,7 @@
         <div class="score-display" id="score-display">
           <span class="hud-label" data-i18n="score">Pontos</span>
           <strong id="score-value">0</strong>
+          <span class="combo-display" id="combo-display" aria-live="polite" hidden></span>
           <span class="score-meter" aria-hidden="true"><i id="score-meter-fill"></i></span>
         </div>
         <div class="lives-display">
@@ -1132,6 +1131,10 @@
           <span id="special-ability-icon" aria-hidden="true">🔥</span><small>H</small>
         </button>
         <div class="boss-alert" id="boss-alert" role="status" aria-live="polite" hidden></div>
+        <div class="arena-event-hud" id="arena-event-hud" role="status" aria-live="polite" hidden>
+          <strong id="arena-event-label"></strong><span id="arena-event-time"></span>
+        </div>
+        <div class="revive-status" id="revive-status" aria-live="polite" hidden></div>
         <div class="boss-hud" id="boss-hud" hidden>
           <span id="boss-hud-label">VIDA DO CHEFE</span>
           <div class="boss-health-track"><i id="boss-health-fill"></i></div>
@@ -1147,7 +1150,32 @@
           <section class="run-summary" id="run-summary" aria-live="polite" hidden></section>
           <section class="pause-missions" id="pause-missions-wrap" hidden>
             <h3 data-i18n="activeMissions">Missões em andamento</h3>
+            <article class="daily-score-challenge pause-daily-score-challenge" id="pause-daily-score-challenge">
+              <div class="daily-score-heading">
+                <span class="daily-score-icon" aria-hidden="true">✦</span>
+                <div>
+                  <p class="eyebrow" data-i18n="dailyChallengeKicker">DESAFIO DIÁRIO</p>
+                  <h3 data-i18n="dailyScoreTitle">Corrida dos 90 mil</h3>
+                </div>
+              </div>
+              <p data-i18n="dailyScoreHint">Some 90.000 pontos em partidas hoje para receber 4.500 Neon-moedas.</p>
+              <div class="daily-score-progress-copy">
+                <span id="pause-daily-score-progress">0 / 90.000</span>
+                <strong id="pause-daily-score-reward" data-i18n="dailyScoreReward">Recompensa: 4.500 moedas</strong>
+              </div>
+              <progress id="pause-daily-score-progress-bar" max="90000" value="0" aria-label="0 / 90.000"></progress>
+              <p class="daily-score-reset" id="pause-daily-score-reset"></p>
+            </article>
             <div class="pause-mission-list" id="pause-mission-list"></div>
+          </section>
+          <section class="revive-offer" id="revive-offer" hidden>
+            <strong id="revive-countdown"></strong>
+            <div class="revive-offer-actions">
+              <button class="neon-button gold-button" id="revive-pay-button" type="button"></button>
+              <button class="neon-button muted" id="revive-cancel-button" type="button" data-i18n="reviveCancel">
+                Cancelar e ver resultados
+              </button>
+            </div>
           </section>
           <div class="overlay-actions">
             <button class="neon-button cyan" id="resume-button" type="button" data-i18n="resume">Continuar</button>

@@ -1287,11 +1287,14 @@ test("background music settings apply the saved volume, mute, and menu/game filt
     assert.match(serviceWorker, /"\.\/MUSICAS\/MusicaNatal2\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/BotaoClicar\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/EntrarNaLoja\.mpeg"/);
+    assert.match(serviceWorker, /"\.\/SONS\/EntrarModoRanqueado\.mpeg"/);
+    assert.match(serviceWorker, /"\.\/SONS\/NaveEspacialExplosão\.mpeg"/);
+    assert.match(serviceWorker, /"\.\/SONS\/NaveEspacialMotor\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremeventos\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremskins\.mpeg"/);
-    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v65`/);
-    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=77"/);
-    assert.match(serviceWorker, /"\.\/css\/style\.css\?v=57"/);
+    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v66`/);
+    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=78"/);
+    assert.match(serviceWorker, /"\.\/css\/style\.css\?v=58"/);
     assert.match(serviceWorker, /"\.\/data\/skins\.json\?v=115"/);
     assert.match(serviceWorker, /"\.\/data\/store\.json\?v=115"/);
   });
@@ -1903,6 +1906,44 @@ test("bosses rotate through distinct attacks and stay below the health cap", () 
     assert.equal(attackContext.game.enemyBullets.length, expectedCount);
     assert.equal(attackContext.game.enemyBullets.every(({ shape }) => shape === expectedShape), true);
   }
+  const timingSource = app.slice(
+    app.indexOf("function nextBossSpawnAt("),
+    app.indexOf("\nfunction finishBoss(", app.indexOf("function nextBossSpawnAt("))
+  );
+  const timingContext = { BOSS_INTERVAL_SECONDS: 70 };
+  runInNewContext(`${timingSource}\nglobalThis.nextBossSpawnAt = nextBossSpawnAt;`, timingContext);
+  assert.equal(timingContext.nextBossSpawnAt(100), 170);
+  assert.match(app, /const BOSS_INTERVAL_SECONDS = 70/);
+});
+
+test("kill combos expire after three seconds, cap at x50, and x100 scores 300", () => {
+  const comboSource = app.slice(
+    app.indexOf("function renderCombo("),
+    app.indexOf("\nfunction spawnBoss(", app.indexOf("function renderCombo("))
+  );
+  const display = { hidden: true, textContent: "" };
+  const comboContext = {
+    COMBO_TIMEOUT_SECONDS: 3,
+    COMBO_MAXIMUM: 50,
+    ENEMY_SCORE: 50,
+    game: { combo: 0, comboTimer: 0, x100Until: 0, elapsed: 0 },
+    $: () => display,
+    t: (key) => key
+  };
+  runInNewContext(
+    `${comboSource}\nglobalThis.registerComboKill = registerComboKill; globalThis.scoreForEnemyKill = scoreForEnemyKill;`,
+    comboContext
+  );
+  for (let kill = 0; kill < 50; kill += 1) comboContext.registerComboKill();
+  assert.equal(comboContext.game.combo, 50);
+  assert.equal(comboContext.game.comboTimer, 3);
+  assert.equal(comboContext.scoreForEnemyKill(), 150);
+  comboContext.registerComboKill();
+  assert.equal(comboContext.game.combo, 50);
+  comboContext.game.x100Until = 60;
+  assert.equal(comboContext.scoreForEnemyKill(), 300);
+  comboContext.game.elapsed = 60;
+  assert.equal(comboContext.scoreForEnemyKill(), 150);
 });
 
 test("kamikazes give a 1.2 second escape window and apply shield-reduced blast damage", () => {
@@ -1911,12 +1952,16 @@ test("kamikazes give a 1.2 second escape window and apply shield-reduced blast d
     app.indexOf("\nfunction updateGame(", app.indexOf("function updateKamikaze("))
   );
   let receivedDamage = 0;
+  let damageOptions;
   const kamikazeContext = {
     KAMIKAZE_BLAST_RADIUS: 56,
     KAMIKAZE_FUSE_SECONDS: 1.2,
     KAMIKAZE_EXPLOSION_SECONDS: 0.36,
     game: { player: { x: 0, y: 0 } },
-    damagePlayer: (damage) => { receivedDamage = damage; },
+    damagePlayer: (damage, options) => {
+      receivedDamage = damage;
+      damageOptions = options;
+    },
     burst() {}
   };
   runInNewContext(
@@ -1931,16 +1976,19 @@ test("kamikazes give a 1.2 second escape window and apply shield-reduced blast d
   assert.equal(enemy.state, "exploding");
   kamikazeContext.detonateKamikaze(enemy);
   assert.equal(receivedDamage, 6);
+  assert.deepEqual({ ...damageOptions }, { shieldAbsorbs: true, shieldDamage: 4 });
   const damageSource = app.slice(
     app.indexOf("function damagePlayer("),
     app.indexOf("\nfunction useSpecialAbility(", app.indexOf("function damagePlayer("))
   );
+  let reviveOffers = 0;
   const damageContext = {
     game: {
       iceFrozenUntil: 0, invulnerableUntil: 0, elapsed: 0, damageCooldown: 0,
       shieldHits: 1, lives: 8, player: { x: 0, y: 0 }
     },
-    playSound() {}, renderLives() {}, showGameOverlay() {}, burst() {},
+    playSound() {}, playEventAudio() {}, eventAudio: { explosion: {} }, renderLives() {}, showGameOverlay() {},
+    showReviveOffer() { reviveOffers += 1; }, burst() {},
     updatePowerupStatus() {}, updateSpecialAbilityStatus() {}
   };
   runInNewContext(`${damageSource}\nglobalThis.damagePlayer = damagePlayer;`, damageContext);
@@ -1950,6 +1998,13 @@ test("kamikazes give a 1.2 second escape window and apply shield-reduced blast d
   damageContext.game.damageCooldown = 0;
   damageContext.damagePlayer(6);
   assert.equal(damageContext.game.lives, 0);
+  assert.equal(reviveOffers, 1);
+  damageContext.game.lives = 8;
+  damageContext.game.shieldHits = 2;
+  damageContext.game.damageCooldown = 0;
+  damageContext.damagePlayer(6, { shieldAbsorbs: true, shieldDamage: 4 });
+  assert.equal(damageContext.game.lives, 8);
+  assert.equal(damageContext.game.shieldHits, 0);
   damageContext.game.lives = 8;
   damageContext.game.shieldHits = 1;
   damageContext.game.invulnerableUntil = 45;
@@ -2142,22 +2197,30 @@ test("cached cloud accounts can sign in by player name", () => {
   assert.match(app, /body: \{ email: cloudAccount\.email, password \}/);
 });
 
-test("play action stays in the desktop quick menu and mobile horizontal menu", () => {
+test("play and ranked actions stay in the retractable desktop and mobile menu", () => {
   assert.match(html, /id="quick-play-button"[^>]*data-action="play"[^>]*disabled/);
-  assert.match(html, /id="play-button"[^>]*data-action="play"/);
-  assert.match(style, /@media \(min-width: 651px\)[\s\S]*\.play-mode-row #play-button\s*\{\s*display:\s*none/);
-  assert.match(style, /@media \(max-width: 650px\)[\s\S]*\.quick-nav-play-button\s*\{\s*display:\s*none/);
+  assert.match(html, /id="quick-play-mode-toggle"[^>]*data-action="ranked-mode"[^>]*hidden/);
+  assert.match(style, /@media \(min-width: 651px\)[\s\S]*\.quick-nav-toggle\s*\{[^}]*display:\s*grid/);
+  assert.match(style, /@media \(min-width: 651px\)[\s\S]*\.quick-nav\.is-open\s*\{\s*display:\s*flex/);
+  assert.match(style, /@media \(max-width: 650px\)[\s\S]*\.quick-nav\.is-open\s*\{\s*display:\s*flex/);
+  assert.doesNotMatch(style, /\.quick-nav-(?:play|ranked)-button\s*\{\s*display:\s*none/);
   assert.match(app, /const setPlayButtonsDisabled = \(disabled\) => \{\s*\$\$\('\[data-action="play"\]'\)/);
 });
 
-test("ranked mode stays release-gated and uses desktop drawer/mobile scroller controls", () => {
+test("ranked mode stays release-gated in the responsive quick menu", () => {
   assert.match(html, /id="quick-play-mode-toggle"[^>]*data-action="ranked-mode"[^>]*hidden/);
-  assert.match(html, /id="play-mode-toggle"[^>]*data-action="ranked-mode"[^>]*hidden/);
   assert.match(app, /const enabled = rankedFeaturesEnabled\(\) && rankedLeagueData && account;/);
   assert.match(app, /\$\$\('\[data-action="ranked-mode"\]'\)\.forEach\(\(button\) => \{ button\.hidden = !enabled; \}\)/);
-  assert.match(style, /@media \(min-width: 651px\)[\s\S]*\.play-mode-row #play-mode-toggle\s*\{\s*display:\s*none/);
-  assert.match(style, /@media \(max-width: 650px\)[\s\S]*\.quick-nav-ranked-button\s*\{\s*display:\s*none/);
-  assert.match(style, /\.play-mode-row #play-button::before/);
+  assert.match(app, /target\.dataset\.action === "ranked-mode" && !rankedModeActive\) \{\s*playEventAudio\(eventAudio\.ranked\)/);
+  assert.match(style, /@media \(min-width: 651px\)[\s\S]*\.quick-nav\.is-open\s*\{\s*display:\s*flex/);
+});
+
+test("mobile mission and music controls are constrained to the screen width", () => {
+  assert.match(style, /\.missions-panel,\s*\.mission-list,\s*\.mission-card\s*\{\s*min-width:\s*0;/);
+  assert.match(style, /@media \(max-width: 650px\)[\s\S]*\.music-setting-controls\s*\{\s*width:\s*100%;\s*min-width:\s*0;\s*max-width:\s*100%;/);
+  assert.match(style, /@media \(max-width: 650px\)[\s\S]*\.music-track-control select\s*\{\s*width:\s*100%;\s*max-width:\s*100%;/);
+  assert.match(html, /id="pause-daily-score-challenge"/);
+  assert.match(app, /function renderPauseMissions\(\) \{\s*if \(!missionData\) return;\s*renderDailyScoreChallenge\(\);/);
 });
 
 test("DEV entry is distinguished from the separate ADM account screen", () => {

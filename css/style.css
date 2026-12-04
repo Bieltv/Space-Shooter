@@ -210,24 +210,6 @@ body:not(.authenticated) .profile-side-button {
   visibility: hidden;
 }
 
-@media (min-width: 651px) {
-  .quick-nav {
-    position: fixed;
-    z-index: 3;
-    top: 138px;
-    left: 12px;
-    flex-direction: column;
-  }
-
-  .play-mode-row #play-button {
-    display: none;
-  }
-
-  .play-mode-row #play-mode-toggle {
-    display: none;
-  }
-}
-
 .brand,
 .game-title,
 h2,
@@ -1359,6 +1341,26 @@ body[data-quality="medium"] .starfield {
 
   .music-setting-controls {
     width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .music-track-control {
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+
+  .music-track-control select {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .music-volume-control {
+    flex: 1 1 100%;
+  }
+
+  .music-volume-control input {
+    min-width: 0;
   }
 
   .leaderboard-preferences {
@@ -7409,14 +7411,6 @@ body[data-quality="minimum"] .welcome-banner {
     text-align: left;
   }
 
-  .quick-nav-play-button {
-    display: none;
-  }
-
-  .quick-nav-ranked-button {
-    display: none;
-  }
-
   .quick-nav-button[hidden] {
     display: none;
   }
@@ -7447,6 +7441,114 @@ body[data-quality="minimum"] .welcome-banner {
   body.game-screen-active .wallet-currencies,
   body.game-screen-active #screen-game .special-ability-button {
     display: none;
+  }
+}
+
+body.game-screen-active #quick-nav-toggle,
+body.game-screen-active .quick-nav {
+  display: none;
+}
+
+.missions-panel,
+.mission-list,
+.mission-card {
+  min-width: 0;
+}
+
+.mission-card,
+.mission-card h3,
+.mission-card p {
+  overflow-wrap: anywhere;
+}
+
+.combo-display {
+  display: block;
+  color: #ffe27a;
+  font-size: 7px;
+  text-shadow: 0 0 10px rgba(255, 226, 122, .65);
+}
+
+.arena-event-hud {
+  position: absolute;
+  z-index: 2;
+  top: 18%;
+  left: 50%;
+  display: grid;
+  gap: 5px;
+  min-width: 130px;
+  padding: 8px 12px;
+  border: 1px solid rgba(49, 234, 255, .7);
+  background: rgba(8, 7, 20, .82);
+  color: var(--cyan);
+  font-size: 7px;
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+.revive-status {
+  position: absolute;
+  z-index: 2;
+  right: 8px;
+  bottom: 12px;
+  left: 8px;
+  color: #ffe27a;
+  font-size: 7px;
+  text-align: center;
+  text-shadow: 0 0 8px rgba(255, 226, 122, .7);
+}
+
+.revive-offer {
+  display: grid;
+  width: min(100%, 440px);
+  gap: 12px;
+  margin: 8px 0;
+  padding: 14px;
+  border: 1px solid rgba(255, 209, 102, .65);
+  background: rgba(34, 26, 15, .86);
+  color: #ffe6a5;
+  font-size: 8px;
+}
+
+.revive-offer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.revive-offer-actions .neon-button {
+  min-width: 0;
+}
+
+.pause-daily-score-challenge {
+  margin: 0 0 10px;
+  padding: 10px;
+}
+
+@media (max-width: 650px) {
+  .missions-panel {
+    padding: 20px 14px;
+  }
+
+  .mission-card {
+    padding: 12px;
+  }
+
+  .mission-card-head {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .daily-score-challenge {
+    padding: 13px;
+  }
+
+  .revive-offer-actions {
+    flex-direction: column;
+  }
+
+  .revive-offer-actions .neon-button {
+    width: 100%;
   }
 }
 
@@ -7704,5 +7806,57 @@ body.game-screen-active .login-event-side-button {
   .login-event-reward {
     min-height: 145px;
     padding: 10px 6px;
+  }
+}
+
+@media (min-width: 651px) {
+  .quick-nav-toggle {
+    position: fixed;
+    z-index: 21;
+    top: 138px;
+    left: 12px;
+    display: grid;
+    place-items: center;
+  }
+
+  .quick-nav {
+    position: fixed;
+    z-index: 20;
+    top: 186px;
+    left: 12px;
+    display: none;
+    width: min(270px, calc(100vw - 24px));
+    max-height: calc(100vh - 200px);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+    overflow-y: auto;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: rgba(8, 7, 20, .98);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .45);
+  }
+
+  .quick-nav.is-open {
+    display: flex;
+  }
+
+  .quick-nav-button {
+    display: grid;
+    width: 100%;
+    height: auto;
+    min-height: 42px;
+    grid-template-columns: 26px 1fr;
+    justify-items: start;
+    padding: 7px 10px;
+    border-radius: 8px;
+    text-align: left;
+  }
+
+  .quick-nav-label {
+    display: inline;
+    color: var(--text);
+    font-size: 8px;
   }
 }
