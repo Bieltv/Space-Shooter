@@ -14,11 +14,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=56">
+  <link rel="stylesheet" href="css/style.css?v=57">
   <script defer src="js/config.js"></script>
   <script defer src="js/weekly-competition.js"></script>
   <script defer src="js/neon-league.js"></script>
-  <script defer src="js/app.js?v=76"></script>
+  <script defer src="js/app.js?v=77"></script>
 </head>
 
 <body>
@@ -291,7 +291,7 @@
       <div class="panel">
         <p class="eyebrow" data-i18n="menuLabel">MENU</p>
         <h2 id="settings-title" data-i18n="settings">Configurações</h2>
-        <p class="settings-version"><span data-i18n="gameVersion">Versão do jogo</span> <strong id="game-version">1.1.7</strong></p>
+        <p class="settings-version"><span data-i18n="gameVersion">Versão do jogo</span> <strong id="game-version">1.1.7.2</strong></p>
         <div class="setting-row">
           <div>
             <h3 data-i18n="graphics">Gráficos</h3>
@@ -510,6 +510,8 @@
           <button type="button" role="tab" id="skin-tab-shot" aria-controls="skin-grid" aria-selected="false"
             data-skin-category="shot" data-i18n="shot">Tiro</button>
         </div>
+        <button class="small-button skin-sort-toggle" id="skin-sort-toggle" type="button" data-skin-sort-toggle
+          data-i18n="skinSortAscending">Organizar: raridade crescente</button>
         <div class="skin-list" id="skin-grid" role="tabpanel" aria-labelledby="skin-tab-ship"></div>
         <div id="skin-extras"></div>
         <button class="neon-button back-button" data-screen="home" data-i18n="back">Voltar</button>
@@ -1588,7 +1590,7 @@
 
   <dialog class="game-dialog" id="release-notes-dialog" aria-labelledby="release-notes-title">
     <div class="dialog-panel release-notes-panel">
-      <p class="eyebrow" data-i18n="releaseNotesKicker">ATUALIZAÇÃO 1.1.7</p>
+      <p class="eyebrow" data-i18n="releaseNotesKicker">ATUALIZAÇÃO 1.1.7.2</p>
       <h2 id="release-notes-title" data-i18n="releaseNotesTitle">Novidades da atualização</h2>
       <section>
         <h3 data-i18n="releaseNotesAdded">Novo conteúdo</h3>
@@ -1600,6 +1602,7 @@
           <li data-i18n="releaseNotesBosses">Três novos chefes alternam com o chefe hexagonal em partidas casuais, ranqueadas e eventos.</li>
           <li data-i18n="releaseNotesKamikaze">Bolas kamikazes avisam antes de explodir; desvie do raio de explosão para preservar vidas.</li>
           <li data-i18n="releaseNotesDiamondToken">Em partidas casuais e ranqueadas, uma ficha pode cair a cada cinco segundos; colete-a para ganhar 10 diamantes.</li>
+          <li data-i18n="releaseNotesSkins">Favorite até 12 skins por categoria, organize por raridade e mantenha Vazio Neon fora da lista de desbloqueáveis.</li>
         </ul>
       </section>
       <section>

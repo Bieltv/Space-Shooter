@@ -54,7 +54,7 @@ test("NEONRANK promo unlocks ranked for the redeeming account", () => {
     app.indexOf("\nfunction getRankedConfig()")
   );
   const context = {
-    GAME_VERSION_AFTER_PATCH: "1.1.7",
+    GAME_VERSION_AFTER_PATCH: "1.1.7.2",
     RANKED_RELEASE_VERSION: "1.2",
     account: { rankedModeUnlocked: false },
     isDevelopmentVersion: () => false
@@ -1138,6 +1138,65 @@ test("Sun stages are not standalone ship skins and legacy stage ownership is pre
   assert.match(app, /activePassSeasonId === "neon-pass-2026"\s+\? getLegacySunStage/);
 });
 
+test("skin favorites are valid, deduplicated, limited per category, and rarity sorting keeps favorites first", () => {
+  const normalizeStart = app.indexOf("function normalizeFavoriteSkins(");
+  const normalizeEnd = app.indexOf("\nfunction normalizeAccount(", normalizeStart);
+  const sortStart = app.indexOf("function sortSkinsByRarity(");
+  const sortEnd = app.indexOf("\nfunction toggleSkinFavorite(", sortStart);
+  const catalog = {
+    ship: Array.from({ length: 14 }, (_, index) => ({ id: `ship-${index}` })),
+    shield: [{ id: "shield-ok" }],
+    shot: [{ id: "shot-ok" }]
+  };
+  const appContext = { skinCategories: ["ship", "shield", "shot"], skinData: { categories: catalog } };
+  runInNewContext(
+    `${app.slice(normalizeStart, normalizeEnd)}\n${app.slice(sortStart, sortEnd)}\n` +
+      "globalThis.normalizeFavoriteSkins = normalizeFavoriteSkins;" +
+      "globalThis.sortSkinsByRarity = sortSkinsByRarity;",
+    appContext
+  );
+  const saved = appContext.normalizeFavoriteSkins({
+    ship: [...catalog.ship.map(({ id }) => id), "ship-0", "../invalid"],
+    shield: ["shield-ok", "not-in-catalog"],
+    shot: ["shot-ok"]
+  });
+  assert.equal(JSON.parse(JSON.stringify(saved.ship)).length, 12);
+  assert.deepEqual(JSON.parse(JSON.stringify(saved.shield)), ["shield-ok"]);
+  assert.match(app, /favoriteSkins: normalizeFavoriteSkins\(nextAccount\.favoriteSkins\)/);
+  const ordered = appContext.sortSkinsByRarity([
+    { id: "rare", rarity: "rare" },
+    { id: "common", rarity: "common" },
+    { id: "mythic", rarity: "mythic" }
+  ], ["rare"], "asc").map(({ id }) => id);
+  assert.deepEqual(JSON.parse(JSON.stringify(ordered)), ["rare", "common", "mythic"]);
+  const descending = appContext.sortSkinsByRarity([
+    { id: "common", rarity: "common" },
+    { id: "mythic", rarity: "mythic" }
+  ], [], "desc").map(({ id }) => id);
+  assert.deepEqual(JSON.parse(JSON.stringify(descending)), ["mythic", "common"]);
+  const workerNormalizeStart = worker.indexOf("function sanitizeFavoriteSkins(");
+  const workerNormalizeEnd = worker.indexOf("\nfunction sanitizeGameState(", workerNormalizeStart);
+  const workerContext = {};
+  runInNewContext(
+    `${worker.slice(workerNormalizeStart, workerNormalizeEnd)}\n` +
+      "globalThis.sanitizeFavoriteSkins = sanitizeFavoriteSkins;",
+    workerContext
+  );
+  const cloudFavorites = workerContext.sanitizeFavoriteSkins({
+    ship: [...Array.from({ length: 14 }, (_, index) => `ship-${index}`), "ship-0", "../invalid"],
+    shield: ["shield-ok"],
+    shot: "invalid"
+  });
+  assert.equal(JSON.parse(JSON.stringify(cloudFavorites.ship)).length, 12);
+  assert.deepEqual(JSON.parse(JSON.stringify(cloudFavorites.shield)), ["shield-ok"]);
+  assert.deepEqual(JSON.parse(JSON.stringify(cloudFavorites.shot)), []);
+  assert.match(worker, /state\.favoriteSkins = sanitizeFavoriteSkins\(state\.favoriteSkins\)/);
+  assert.match(app, /skin\.id !== "ship-void-neon" \|\| ownedSkins\.has\(skin\.id\)/);
+  assert.match(app, /data-skin-favorite="\$\{escapeHtml\(skin\.id\)\}"/);
+  assert.match(app, /target\.dataset\.screen === "events"[\s\S]*eventAudio\.events/);
+  assert.match(app, /target\.dataset\.screen === "skins"[\s\S]*eventAudio\.skins/);
+});
+
 test("Christmas Lights modes use selectable visual previews inside their skin card", () => {
   const controlsSource = app.slice(
     app.indexOf("function renderLightsModeCardControls()"),
@@ -1228,8 +1287,11 @@ test("background music settings apply the saved volume, mute, and menu/game filt
     assert.match(serviceWorker, /"\.\/MUSICAS\/MusicaNatal2\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/BotaoClicar\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/EntrarNaLoja\.mpeg"/);
-    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v64`/);
-    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=76"/);
+    assert.match(serviceWorker, /"\.\/SONS\/entraremeventos\.mpeg"/);
+    assert.match(serviceWorker, /"\.\/SONS\/entraremskins\.mpeg"/);
+    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v65`/);
+    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=77"/);
+    assert.match(serviceWorker, /"\.\/css\/style\.css\?v=57"/);
     assert.match(serviceWorker, /"\.\/data\/skins\.json\?v=115"/);
     assert.match(serviceWorker, /"\.\/data\/store\.json\?v=115"/);
   });
@@ -1316,7 +1378,8 @@ test("skin evolution controls render in their cards and disable locked stages", 
   assert.match(context.controls.sun, /data-sun-stage="3" disabled/);
   assert.match(context.controls.crown, /data-sun-shield-stage="2"/);
   assert.doesNotMatch(context.controls.crown, /data-sun-shield-stage="2" disabled/);
-  assert.match(app, /return stageControls \? `<article class="skin-card-group">/);
+  assert.match(app, /return `<article class="skin-card-group skin-card-favorite-group">/);
+  assert.match(app, /const stageControls = selected && owned\s+\?/);
   assert.doesNotMatch(
     app.slice(app.indexOf("function renderSkinExtras()"), app.indexOf("function selectSunStage(")),
     /treeEvolution|solarEvolution/
@@ -1633,8 +1696,8 @@ test("the holiday inbox card updates from its announcement to the 1.1 release", 
   assert.equal(released[1].title.en, "New diamond token");
   assert.equal(released[1].read, false);
   assert.equal(context.updatePatchAnnouncement(released, Date.parse("2026-12-03T00:00:00-03:00")).length, 2);
-  assert.match(app, /const GAME_VERSION_AFTER_PATCH = "1\.1\.7"/);
-  assert.match(html, /id="game-version">1\.1\.7/);
+  assert.match(app, /const GAME_VERSION_AFTER_PATCH = "1\.1\.7\.2"/);
+  assert.match(html, /id="game-version">1\.1\.7\.2/);
   assert.match(app, /version\.textContent = released \? GAME_VERSION_AFTER_PATCH : GAME_VERSION_BEFORE_PATCH/);
   assert.match(app, /christmas-update-message/);
   assert.match(html, /data-i18n="releaseNotesDiamondToken"/);
@@ -2040,7 +2103,8 @@ test("first play offers a guided tutorial and settings omit the duplicate evolut
 
 test("animated skins expose controls only when selected and accounts can switch locally", () => {
   assert.match(app, /skin\.id === "ship-christmas-tree"/);
-  assert.match(app, /return stageControls \? `<article class="skin-card-group">\$\{card\}\$\{stageControls\}<\/article>` : card;/);
+  assert.match(app, /return `<article class="skin-card-group skin-card-favorite-group">\$\{card\}\$\{favoriteButton\}\$\{stageControls\}<\/article>`;/);
+  assert.match(app, /const stageControls = selected && owned\s+\?/);
   assert.match(app, /skin\.id === "shield-christmas-lights"\s+\? renderLightsModeCardControls\(\)/);
   assert.match(app, /selectedShield === "shield-golden-star"/);
   assert.match(app, /selectedTreeLevel \|\| account\.battlePass\.treeLevel/);

@@ -2,7 +2,7 @@ const GAME_PATCH_RELEASE_AT = Date.parse("2026-12-01T00:00:00-03:00");
 const SCHEDULED_UPDATE_START_AT = Date.parse("2026-11-30T23:00:00-03:00");
 const SCHEDULED_UPDATE_END_AT = Date.parse("2026-12-01T02:00:00-03:00");
 const GAME_VERSION_BEFORE_PATCH = "1.0.15";
-const GAME_VERSION_AFTER_PATCH = "1.1.7";
+const GAME_VERSION_AFTER_PATCH = "1.1.7.2";
 const RANKED_RELEASE_VERSION = "1.2";
 const DEVELOPMENT_VERSION = "1.2";
 const SAO_PAULO_TIME_ZONE = "America/Sao_Paulo";
@@ -175,10 +175,13 @@ const translations = {
     canvasSize: "Tamanho do canvas", canvasSizeHint: "Use uma janela ou peça tela cheia no PC.",
     windowed: "Janela", fullscreen: "Tela cheia (PC)",
     ship: "Nave", shield: "Escudo", shot: "Tiro", rarity: "Raridade", equip: "Equipar", equipped: "Equipado",
+    skinSortAscending: "Organizar: raridade crescente", skinSortDescending: "Organizar: raridade decrescente",
+    skinFavoriteAdd: "Favoritar skin", skinFavoriteRemove: "Remover dos favoritos",
+    skinFavoritesLimit: "Você pode favoritar até 12 skins por categoria.",
     missionPopups: "Avisos de missão", missionPopupsHint: "Exibe um aviso quando uma missão for concluída.", enabled: "Ativado",
     coins: "Neon-moedas", diamonds: "Diamantes", moneyVoid: "Money-Void", walletBalance: "CARTEIRA", score: "Pontos", lives: "Vidas", pause: "Pausar", resume: "Continuar",
     inbox: "Caixa de entrada", events: "Eventos", eventsHint: "Confira os eventos ativos e os próximos eventos.",
-    releaseNotes: "Novidades", releaseNotesKicker: "ATUALIZAÇÃO 1.1.7",
+    releaseNotes: "Novidades", releaseNotesKicker: "ATUALIZAÇÃO 1.1.7.2",
     releaseNotesTitle: "Novidades da atualização", releaseNotesAdded: "Novo conteúdo",
     releaseNotesFixed: "Correções e melhorias",
     releaseNotesLoginEvent: "Evento Login NEON com 15 recompensas e emblema Nova Era.",
@@ -192,6 +195,7 @@ const translations = {
     releaseNotesLifeBar: "Barra de vida acompanha a nave e usa a cor do escudo, ficando cinza durante a carga inicial.",
     releaseNotesMobileHud: "No celular, saldos saem do HUD da partida e os tempos dos poderes ficam visíveis.",
     releaseNotesDiamondToken: "Em partidas casuais e ranqueadas, uma ficha pode cair a cada cinco segundos; colete-a para ganhar 10 diamantes.",
+    releaseNotesSkins: "Favorite até 12 skins por categoria, organize por raridade e mantenha Vazio Neon fora da lista de desbloqueáveis.",
     diamondTokenMessageTitle: "Nova ficha de diamantes",
     diamondTokenMessageBody: "Em partidas casuais e ranqueadas, a cada 5 segundos há 1 chance em 10 de cair uma ficha. Colete-a para receber 10 diamantes.",
     diamondTokenCollected: "Ficha coletada: +{amount} diamantes!",
@@ -716,10 +720,13 @@ const translations = {
     canvasSize: "Canvas size", canvasSizeHint: "Use a window or request fullscreen on PC.",
     windowed: "Windowed", fullscreen: "Fullscreen (PC)",
     ship: "Ship", shield: "Shield", shot: "Shot", rarity: "Rarity", equip: "Equip", equipped: "Equipped",
+    skinSortAscending: "Sort: rarity ascending", skinSortDescending: "Sort: rarity descending",
+    skinFavoriteAdd: "Add skin to favorites", skinFavoriteRemove: "Remove from favorites",
+    skinFavoritesLimit: "You can favorite up to 12 skins per category.",
     missionPopups: "Mission notifications", missionPopupsHint: "Show a message when a mission is completed.", enabled: "Enabled",
     coins: "Neon Coins", diamonds: "Diamonds", moneyVoid: "Money-Void", walletBalance: "WALLET", score: "Score", lives: "Lives", pause: "Pause", resume: "Resume",
     inbox: "Inbox", events: "Events", eventsHint: "Browse active and upcoming events.",
-    releaseNotes: "What's New", releaseNotesKicker: "UPDATE 1.1.7",
+    releaseNotes: "What's New", releaseNotesKicker: "UPDATE 1.1.7.2",
     releaseNotesTitle: "Update highlights", releaseNotesAdded: "New content",
     releaseNotesFixed: "Fixes and improvements",
     releaseNotesLoginEvent: "NEON Login event with 15 rewards and the New Era badge.",
@@ -733,6 +740,7 @@ const translations = {
     releaseNotesLifeBar: "A life bar follows your ship and matches the shield color, turning gray during the starting charge.",
     releaseNotesMobileHud: "On mobile, match HUD balances are hidden and power-up timers are visible.",
     releaseNotesDiamondToken: "In casual and ranked matches, a token may drop every five seconds; collect it to earn 10 diamonds.",
+    releaseNotesSkins: "Favorite up to 12 skins per category, sort by rarity, and keep Neon Void out of the unlockable list.",
     diamondTokenMessageTitle: "New diamond token",
     diamondTokenMessageBody: "In casual and ranked matches, there is a 1-in-10 chance for a token to drop every 5 seconds. Collect it to receive 10 diamonds.",
     diamondTokenCollected: "Token collected: +{amount} diamonds!",
@@ -1259,6 +1267,7 @@ let coins = 0;
 let diamonds = 0;
 let moneyVoid = 0;
 let activeSkinCategory = "ship";
+let skinSortOrder = "asc";
 let activeCoinSkinCategory = "ship";
 let selectedBadgeId = null;
 let selectedVaultItemId = null;
@@ -1326,6 +1335,8 @@ const BACKGROUND_MUSIC_TRACKS = [
 ];
 const UI_BUTTON_SOUND = "./SONS/BotaoClicar.mpeg";
 const STORE_ENTER_SOUND = "./SONS/EntrarNaLoja.mpeg";
+const EVENTS_ENTER_SOUND = "./SONS/entraremeventos.mpeg";
+const SKINS_ENTER_SOUND = "./SONS/entraremskins.mpeg";
 let backgroundMusicTrackIndex = 0;
 let weeklyAiScores = null;
 
@@ -1341,7 +1352,9 @@ const eventAudio = {
   bells: new Audio("./SONS/sinonatal.mpeg"),
   yetiLaser: new Audio("./SONS/tirolaser.mpeg"),
   button: new Audio(UI_BUTTON_SOUND),
-  store: new Audio(STORE_ENTER_SOUND)
+  store: new Audio(STORE_ENTER_SOUND),
+  events: new Audio(EVENTS_ENTER_SOUND),
+  skins: new Audio(SKINS_ENTER_SOUND)
 };
 Object.values(eventAudio).forEach((audio) => { audio.preload = "auto"; });
 let eventAudioErrorNotified = false;
@@ -2342,6 +2355,18 @@ function boundedInteger(value, maximum) {
   return Number.isSafeInteger(value) && value >= 0 ? Math.min(value, maximum) : 0;
 }
 
+function normalizeFavoriteSkins(value, catalog = skinData?.categories) {
+  const saved = value && typeof value === "object" && !Array.isArray(value) ? value : {};
+  return Object.fromEntries(skinCategories.map((category) => {
+    const categorySkins = catalog?.[category];
+    const validIds = Array.isArray(categorySkins) ? new Set(categorySkins.map((skin) => skin.id)) : null;
+    const favorites = Array.isArray(saved[category]) ? saved[category] : [];
+    return [category, [...new Set(favorites.filter((id) =>
+      typeof id === "string" && /^[a-z0-9_-]{1,80}$/i.test(id) && (!validIds || validIds.has(id))
+    ))].slice(0, 12)];
+  }));
+}
+
 function normalizeAccount(nextAccount) {
   const savedUpgrades = nextAccount.upgrades && typeof nextAccount.upgrades === "object" ? nextAccount.upgrades : {};
   const upgrades = Object.fromEntries(["damage", "hull", "shield"].map((type) => [
@@ -2619,6 +2644,7 @@ function normalizeAccount(nextAccount) {
   const normalized = {
     ...nextAccount,
     ownedSkins,
+    favoriteSkins: normalizeFavoriteSkins(nextAccount.favoriteSkins),
     equippedSkins,
     trialSkinExpiresAt,
     ownedNameColors: [...ownedNameColors],
@@ -8722,10 +8748,12 @@ function rollBattlePassDropReward() {
 function renderSkins() {
   if (!skinData || !account) return;
   const adminPreviewSkinIds = getAdminPreviewSkinIds(account);
-  const list = skinData.categories[activeSkinCategory].filter((skin) =>
+  const favorites = normalizeFavoriteSkins(account.favoriteSkins)[activeSkinCategory];
+  const list = sortSkinsByRarity(skinData.categories[activeSkinCategory].filter((skin) =>
     hasSkinAccess(account, skin.id) || adminPreviewSkinIds.has(skin.id) ||
     skin.id === storeData?.luckDrop?.exclusiveSkinId
-  ).filter((skin) => activeSkinCategory !== "ship" || !SUN_STAGE_SKIN_IDS.has(skin.id));
+  ).filter((skin) => (activeSkinCategory !== "ship" || !SUN_STAGE_SKIN_IDS.has(skin.id)) &&
+    (skin.id !== "ship-void-neon" || ownedSkins.has(skin.id))), favorites, skinSortOrder);
   const activeEvents = (skinData.events || []).filter((event) =>
     event.category === activeSkinCategory && Number.isFinite(event.endsAt) && event.endsAt > Date.now()
   );
@@ -8736,8 +8764,12 @@ function renderSkins() {
     tab.setAttribute("aria-selected", String(selected));
     tab.tabIndex = selected ? 0 : -1;
   });
+  const sortToggle = $("#skin-sort-toggle");
+  sortToggle.textContent = t(skinSortOrder === "asc" ? "skinSortAscending" : "skinSortDescending");
+  sortToggle.setAttribute("aria-label", sortToggle.textContent);
   grid.innerHTML = list.map((skin) => {
     const selected = selectedSkins[activeSkinCategory] === skin.id;
+    const favorite = favorites.includes(skin.id);
     const owned = ownedSkins.has(skin.id);
     const available = hasSkinAccess(account, skin.id);
     const adminPreviewOnly = adminPreviewSkinIds.has(skin.id) && !owned;
@@ -8777,11 +8809,12 @@ function renderSkins() {
         : skin.id === "shield-new-era"
           ? ` data-inscription="${language === "pt-BR" ? "NOVA ERA" : "NEW ERA"}"`
         : "";
-    const card = `<button class="skin-card skin-card-layout rarity-${skin.rarity}${selected ? " selected" : ""}${skin.id === "ship-void-neon" ? " skin-card-void-neon" : ""}" type="button" data-skin-id="${escapeHtml(skin.id)}" style="--rarity-color:${escapeHtml(rarity.color)};--skin-color:${escapeHtml(skinColor)};--accent-color:${escapeHtml(skin.accentColor || skinColor)};--skin-opacity:${skin.opacity || 1}" aria-pressed="${selected}"${available && eligible ? "" : " disabled"}>
+    const card = `<button class="skin-card skin-card-layout rarity-${skin.rarity}${selected ? " selected" : ""}${favorite ? " skin-card-favorite" : ""}${skin.id === "ship-void-neon" ? " skin-card-void-neon" : ""}" type="button" data-skin-id="${escapeHtml(skin.id)}" style="--rarity-color:${escapeHtml(rarity.color)};--skin-color:${escapeHtml(skinColor)};--accent-color:${escapeHtml(skin.accentColor || skinColor)};--skin-opacity:${skin.opacity || 1}" aria-pressed="${selected}"${available && eligible ? "" : " disabled"}>
       <span class="skin-card-copy"><strong>${escapeHtml(localizedText(skin.name))}</strong><span>${escapeHtml(localizedText(skin.description))}</span><small>${escapeHtml(t("rarity"))}: ${escapeHtml(localizedText(rarity))}</small>${trialCopy}${attributeCopy}${ornamentCopy}</span>
       <span class="${escapeHtml(skinVisualClass(skin))}"${visualData} aria-hidden="true"></span>
       <span class="skin-card-action">${!available ? escapeHtml(t("luckDropExclusive")) : !eligible ? escapeHtml(t("iceHullRequirement")) : selected ? escapeHtml(t("equipped")) : escapeHtml(t("equip"))}</span>
     </button>`;
+    const favoriteButton = `<button class="skin-favorite-toggle${favorite ? " active" : ""}" type="button" data-skin-favorite="${escapeHtml(skin.id)}" aria-pressed="${favorite}" aria-label="${escapeHtml(t(favorite ? "skinFavoriteRemove" : "skinFavoriteAdd"))}" title="${escapeHtml(t(favorite ? "skinFavoriteRemove" : "skinFavoriteAdd"))}">${favorite ? "★" : "☆"}</button>`;
     const stageControls = selected && owned
       ? tree
         ? renderTreeEvolutionCardControls()
@@ -8793,7 +8826,7 @@ function renderSkins() {
               ? renderLightsModeCardControls()
             : ""
       : "";
-    return stageControls ? `<article class="skin-card-group">${card}${stageControls}</article>` : card;
+    return `<article class="skin-card-group skin-card-favorite-group">${card}${favoriteButton}${stageControls}</article>`;
   }).join("") + activeEvents.map((event) => {
     const skin = event.skin;
     const rarity = skinData.rarities[skin.rarity];
@@ -8804,6 +8837,39 @@ function renderSkins() {
     </button>`;
   }).join("");
   renderSkinExtras();
+}
+
+function sortSkinsByRarity(skins, favoriteIds, order = "asc") {
+  const rarityOrder = ["common", "uncommon", "rare", "epic", "legendary", "mythic"];
+  const direction = order === "desc" ? -1 : 1;
+  return skins.map((skin, index) => ({ skin, index, favorite: favoriteIds.includes(skin.id) }))
+    .sort((left, right) => {
+      if (left.favorite !== right.favorite) return left.favorite ? -1 : 1;
+      const rarityDifference = (rarityOrder.indexOf(left.skin.rarity) - rarityOrder.indexOf(right.skin.rarity)) * direction;
+      return rarityDifference || left.index - right.index;
+    })
+    .map(({ skin }) => skin);
+}
+
+function toggleSkinFavorite(skinId) {
+  if (!account || !skinData?.categories?.[activeSkinCategory]?.some((skin) => skin.id === skinId)) return;
+  const favoriteSkins = normalizeFavoriteSkins(account.favoriteSkins);
+  const current = favoriteSkins[activeSkinCategory];
+  if (current.includes(skinId)) {
+    favoriteSkins[activeSkinCategory] = current.filter((id) => id !== skinId);
+  } else {
+    if (current.length >= 12) {
+      showToast(t("skinFavoritesLimit"));
+      return;
+    }
+    favoriteSkins[activeSkinCategory] = [...current, skinId];
+  }
+  try {
+    persistAccount({ ...account, favoriteSkins });
+    renderSkins();
+  } catch (error) {
+    showToast(error.message);
+  }
 }
 
 function renderTreeEvolutionCardControls() {
@@ -13294,10 +13360,23 @@ document.addEventListener("click", (event) => {
   }
   const target = event.target.closest("button, a");
   if (!target) return;
-  if (target.dataset.screen === "store") {
+  if (target.dataset.screen === "events") {
+    playEventAudio(eventAudio.events);
+  } else if (target.dataset.screen === "skins") {
+    playEventAudio(eventAudio.skins);
+  } else if (target.dataset.screen === "store") {
     playEventAudio(eventAudio.store);
   } else {
     playEventAudio(eventAudio.button);
+  }
+  if (target.dataset.skinSortToggle !== undefined) {
+    skinSortOrder = skinSortOrder === "asc" ? "desc" : "asc";
+    renderSkins();
+    return;
+  }
+  if (target.dataset.skinFavorite) {
+    toggleSkinFavorite(target.dataset.skinFavorite);
+    return;
   }
   if (target.dataset.action === "ranked-mode") {
     if (!rankedFeaturesEnabled() || !rankedLeagueData) return;

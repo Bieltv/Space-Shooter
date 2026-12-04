@@ -1674,8 +1674,44 @@ select,
 
 .skin-card-group {
   display: grid;
+  position: relative;
   min-width: 0;
   gap: 0;
+}
+
+.skin-card-favorite-group {
+  padding-top: 0;
+}
+
+.skin-favorite-toggle {
+  position: absolute;
+  z-index: 1;
+  top: 7px;
+  right: 7px;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 1px solid rgba(255, 215, 83, .55);
+  border-radius: 8px;
+  background: rgba(8, 7, 20, .9);
+  color: #ffd753;
+  font-size: 19px;
+  line-height: 1;
+}
+
+.skin-favorite-toggle.active {
+  background: rgba(255, 215, 83, .2);
+  box-shadow: 0 0 12px rgba(255, 215, 83, .35);
+}
+
+.skin-card-layout.skin-card-favorite {
+  border-color: #ffd753 !important;
+  box-shadow: 0 0 13px rgba(255, 215, 83, .28);
+}
+
+.skin-sort-toggle {
+  margin-block: 12px;
 }
 
 .skin-card-group > .skin-card-level-controls {

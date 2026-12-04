@@ -214,6 +214,17 @@ function validateUsername(value) {
   return /^[\p{L}\p{N}_-]{3,20}$/u.test(username) ? username : null;
 }
 
+function sanitizeFavoriteSkins(value) {
+  const favorites = value && typeof value === "object" && !Array.isArray(value) ? value : {};
+  return Object.fromEntries(["ship", "shield", "shot"].map((category) => [
+    category,
+    Array.isArray(favorites[category])
+      ? [...new Set(favorites[category].filter((id) =>
+        typeof id === "string" && /^[a-z0-9_-]{1,80}$/i.test(id)))].slice(0, 12)
+      : []
+  ]));
+}
+
 function sanitizeGameState(value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
   const state = structuredClone(value);
@@ -228,6 +239,7 @@ function sanitizeGameState(value) {
   delete state.admPassGiftCount;
   delete state.creatorOfficial;
   state.rankedModeUnlocked = state.rankedModeUnlocked === true;
+  state.favoriteSkins = sanitizeFavoriteSkins(state.favoriteSkins);
   state.coins = boundedInteger(state.coins, MAX_CURRENCY_BALANCE);
   state.diamonds = boundedInteger(state.diamonds, MAX_CURRENCY_BALANCE);
   state.bestScore = boundedInteger(state.bestScore, MAX_GAME_SCORE);
