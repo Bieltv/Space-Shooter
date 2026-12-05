@@ -54,7 +54,7 @@ test("NEONRANK promo unlocks ranked for the redeeming account", () => {
     app.indexOf("\nfunction getRankedConfig()")
   );
   const context = {
-    GAME_VERSION_AFTER_PATCH: "1.1.7.2",
+    GAME_VERSION_AFTER_PATCH: "1.1.7.3",
     RANKED_RELEASE_VERSION: "1.2",
     account: { rankedModeUnlocked: false },
     isDevelopmentVersion: () => false
@@ -1255,6 +1255,9 @@ test("background music settings apply the saved volume, mute, and menu/game filt
   assert.match(html, /id="music-mute"/);
   assert.match(html, /id="music-volume" type="range"/);
   assert.match(html, /id="music-track"/);
+  assert.match(html, /<option value="3" data-i18n="musicTrackNatal3">MusicaNatal3<\/option>/);
+  assert.match(html, /data-i18n="releaseNotesMusic1173"/);
+  assert.match(html, /data-i18n="releaseNotesMenuSounds1173"/);
   assert.match(html, /data-score-animation="off"/);
   assert.match(html, /data-score-animation="smooth"/);
   assert.match(html, /<source src="\.\/MUSICAS\/MusicaNatal\.mpeg" type="audio\/mpeg">/);
@@ -1262,6 +1265,12 @@ test("background music settings apply the saved volume, mute, and menu/game filt
   assert.match(app, /settings\.scoreAnimation === "off"/);
   assert.match(app, /UI_BUTTON_SOUND/);
   assert.match(app, /STORE_ENTER_SOUND/);
+  assert.match(app, /VAULT_ENTER_SOUND = "\.\/SONS\/EntrarCofre\.mpeg"/);
+  assert.match(app, /RANKING_ENTER_SOUND = "\.\/SONS\/EntrarRanking\.mpeg"/);
+  assert.match(app, /target\.dataset\.screen === "vault"\) \{\s*playEventAudio\(eventAudio\.vault\)/);
+  assert.match(app, /target\.dataset\.screen === "leaderboard"\) \{\s*playEventAudio\(eventAudio\.ranking\)/);
+  assert.match(app, /\["all", "1", "2", "3"\]\.includes\(saved\.musicTrack\)/);
+  assert.match(app, /const selectedTrack = \["1", "2", "3"\]\.includes\(settings\.musicTrack\)/);
 
   const playlistSource = app.slice(
     app.indexOf("function advanceBackgroundMusic()"),
@@ -1270,7 +1279,11 @@ test("background music settings apply the saved volume, mute, and menu/game filt
   let endedHandler;
   const playlistContext = {};
   Object.assign(playlistContext, {
-    BACKGROUND_MUSIC_TRACKS: ["./MUSICAS/MusicaNatal.mpeg", "./MUSICAS/MusicaNatal2.mpeg"],
+    BACKGROUND_MUSIC_TRACKS: [
+      "./MUSICAS/MusicaNatal.mpeg",
+      "./MUSICAS/MusicaNatal2.mpeg",
+      "./MUSICAS/MusicaNatal3.mpeg"
+    ],
     backgroundMusicTrackIndex: 0,
     backgroundMusic: {
       src: "./MUSICAS/MusicaNatal.mpeg",
@@ -1287,21 +1300,26 @@ test("background music settings apply the saved volume, mute, and menu/game filt
   assert.equal(playlistContext.backgroundMusic.src, "./MUSICAS/MusicaNatal2.mpeg");
   assert.equal(playlistContext.startedTrack, "./MUSICAS/MusicaNatal2.mpeg");
   endedHandler();
+  assert.equal(playlistContext.backgroundMusic.src, "./MUSICAS/MusicaNatal3.mpeg");
+  endedHandler();
   assert.equal(playlistContext.backgroundMusic.src, "./MUSICAS/MusicaNatal.mpeg");
 
   return readFile(new URL("../sw.js", import.meta.url), "utf8").then((serviceWorker) => {
     assert.match(serviceWorker, /"\.\/MUSICAS\/MusicaNatal\.mpeg"/);
     assert.match(serviceWorker, /"\.\/MUSICAS\/MusicaNatal2\.mpeg"/);
+    assert.match(serviceWorker, /"\.\/MUSICAS\/MusicaNatal3\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/BotaoClicar\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/EntrarNaLoja\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/EntrarModoRanqueado\.mpeg"/);
+    assert.match(serviceWorker, /"\.\/SONS\/EntrarCofre\.mpeg"/);
+    assert.match(serviceWorker, /"\.\/SONS\/EntrarRanking\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/NaveEspacialExplosão\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/NaveEspacialMotor\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremeventos\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremskins\.mpeg"/);
-    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v67`/);
-    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=79"/);
-    assert.match(serviceWorker, /"\.\/css\/style\.css\?v=59"/);
+    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v69`/);
+    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=81"/);
+    assert.match(serviceWorker, /"\.\/css\/style\.css\?v=60"/);
     assert.match(serviceWorker, /"\.\/data\/skins\.json\?v=115"/);
     assert.match(serviceWorker, /"\.\/data\/store\.json\?v=115"/);
   });
@@ -1706,8 +1724,8 @@ test("the holiday inbox card updates from its announcement to the 1.1 release", 
   assert.equal(released[1].title.en, "New diamond token");
   assert.equal(released[1].read, false);
   assert.equal(context.updatePatchAnnouncement(released, Date.parse("2026-12-03T00:00:00-03:00")).length, 2);
-  assert.match(app, /const GAME_VERSION_AFTER_PATCH = "1\.1\.7\.2"/);
-  assert.match(html, /id="game-version">1\.1\.7\.2/);
+  assert.match(app, /const GAME_VERSION_AFTER_PATCH = "1\.1\.7\.3"/);
+  assert.match(html, /id="game-version">1\.1\.7\.3/);
   assert.match(app, /version\.textContent = released \? GAME_VERSION_AFTER_PATCH : GAME_VERSION_BEFORE_PATCH/);
   assert.match(app, /christmas-update-message/);
   assert.match(html, /data-i18n="releaseNotesDiamondToken"/);
@@ -1885,10 +1903,12 @@ test("bosses rotate through distinct attacks and stay below the health cap", () 
       { id: "hexagon", health: 150, attack: "spread" },
       { id: "solar", health: 210, attack: "aimed" },
       { id: "prism", health: 280, attack: "fan" },
-      { id: "void", health: 380, attack: "radial" }
+      { id: "void", health: 380, attack: "radial" },
+      { id: "demolition", health: 220, attack: "explosive" }
     ]
   );
-  assert.match(app, /BOSS_TYPES\[game\.bossesDefeated % BOSS_TYPES\.length\]/);
+  assert.match(app, /const bossType = chooseBossType\(\)/);
+  assert.match(app, /weight: 3, nameKey: "bossNameDemolition"/);
   assert.match(app, /bossType\.id === "hexagon" \? holidayEvent : null/);
 
   const attackSource = app.slice(
@@ -1896,7 +1916,8 @@ test("bosses rotate through distinct attacks and stay below the health cap", () 
     app.indexOf("\nfunction updateGameParticles(", app.indexOf("function updateBoss("))
   );
   for (const [attack, expectedCount, expectedShape] of [
-    ["spread", 3, "orb"], ["aimed", 2, "orb"], ["fan", 5, "diamond"], ["radial", 8, "square"]
+    ["spread", 3, "orb"], ["aimed", 2, "orb"], ["fan", 5, "diamond"],
+    ["radial", 8, "square"], ["explosive", 1, "explosive"]
   ]) {
     const attackContext = {
       game: {
@@ -1906,12 +1927,21 @@ test("bosses rotate through distinct attacks and stay below the health cap", () 
         },
         iceFrozenUntil: 0, elapsed: 0, player: { x: 180, y: 500 }, enemyBullets: []
       },
+      BOSS_TELEGRAPH_SECONDS: 0.45,
       renderBossHud() {}, createBossGuardians() {}
     };
     runInNewContext(`${attackSource}\nglobalThis.updateBoss = updateBoss;`, attackContext);
     attackContext.updateBoss(0.1);
+    assert.equal(attackContext.game.boss.telegraph.remaining, 0.45);
+    assert.equal(attackContext.game.enemyBullets.length, 0);
+    attackContext.updateBoss(0.45);
     assert.equal(attackContext.game.enemyBullets.length, expectedCount);
     assert.equal(attackContext.game.enemyBullets.every(({ shape }) => shape === expectedShape), true);
+    if (attack === "explosive") {
+      assert.equal(attackContext.game.enemyBullets[0].damage, 3);
+      assert.equal(attackContext.game.enemyBullets[0].shieldAbsorbs, true);
+      assert.equal(attackContext.game.enemyBullets[0].shieldDamage, 2);
+    }
   }
   const timingSource = app.slice(
     app.indexOf("function nextBossSpawnAt("),
@@ -1921,6 +1951,149 @@ test("bosses rotate through distinct attacks and stay below the health cap", () 
   runInNewContext(`${timingSource}\nglobalThis.nextBossSpawnAt = nextBossSpawnAt;`, timingContext);
   assert.equal(timingContext.nextBossSpawnAt(100), 170);
   assert.match(app, /const BOSS_INTERVAL_SECONDS = 70/);
+});
+
+test("boss modifiers offer 15 choices, pause for five seconds, and bosses take 35% less damage", () => {
+  const catalogStart = app.indexOf("const BOSS_TYPES =");
+  const catalogEnd = app.indexOf("\nconst KAMIKAZE_SPAWN_CHANCE", catalogStart);
+  const catalogs = {};
+  runInNewContext(
+    `${app.slice(catalogStart, catalogEnd)}\nglobalThis.RUN_MODIFIERS = RUN_MODIFIERS; globalThis.ARENA_EVENT_TYPES = ARENA_EVENT_TYPES;`,
+    catalogs
+  );
+  assert.equal(catalogs.RUN_MODIFIERS.length, 15);
+  assert.equal(catalogs.ARENA_EVENT_TYPES.length, 9);
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(catalogs.ARENA_EVENT_TYPES.slice(2))),
+    ["minefield", "laser-sweep", "gravity-well", "supply-drop", "enemy-rush", "combo-surge", "plasma-rain"]
+  );
+  assert.match(app, /modifierOfferDeadline = Date\.now\(\) \+ MODIFIER_SELECTION_SECONDS \* 1000/);
+  assert.match(app, /options\.slice\(0, 3\)/);
+  assert.match(app, /game\.running = false;\s*game\.overlayMode = "modifier"/);
+
+  const helperStart = app.indexOf("function modifierLevel(");
+  const helperEnd = app.indexOf("\nfunction scoreForEnemyKill(", helperStart);
+  const combatContext = {
+    BOSS_TYPES: [
+      { id: "hexagon", health: 150 }, { id: "solar", health: 210 },
+      { id: "prism", health: 280 }, { id: "void", health: 380 },
+      { id: "demolition", health: 220, weight: 3 }
+    ],
+    BOSS_DAMAGE_REDUCTION: 0.35,
+    COMBO_TIMEOUT_SECONDS: 3,
+    game: {
+      activeModifiers: [],
+      activeArenaEvent: null,
+      combo: 4,
+      comboTimer: 0.1,
+      boss: { health: 100 }
+    },
+    renderCombo() {},
+    renderBossHud() {},
+    finishBoss() {}
+  };
+  runInNewContext(
+    `${app.slice(helperStart, helperEnd)}\nglobalThis.bossDamageMultiplier = bossDamageMultiplier; globalThis.damageBoss = damageBoss; globalThis.chooseBossType = chooseBossType;`,
+    combatContext
+  );
+  assert.equal(combatContext.chooseBossType(() => 0.99).id, "demolition");
+  assert.equal(combatContext.bossDamageMultiplier(), 0.65);
+  combatContext.damageBoss(combatContext.game.boss, 100);
+  assert.equal(combatContext.game.boss.health, 35);
+  assert.equal(combatContext.game.comboTimer, 3);
+  combatContext.game.activeModifiers.push("boss-breaker");
+  assert.ok(Math.abs(combatContext.bossDamageMultiplier() - 0.7475) < 1e-10);
+});
+
+test("boss modifier offer pauses the run, renders three options, then resumes after selection", () => {
+  const elements = new Map();
+  for (const id of [
+    "modifier-offer-options", "modifier-offer", "overlay-actions", "game-overlay",
+    "game-overlay-title", "game-overlay-copy", "run-summary", "pause-missions-wrap",
+    "revive-offer"
+  ]) {
+    elements.set(id, { hidden: true, textContent: "", children: [], replaceChildren(...children) { this.children = children; } });
+  }
+  const offerSource = app.slice(
+    app.indexOf("function offerBossModifier("),
+    app.indexOf("\nfunction chooseBossModifier(", app.indexOf("function offerBossModifier("))
+  );
+  const chooseSource = app.slice(
+    app.indexOf("function chooseBossModifier("),
+    app.indexOf("\nfunction renderCombo(", app.indexOf("function chooseBossModifier("))
+  );
+  const context = {
+    RUN_MODIFIERS: [
+      { id: "rapid-fire", nameKey: "rapid", descriptionKey: "rapid-hint" },
+      { id: "extra-life", nameKey: "life", descriptionKey: "life-hint" },
+      { id: "shield-battery", nameKey: "shield", descriptionKey: "shield-hint" },
+      { id: "long-combo", nameKey: "combo", descriptionKey: "combo-hint" }
+    ],
+    MODIFIER_SELECTION_SECONDS: 5,
+    game: { modifierOfferActive: false, activeModifiers: [], running: true, elapsed: 0, lives: 3 },
+    offeredModifiers: [],
+    modifierOfferDeadline: 0,
+    modifierOfferInterval: null,
+    document: {
+      createElement: () => ({
+        dataset: {},
+        append(...children) { this.children = children; }
+      })
+    },
+    $: (selector) => elements.get(selector.slice(1)),
+    t: (key) => key,
+    Math,
+    Date: { now: () => 1000 },
+    clearInterval() {},
+    setInterval: () => 1,
+    stopShipMotorAudio() {},
+    updateModifierOfferTimer() {},
+    updateSpecialAbilityStatus() {},
+    updateShipMotorAudio() {},
+    updatePowerupStatus() {},
+    cancelAnimationFrame() {},
+    requestAnimationFrame: () => 1,
+    gameFrame() {},
+    renderLives() {},
+    showToast() {},
+    upgradeValue: () => 1
+  };
+  runInNewContext(
+    `${offerSource}\n${chooseSource}\nglobalThis.offerBossModifier = offerBossModifier; globalThis.chooseBossModifier = chooseBossModifier;`,
+    context
+  );
+  context.offerBossModifier();
+  assert.equal(context.game.modifierOfferActive, true);
+  assert.equal(context.game.running, false);
+  assert.equal(elements.get("modifier-offer").hidden, false);
+  assert.equal(elements.get("overlay-actions").hidden, true);
+  assert.equal(elements.get("modifier-offer-options").children.length, 3);
+  const selectedModifier = context.offeredModifiers[0].id;
+  context.chooseBossModifier(selectedModifier);
+  assert.equal(context.game.modifierOfferActive, false);
+  assert.equal(context.game.running, true);
+  assert.equal(elements.get("game-overlay").hidden, true);
+  assert.equal(context.game.activeModifiers[0], selectedModifier);
+
+  const timerSource = app.slice(
+    app.indexOf("function updateModifierOfferTimer("),
+    app.indexOf("\nfunction offerBossModifier(", app.indexOf("function updateModifierOfferTimer("))
+  );
+  let automaticChoice = null;
+  const timer = { textContent: "" };
+  const timerContext = {
+    modifierOfferDeadline: 5000,
+    offeredModifiers: [{ id: "extra-life" }],
+    Date: { now: () => 5000 },
+    Math,
+    $: () => timer,
+    t: (key) => key === "modifierOfferTimer" ? "Choose in {seconds}s" : key,
+    chooseBossModifier(id, automatic) { automaticChoice = { id, automatic }; }
+  };
+  runInNewContext(`${timerSource}\nglobalThis.updateModifierOfferTimer = updateModifierOfferTimer;`, timerContext);
+  timerContext.updateModifierOfferTimer();
+  assert.equal(timer.textContent, "Choose in 0s");
+  assert.deepEqual(automaticChoice, { id: "extra-life", automatic: true });
 });
 
 test("kill combos expire after three seconds, cap at x50, and x100 scores 300", () => {
@@ -1965,6 +2138,8 @@ test("kamikazes give a 1.2 second escape window and apply shield-reduced blast d
     KAMIKAZE_FUSE_SECONDS: 1.2,
     KAMIKAZE_EXPLOSION_SECONDS: 0.36,
     game: { player: { x: 0, y: 0 } },
+    modifierLevel: () => 0,
+    modifierStacks: () => 0,
     damagePlayer: (damage, options) => {
       receivedDamage = damage;
       damageOptions = options;
@@ -2025,7 +2200,46 @@ test("mobile match HUD hides wallet balances and shows power-up timers", () => {
   assert.match(style, /body\.game-screen-active \.wallet-currencies/);
   assert.match(style, /#powerup-status\s*\{\s*display: block;/);
   assert.match(app, /function drawPlayerLifeBar\(\)/);
-  assert.match(app, /game\.elapsed < game\.initialShieldUntil/);
+  assert.match(app, /game\.shieldHits \/ Math\.max\(1, maximumShield\)/);
+  assert.match(app, /initialShieldActive\s*\?\s*1/);
+});
+
+test("the bar under the ship shows shield charges and gray initial protection", () => {
+  const barSource = app.slice(
+    app.indexOf("function drawPlayerLifeBar()"),
+    app.indexOf("\nfunction burst(", app.indexOf("function drawPlayerLifeBar()"))
+  );
+  const fills = [];
+  const barContext = {
+    game: {
+      player: { x: 100, y: 500 },
+      elapsed: 0,
+      initialShieldUntil: 0,
+      shieldHits: 1,
+      lives: 99
+    },
+    upgradeValue: () => 4,
+    modifierLevel: () => 0,
+    canvas: { height: 640 },
+    selectedSkin: () => ({ color: "#31eaff" }),
+    settings: { quality: "minimum" },
+    context: {
+      save() {},
+      restore() {},
+      fillRect(...args) { fills.push({ color: this.fillStyle, args }); },
+      strokeRect() {}
+    }
+  };
+  runInNewContext(`${barSource}\nglobalThis.drawPlayerLifeBar = drawPlayerLifeBar;`, barContext);
+  barContext.drawPlayerLifeBar();
+  assert.equal(fills[1].args[2], 11);
+  assert.equal(fills[1].color, "#31eaff");
+  fills.length = 0;
+  barContext.game.shieldHits = 0;
+  barContext.game.initialShieldUntil = 5;
+  barContext.drawPlayerLifeBar();
+  assert.equal(fills[1].args[2], 44);
+  assert.equal(fills[1].color, "#a4a9b5");
 });
 
 test("currency and game scores are capped at ten billion", () => {

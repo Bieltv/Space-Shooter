@@ -1164,12 +1164,69 @@ select {
   color: var(--muted);
 }
 
+.modifier-offer {
+  width: min(100%, 680px);
+}
+
+.modifier-offer[hidden] {
+  display: none;
+}
+
+.modifier-offer-timer {
+  margin: 0 0 10px;
+  color: var(--pink) !important;
+}
+
+.modifier-offer-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.run-modifier-card {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+  align-content: start;
+  padding: 14px 10px;
+  border: 1px solid rgba(49, 234, 255, .55);
+  background: rgba(8, 7, 20, .92);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.run-modifier-card:hover,
+.run-modifier-card:focus-visible {
+  border-color: var(--pink);
+  background: rgba(255, 60, 199, .13);
+  outline: 2px solid rgba(255, 60, 199, .45);
+  outline-offset: 2px;
+}
+
+.run-modifier-card strong {
+  color: var(--cyan);
+  font-size: 7px;
+  line-height: 1.8;
+}
+
+.run-modifier-card span {
+  color: var(--muted);
+  font-size: 6px;
+  line-height: 1.8;
+}
+
 .overlay-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 10px;
   margin-top: 15px;
+}
+
+.overlay-actions[hidden] {
+  display: none;
 }
 
 .overlay-actions .neon-button {
@@ -6590,6 +6647,17 @@ body[data-quality="minimum"] .welcome-banner {
 
   .overlay-actions .neon-button {
     min-width: 100%;
+  }
+
+  .modifier-offer-options {
+    grid-template-columns: 1fr;
+    max-height: 42svh;
+    overflow: auto;
+  }
+
+  .run-modifier-card {
+    gap: 4px;
+    padding: 9px;
   }
 }
 

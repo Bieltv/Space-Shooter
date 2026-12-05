@@ -14,11 +14,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=59">
+  <link rel="stylesheet" href="css/style.css?v=60">
   <script defer src="js/config.js"></script>
   <script defer src="js/weekly-competition.js"></script>
   <script defer src="js/neon-league.js"></script>
-  <script defer src="js/app.js?v=79"></script>
+  <script defer src="js/app.js?v=81"></script>
 </head>
 
 <body>
@@ -286,7 +286,7 @@
       <div class="panel">
         <p class="eyebrow" data-i18n="menuLabel">MENU</p>
         <h2 id="settings-title" data-i18n="settings">Configurações</h2>
-        <p class="settings-version"><span data-i18n="gameVersion">Versão do jogo</span> <strong id="game-version">1.1.7.2</strong></p>
+        <p class="settings-version"><span data-i18n="gameVersion">Versão do jogo</span> <strong id="game-version">1.1.7.3</strong></p>
         <div class="setting-row">
           <div>
             <h3 data-i18n="graphics">Gráficos</h3>
@@ -441,7 +441,7 @@
         <div class="setting-row music-setting-row">
           <div>
             <h3 data-i18n="music">Música</h3>
-            <p data-i18n="musicHint">Trilha natalina: abafada nos menus e normal durante a partida.</p>
+            <p data-i18n="musicHint">Três trilhas natalinas alternam em sequência; abafadas nos menus e normais durante a partida.</p>
           </div>
           <div class="music-setting-controls">
             <button class="music-mute-button" id="music-mute" type="button" aria-label="Silenciar música"
@@ -449,9 +449,10 @@
             <label class="music-track-control" for="music-track">
               <span data-i18n="musicTrack">Faixa</span>
               <select id="music-track" aria-label="Faixa musical">
-                <option value="all" data-i18n="musicTrackAll">Alternar as duas</option>
+                <option value="all" data-i18n="musicTrackAll">Alternar as três</option>
                 <option value="1" data-i18n="musicTrackNatal1">MusicaNatal</option>
                 <option value="2" data-i18n="musicTrackNatal2">MusicaNatal2</option>
+                <option value="3" data-i18n="musicTrackNatal3">MusicaNatal3</option>
               </select>
             </label>
             <label class="music-volume-control" for="music-volume">
@@ -1170,6 +1171,10 @@
             </article>
             <div class="pause-mission-list" id="pause-mission-list"></div>
           </section>
+          <section class="modifier-offer" id="modifier-offer" aria-live="polite" hidden>
+            <p class="modifier-offer-timer" id="modifier-offer-timer"></p>
+            <div class="modifier-offer-options" id="modifier-offer-options"></div>
+          </section>
           <section class="revive-offer" id="revive-offer" hidden>
             <strong id="revive-countdown"></strong>
             <div class="revive-offer-actions">
@@ -1179,7 +1184,7 @@
               </button>
             </div>
           </section>
-          <div class="overlay-actions">
+          <div class="overlay-actions" id="overlay-actions">
             <button class="neon-button cyan" id="resume-button" type="button" data-i18n="resume">Continuar</button>
             <button class="neon-button cyan" id="pause-settings-button" type="button" data-i18n="pauseSettings"
               hidden>Configurações</button>
@@ -1620,7 +1625,7 @@
 
   <dialog class="game-dialog" id="release-notes-dialog" aria-labelledby="release-notes-title">
     <div class="dialog-panel release-notes-panel">
-      <p class="eyebrow" data-i18n="releaseNotesKicker">ATUALIZAÇÃO 1.1.7.2</p>
+      <p class="eyebrow" data-i18n="releaseNotesKicker">ATUALIZAÇÃO 1.1.7.3</p>
       <h2 id="release-notes-title" data-i18n="releaseNotesTitle">Novidades da atualização</h2>
       <section>
         <h3 data-i18n="releaseNotesAdded">Novo conteúdo</h3>
@@ -1633,6 +1638,8 @@
           <li data-i18n="releaseNotesKamikaze">Bolas kamikazes avisam antes de explodir; desvie do raio de explosão para preservar vidas.</li>
           <li data-i18n="releaseNotesDiamondToken">Em partidas casuais e ranqueadas, uma ficha pode cair a cada cinco segundos; colete-a para ganhar 10 diamantes.</li>
           <li data-i18n="releaseNotesSkins">Favorite até 12 skins por categoria, organize por raridade e mantenha Vazio Neon fora da lista de desbloqueáveis.</li>
+          <li data-i18n="releaseNotesMusic1173">Uma terceira música natalina chega às opções para a partida.</li>
+          <li data-i18n="releaseNotesMenuSounds1173">Sons próprios ao entrar no Ranking e no Cofre.</li>
         </ul>
       </section>
       <section>

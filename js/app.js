@@ -2,7 +2,7 @@ const GAME_PATCH_RELEASE_AT = Date.parse("2026-12-01T00:00:00-03:00");
 const SCHEDULED_UPDATE_START_AT = Date.parse("2026-11-30T23:00:00-03:00");
 const SCHEDULED_UPDATE_END_AT = Date.parse("2026-12-01T02:00:00-03:00");
 const GAME_VERSION_BEFORE_PATCH = "1.0.15";
-const GAME_VERSION_AFTER_PATCH = "1.1.7.2";
+const GAME_VERSION_AFTER_PATCH = "1.1.7.3";
 const RANKED_RELEASE_VERSION = "1.2";
 const DEVELOPMENT_VERSION = "1.2";
 const SAO_PAULO_TIME_ZONE = "America/Sao_Paulo";
@@ -105,12 +105,13 @@ const translations = {
     goldShieldRotation: "Rotação do escudo estrela dourada",
     rotateShield: "Girar o escudo durante a partida",
     soundEffects: "Efeitos sonoros", soundEffectsHint: "Ativa os sons dos menus, da roleta e das partidas.",
-    music: "Música", musicHint: "Duas trilhas natalinas alternam em sequência; abafadas nos menus e normais durante a partida.",
+    music: "Música", musicHint: "Três trilhas natalinas alternam em sequência; abafadas nos menus e normais durante a partida.",
     musicVolume: "Volume", muteMusic: "Silenciar música", unmuteMusic: "Ativar música",
     musicTrack: "Faixa",
-    musicTrackAll: "Alternar as duas",
+    musicTrackAll: "Alternar as três",
     musicTrackNatal1: "MusicaNatal",
     musicTrackNatal2: "MusicaNatal2",
+    musicTrackNatal3: "MusicaNatal3",
     scoreAnimation: "Animação da pontuação",
     scoreAnimationSmooth: "Suave",
     scoreAnimationOff: "Desativada",
@@ -140,6 +141,33 @@ const translations = {
     comboLabel: "COMBO", comboTimer: "COMBO x{count} · {seconds}s",
     arenaEventAsteroids: "EVENTO: CHUVA DE ASTEROIDES",
     arenaEventEnergy: "EVENTO: ÁREA ENERGIZADA",
+    arenaEventMinefield: "EVENTO: CAMPO MINADO",
+    arenaEventLaserSweep: "EVENTO: VARREDURA LASER",
+    arenaEventGravityWell: "EVENTO: VÓRTICE GRAVITACIONAL",
+    arenaEventSupplyDrop: "EVENTO: SUPRIMENTOS",
+    arenaEventEnemyRush: "EVENTO: INVASÃO INIMIGA",
+    arenaEventComboSurge: "EVENTO: SURTO DE COMBO",
+    arenaEventPlasmaRain: "EVENTO: CHUVA DE PLASMA",
+    modifierOfferTitle: "ESCOLHA UM MODIFICADOR",
+    modifierOfferCopy: "A partida está pausada. Escolha um bônus para esta corrida.",
+    modifierOfferTimer: "Escolha em {seconds}s",
+    modifierOfferAuto: "Tempo esgotado: modificador escolhido automaticamente.",
+    modifierRapidFire: "Disparo veloz", modifierRapidFireHint: "Aumenta a cadência dos tiros em 18%.",
+    modifierHeavyHitter: "Tiro pesado", modifierHeavyHitterHint: "Aumenta o dano dos tiros em 15%.",
+    modifierExtraLife: "Vida extra", modifierExtraLifeHint: "Concede uma vida adicional nesta partida.",
+    modifierShieldBattery: "Bateria de escudo", modifierShieldBatteryHint: "Adiciona cargas ao escudo.",
+    modifierLongCombo: "Combo prolongado", modifierLongComboHint: "Aumenta em 2 segundos a tolerância do combo.",
+    modifierScoreBoost: "Pontuação ampliada", modifierScoreBoostHint: "Concede 20% mais pontos por inimigo derrotado.",
+    modifierMagnet: "Ímã de coleta", modifierMagnetHint: "Aumenta o alcance para coletar itens.",
+    modifierShieldFinder: "Busca de escudos", modifierShieldFinderHint: "Aumenta a chance de inimigos deixarem escudos.",
+    modifierSlowEnemies: "Inimigos lentos", modifierSlowEnemiesHint: "Reduz a velocidade dos inimigos em 15%.",
+    modifierKamikazeGuard: "Blindagem antikamikaze", modifierKamikazeGuardHint: "Reduz o dano das explosões kamikaze.",
+    modifierBossBreaker: "Quebra-chefes", modifierBossBreakerHint: "Causa mais dano aos chefes, após a resistência deles.",
+    modifierQuickCharge: "Carga rápida", modifierQuickChargeHint: "Reduz o tempo de recarga da habilidade especial.",
+    modifierTripleBurst: "Rajada tripla", modifierTripleBurstHint: "Ativa tiros triplos por 20 segundos.",
+    modifierBossRepair: "Reparo de chefe", modifierBossRepairHint: "Recupera uma vida ao derrotar um chefe.",
+    modifierExtraLoot: "Saque extra", modifierExtraLootHint: "Aumenta as chances de obter power-ups.",
+    bossNameDemolition: "Demolidor Laranja",
     reviveTitle: "Você perdeu!",
     reviveCopy: "Quer voltar para a partida?",
     revivePay: "Reviver por {amount} diamante(s)",
@@ -192,7 +220,7 @@ const translations = {
     missionPopups: "Avisos de missão", missionPopupsHint: "Exibe um aviso quando uma missão for concluída.", enabled: "Ativado",
     coins: "Neon-moedas", diamonds: "Diamantes", moneyVoid: "Money-Void", walletBalance: "CARTEIRA", score: "Pontos", lives: "Vidas", pause: "Pausar", resume: "Continuar",
     inbox: "Caixa de entrada", events: "Eventos", eventsHint: "Confira os eventos ativos e os próximos eventos.",
-    releaseNotes: "Novidades", releaseNotesKicker: "ATUALIZAÇÃO 1.1.7.2",
+    releaseNotes: "Novidades", releaseNotesKicker: "ATUALIZAÇÃO 1.1.7.3",
     releaseNotesTitle: "Novidades da atualização", releaseNotesAdded: "Novo conteúdo",
     releaseNotesFixed: "Correções e melhorias",
     releaseNotesLoginEvent: "Evento Login NEON com 15 recompensas e emblema Nova Era.",
@@ -201,9 +229,11 @@ const translations = {
     releaseNotesShop: "Skins básicas por Neon-moedas e compras de caixas em lote.",
     releaseNotesMobile: "Menu mobile recolhível e HUD da partida com vidas e tempo do escudo.",
     releaseNotesVault: "Caixas de recompensa podem ficar guardadas no Cofre para abrir depois.",
-    releaseNotesBosses: "Três novos chefes alternam com o chefe hexagonal em partidas casuais, ranqueadas e eventos.",
+    releaseNotesMusic1173: "Uma terceira música natalina chega às opções para a partida.",
+    releaseNotesMenuSounds1173: "Sons próprios ao entrar no Ranking e no Cofre.",
+    releaseNotesBosses: "Quatro novos chefes alternam com o chefe hexagonal em partidas casuais, ranqueadas e eventos.",
     releaseNotesKamikaze: "Bolas kamikazes avisam antes de explodir; desvie do raio de explosão para preservar vidas.",
-    releaseNotesLifeBar: "Barra de vida acompanha a nave e usa a cor do escudo, ficando cinza durante a carga inicial.",
+    releaseNotesLifeBar: "A barra abaixo da nave mostra a carga do escudo e fica cinza durante a proteção inicial.",
     releaseNotesMobileHud: "No celular, saldos saem do HUD da partida e os tempos dos poderes ficam visíveis.",
     releaseNotesDiamondToken: "Em partidas casuais e ranqueadas, uma ficha pode cair a cada cinco segundos; colete-a para ganhar 10 diamantes.",
     releaseNotesSkins: "Favorite até 12 skins por categoria, organize por raridade e mantenha Vazio Neon fora da lista de desbloqueáveis.",
@@ -662,12 +692,13 @@ const translations = {
     goldShieldRotation: "Golden Star Shield rotation",
     rotateShield: "Rotate the shield during a match",
     soundEffects: "Sound effects", soundEffectsHint: "Enable sounds for menus, the reward wheel, and matches.",
-    music: "Music", musicHint: "Two Christmas tracks alternate in sequence; muffled in menus and normal during a match.",
+    music: "Music", musicHint: "Three Christmas tracks alternate in sequence; muffled in menus and normal during a match.",
     musicVolume: "Volume", muteMusic: "Mute music", unmuteMusic: "Turn on music",
     musicTrack: "Track",
-    musicTrackAll: "Alternate both",
+    musicTrackAll: "Cycle through all three",
     musicTrackNatal1: "Christmas Music 1",
     musicTrackNatal2: "Christmas Music 2",
+    musicTrackNatal3: "Christmas Music 3",
     scoreAnimation: "Score animation",
     scoreAnimationSmooth: "Smooth",
     scoreAnimationOff: "Off",
@@ -697,6 +728,33 @@ const translations = {
     comboLabel: "COMBO", comboTimer: "COMBO x{count} · {seconds}s",
     arenaEventAsteroids: "EVENT: ASTEROID SHOWER",
     arenaEventEnergy: "EVENT: ENERGIZED AREA",
+    arenaEventMinefield: "EVENT: MINEFIELD",
+    arenaEventLaserSweep: "EVENT: LASER SWEEP",
+    arenaEventGravityWell: "EVENT: GRAVITY WELL",
+    arenaEventSupplyDrop: "EVENT: SUPPLY DROP",
+    arenaEventEnemyRush: "EVENT: ENEMY RUSH",
+    arenaEventComboSurge: "EVENT: COMBO SURGE",
+    arenaEventPlasmaRain: "EVENT: PLASMA RAIN",
+    modifierOfferTitle: "CHOOSE A MODIFIER",
+    modifierOfferCopy: "The match is paused. Choose a bonus for this run.",
+    modifierOfferTimer: "Choose in {seconds}s",
+    modifierOfferAuto: "Time's up: a modifier was selected automatically.",
+    modifierRapidFire: "Rapid fire", modifierRapidFireHint: "Increases firing rate by 18%.",
+    modifierHeavyHitter: "Heavy hitter", modifierHeavyHitterHint: "Increases shot damage by 15%.",
+    modifierExtraLife: "Extra life", modifierExtraLifeHint: "Grants one additional life this match.",
+    modifierShieldBattery: "Shield battery", modifierShieldBatteryHint: "Adds shield charges.",
+    modifierLongCombo: "Long combo", modifierLongComboHint: "Adds 2 seconds to the combo window.",
+    modifierScoreBoost: "Score boost", modifierScoreBoostHint: "Grants 20% more points per enemy defeated.",
+    modifierMagnet: "Pickup magnet", modifierMagnetHint: "Increases pickup collection range.",
+    modifierShieldFinder: "Shield finder", modifierShieldFinderHint: "Increases the chance for enemies to drop shields.",
+    modifierSlowEnemies: "Slow enemies", modifierSlowEnemiesHint: "Reduces enemy speed by 15%.",
+    modifierKamikazeGuard: "Kamikaze guard", modifierKamikazeGuardHint: "Reduces kamikaze blast damage.",
+    modifierBossBreaker: "Boss breaker", modifierBossBreakerHint: "Deals more damage to bosses, after their resistance.",
+    modifierQuickCharge: "Quick charge", modifierQuickChargeHint: "Reduces special ability cooldown.",
+    modifierTripleBurst: "Triple burst", modifierTripleBurstHint: "Activates triple shots for 20 seconds.",
+    modifierBossRepair: "Boss repair", modifierBossRepairHint: "Restores one life when a boss is defeated.",
+    modifierExtraLoot: "Extra loot", modifierExtraLootHint: "Increases the chance to receive power-ups.",
+    bossNameDemolition: "Orange Demolisher",
     reviveTitle: "You lost!",
     reviveCopy: "Do you want to return to the match?",
     revivePay: "Revive for {amount} diamond(s)",
@@ -749,7 +807,7 @@ const translations = {
     missionPopups: "Mission notifications", missionPopupsHint: "Show a message when a mission is completed.", enabled: "Enabled",
     coins: "Neon Coins", diamonds: "Diamonds", moneyVoid: "Money-Void", walletBalance: "WALLET", score: "Score", lives: "Lives", pause: "Pause", resume: "Resume",
     inbox: "Inbox", events: "Events", eventsHint: "Browse active and upcoming events.",
-    releaseNotes: "What's New", releaseNotesKicker: "UPDATE 1.1.7.2",
+    releaseNotes: "What's New", releaseNotesKicker: "UPDATE 1.1.7.3",
     releaseNotesTitle: "Update highlights", releaseNotesAdded: "New content",
     releaseNotesFixed: "Fixes and improvements",
     releaseNotesLoginEvent: "NEON Login event with 15 rewards and the New Era badge.",
@@ -758,9 +816,11 @@ const translations = {
     releaseNotesShop: "Basic Neon Coin skins and bulk loot-box purchases.",
     releaseNotesMobile: "Collapsible mobile menu and match HUD with lives and shield timer.",
     releaseNotesVault: "Save reward boxes in the Vault and open them later.",
-    releaseNotesBosses: "Three new bosses rotate with the hexagonal boss in casual, ranked, and event matches.",
+    releaseNotesMusic1173: "A third Christmas track is now available for matches.",
+    releaseNotesMenuSounds1173: "New entry sounds play when opening Ranking and the Vault.",
+    releaseNotesBosses: "Four new bosses rotate with the hexagonal boss in casual, ranked, and event matches.",
     releaseNotesKamikaze: "Kamikaze orbs warn before exploding; dodge their blast radius to protect your lives.",
-    releaseNotesLifeBar: "A life bar follows your ship and matches the shield color, turning gray during the starting charge.",
+    releaseNotesLifeBar: "The bar under your ship shows shield charge and turns gray during initial protection.",
     releaseNotesMobileHud: "On mobile, match HUD balances are hidden and power-up timers are visible.",
     releaseNotesDiamondToken: "In casual and ranked matches, a token may drop every five seconds; collect it to earn 10 diamonds.",
     releaseNotesSkins: "Favorite up to 12 skins per category, sort by rarity, and keep Neon Void out of the unlockable list.",
@@ -1179,8 +1239,44 @@ const BOSS_TYPES = [
   { id: "hexagon", health: 150, nameKey: "bossNameHexagon", code: "HEX", color: "#ff344f", accentColor: "#ffb8c2", attack: "spread", attackInterval: 1.15 },
   { id: "solar", health: 210, nameKey: "bossNameSolar", code: "SOL", color: "#ff8c28", accentColor: "#ffe178", attack: "aimed", attackInterval: 0.95 },
   { id: "prism", health: 280, nameKey: "bossNamePrism", code: "ICE", color: "#35d5ff", accentColor: "#d7fbff", attack: "fan", attackInterval: 1.5 },
-  { id: "void", health: 380, nameKey: "bossNameVoid", code: "VOID", color: "#bd54ff", accentColor: "#f1b8ff", attack: "radial", attackInterval: 2 }
+  { id: "void", health: 380, nameKey: "bossNameVoid", code: "VOID", color: "#bd54ff", accentColor: "#f1b8ff", attack: "radial", attackInterval: 2 },
+  { id: "demolition", health: 220, weight: 3, nameKey: "bossNameDemolition", code: "BOOM", color: "#ff8c28", accentColor: "#ffe178", attack: "explosive", attackInterval: 1.3 }
 ];
+const RUN_MODIFIERS = [
+  { id: "rapid-fire", nameKey: "modifierRapidFire", descriptionKey: "modifierRapidFireHint" },
+  { id: "heavy-hitter", nameKey: "modifierHeavyHitter", descriptionKey: "modifierHeavyHitterHint" },
+  { id: "extra-life", nameKey: "modifierExtraLife", descriptionKey: "modifierExtraLifeHint" },
+  { id: "shield-battery", nameKey: "modifierShieldBattery", descriptionKey: "modifierShieldBatteryHint" },
+  { id: "long-combo", nameKey: "modifierLongCombo", descriptionKey: "modifierLongComboHint" },
+  { id: "score-boost", nameKey: "modifierScoreBoost", descriptionKey: "modifierScoreBoostHint" },
+  { id: "magnet", nameKey: "modifierMagnet", descriptionKey: "modifierMagnetHint" },
+  { id: "shield-finder", nameKey: "modifierShieldFinder", descriptionKey: "modifierShieldFinderHint" },
+  { id: "slow-enemies", nameKey: "modifierSlowEnemies", descriptionKey: "modifierSlowEnemiesHint" },
+  { id: "kamikaze-guard", nameKey: "modifierKamikazeGuard", descriptionKey: "modifierKamikazeGuardHint" },
+  { id: "boss-breaker", nameKey: "modifierBossBreaker", descriptionKey: "modifierBossBreakerHint" },
+  { id: "quick-charge", nameKey: "modifierQuickCharge", descriptionKey: "modifierQuickChargeHint" },
+  { id: "triple-burst", nameKey: "modifierTripleBurst", descriptionKey: "modifierTripleBurstHint" },
+  { id: "boss-repair", nameKey: "modifierBossRepair", descriptionKey: "modifierBossRepairHint" },
+  { id: "extra-loot", nameKey: "modifierExtraLoot", descriptionKey: "modifierExtraLootHint" }
+];
+const ARENA_EVENT_TYPES = [
+  "asteroids", "energy", "minefield", "laser-sweep", "gravity-well",
+  "supply-drop", "enemy-rush", "combo-surge", "plasma-rain"
+];
+const ARENA_EVENT_LABEL_KEYS = {
+  asteroids: "arenaEventAsteroids",
+  energy: "arenaEventEnergy",
+  minefield: "arenaEventMinefield",
+  "laser-sweep": "arenaEventLaserSweep",
+  "gravity-well": "arenaEventGravityWell",
+  "supply-drop": "arenaEventSupplyDrop",
+  "enemy-rush": "arenaEventEnemyRush",
+  "combo-surge": "arenaEventComboSurge",
+  "plasma-rain": "arenaEventPlasmaRain"
+};
+const BOSS_DAMAGE_REDUCTION = 0.35;
+const BOSS_TELEGRAPH_SECONDS = 0.45;
+const MODIFIER_SELECTION_SECONDS = 5;
 const KAMIKAZE_SPAWN_CHANCE = 0.12;
 const KAMIKAZE_FUSE_SECONDS = 1.2;
 const KAMIKAZE_BLAST_RADIUS = 56;
@@ -1349,6 +1445,9 @@ let offerTimer;
 let passPresaleTimeout;
 let bossAlertTimeout;
 let reviveOfferTimer = null;
+let modifierOfferInterval = null;
+let modifierOfferDeadline = 0;
+let offeredModifiers = [];
 let luckSpinTimeout;
 let luckTickTimer;
 let luckSpinAnimationId = 0;
@@ -1361,13 +1460,16 @@ let musicFilter = null;
 let musicInGame = false;
 const BACKGROUND_MUSIC_TRACKS = [
   "./MUSICAS/MusicaNatal.mpeg",
-  "./MUSICAS/MusicaNatal2.mpeg"
+  "./MUSICAS/MusicaNatal2.mpeg",
+  "./MUSICAS/MusicaNatal3.mpeg"
 ];
 const UI_BUTTON_SOUND = "./SONS/BotaoClicar.mpeg";
 const STORE_ENTER_SOUND = "./SONS/EntrarNaLoja.mpeg";
 const EVENTS_ENTER_SOUND = "./SONS/entraremeventos.mpeg";
 const SKINS_ENTER_SOUND = "./SONS/entraremskins.mpeg";
 const RANKED_ENTER_SOUND = "./SONS/EntrarModoRanqueado.mpeg";
+const VAULT_ENTER_SOUND = "./SONS/EntrarCofre.mpeg";
+const RANKING_ENTER_SOUND = "./SONS/EntrarRanking.mpeg";
 const SHIP_EXPLOSION_SOUND = "./SONS/NaveEspacialExplosão.mpeg";
 const SHIP_MOTOR_SOUND = "./SONS/NaveEspacialMotor.mpeg";
 let backgroundMusicTrackIndex = 0;
@@ -1389,6 +1491,8 @@ const eventAudio = {
   events: new Audio(EVENTS_ENTER_SOUND),
   skins: new Audio(SKINS_ENTER_SOUND),
   ranked: new Audio(RANKED_ENTER_SOUND),
+  vault: new Audio(VAULT_ENTER_SOUND),
+  ranking: new Audio(RANKING_ENTER_SOUND),
   explosion: new Audio(SHIP_EXPLOSION_SOUND),
   motor: new Audio(SHIP_MOTOR_SOUND)
 };
@@ -1671,7 +1775,7 @@ function loadSettings() {
   if (saved && Number.isFinite(saved.musicVolume)) {
     settings.musicVolume = Math.max(0, Math.min(100, saved.musicVolume));
   }
-  if (saved && ["all", "1", "2"].includes(saved.musicTrack)) settings.musicTrack = saved.musicTrack;
+  if (saved && ["all", "1", "2", "3"].includes(saved.musicTrack)) settings.musicTrack = saved.musicTrack;
   if (saved && ["off", "smooth"].includes(saved.scoreAnimation)) settings.scoreAnimation = saved.scoreAnimation;
   if (saved && typeof saved.goldShieldRotates === "boolean") settings.goldShieldRotates = saved.goldShieldRotates;
   if (saved && ["windowed", "fullscreen"].includes(saved.canvasMode)) settings.canvasMode = saved.canvasMode;
@@ -1685,7 +1789,9 @@ function loadSettings() {
   renderMusicSettings();
   $$("[data-quality]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.quality === settings.quality)));
   $$("[data-score-animation]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.scoreAnimation === settings.scoreAnimation)));
-  const selectedTrack = settings.musicTrack === "1" ? 0 : settings.musicTrack === "2" ? 1 : backgroundMusicTrackIndex;
+  const selectedTrack = ["1", "2", "3"].includes(settings.musicTrack)
+    ? Number(settings.musicTrack) - 1
+    : backgroundMusicTrackIndex;
   backgroundMusicTrackIndex = selectedTrack;
   backgroundMusic.src = BACKGROUND_MUSIC_TRACKS[selectedTrack];
   applyTranslations();
@@ -3446,6 +3552,87 @@ function awardScore(points) {
   renderScore();
 }
 
+function updateModifierOfferTimer() {
+  const seconds = Math.max(0, Math.ceil((modifierOfferDeadline - Date.now()) / 1000));
+  $("#modifier-offer-timer").textContent = t("modifierOfferTimer").replace("{seconds}", String(seconds));
+  if (seconds === 0 && offeredModifiers.length) {
+    chooseBossModifier(offeredModifiers[Math.floor(Math.random() * offeredModifiers.length)].id, true);
+  }
+}
+
+function offerBossModifier() {
+  if (game.modifierOfferActive) return;
+  const options = [...RUN_MODIFIERS];
+  for (let index = options.length - 1; index > 0; index--) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [options[index], options[swapIndex]] = [options[swapIndex], options[index]];
+  }
+  offeredModifiers = options.slice(0, 3);
+  const container = $("#modifier-offer-options");
+  container.replaceChildren(...offeredModifiers.map((modifier) => {
+    const button = document.createElement("button");
+    button.className = "run-modifier-card";
+    button.type = "button";
+    button.dataset.runModifier = modifier.id;
+    const title = document.createElement("strong");
+    title.textContent = t(modifier.nameKey);
+    const description = document.createElement("span");
+    description.textContent = t(modifier.descriptionKey);
+    button.append(title, description);
+    return button;
+  }));
+  modifierOfferDeadline = Date.now() + MODIFIER_SELECTION_SECONDS * 1000;
+  game.modifierOfferActive = true;
+  game.running = false;
+  game.overlayMode = "modifier";
+  $("#game-overlay").hidden = false;
+  $("#game-overlay-title").textContent = t("modifierOfferTitle");
+  $("#game-overlay-copy").textContent = t("modifierOfferCopy");
+  $("#run-summary").hidden = true;
+  $("#pause-missions-wrap").hidden = true;
+  $("#revive-offer").hidden = true;
+  $("#modifier-offer").hidden = false;
+  $("#overlay-actions").hidden = true;
+  clearInterval(modifierOfferInterval);
+  modifierOfferInterval = null;
+  stopShipMotorAudio();
+  updateSpecialAbilityStatus();
+  cancelAnimationFrame(game.animationId);
+  updateModifierOfferTimer();
+  modifierOfferInterval = setInterval(updateModifierOfferTimer, 100);
+}
+
+function chooseBossModifier(modifierId, automatic = false) {
+  if (!game.modifierOfferActive || !offeredModifiers.some((modifier) => modifier.id === modifierId)) return;
+  const modifier = RUN_MODIFIERS.find((entry) => entry.id === modifierId);
+  if (!modifier) return;
+  game.activeModifiers.push(modifierId);
+  if (modifierId === "extra-life") {
+    game.lives += 1;
+    renderLives();
+  } else if (modifierId === "shield-battery") {
+    game.shieldHits += 1;
+    updatePowerupStatus();
+  } else if (modifierId === "triple-burst") {
+    game.tripleShotUntil = Math.max(game.tripleShotUntil, game.elapsed) + 20;
+    updatePowerupStatus();
+  }
+  game.modifierOfferActive = false;
+  game.overlayMode = null;
+  game.running = true;
+  game.previousTime = 0;
+  $("#game-overlay").hidden = true;
+  $("#modifier-offer").hidden = true;
+  $("#overlay-actions").hidden = false;
+  clearInterval(modifierOfferInterval);
+  modifierOfferInterval = null;
+  offeredModifiers = [];
+  updateSpecialAbilityStatus();
+  updateShipMotorAudio();
+  if (automatic) showToast(t("modifierOfferAuto"));
+  game.animationId = requestAnimationFrame(gameFrame);
+}
+
 function renderCombo() {
   const display = $("#combo-display");
   if (!display) return;
@@ -3459,14 +3646,58 @@ function renderCombo() {
 
 function registerComboKill() {
   game.combo = Math.min(COMBO_MAXIMUM, game.combo + 1);
-  game.comboTimer = COMBO_TIMEOUT_SECONDS;
+  game.comboTimer = comboTimeoutDuration();
   renderCombo();
   return game.combo;
 }
 
+function modifierLevel(id) {
+  return (game.activeModifiers || []).filter((modifierId) => modifierId === id).length;
+}
+
+function modifierStacks(id) {
+  return Math.min(3, modifierLevel(id));
+}
+
+function comboTimeoutDuration() {
+  const modifierBonus = modifierStacks("long-combo") * 2;
+  const eventBonus = game.activeArenaEvent?.type === "combo-surge" ? 2 : 0;
+  return COMBO_TIMEOUT_SECONDS + modifierBonus + eventBonus;
+}
+
+function keepComboAlive() {
+  if (game.combo <= 0) return;
+  game.comboTimer = comboTimeoutDuration();
+  renderCombo();
+}
+
+function bossDamageMultiplier() {
+  return (1 - BOSS_DAMAGE_REDUCTION) * (1 + modifierStacks("boss-breaker") * 0.15);
+}
+
+function damageBoss(boss, damage) {
+  if (!boss || game.boss !== boss) return;
+  keepComboAlive();
+  boss.health -= damage * bossDamageMultiplier();
+  if (boss.health <= 0) finishBoss();
+  else renderBossHud();
+}
+
+function chooseBossType(random = Math.random) {
+  const totalWeight = BOSS_TYPES.reduce((total, bossType) => total + (bossType.weight || 1), 0);
+  let choice = random() * totalWeight;
+  for (const bossType of BOSS_TYPES) {
+    choice -= bossType.weight || 1;
+    if (choice < 0) return bossType;
+  }
+  return BOSS_TYPES[BOSS_TYPES.length - 1];
+}
+
 function scoreForEnemyKill() {
-  if (game.x100Until > game.elapsed) return 300;
-  return Math.max(ENEMY_SCORE, Math.min(COMBO_MAXIMUM * 3, game.combo * 3));
+  const baseScore = game.x100Until > game.elapsed
+    ? 300
+    : Math.max(ENEMY_SCORE, Math.min(COMBO_MAXIMUM * 3, game.combo * 3));
+  return Math.round(baseScore * (1 + modifierStacks("score-boost") * 0.2));
 }
 
 function awardEnemyKill() {
@@ -3483,7 +3714,7 @@ function awardEnemyKill() {
 function spawnBoss() {
   if (game.boss) return;
   const immediate = settings.quality === "minimum";
-  const bossType = BOSS_TYPES[game.bossesDefeated % BOSS_TYPES.length];
+  const bossType = chooseBossType();
   const holidayEvent = game.eventId
     ? eventData.events.find((event) => event.id === game.eventId && event.gameMode === "christmas")
     : null;
@@ -3507,6 +3738,7 @@ function spawnBoss() {
   if (immediate && guarded) createBossGuardians();
   renderBossHud();
   showBossAlert(game.boss);
+  offerBossModifier();
 }
 
 function spawnYetiBoss(event) {
@@ -3538,6 +3770,7 @@ function spawnYetiBoss(event) {
   renderBossHud();
   renderYetiEventHud();
   showBossAlert(game.boss);
+  offerBossModifier();
 }
 
 function updateYetiHorde(delta) {
@@ -3600,26 +3833,43 @@ function updateYetiBoss(boss, delta) {
     boss.shotElapsed = 0;
     boss.kamikazeElapsed = 0;
     boss.enragedElapsed = 0;
+    boss.telegraph = null;
   }
-  boss.shotElapsed += delta;
   boss.kamikazeElapsed += delta;
+  boss.shotElapsed += delta;
+  if (boss.telegraph) {
+    boss.telegraph.remaining = Math.max(0, boss.telegraph.remaining - delta);
+    if (boss.telegraph.remaining <= 0) {
+      const telegraph = boss.telegraph;
+      const speed = telegraph.attack === "yeti-laser" ? 440 : 125;
+      game.enemyBullets.push({
+        x: telegraph.x,
+        y: telegraph.y,
+        vx: Math.cos(telegraph.angle) * speed,
+        vy: Math.sin(telegraph.angle) * speed,
+        color: telegraph.color,
+        shape: telegraph.attack === "yeti-laser" ? "laser" : "orb",
+        damage: 1
+      });
+      if (telegraph.attack === "yeti-laser") playEventAudio(eventAudio.yetiLaser);
+      boss.telegraph = null;
+    }
+  }
   if (boss.enraged) {
     const laserInterval = config.enragedLaserIntervalMs / 1000;
-    if (boss.shotElapsed >= laserInterval) {
+    if (!boss.telegraph && boss.shotElapsed >= laserInterval) {
       boss.shotElapsed %= laserInterval;
       const startX = boss.x;
       const startY = boss.y + 34;
-      const angle = Math.atan2(game.player.y - startY, game.player.x - startX);
-      const speed = 440;
-      game.enemyBullets.push({
+      boss.telegraph = {
         x: startX,
         y: startY,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed,
-        color: event.arena.corInimigo,
-        shape: "laser"
-      });
-      playEventAudio(eventAudio.yetiLaser);
+        angle: Math.atan2(game.player.y - startY, game.player.x - startX),
+        duration: 0.12,
+        remaining: 0.12,
+        attack: "yeti-laser",
+        color: event.arena.corInimigo
+      };
     }
     boss.enragedElapsed += delta;
     if (boss.kamikazeElapsed >= config.enragedKamikazeIntervalSeconds) {
@@ -3633,20 +3883,19 @@ function updateYetiBoss(boss, delta) {
     }
     return;
   }
-  if (boss.shotElapsed >= config.calmAttackIntervalSeconds) {
+  if (!boss.telegraph && boss.shotElapsed >= config.calmAttackIntervalSeconds) {
     boss.shotElapsed %= config.calmAttackIntervalSeconds;
     const startX = boss.x;
     const startY = boss.y + 34;
-    const angle = Math.atan2(game.player.y - startY, game.player.x - startX);
-    const speed = 125;
-    game.enemyBullets.push({
+    boss.telegraph = {
       x: startX,
       y: startY,
-      vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed,
-      color: event.arena.corSecundaria,
-      shape: "orb"
-    });
+      angle: Math.atan2(game.player.y - startY, game.player.x - startX),
+      duration: BOSS_TELEGRAPH_SECONDS,
+      remaining: BOSS_TELEGRAPH_SECONDS,
+      attack: "yeti-calm",
+      color: event.arena.corSecundaria
+    };
   }
   if (boss.kamikazeElapsed >= config.calmKamikazeIntervalSeconds) {
     boss.kamikazeElapsed %= config.calmKamikazeIntervalSeconds;
@@ -3676,6 +3925,12 @@ function finishBoss() {
   const yetiBoss = game.boss?.yeti === true;
   game.boss = null;
   game.bossesDefeated += 1;
+  if (modifierStacks("boss-repair") > 0) {
+    const maximumLives = upgradeValue("hull") + (selectedSkin("ship").livesBonus || 0) +
+      (game.extraLivesUntil > game.elapsed ? 2 : 0);
+    game.lives = Math.min(maximumLives, game.lives + modifierStacks("boss-repair"));
+    renderLives();
+  }
   game.enemyBullets = [];
   game.nextBossAt = nextBossSpawnAt(game.elapsed);
   if (selectedSpecialAbility()?.id === "void" && game.bossesDefeated >= 2 &&
@@ -3751,15 +4006,14 @@ function useSpecialAbility() {
 
   game.lives -= ability.cost;
   renderLives();
-  game.specialAbilityReadyAt = game.elapsed + ability.duration;
+  game.specialAbilityReadyAt = game.elapsed +
+    ability.duration * (1 - modifierStacks("quick-charge") * 0.15);
   if (ability.id === "flame") {
     game.abilityFlashUntil = game.elapsed + 0.18;
     if (game.boss) {
       game.boss.guards = [];
       game.boss.phase = "vulnerable";
-      game.boss.health -= game.boss.maxHealth * 0.75;
-      if (game.boss.health <= 0) finishBoss();
-      else renderBossHud();
+      damageBoss(game.boss, game.boss.maxHealth * 0.75);
     } else {
       const defeated = game.enemies.splice(0, 100);
       game.kills += defeated.length;
@@ -3782,9 +4036,7 @@ function useSpecialAbility() {
     if (game.boss) {
       game.boss.guards = [];
       game.boss.phase = "vulnerable";
-      game.boss.health -= game.boss.maxHealth * 0.5;
-      if (game.boss.health <= 0) finishBoss();
-      else renderBossHud();
+      damageBoss(game.boss, game.boss.maxHealth * 0.5);
     } else {
       const defeated = game.enemies.splice(0, 100);
       game.kills += defeated.length;
@@ -10208,7 +10460,8 @@ const game = {
   spawnElapsed: 0, shotElapsed: 0, score: 0, runStartingScore: 0, lives: 3, kills: 0, missionSeconds: 0,
   nextBossAt: BOSS_INTERVAL_SECONDS, shieldHits: 0, tripleShotUntil: 0, finalized: false, runMissionProgress: {},
   combo: 0, comboTimer: 0, x100Until: 0, nextArenaEventAt: ARENA_EVENT_INTERVAL_SECONDS,
-  activeArenaEvent: null, arenaEventElapsed: 0, meteorSpawnElapsed: 0, meteors: [],
+  activeArenaEvent: null, arenaEventElapsed: 0, meteorSpawnElapsed: 0, meteors: [], arenaMines: [],
+  activeModifiers: [], modifierOfferActive: false,
   reviveCost: 1, reviveOfferEndsAt: 0, reviveInvulnerabilityUntil: 0,
   eventId: null, eventArena: null, eventPhaseNumber: 0, yetiRunWon: false, yetiReplayNoRewards: false,
   yetiDifficultyIndex: 0, yetiEnemiesDefeated: 0, yetiSpawnElapsed: 0, christmasBellElapsed: 0,
@@ -10488,6 +10741,12 @@ async function startGame(eventId = null, startingAbilityId = null) {
   game.arenaEventElapsed = 0;
   game.meteorSpawnElapsed = 0;
   game.meteors = [];
+  game.arenaMines = [];
+  game.activeModifiers = [];
+  game.modifierOfferActive = false;
+  offeredModifiers = [];
+  clearInterval(modifierOfferInterval);
+  modifierOfferInterval = null;
   game.reviveCost = 1;
   game.reviveOfferEndsAt = 0;
   game.reviveInvulnerabilityUntil = 0;
@@ -10679,6 +10938,12 @@ function showGameOverlay(mode) {
     ? t("pausedCopy")
     : "";
   $("#revive-offer").hidden = true;
+  $("#modifier-offer").hidden = true;
+  $("#overlay-actions").hidden = false;
+  game.modifierOfferActive = false;
+  clearInterval(modifierOfferInterval);
+  modifierOfferInterval = null;
+  offeredModifiers = [];
   $("#resume-button").hidden = mode !== "paused";
   $("#restart-button").hidden = mode !== "over";
   $("#give-up-button").hidden = mode !== "paused";
@@ -10969,6 +11234,7 @@ function gameFrame(timestamp) {
   game.previousTime = timestamp;
   game.elapsed += delta;
   updateGame(delta);
+  if (!game.running) return;
   updatePowerupStatus();
   updateSpecialAbilityStatus();
   drawGame();
@@ -11009,33 +11275,56 @@ function updateBoss(delta) {
     renderBossHud();
     return;
   }
-  if (!boss.eventBoss && boss.phase !== "arriving") {
+  if (boss.phase !== "arriving") {
     boss.shotElapsed += delta;
-    if (boss.shotElapsed >= boss.attackInterval) {
-      boss.shotElapsed %= boss.attackInterval;
-      const startX = boss.x;
-      const startY = boss.y + 35;
-      const angle = Math.atan2(game.player.y - startY, game.player.x - startX);
-      const fire = (shotAngle, speed, shape) => {
+    const fireTelegraphedAttack = (telegraph) => {
+      const { x: startX, y: startY, angle } = telegraph;
+      const fireShot = (shotAngle, speed, shape) => {
         game.enemyBullets.push({
           x: startX,
           y: startY,
           vx: Math.cos(shotAngle) * speed,
           vy: Math.sin(shotAngle) * speed,
           color: boss.color,
-          shape
+          shape,
+          damage: shape === "explosive" ? 3 : 1,
+          shieldAbsorbs: shape === "explosive",
+          shieldDamage: shape === "explosive" ? 2 : 1
         });
       };
       if (boss.attack === "spread") {
-        for (const spread of [-0.2, 0, 0.2]) fire(angle + spread, 185, "orb");
+        for (const spread of [-0.2, 0, 0.2]) fireShot(angle + spread, 185, "orb");
       } else if (boss.attack === "aimed") {
-        for (const spread of [-0.07, 0.07]) fire(angle + spread, 220, "orb");
+        for (const spread of [-0.07, 0.07]) fireShot(angle + spread, 220, "orb");
       } else if (boss.attack === "fan") {
-        for (const spread of [-0.42, -0.21, 0, 0.21, 0.42]) fire(angle + spread, 165, "diamond");
+        for (const spread of [-0.42, -0.21, 0, 0.21, 0.42]) fireShot(angle + spread, 165, "diamond");
       } else if (boss.attack === "radial") {
         for (let index = 0; index < 8; index++) {
-          fire(index * Math.PI / 4 + game.elapsed * 0.12, 145, "square");
+          fireShot(index * Math.PI / 4 + game.elapsed * 0.12, 145, "square");
         }
+      } else if (boss.attack === "explosive") {
+        fireShot(angle, 175, "explosive");
+      }
+    };
+    if (boss.telegraph) {
+      boss.telegraph.remaining = Math.max(0, boss.telegraph.remaining - delta);
+      if (boss.telegraph.remaining <= 0) {
+        fireTelegraphedAttack(boss.telegraph);
+        boss.telegraph = null;
+      }
+    } else {
+      if (boss.shotElapsed >= boss.attackInterval) {
+        boss.shotElapsed %= boss.attackInterval;
+        const x = boss.x;
+        const y = boss.y + 35;
+        boss.telegraph = {
+          x,
+          y,
+          angle: Math.atan2(game.player.y - y, game.player.x - x),
+          attack: boss.attack,
+          duration: BOSS_TELEGRAPH_SECONDS,
+          remaining: BOSS_TELEGRAPH_SECONDS
+        };
       }
     }
   }
@@ -11090,25 +11379,44 @@ function detonateKamikaze(enemy) {
   if (enemy.detonated) return;
   enemy.detonated = true;
   if (Math.hypot(game.player.x - enemy.x, game.player.y - enemy.y) <= KAMIKAZE_BLAST_RADIUS) {
-    damagePlayer(6, { shieldAbsorbs: true, shieldDamage: 4 });
+    const guardLevel = modifierStacks("kamikaze-guard");
+    damagePlayer(Math.max(1, 6 - guardLevel), {
+      shieldAbsorbs: true,
+      shieldDamage: Math.max(1, 4 - guardLevel)
+    });
   }
   burst(enemy.x, enemy.y, "#ff8c28");
 }
 
 function startRandomArenaEvent() {
-  const type = Math.random() < 0.5 ? "asteroids" : "energy";
+  const type = ARENA_EVENT_TYPES[Math.floor(Math.random() * ARENA_EVENT_TYPES.length)];
   game.activeArenaEvent = {
     type,
     remaining: ARENA_EVENT_DURATION_SECONDS,
-    x: type === "energy" ? 24 : 0,
+    x: type === "energy" ? 24 : type === "laser-sweep" ? 14 : 0,
     direction: 1,
     width: 58,
-    displayedSeconds: 0
+    displayedSeconds: 0,
+    warningRemaining: type === "laser-sweep" ? 0.8 : 0,
+    hazardSpawnElapsed: 0,
+    hitCooldown: 0
   };
+  if (type === "gravity-well") {
+    game.activeArenaEvent.x = canvas.width * (0.25 + Math.random() * 0.5);
+    game.activeArenaEvent.y = canvas.height * 0.66;
+  } else if (type === "supply-drop") {
+    game.powerUps.push(
+      { x: canvas.width * 0.35, y: -16, speed: 105, type: "shield" },
+      { x: canvas.width * 0.65, y: -16, speed: 105, type: "triple" }
+    );
+  } else if (type === "combo-surge" && game.combo > 0) {
+    game.comboTimer = Math.min(game.comboTimer + 2, comboTimeoutDuration());
+    renderCombo();
+  }
+  game.arenaMines = [];
   game.arenaEventElapsed = 0;
   game.meteorSpawnElapsed = 0;
-  const copy = type === "asteroids" ? t("arenaEventAsteroids") : t("arenaEventEnergy");
-  showToast(copy);
+  showToast(t(ARENA_EVENT_LABEL_KEYS[type]));
   renderArenaEventHud();
 }
 
@@ -11121,9 +11429,7 @@ function renderArenaEventHud() {
   const seconds = Math.ceil(activeEvent.remaining);
   if (activeEvent.displayedSeconds === seconds) return;
   activeEvent.displayedSeconds = seconds;
-  $("#arena-event-label").textContent = t(
-    activeEvent.type === "asteroids" ? "arenaEventAsteroids" : "arenaEventEnergy"
-  );
+  $("#arena-event-label").textContent = t(ARENA_EVENT_LABEL_KEYS[activeEvent.type]);
   $("#arena-event-time").textContent = `${seconds}s`;
 }
 
@@ -11136,6 +11442,7 @@ function updateArenaEvents(delta) {
   const activeEvent = game.activeArenaEvent;
   if (activeEvent) {
     activeEvent.remaining = Math.max(0, activeEvent.remaining - delta);
+    activeEvent.hitCooldown = Math.max(0, activeEvent.hitCooldown - delta);
     if (activeEvent.type === "asteroids") {
       game.meteorSpawnElapsed += delta;
       while (game.meteorSpawnElapsed >= 0.35) {
@@ -11149,7 +11456,7 @@ function updateArenaEvents(delta) {
           rotation: Math.random() * Math.PI
         });
       }
-    } else {
+    } else if (activeEvent.type === "energy") {
       activeEvent.x += activeEvent.direction * 52 * delta;
       if (activeEvent.x <= 14 || activeEvent.x + activeEvent.width >= canvas.width - 14) {
         activeEvent.direction *= -1;
@@ -11161,8 +11468,80 @@ function updateArenaEvents(delta) {
         game.player.x + 13 >= activeEvent.x && game.player.x - 13 <= activeEvent.x + activeEvent.width) {
         damagePlayer(1, { shieldAbsorbs: true });
       }
+    } else if (activeEvent.type === "minefield") {
+      activeEvent.hazardSpawnElapsed += delta;
+      while (activeEvent.hazardSpawnElapsed >= 1.2) {
+        activeEvent.hazardSpawnElapsed -= 1.2;
+        game.arenaMines.push({
+          x: 24 + Math.random() * (canvas.width - 48),
+          y: 145 + Math.random() * (canvas.height - 260),
+          fuseRemaining: 1.25,
+          explosionRemaining: 0
+        });
+      }
+    } else if (activeEvent.type === "laser-sweep") {
+      activeEvent.warningRemaining = Math.max(0, activeEvent.warningRemaining - delta);
+      if (activeEvent.warningRemaining <= 0) {
+        activeEvent.x += activeEvent.direction * 82 * delta;
+        if (activeEvent.x <= 14 || activeEvent.x >= canvas.width - 14) {
+          activeEvent.direction *= -1;
+          activeEvent.x = clamp(activeEvent.x, 14, canvas.width - 14);
+        }
+        if (Math.abs(game.player.x - activeEvent.x) < 14 && activeEvent.hitCooldown <= 0) {
+          activeEvent.hitCooldown = 0.65;
+          damagePlayer(1, { shieldAbsorbs: true });
+        }
+      }
+    } else if (activeEvent.type === "gravity-well") {
+      const deltaX = activeEvent.x - game.player.x;
+      const deltaY = activeEvent.y - game.player.y;
+      const distance = Math.hypot(deltaX, deltaY);
+      if (distance > 8 && distance < 190) {
+        const pull = 34 * delta;
+        game.player.x = clamp(game.player.x + deltaX / distance * pull, 16, canvas.width - 16);
+        game.player.y = clamp(game.player.y + deltaY / distance * pull, 50, canvas.height - 38);
+      }
+      if (distance < 24 && activeEvent.hitCooldown <= 0) {
+        activeEvent.hitCooldown = 0.65;
+        damagePlayer(1, { shieldAbsorbs: true });
+      }
+    } else if (activeEvent.type === "plasma-rain") {
+      activeEvent.hazardSpawnElapsed += delta;
+      while (activeEvent.hazardSpawnElapsed >= 0.65) {
+        activeEvent.hazardSpawnElapsed -= 0.65;
+        const startX = 20 + Math.random() * (canvas.width - 40);
+        const startY = 112;
+        const angle = Math.atan2(game.player.y - startY, game.player.x - startX);
+        game.enemyBullets.push({
+          x: startX,
+          y: startY,
+          vx: Math.cos(angle) * 145,
+          vy: Math.sin(angle) * 145,
+          color: "#b9f4ff",
+          shape: "diamond",
+          telegraphRemaining: 0.25
+        });
+      }
     }
-    if (activeEvent.remaining <= 0) game.activeArenaEvent = null;
+    for (let index = game.arenaMines.length - 1; index >= 0; index--) {
+      const mine = game.arenaMines[index];
+      if (mine.explosionRemaining > 0) {
+        mine.explosionRemaining = Math.max(0, mine.explosionRemaining - delta);
+        if (mine.explosionRemaining === 0) game.arenaMines.splice(index, 1);
+        continue;
+      }
+      mine.fuseRemaining -= delta;
+      if (mine.fuseRemaining <= 0) {
+        mine.explosionRemaining = 0.3;
+        if (Math.hypot(game.player.x - mine.x, game.player.y - mine.y) <= 52) {
+          damagePlayer(1, { shieldAbsorbs: true });
+        }
+      }
+    }
+    if (activeEvent.remaining <= 0) {
+      game.activeArenaEvent = null;
+      game.arenaMines = [];
+    }
     renderArenaEventHud();
   }
   for (let index = game.meteors.length - 1; index >= 0; index--) {
@@ -11261,13 +11640,18 @@ function updateGame(delta) {
   }
   scheduleDiamondTokenDrop(delta);
   if (!game.trainingMode) {
-    if (!yetiEvent && !game.boss && game.elapsed >= game.nextBossAt) spawnBoss();
+    if (!yetiEvent && !game.boss && game.elapsed >= game.nextBossAt) {
+      spawnBoss();
+      if (game.modifierOfferActive) return;
+    }
     updateBoss(delta);
   }
 
   if (game.boss?.phase !== "arriving") {
     game.shotElapsed += delta;
-    const shotInterval = (SHOT_INTERVAL_MS / 1000) * (selectedSkins.ship === "ship-frost-race" ? 1.1 : 1);
+    const shotInterval = (SHOT_INTERVAL_MS / 1000) *
+      (selectedSkins.ship === "ship-frost-race" ? 1.1 : 1) *
+      Math.max(0.45, 1 - modifierStacks("rapid-fire") * 0.06);
     if (game.shotElapsed >= shotInterval) {
       game.shotElapsed %= shotInterval;
       playSound("shoot");
@@ -11290,7 +11674,7 @@ function updateGame(delta) {
             radioWave: currentShotSkin.shape === "radio-wave",
             radius: currentShotSkin.shape === "radio-wave" ? 5 : undefined,
             damage: Math.max(0.25, baseDamage * (currentShotSkin.damageMultiplier || 1)) *
-              (1 + ornamentStage / 100)
+              (1 + ornamentStage / 100) * (1 + modifierStacks("heavy-hitter") * 0.15)
           });
         }
       }
@@ -11300,10 +11684,16 @@ function updateGame(delta) {
   if (!game.trainingMode && !game.boss) {
     if (yetiEvent) {
       updateYetiHorde(delta);
+      if (game.modifierOfferActive) return;
     } else {
       game.spawnElapsed += delta;
-      if (game.spawnElapsed >= Math.max(0.42, 1.05 - game.elapsed * 0.008)) {
+      const enemyRushSpawnElapsed = game.activeArenaEvent?.type === "enemy-rush" ? 0.3 : 0;
+      if (enemyRushSpawnElapsed > 0) game.activeArenaEvent.spawnElapsed =
+        (game.activeArenaEvent.spawnElapsed || 0) + delta;
+      if (game.spawnElapsed >= Math.max(0.42, 1.05 - game.elapsed * 0.008) ||
+        enemyRushSpawnElapsed > 0 && game.activeArenaEvent.spawnElapsed >= enemyRushSpawnElapsed) {
         game.spawnElapsed = 0;
+        if (enemyRushSpawnElapsed > 0) game.activeArenaEvent.spawnElapsed = 0;
         const kamikaze = Math.random() < KAMIKAZE_SPAWN_CHANCE;
         game.enemies.push({
           x: 18 + Math.random() * (canvas.width - 36),
@@ -11351,11 +11741,20 @@ function updateGame(delta) {
   }
   if (game.iceFrozenUntil <= game.elapsed) {
     game.enemies.forEach((enemy) => {
-      if (enemy.type === "kamikaze") updateKamikaze(enemy, delta);
-      else enemy.y += enemy.speed * delta;
+      const speed = enemy.speed * (1 - modifierStacks("slow-enemies") * 0.05);
+      if (enemy.type === "kamikaze") {
+        const originalSpeed = enemy.speed;
+        enemy.speed = speed;
+        updateKamikaze(enemy, delta);
+        enemy.speed = originalSpeed;
+      } else enemy.y += speed * delta;
     });
   }
   game.enemyBullets = game.enemyBullets.filter((bullet) => {
+    if (bullet.telegraphRemaining > 0) {
+      bullet.telegraphRemaining = Math.max(0, bullet.telegraphRemaining - delta);
+      return true;
+    }
     bullet.x += bullet.vx * delta;
     bullet.y += bullet.vy * delta;
     return bullet.y < canvas.height + 16 && bullet.x > -16 && bullet.x < canvas.width + 16;
@@ -11367,12 +11766,10 @@ function updateGame(delta) {
     if (game.boss?.phase === "vulnerable" &&
       Math.abs(bullet.x - game.boss.x) < 42 + (bullet.radioWave ? bullet.radius : 0) &&
       Math.abs(bullet.y - game.boss.y) < 37 + (bullet.radioWave ? bullet.radius : 0)) {
-      game.boss.health -= bullet.damage;
+      damageBoss(game.boss, bullet.damage);
       game.bullets.splice(bulletIndex, 1);
       if (bullet.firework) fireworkBurst(bullet.x, bullet.y);
       else burst(bullet.x, bullet.y);
-      if (game.boss.health <= 0) finishBoss();
-      else renderBossHud();
       continue;
     }
     const guardianIndex = game.boss?.guards.findIndex((guardian) =>
@@ -11416,8 +11813,12 @@ function updateGame(delta) {
           stageMissionMetric("score", scoreForEnemyKill());
         }
         burst(enemy.x, enemy.y);
-        if (Math.random() < SHIELD_DROP_CHANCE) game.powerUps.push({ x: enemy.x, y: enemy.y, type: "shield", speed: 80 });
-        if (Math.random() < TRIPLE_SHOT_DROP_CHANCE) game.powerUps.push({ x: enemy.x, y: enemy.y, type: "triple", speed: 80 });
+        const shieldDropChance = Math.min(0.5,
+          SHIELD_DROP_CHANCE * (1 + modifierStacks("shield-finder") + modifierStacks("extra-loot")));
+        const tripleDropChance = Math.min(0.5,
+          TRIPLE_SHOT_DROP_CHANCE * (1 + modifierStacks("extra-loot") * 0.5));
+        if (Math.random() < shieldDropChance) game.powerUps.push({ x: enemy.x, y: enemy.y, type: "shield", speed: 80 });
+        if (Math.random() < tripleDropChance) game.powerUps.push({ x: enemy.x, y: enemy.y, type: "triple", speed: 80 });
       }
     }
   }
@@ -11452,7 +11853,10 @@ function updateGame(delta) {
     const bullet = game.enemyBullets[bulletIndex];
     if (Math.abs(bullet.x - game.player.x) < 13 && Math.abs(bullet.y - game.player.y) < 15) {
       game.enemyBullets.splice(bulletIndex, 1);
-      damagePlayer();
+      damagePlayer(bullet.damage || 1, {
+        shieldAbsorbs: bullet.shieldAbsorbs === true,
+        shieldDamage: bullet.shieldDamage || 1
+      });
       if (game.lives <= 0) return;
     }
   }
@@ -11462,7 +11866,9 @@ function updateGame(delta) {
       game.powerUps.splice(index, 1);
       continue;
     }
-    if (Math.abs(powerUp.x - game.player.x) < 23 && Math.abs(powerUp.y - game.player.y) < 25) {
+    const pickupRange = 23 + modifierStacks("magnet") * 9;
+    if (Math.abs(powerUp.x - game.player.x) < pickupRange &&
+      Math.abs(powerUp.y - game.player.y) < pickupRange + 2) {
       if (powerUp.type === "pass-token") {
         if (collectBattlePassToken()) game.passTokensCollected += 1;
         game.powerUps.splice(index, 1);
@@ -11521,6 +11927,59 @@ function drawArenaEvents() {
     }
     context.restore();
   }
+  if (activeEvent?.type === "laser-sweep") {
+    const top = 118;
+    const height = canvas.height - top - 70;
+    context.save();
+    context.globalAlpha = activeEvent.warningRemaining > 0 ? 0.38 : 0.8;
+    context.strokeStyle = "#ff536b";
+    context.shadowColor = "#ff536b";
+    context.shadowBlur = settings.quality === "minimum" ? 0 : 14;
+    context.lineWidth = activeEvent.warningRemaining > 0 ? 2 : 8;
+    context.setLineDash(activeEvent.warningRemaining > 0 ? [7, 7] : []);
+    context.beginPath();
+    context.moveTo(activeEvent.x, top);
+    context.lineTo(activeEvent.x, top + height);
+    context.stroke();
+    context.restore();
+  }
+  if (activeEvent?.type === "gravity-well") {
+    context.save();
+    context.strokeStyle = "#bd54ff";
+    context.shadowColor = "#bd54ff";
+    context.shadowBlur = settings.quality === "minimum" ? 0 : 12;
+    context.globalAlpha = 0.55 + Math.sin(game.elapsed * 7) * 0.15;
+    context.lineWidth = 2;
+    for (const radius of [18, 34, 52]) {
+      context.beginPath();
+      context.arc(activeEvent.x, activeEvent.y, radius, 0, Math.PI * 2);
+      context.stroke();
+    }
+    context.restore();
+  }
+  for (const mine of game.arenaMines) {
+    context.save();
+    const exploding = mine.explosionRemaining > 0;
+    context.globalAlpha = exploding ? mine.explosionRemaining / 0.3 : 1;
+    context.strokeStyle = exploding ? "#ff8c28" : "#ffd45c";
+    context.fillStyle = exploding ? "rgba(255, 140, 40, .15)" : "rgba(255, 212, 92, .16)";
+    context.shadowColor = context.strokeStyle;
+    context.shadowBlur = settings.quality === "minimum" ? 0 : 10;
+    context.lineWidth = 2;
+    context.beginPath();
+    context.arc(mine.x, mine.y, exploding ? 52 : 10, 0, Math.PI * 2);
+    context.fill();
+    context.stroke();
+    if (!exploding) {
+      context.beginPath();
+      context.moveTo(mine.x - 4, mine.y);
+      context.lineTo(mine.x + 4, mine.y);
+      context.moveTo(mine.x, mine.y - 4);
+      context.lineTo(mine.x, mine.y + 4);
+      context.stroke();
+    }
+    context.restore();
+  }
   if (!game.meteors.length) return;
   context.save();
   context.fillStyle = "#a99480";
@@ -11545,6 +12004,37 @@ function drawArenaEvents() {
     context.fill();
     context.stroke();
     context.restore();
+  }
+  context.restore();
+}
+
+function drawBossTelegraph() {
+  const boss = game.boss;
+  const telegraph = boss?.telegraph;
+  if (!telegraph) return;
+  const progress = 1 - telegraph.remaining / telegraph.duration;
+  context.save();
+  context.globalAlpha = 0.3 + Math.sin(game.elapsed * 24) * 0.16 + progress * 0.2;
+  context.strokeStyle = boss.accentColor || boss.color;
+  context.shadowColor = context.strokeStyle;
+  context.shadowBlur = settings.quality === "minimum" ? 0 : 12;
+  context.lineWidth = 2;
+  context.setLineDash([8, 7]);
+  if (telegraph.attack === "radial") {
+    context.beginPath();
+    context.arc(telegraph.x, telegraph.y, 52 + progress * 70, 0, Math.PI * 2);
+    context.stroke();
+  } else {
+    const spreads = telegraph.attack === "spread" ? [-0.2, 0, 0.2]
+      : telegraph.attack === "aimed" ? [-0.07, 0.07]
+        : telegraph.attack === "fan" ? [-0.42, -0.21, 0, 0.21, 0.42] : [0];
+    for (const spread of spreads) {
+      const angle = telegraph.angle + spread;
+      context.beginPath();
+      context.moveTo(telegraph.x, telegraph.y);
+      context.lineTo(telegraph.x + Math.cos(angle) * 720, telegraph.y + Math.sin(angle) * 720);
+      context.stroke();
+    }
   }
   context.restore();
 }
@@ -11886,6 +12376,7 @@ function drawGame() {
     for (const star of game.stars) context.fillRect(star.x, star.y, 1.5, 1.5);
   }
   drawArenaEvents();
+  drawBossTelegraph();
   const shipSkin = selectedSkin("ship");
   context.save();
   const reviveBlink = game.reviveInvulnerabilityUntil > game.elapsed &&
@@ -12313,6 +12804,32 @@ function drawGame() {
     context.strokeStyle = color;
     context.fillStyle = color;
     context.shadowColor = color;
+    if (bullet.telegraphRemaining > 0) {
+      const angle = Math.atan2(bullet.vy, bullet.vx);
+      context.save();
+      context.globalAlpha = 0.42;
+      context.setLineDash([6, 6]);
+      context.beginPath();
+      context.moveTo(bullet.x, bullet.y);
+      context.lineTo(bullet.x + Math.cos(angle) * 520, bullet.y + Math.sin(angle) * 520);
+      context.stroke();
+      context.restore();
+      continue;
+    }
+    if (bullet.shape === "explosive") {
+      context.beginPath();
+      for (let point = 0; point < 8; point++) {
+        const angle = point * Math.PI / 4;
+        const x = bullet.x + Math.cos(angle) * 7;
+        const y = bullet.y + Math.sin(angle) * 7;
+        if (point === 0) context.moveTo(x, y);
+        else context.lineTo(x, y);
+      }
+      context.closePath();
+      context.fill();
+      context.stroke();
+      continue;
+    }
     if (bullet.shape === "laser") {
       const angle = Math.atan2(bullet.vy, bullet.vx);
       const halfLength = 14;
@@ -12554,6 +13071,16 @@ function drawBoss() {
     context.lineTo(boss.x, boss.y + 42);
     context.lineTo(boss.x - 24, boss.y + 22);
     context.lineTo(boss.x - 32, boss.y - 13);
+    context.closePath();
+  } else if (boss.id === "demolition") {
+    for (let index = 0; index < 10; index++) {
+      const angle = index * Math.PI / 5 - Math.PI / 2;
+      const radius = index % 2 === 0 ? 43 : 32;
+      const x = boss.x + Math.cos(angle) * radius;
+      const y = boss.y + Math.sin(angle) * radius;
+      if (index === 0) context.moveTo(x, y);
+      else context.lineTo(x, y);
+    }
     context.closePath();
   } else if (boss.id === "yeti") {
     context.moveTo(boss.x - 37, boss.y - 8);
@@ -12982,13 +13509,15 @@ function drawShield() {
 }
 
 function drawPlayerLifeBar() {
-  const maximumLives = upgradeValue("hull") + (selectedSkin("ship").livesBonus || 0) +
-    (game.extraLivesUntil > game.elapsed ? 2 : 0);
+  const maximumShield = upgradeValue("shield") + modifierLevel("shield-battery");
   const width = 46;
   const height = 4;
   const x = game.player.x - width / 2;
   const y = Math.min(canvas.height - 8, game.player.y + 35);
-  const fraction = Math.max(0, Math.min(1, game.lives / Math.max(1, maximumLives)));
+  const initialShieldActive = game.elapsed < game.initialShieldUntil;
+  const fraction = initialShieldActive
+    ? 1
+    : Math.max(0, Math.min(1, game.shieldHits / Math.max(1, maximumShield)));
   const color = game.elapsed < game.initialShieldUntil ? "#a4a9b5" : selectedSkin("shield").color;
   context.save();
   context.fillStyle = "rgba(5, 5, 20, .9)";
@@ -13761,6 +14290,10 @@ document.addEventListener("click", (event) => {
     playEventAudio(eventAudio.events);
   } else if (target.dataset.screen === "skins") {
     playEventAudio(eventAudio.skins);
+  } else if (target.dataset.screen === "vault") {
+    playEventAudio(eventAudio.vault);
+  } else if (target.dataset.screen === "leaderboard") {
+    playEventAudio(eventAudio.ranking);
   } else if (target.dataset.action === "ranked-mode" && !rankedModeActive) {
     playEventAudio(eventAudio.ranked);
   } else if (target.dataset.screen === "store") {
@@ -13775,6 +14308,10 @@ document.addEventListener("click", (event) => {
   }
   if (target.dataset.skinFavorite) {
     toggleSkinFavorite(target.dataset.skinFavorite);
+    return;
+  }
+  if (target.dataset.runModifier) {
+    chooseBossModifier(target.dataset.runModifier);
     return;
   }
   if (target.id === "revive-pay-button") {
@@ -14316,7 +14853,9 @@ $("#music-volume").addEventListener("input", (event) => {
 });
 $("#music-track").addEventListener("change", (event) => {
   settings.musicTrack = event.currentTarget.value;
-  backgroundMusicTrackIndex = settings.musicTrack === "2" ? 1 : 0;
+  backgroundMusicTrackIndex = ["1", "2", "3"].includes(settings.musicTrack)
+    ? Number(settings.musicTrack) - 1
+    : 0;
   backgroundMusic.src = BACKGROUND_MUSIC_TRACKS[backgroundMusicTrackIndex];
   saveSettings();
   if (!settings.musicMuted) void startBackgroundMusic();
