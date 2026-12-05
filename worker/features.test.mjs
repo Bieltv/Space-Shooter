@@ -1044,7 +1044,7 @@ test("the Yeti event validates its custom mode and unlocks each phase only after
   runInNewContext(`${playableSource}\nglobalThis.isPlayableEvent = isPlayableEvent;`, accessContext);
   assert.equal(accessContext.isPlayableEvent(event), true);
   accessContext.account.eventPhaseProgress[event.id] = 3;
-  assert.equal(accessContext.isPlayableEvent(event), false);
+  assert.equal(accessContext.isPlayableEvent(event), true);
   now = Date.parse("2026-12-09T23:59:59-03:00");
   accessContext.account.eventPhaseProgress[event.id] = 0;
   assert.equal(accessContext.isPlayableEvent(event), false);
@@ -1078,6 +1078,13 @@ test("the Yeti event validates its custom mode and unlocks each phase only after
   assert.equal(finalPhase.account.diamonds, 1250);
   assert.equal(finalPhase.diamondsGranted, 1000);
   assert.equal(completionContext.completeYetiEventPhase(finalPhase.account, event, 3, 400).diamondsGranted, 0);
+  assert.equal(completionContext.completeYetiEventPhase(finalPhase.account, event, 1, 500).completed, false);
+  assert.match(app, /completedYetiPhases >= selectedEvent\.phases\.length/);
+  assert.match(app, /game\.yetiReplayNoRewards \? 1 : completedYetiPhases \+ 1/);
+  assert.match(app, /replayNoRewards: yetiEvent && game\.yetiReplayNoRewards/);
+  assert.match(app, /if \(summary\.event\.finalRewardGranted\)/);
+  assert.match(app, /if \(summary\.event\.replayNoRewards\)/);
+  assert.match(app, /eventYetiCompletedNoRewards/);
 });
 
 test("Solar Crown stages stay locked until the matching Sun stage is purchased", () => {
@@ -1292,9 +1299,9 @@ test("background music settings apply the saved volume, mute, and menu/game filt
     assert.match(serviceWorker, /"\.\/SONS\/NaveEspacialMotor\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremeventos\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremskins\.mpeg"/);
-    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v66`/);
-    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=78"/);
-    assert.match(serviceWorker, /"\.\/css\/style\.css\?v=58"/);
+    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v67`/);
+    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=79"/);
+    assert.match(serviceWorker, /"\.\/css\/style\.css\?v=59"/);
     assert.match(serviceWorker, /"\.\/data\/skins\.json\?v=115"/);
     assert.match(serviceWorker, /"\.\/data\/store\.json\?v=115"/);
   });
@@ -2205,6 +2212,24 @@ test("play and ranked actions stay in the retractable desktop and mobile menu", 
   assert.match(style, /@media \(max-width: 650px\)[\s\S]*\.quick-nav\.is-open\s*\{\s*display:\s*flex/);
   assert.doesNotMatch(style, /\.quick-nav-(?:play|ranked)-button\s*\{\s*display:\s*none/);
   assert.match(app, /const setPlayButtonsDisabled = \(disabled\) => \{\s*\$\$\('\[data-action="play"\]'\)/);
+});
+
+test("the profile shortcut stays in the button drawer without a separate round button", () => {
+  assert.doesNotMatch(html, /class="profile-side-button"/);
+  assert.match(html, /class="quick-nav-button profile-quick-button"[^>]+data-screen="profile"/);
+  assert.match(style, /\.profile-quick-button\s*\{\s*display:\s*grid/);
+});
+
+test("mobile Neon Pass displays free and paid rewards in side-by-side columns by level", () => {
+  const rendererStart = app.indexOf("function renderBattlePass()");
+  const rendererEnd = app.indexOf("\nfunction updateBattlePassVisibility(", rendererStart);
+  const renderer = app.slice(rendererStart, rendererEnd);
+  assert.match(html, /class="battle-pass-track-headings"/);
+  assert.match(html, /id="battle-pass-level-list"/);
+  assert.match(renderer, /pass-track-column-free">\$\{rewards\("free"\)\}/);
+  assert.match(renderer, /pass-track-column-premium">\$\{rewards\("premium"\)\}/);
+  assert.match(style, /@media \(max-width: 650px\)[\s\S]*\.battle-pass-level-card\s*\{[^}]*grid-template-areas:\s*"free heading premium"/);
+  assert.match(style, /@media \(max-width: 650px\)[\s\S]*\.pass-level-rewards\s*\{\s*display:\s*contents/);
 });
 
 test("ranked mode stays release-gated in the responsive quick menu", () => {

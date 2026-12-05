@@ -14,11 +14,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=58">
+  <link rel="stylesheet" href="css/style.css?v=59">
   <script defer src="js/config.js"></script>
   <script defer src="js/weekly-competition.js"></script>
   <script defer src="js/neon-league.js"></script>
-  <script defer src="js/app.js?v=78"></script>
+  <script defer src="js/app.js?v=79"></script>
 </head>
 
 <body>
@@ -139,9 +139,6 @@
     <span data-i18n="devModeBanner">VERSÃO DE DESENVOLVIMENTO · PROGRESSO NÃO É SALVO</span>
     <button class="small-button" id="dev-mode-exit" type="button" data-i18n="devModeExit">Sair do DEV</button>
   </div>
-  <button class="profile-side-button" type="button" data-screen="profile" data-i18n-aria-label="profile" title="Perfil">
-    <span aria-hidden="true">◉</span><span data-i18n="profile">Perfil</span>
-  </button>
   <button class="login-event-side-button" id="login-event-side-button" type="button" data-screen="login-event"
     data-i18n-aria-label="loginEventTitle" title="Login NEON" hidden>
     <span aria-hidden="true">🎁</span>
@@ -543,6 +540,11 @@
             data-i18n="battlePassBuy">Desbloquear Ouro · 450 diamantes</button>
           <button class="neon-button cyan" id="open-battle-pass-drop" type="button" data-i18n="battlePassOpenDrop"
             disabled>Abrir Luck Drop do passe</button>
+        </div>
+        <div class="battle-pass-track-headings">
+          <span data-i18n="passTrackFree">PRATA · GRÁTIS</span>
+          <span data-i18n="level">Nível</span>
+          <span data-i18n="passTrackGold">OURO · PREMIUM</span>
         </div>
         <div class="battle-pass-level-list" id="battle-pass-level-list" aria-label="Recompensas dos 40 níveis"></div>
         <button class="neon-button back-button" data-screen="home" data-i18n="back">Voltar</button>

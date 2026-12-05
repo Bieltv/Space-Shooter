@@ -165,7 +165,7 @@ a:focus-visible {
 }
 
 .profile-quick-button {
-  display: none;
+  display: grid;
   border-color: rgba(49, 234, 255, .7);
   color: var(--cyan);
 }
@@ -174,40 +174,6 @@ a:focus-visible {
 .quick-nav-ranked-button {
   border-color: rgba(255, 60, 199, .75);
   color: var(--pink);
-}
-
-.profile-side-button {
-  position: fixed;
-  z-index: 3;
-  top: 50%;
-  left: 12px;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  width: 44px;
-  height: 44px;
-  justify-content: center;
-  padding: 0;
-  border-radius: 50%;
-  border: 1px solid rgba(49, 234, 255, .6);
-  background: rgba(8, 7, 20, .9);
-  color: var(--cyan);
-  font-size: 17px;
-  transform: translateY(-50%);
-}
-
-.profile-side-button [data-i18n] {
-  display: none;
-}
-
-.profile-side-button:hover,
-.profile-side-button:focus-visible {
-  border-color: var(--pink);
-  color: var(--pink);
-}
-
-body:not(.authenticated) .profile-side-button {
-  visibility: hidden;
 }
 
 .brand,
@@ -4989,6 +4955,16 @@ body[data-quality="minimum"] .rarity-legendary {
   flex: 1 1 220px;
 }
 
+.battle-pass-track-headings {
+  display: none;
+}
+
+.pass-level-rewards,
+.pass-track-column {
+  display: grid;
+  gap: 8px;
+}
+
 .battle-pass-level-list {
   display: grid;
   grid-auto-columns: minmax(170px, 1fr);
@@ -6265,10 +6241,6 @@ body[data-quality="minimum"] .welcome-banner {
     gap: 6px;
   }
 
-  .profile-side-button {
-    display: none;
-  }
-
   .profile-quick-button {
     display: grid;
   }
@@ -6416,19 +6388,108 @@ body[data-quality="minimum"] .welcome-banner {
   }
 
   .battle-pass-level-list {
-    grid-auto-columns: auto;
-    grid-auto-flow: row;
     grid-template-columns: 1fr;
-    overflow-x: visible;
+    grid-auto-flow: row;
+    max-height: min(68svh, 720px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 0 2px 12px;
+    scroll-snap-type: y mandatory;
+  }
+
+  .battle-pass-track-headings {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr);
+    align-items: center;
+    gap: 6px;
+    margin: 0 -12px;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(8, 7, 20, .97);
+    text-align: center;
+  }
+
+  .battle-pass-track-headings span {
+    padding: 7px 3px;
+    border: 1px solid rgba(49, 234, 255, .3);
+    color: #d4d4dd;
+    font-size: 5px;
+    line-height: 1.7;
+  }
+
+  .battle-pass-track-headings span:first-child {
+    color: var(--cyan);
+  }
+
+  .battle-pass-track-headings span:last-child {
+    border-color: rgba(255, 212, 92, .4);
+    color: #ffe6a5;
+  }
+
+  .battle-pass-track-headings span:nth-child(2) {
+    border: 0;
+    color: var(--muted);
   }
 
   .battle-pass-level-card {
     min-height: auto;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr);
+    grid-template-areas: "free heading premium";
+    align-items: stretch;
+    gap: 6px;
+    padding: 8px 4px;
+    scroll-snap-align: start;
   }
 
   .pass-level-heading {
-    min-height: 36px;
+    grid-area: heading;
+    min-width: 0;
+    min-height: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    font-size: 5px;
+    text-align: center;
+  }
+
+  .pass-level-diamond {
+    width: 28px;
+    height: 28px;
+  }
+
+  .pass-level-rewards {
+    display: contents;
+  }
+
+  .pass-track-column-free {
+    grid-area: free;
+  }
+
+  .pass-track-column-premium {
+    grid-area: premium;
+  }
+
+  .pass-track-reward {
+    min-height: 92px;
+    gap: 5px;
+    padding: 7px 5px;
+    font-size: 5px;
+    text-align: center;
+  }
+
+  .pass-track-reward > strong {
+    display: none;
+  }
+
+  .pass-track-reward > span {
+    overflow-wrap: anywhere;
+  }
+
+  .pass-track-reward small {
+    font-size: 5px;
   }
 
   .battle-pass-actions {

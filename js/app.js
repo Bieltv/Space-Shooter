@@ -325,6 +325,7 @@ const translations = {
     eventPhaseReward: "Recompensa: {name}",
     eventYetiProgress: "Fases concluídas: {completed}/{total}",
     eventYetiReward: "Recompensa final: Emblema lendário Lenda do Yeti + 1.000 diamantes",
+    eventYetiCompletedNoRewards: "Evento concluído! Você pode jogar novamente, mas não receberá novas recompensas.",
     eventYetiPhaseStatusComplete: "Concluída",
     eventYetiPhaseStatusCurrent: "Disponível agora",
     eventYetiPhaseStatusLocked: "Bloqueada",
@@ -881,6 +882,7 @@ const translations = {
     eventPhaseReward: "Reward: {name}",
     eventYetiProgress: "Phases completed: {completed}/{total}",
     eventYetiReward: "Final reward: Yeti Legend legendary badge + 1,000 diamonds",
+    eventYetiCompletedNoRewards: "Event complete! You can play again, but there are no more rewards.",
     eventYetiPhaseStatusComplete: "Completed",
     eventYetiPhaseStatusCurrent: "Available now",
     eventYetiPhaseStatusLocked: "Locked",
@@ -5934,8 +5936,7 @@ function renderEventDetails(event) {
   $("#event-details-panel").hidden = false;
   $("#event-shop-panel").hidden = true;
   $("#event-progress").hidden = phases.length === 0;
-  $("#play-event-button").hidden = !(isActive && (phases.length || event.gameMode === "frost-tokens")) ||
-    yetiCompleted;
+  $("#play-event-button").hidden = !(isActive && (phases.length || event.gameMode === "frost-tokens"));
   $("#play-event-button").dataset.eventId = event.id;
   if (hasShop) renderFrostShop(event);
   if (!phases.length) return;
@@ -5945,7 +5946,9 @@ function renderEventDetails(event) {
       .replace("{completed}", String(completedYetiPhases))
       .replace("{total}", String(phases.length));
     $("#event-boss-reward").hidden = false;
-    $("#event-boss-reward").textContent = t("eventYetiReward");
+    $("#event-boss-reward").textContent = yetiCompleted
+      ? t("eventYetiCompletedNoRewards")
+      : t("eventYetiReward");
     const dateFormat = new Intl.DateTimeFormat(language, { day: "2-digit", month: "short" });
     const difficultyLabels = [
       ["easy", "eventYetiDifficultyEasy"],
@@ -8637,8 +8640,10 @@ function renderBattlePass() {
     ).join("");
     return `<article class="battle-pass-level-card${unlocked ? " unlocked" : ""}${level.level === progress.level ? " current" : ""}" data-pass-level="${level.level}">
       <div class="pass-level-heading"><span class="pass-level-diamond"><span>${level.level}</span></span><strong>${escapeHtml(t("passLevelLabel").replace("{level}", String(level.level)))}</strong></div>
-      ${rewards("free")}
-      ${rewards("premium")}
+      <div class="pass-level-rewards">
+        <div class="pass-track-column pass-track-column-free">${rewards("free")}</div>
+        <div class="pass-track-column pass-track-column-premium">${rewards("premium")}</div>
+      </div>
     </article>`;
   }).join("");
 }
@@ -10205,7 +10210,7 @@ const game = {
   combo: 0, comboTimer: 0, x100Until: 0, nextArenaEventAt: ARENA_EVENT_INTERVAL_SECONDS,
   activeArenaEvent: null, arenaEventElapsed: 0, meteorSpawnElapsed: 0, meteors: [],
   reviveCost: 1, reviveOfferEndsAt: 0, reviveInvulnerabilityUntil: 0,
-  eventId: null, eventArena: null, eventPhaseNumber: 0, yetiRunWon: false,
+  eventId: null, eventArena: null, eventPhaseNumber: 0, yetiRunWon: false, yetiReplayNoRewards: false,
   yetiDifficultyIndex: 0, yetiEnemiesDefeated: 0, yetiSpawnElapsed: 0, christmasBellElapsed: 0,
   invulnerableUntil: 0, initialShieldUntil: 0, extraLivesUntil: 0, passTokenElapsed: 0, diamondTokenElapsed: 0, passTokensCollected: 0,
   runStartingCoins: 0, runStartingPassLevel: 1, runStartingBestScore: 0, runSummary: null,
@@ -10267,11 +10272,9 @@ function renderYetiEventHud() {
 }
 
 function isPlayableEvent(event) {
-  const phaseProgress = account?.eventPhaseProgress?.[event?.id] || 0;
   return Boolean(event && ["standard", "christmas", "frost-tokens", "yeti-arena"].includes(event.gameMode) &&
     (account?.adminMode || event.startsAt <= Date.now()) && event.endsAt > Date.now() &&
-    (event.gameMode === "frost-tokens" || event.phases?.length) &&
-    (event.gameMode !== "yeti-arena" || phaseProgress < event.phases.length));
+    (event.gameMode === "frost-tokens" || event.phases?.length));
 }
 
 function tutorialStorageKey() {
@@ -10455,8 +10458,13 @@ async function startGame(eventId = null, startingAbilityId = null) {
   game.shotElapsed = 0;
   game.eventId = selectedEvent?.id || null;
   game.eventArena = selectedEvent?.arena || null;
+  const completedYetiPhases = selectedEvent?.gameMode === "yeti-arena"
+    ? account.eventPhaseProgress?.[selectedEvent.id] || 0
+    : 0;
+  game.yetiReplayNoRewards = Boolean(selectedEvent?.gameMode === "yeti-arena" &&
+    completedYetiPhases >= selectedEvent.phases.length);
   game.eventPhaseNumber = selectedEvent?.gameMode === "yeti-arena"
-    ? (account.eventPhaseProgress?.[selectedEvent.id] || 0) + 1
+    ? game.yetiReplayNoRewards ? 1 : completedYetiPhases + 1
     : 0;
   game.yetiRunWon = false;
   game.yetiDifficultyIndex = 0;
@@ -10734,6 +10742,7 @@ function finishRun() {
   let rankedMissionCoins = 0;
   let yetiPhaseCompleted = false;
   let yetiDiamondsGranted = 0;
+  let yetiFinalRewardGranted = false;
   try {
     if (yetiEvent) {
       if (game.yetiRunWon) {
@@ -10741,6 +10750,8 @@ function finishRun() {
         updatedAccount = phaseResult.account;
         yetiPhaseCompleted = phaseResult.completed;
         yetiDiamondsGranted = phaseResult.diamondsGranted;
+        yetiFinalRewardGranted = phaseResult.completed &&
+          game.eventPhaseNumber === event.phases.length;
       }
       updatedAccount = {
         ...updatedAccount,
@@ -10788,7 +10799,7 @@ function finishRun() {
     if (yetiPhaseCompleted) {
       showToast(t("eventYetiPhaseCompleted").replace("{phase}", String(game.eventPhaseNumber)));
     }
-    if (yetiDiamondsGranted) {
+    if (yetiFinalRewardGranted) {
       showToast(t("eventYetiRewardGranted").replace(
         "{amount}",
         yetiDiamondsGranted.toLocaleString(language)
@@ -10830,6 +10841,9 @@ function finishRun() {
       phasesCompleted: finalAccount.eventPhaseProgress?.[event.id] || 0,
       phaseCount: yetiEvent ? event.phases.length : 0,
       phaseWon: yetiEvent && game.yetiRunWon,
+      finalRewardGranted: yetiEvent && yetiFinalRewardGranted,
+      diamondsGranted: yetiDiamondsGranted,
+      replayNoRewards: yetiEvent && game.yetiReplayNoRewards,
       milestonesCompleted: eventTargets.filter((target) =>
         target > game.runStartingScore && target <= eventTotal).length,
       milestoneCount: eventTargets.length
@@ -10891,6 +10905,17 @@ function renderRunSummary(summary) {
       const result = document.createElement("p");
       result.textContent = t(summary.event.phaseWon ? "eventYetiPhaseWon" : "eventYetiPhaseLost");
       eventSection.append(progress, result);
+      if (summary.event.finalRewardGranted) {
+        const reward = document.createElement("p");
+        reward.textContent = t("eventYetiRewardGranted")
+          .replace("{amount}", summary.event.diamondsGranted.toLocaleString(language));
+        eventSection.append(reward);
+      }
+      if (summary.event.replayNoRewards) {
+        const replayNotice = document.createElement("p");
+        replayNotice.textContent = t("eventYetiCompletedNoRewards");
+        eventSection.append(replayNotice);
+      }
     } else if (summary.event.milestoneCount) {
       const milestones = document.createElement("p");
       milestones.textContent = `${t("runSummaryEventMilestones")}: ${t("runSummaryEventMilestonesValue")
