@@ -354,6 +354,9 @@ const translations = {
     eventBossReward: "Chefe natalino: +{score} pontos",
     eventPhaseReward: "Recompensa: {name}",
     eventYetiProgress: "Fases concluídas: {completed}/{total}",
+    eventCompleted: "Você concluiu este evento!",
+    runSummaryEventPhase: "Fase do evento: {phase}/{total}",
+    runSummaryEventPhaseTargets: "Metas desta fase concluídas: {completed}/{total}",
     eventYetiReward: "Recompensa final: Emblema lendário Lenda do Yeti + 1.000 diamantes",
     eventYetiCompletedNoRewards: "Evento concluído! Você pode jogar novamente, mas não receberá novas recompensas.",
     eventYetiPhaseStatusComplete: "Concluída",
@@ -941,6 +944,9 @@ const translations = {
     eventBossReward: "Christmas boss: +{score} points",
     eventPhaseReward: "Reward: {name}",
     eventYetiProgress: "Phases completed: {completed}/{total}",
+    eventCompleted: "You completed this event!",
+    runSummaryEventPhase: "Event phase: {phase}/{total}",
+    runSummaryEventPhaseTargets: "Targets completed in this phase: {completed}/{total}",
     eventYetiReward: "Final reward: Yeti Legend legendary badge + 1,000 diamonds",
     eventYetiCompletedNoRewards: "Event complete! You can play again, but there are no more rewards.",
     eventYetiPhaseStatusComplete: "Completed",
@@ -4858,6 +4864,16 @@ function updateEventBadge() {
   badge.hidden = count === 0;
 }
 
+function isEventCompleted(event, accountData = account) {
+  if (!event || !accountData || !event.phases?.length) return false;
+  if (event.gameMode === "yeti-arena") {
+    return (accountData.eventPhaseProgress?.[event.id] || 0) >= event.phases.length;
+  }
+  const finalTarget = event.phases.at(-1)?.scoreTargets?.at(-1);
+  return Number.isSafeInteger(finalTarget) &&
+    (accountData.eventProgress?.[event.id] || 0) >= finalTarget;
+}
+
 function renderEvents() {
   const list = $("#events-list");
   if (!list || !eventData) return;
@@ -4879,9 +4895,11 @@ function renderEvents() {
     const startsAt = timestamp(event.startsAt);
     const endsAt = timestamp(event.endsAt);
     const locked = !account?.adminMode && event.startsAt > now && event.scheduledDaysBefore > 0;
+    const completed = isEventCompleted(event);
     const card = document.createElement("article");
     card.className = "event-list-card";
     card.classList.toggle("event-locked", locked);
+    card.classList.toggle("event-completed", completed);
     const copy = document.createElement("div");
     const title = document.createElement("h3");
     title.textContent = `${locked ? "🔒 " : ""}${localizedText(event.title)}`;
@@ -4901,6 +4919,13 @@ function renderEvents() {
     timer.dataset.endsAt = String(endsAt);
     timer.textContent = `${t(active ? "eventActive" : "eventUpcoming")} · ${t(active ? "eventEndsIn" : "eventStartsIn")} ${formatDuration(Math.max(0, (active ? endsAt : startsAt) - now))}`;
     copy.append(title, description, dates, timer);
+    if (completed) {
+      const completion = document.createElement("small");
+      completion.className = "event-completed-status";
+      completion.setAttribute("role", "status");
+      completion.textContent = t("eventCompleted");
+      copy.append(completion);
+    }
     const button = document.createElement("button");
     button.className = "neon-button cyan";
     button.type = "button";
@@ -10996,6 +11021,7 @@ function finishRun() {
   const event = game.eventId
     ? eventData.events.find((entry) => entry.id === game.eventId)
     : null;
+  const eventWasCompleted = isEventCompleted(event, account);
   const standardRules = !event || event.gameMode !== "christmas";
   const yetiEvent = event?.gameMode === "yeti-arena";
   const earnedScore = game.eventId ? Math.max(0, score - game.runStartingScore) : score;
@@ -11060,6 +11086,9 @@ function finishRun() {
     const dailyChallenge = recordDailyScoreChallenge(updatedAccount, earnedScore);
     updatedAccount = dailyChallenge.account;
     persistAccount(updatedAccount);
+    if (!eventWasCompleted && isEventCompleted(event, updatedAccount)) {
+      showToast(t("eventCompleted"));
+    }
     renderDailyScoreChallenge();
     if (yetiPhaseCompleted) {
       showToast(t("eventYetiPhaseCompleted").replace("{phase}", String(game.eventPhaseNumber)));
@@ -11089,6 +11118,15 @@ function finishRun() {
     ? Math.max(finalAccount.eventProgress?.[event.id] || 0, score)
     : 0;
   const eventTargets = event?.phases?.flatMap((phase) => phase.scoreTargets || []) || [];
+  const eventPhase = yetiEvent
+    ? event.phases.find((phase) => phase.number === game.eventPhaseNumber)
+    : event?.phases?.find((phase) =>
+      timestamp(phase.startsAt) <= Date.now() && timestamp(phase.endsAt) >= Date.now()) ||
+      event?.phases?.find((phase) => {
+        const targets = phase.scoreTargets || [];
+        return targets.length && eventTotal < targets.at(-1);
+      }) ||
+      event?.phases?.at(-1);
   game.runSummary = {
     score: earnedScore,
     bestScore: standardRules ? finalAccount.bestScore : 0,
@@ -11105,6 +11143,10 @@ function finishRun() {
       total: eventTotal,
       phasesCompleted: finalAccount.eventPhaseProgress?.[event.id] || 0,
       phaseCount: yetiEvent ? event.phases.length : 0,
+      phaseNumber: eventPhase?.number || 0,
+      phaseTotal: event.phases.length,
+      phaseTargetsCompleted: eventPhase?.scoreTargets?.filter((target) => target <= eventTotal).length || 0,
+      phaseTargetCount: eventPhase?.scoreTargets?.length || 0,
       phaseWon: yetiEvent && game.yetiRunWon,
       finalRewardGranted: yetiEvent && yetiFinalRewardGranted,
       diamondsGranted: yetiDiamondsGranted,
@@ -11162,6 +11204,20 @@ function renderRunSummary(summary) {
     const eventTotal = document.createElement("p");
     eventTotal.textContent = `${t("runSummaryEventTotal")}: ${summary.event.total.toLocaleString(language)}`;
     eventSection.append(eventTitle, eventPoints, eventTotal);
+    if (summary.event.phaseNumber) {
+      const phase = document.createElement("p");
+      phase.textContent = t("runSummaryEventPhase")
+        .replace("{phase}", String(summary.event.phaseNumber))
+        .replace("{total}", String(summary.event.phaseTotal));
+      eventSection.append(phase);
+      if (summary.event.phaseTargetCount) {
+        const targets = document.createElement("p");
+        targets.textContent = t("runSummaryEventPhaseTargets")
+          .replace("{completed}", String(summary.event.phaseTargetsCompleted))
+          .replace("{total}", String(summary.event.phaseTargetCount));
+        eventSection.append(targets);
+      }
+    }
     if (summary.event.phaseCount) {
       const progress = document.createElement("p");
       progress.textContent = t("eventYetiPhaseProgress")
