@@ -2,6 +2,8 @@ name = "space-shooter"
 main = "index.js"
 compatibility_date = "2026-11-02"
 preview_urls = true
+
+[triggers]
 crons = ["5 21 * * *"]
 
 [vars]
