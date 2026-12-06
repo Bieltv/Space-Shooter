@@ -14,11 +14,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=64">
+  <link rel="stylesheet" href="css/style.css?v=65">
   <script defer src="js/config.js"></script>
   <script defer src="js/weekly-competition.js"></script>
   <script defer src="js/neon-league.js"></script>
-  <script defer src="js/app.js?v=87"></script>
+  <script defer src="js/app.js?v=88"></script>
 </head>
 
 <body>
@@ -140,10 +140,6 @@
       </nav>
     </div>
   </header>
-  <div class="dev-mode-banner" id="dev-mode-banner" role="status" hidden>
-    <span data-i18n="devModeBanner">VERSÃO DE DESENVOLVIMENTO · PROGRESSO NÃO É SALVO</span>
-    <button class="small-button" id="dev-mode-exit" type="button" data-i18n="devModeExit">Sair do DEV</button>
-  </div>
   <button class="login-event-side-button" id="login-event-side-button" type="button" data-screen="login-event"
     data-i18n-aria-label="loginEventTitle" title="Login NEON" hidden>
     <span aria-hidden="true">🎁</span>
@@ -168,6 +164,10 @@
             autocomplete="current-password"></label>
         <button class="neon-button pink" type="submit" data-i18n="login">Entrar</button>
       </form>
+      <button class="small-button guest-account-button" id="guest-account-button" type="button"
+        data-i18n="guestContinue">Continuar como convidado</button>
+      <p class="form-hint guest-account-hint" data-i18n="guestAccountHint">Conta temporária: o progresso será perdido
+        ao sair ou limpar os dados do navegador.</p>
       <p class="form-hint" data-i18n="accountPersistenceHint">Contas criadas com e-mail ficam salvas na nuvem. Entre com o
         mesmo e-mail e senha após limpar os dados do navegador; contas locais antigas precisam ser migradas primeiro.</p>
       <form class="account-import" id="backup-import-form">
@@ -291,7 +291,7 @@
       <div class="panel">
         <p class="eyebrow" data-i18n="menuLabel">MENU</p>
         <h2 id="settings-title" data-i18n="settings">Configurações</h2>
-        <p class="settings-version"><span data-i18n="gameVersion">Versão do jogo</span> <strong id="game-version">1.1.7.3</strong></p>
+        <p class="settings-version"><span data-i18n="gameVersion">Versão do jogo</span> <strong id="game-version">1.1.7.4</strong></p>
         <div class="setting-row">
           <div>
             <h3 data-i18n="graphics">Gráficos</h3>
@@ -347,7 +347,7 @@
           <div class="username-setting-value"><strong id="settings-username"></strong><button class="small-button"
               id="edit-username" type="button" data-i18n="edit">Editar</button></div>
         </div>
-        <div class="setting-row">
+        <div class="setting-row" id="export-account-setting">
           <div>
             <h3 data-i18n="exportAccount">Exportar conta JSON</h3>
             <p data-i18n="exportHint">Crie um backup criptografado para transferir sua conta para outro aparelho.</p>
@@ -427,6 +427,17 @@
             <p id="ranked-profile-preference-status" class="inline-status" role="status" aria-live="polite"></p>
           </div>
         </div>
+        <div class="setting-row" id="battle-pass-collection-setting">
+          <div>
+            <h3 data-i18n="battlePassCollectionSetting">Passes no perfil</h3>
+            <p data-i18n="battlePassCollectionSettingHint">Mostre no seu perfil o histórico dos passes. Os adquiridos aparecem em dourado e os demais em cinza.</p>
+          </div>
+          <div class="leaderboard-preferences">
+            <label class="toggle-control"><input id="battle-pass-collection-opt-in" type="checkbox" checked><span
+                data-i18n="battlePassCollectionVisibility">Exibir passes no meu perfil</span></label>
+            <p id="battle-pass-collection-preference-status" class="inline-status" role="status" aria-live="polite"></p>
+          </div>
+        </div>
         <div class="setting-row">
           <div>
             <h3 data-i18n="missionPopups">Avisos de missão</h3>
@@ -475,7 +486,7 @@
           </div>
           <button class="small-button" type="button" data-faq data-i18n="openFaq">Abrir FAQ</button>
         </div>
-        <div class="setting-row danger-zone">
+        <div class="setting-row danger-zone" id="delete-account-setting">
           <div>
             <h3 data-i18n="deleteAccount">Excluir conta e dados</h3>
             <p data-i18n="deleteAccountHint">Apaga permanentemente sua conta e os dados salvos neste navegador.</p>
@@ -534,7 +545,7 @@
             <strong id="battle-pass-level">1 / 40</strong>
           </div>
           <div class="battle-pass-token-summary">
-            <span data-i18n="battlePassTokens">Fichas</span>
+            <span id="battle-pass-token-label" data-i18n="battlePassTokens">Fichas</span>
             <strong id="battle-pass-token-count">0 / 5</strong>
           </div>
           <div class="battle-pass-progress" role="progressbar" aria-label="Progresso do Passe do Néon" aria-valuemin="0"
@@ -627,6 +638,7 @@
           <p class="section-copy" data-i18n="profileFramesHint">Escolha uma moldura desbloqueada para o seu perfil.</p>
           <div class="profile-frame-options" id="profile-frame-options"></div>
         </section>
+        <section class="profile-pass-collection" id="own-profile-passes" aria-labelledby="own-profile-passes-title"></section>
         <button class="small-button" id="profile-resources-button" type="button" aria-expanded="false"
           data-i18n="showResources">Meus recursos</button>
         <section class="profile-resources" id="own-profile-resources" aria-label="Recursos da conta" hidden></section>
@@ -739,8 +751,10 @@
         <p class="inline-status" id="admin-status" role="status" aria-live="polite"></p>
         <section class="admin-dev-tools" id="admin-dev-tools" aria-labelledby="admin-dev-title" hidden>
           <h3 id="admin-dev-title" data-i18n="devModeTitle">Versão de desenvolvimento</h3>
+          <p class="dev-mode-version-label" data-i18n="devModeVersionLabel">DEV · VERSÃO 1.2</p>
           <p class="section-copy" data-i18n="devModeHint">Ative a interface DEV para testar a versão 1.2. O progresso de teste não será salvo na sua conta.</p>
           <button class="neon-button cyan" id="dev-mode-toggle" type="button" data-i18n="devModeEnable">Ativar versão DEV</button>
+          <button class="small-button" id="dev-mode-exit" type="button" data-i18n="devModeExit" hidden>Sair do DEV</button>
           <form id="dev-bug-report-form" class="dev-bug-report">
             <label for="dev-bug-report" data-i18n="devBugReportLabel">Relatar um bug</label>
             <textarea id="dev-bug-report" name="report" rows="5" maxlength="4000" required
@@ -865,13 +879,13 @@
           <article class="store-feature pass-presale-card" id="pass-presale-card" hidden>
             <div>
               <span class="banner-kicker" data-i18n="passPresaleKicker">PRÉ-VENDA · ÚLTIMAS 24 HORAS</span>
-              <h3 data-i18n="passPresaleTitle">Pré-venda do Passe do Néon</h3>
-              <p data-i18n="passPresaleCopy">Passe Ouro, 15 níveis, emblema Mítico, nave branca, diamantes e Neon-moedas.</p>
+              <h3 data-i18n="passPresaleTitle">Pré-venda do Passe O Sol</h3>
+              <p data-i18n="passPresaleTempestCopy">Conjunto Tempest azul-neon, Passe Ouro e 15 níveis do Passe O Sol.</p>
             </div>
             <div class="pass-presale-lineup" id="pass-presale-lineup"></div>
             <p class="pass-presale-reward" id="pass-presale-reward"></p>
             <button class="neon-button gold-button" id="buy-pass-presale" type="button"
-              data-i18n="passPresaleBuy">Comprar pré-venda</button>
+              data-i18n="passPresaleTempestBuy">Comprar pré-venda Tempest</button>
           </article>
           <section class="coin-skin-shop" aria-labelledby="coin-skin-shop-title">
             <h3 class="store-section-title" id="coin-skin-shop-title" data-i18n="coinSkinShop">Skins básicas</h3>
@@ -1427,7 +1441,7 @@
   <dialog class="game-dialog" id="pass-presale-purchase-dialog" aria-labelledby="pass-presale-purchase-title">
     <div class="dialog-panel">
       <p class="eyebrow" data-i18n="purchaseConfirmation">CONFIRMAR COMPRA</p>
-      <h2 id="pass-presale-purchase-title" data-i18n="passPresaleTitle">Pré-venda do Passe do Néon</h2>
+      <h2 id="pass-presale-purchase-title" data-i18n="passPresaleTitle">Pré-venda do Passe O Sol</h2>
       <div class="purchase-breakdown">
         <p><span data-i18n="yourBalance">Seu saldo</span><strong id="pass-presale-purchase-balance">0</strong></p>
         <p><span data-i18n="packageCost">Custo</span><strong id="pass-presale-purchase-cost">750</strong></p>
@@ -1697,7 +1711,7 @@
 
   <dialog class="game-dialog" id="release-notes-dialog" aria-labelledby="release-notes-title">
     <div class="dialog-panel release-notes-panel">
-      <p class="eyebrow" data-i18n="releaseNotesKicker">ATUALIZAÇÃO 1.1.7.3</p>
+      <p class="eyebrow" data-i18n="releaseNotesKicker1174">ATUALIZAÇÃO 1.1.7.4</p>
       <h2 id="release-notes-title" data-i18n="releaseNotesTitle">Novidades da atualização</h2>
       <section>
         <h3 data-i18n="releaseNotesAdded">Novo conteúdo</h3>
@@ -1707,6 +1721,7 @@
           <li data-i18n="releaseNotesPass">Passe do Néon, eventos de dezembro e oferta de pré-venda.</li>
           <li data-i18n="releaseNotesShop">Skins básicas por Neon-moedas e compras de caixas em lote.</li>
           <li data-i18n="releaseNotesBosses">Três novos chefes alternam com o chefe hexagonal em partidas casuais, ranqueadas e eventos.</li>
+          <li data-i18n="releaseNotesCombat1174">Chefes, inimigos, eventos e power-ups rebalanceados; escudo limitado a 90 HP e novos modificadores e poderes.</li>
           <li data-i18n="releaseNotesKamikaze">Bolas kamikazes avisam antes de explodir; desvie do raio de explosão para preservar vidas.</li>
           <li data-i18n="releaseNotesDiamondToken">Em partidas casuais e ranqueadas, uma ficha pode cair a cada cinco segundos; colete-a para ganhar 10 diamantes.</li>
           <li data-i18n="releaseNotesSkins">Favorite até 12 skins por categoria, organize por raridade e mantenha Vazio Neon fora da lista de desbloqueáveis.</li>
@@ -1782,6 +1797,7 @@
         <p class="profile-league-summary" id="player-profile-league" hidden></p>
       </div>
       <section class="ranked-season-history" id="player-profile-ranked-history" hidden></section>
+      <section class="profile-pass-collection" id="player-profile-passes" hidden></section>
       <p id="player-profile-score" class="section-copy"></p>
       <div id="player-profile-badges" class="player-profile-badges"></div>
       <section class="friend-profile-inventory" id="player-profile-inventory" hidden></section>

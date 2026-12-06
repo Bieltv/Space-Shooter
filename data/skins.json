@@ -589,7 +589,7 @@
           ]
         },
         "name": { "pt-BR": "Mercúrio", "en": "Mercury" },
-        "description": { "pt-BR": "Um planeta rochoso compacto do Passe Sistema Solar.", "en": "A compact rocky planet from the Solar System Pass." }
+        "description": { "pt-BR": "Um planeta rochoso compacto do Passe O Sol.", "en": "A compact rocky planet from The Sun Pass." }
       },
       {
         "id": "ship-earth",
@@ -836,6 +836,24 @@
         "shape": "triangle-wide",
         "name": { "pt-BR": "Fúcsia", "en": "Fuchsia" },
         "description": { "pt-BR": "Uma nave incomum de brilho rosa intenso.", "en": "An uncommon ship with a vivid pink glow." }
+      },
+      {
+        "id": "ship-red-diamond",
+        "rarity": "rare",
+        "color": "#ff3158",
+        "accentColor": "#ff9aaa",
+        "shape": "diamond",
+        "name": { "pt-BR": "Diamante Rubro", "en": "Red Diamond" },
+        "description": { "pt-BR": "Um losango avermelhado com brilho de diamante.", "en": "A reddish diamond with a brilliant glow." }
+      },
+      {
+        "id": "ship-tempest",
+        "rarity": "legendary",
+        "color": "#00d9ff",
+        "accentColor": "#c8fbff",
+        "shape": "triangle-wide",
+        "name": { "pt-BR": "Nave Tempest", "en": "Tempest Ship" },
+        "description": { "pt-BR": "Uma nave azul-neon brilhante do conjunto Tempest.", "en": "A brilliant neon-blue ship from the Tempest set." }
       }
     ],
     "shield": [
@@ -1537,6 +1555,24 @@
         "shape": "double-circle",
         "name": { "pt-BR": "Coral", "en": "Coral" },
         "description": { "pt-BR": "Anéis corais formam uma defesa vibrante.", "en": "Coral rings form a vivid defense." }
+      },
+      {
+        "id": "shield-hot-gold",
+        "rarity": "epic",
+        "color": "#ffcc33",
+        "accentColor": "#fff5ad",
+        "shape": "gold-pulse",
+        "name": { "pt-BR": "Escudo Quente Dourado", "en": "Golden Hot Shield" },
+        "description": { "pt-BR": "Um escudo dourado pulsante, aquecido por energia solar.", "en": "A pulsing golden shield warmed by solar energy." }
+      },
+      {
+        "id": "shield-tempest",
+        "rarity": "legendary",
+        "color": "#00d9ff",
+        "accentColor": "#c8fbff",
+        "shape": "gold-pulse",
+        "name": { "pt-BR": "Escudo Tempest", "en": "Tempest Shield" },
+        "description": { "pt-BR": "Um escudo azul-neon brilhante do conjunto Tempest.", "en": "A brilliant neon-blue shield from the Tempest set." }
       }
     ],
     "shot": [
@@ -1925,6 +1961,24 @@
         "shape": "led",
         "name": { "pt-BR": "Luz Marfim", "en": "Ivory Light" },
         "description": { "pt-BR": "Um disparo luminoso em marfim.", "en": "A luminous shot in ivory." }
+      },
+      {
+        "id": "shot-diffuse",
+        "rarity": "legendary",
+        "color": "#ff69c7",
+        "accentColor": "#ffd0f0",
+        "shape": "radio-wave",
+        "name": { "pt-BR": "Tiro Difuso", "en": "Diffuse Shot" },
+        "description": { "pt-BR": "Ondas de energia rosa se espalham ao redor do disparo.", "en": "Pink energy waves diffuse around each shot." }
+      },
+      {
+        "id": "shot-tempest",
+        "rarity": "legendary",
+        "color": "#00d9ff",
+        "accentColor": "#c8fbff",
+        "shape": "radio-wave",
+        "name": { "pt-BR": "Tiro Tempest", "en": "Tempest Shot" },
+        "description": { "pt-BR": "Um disparo azul-neon brilhante do conjunto Tempest.", "en": "A brilliant neon-blue shot from the Tempest set." }
       }
     ]
   }

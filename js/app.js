@@ -2,7 +2,7 @@ const GAME_PATCH_RELEASE_AT = Date.parse("2026-12-01T00:00:00-03:00");
 const SCHEDULED_UPDATE_START_AT = Date.parse("2026-11-30T23:00:00-03:00");
 const SCHEDULED_UPDATE_END_AT = Date.parse("2026-12-01T02:00:00-03:00");
 const GAME_VERSION_BEFORE_PATCH = "1.0.15";
-const GAME_VERSION_AFTER_PATCH = "1.1.7.3";
+const GAME_VERSION_AFTER_PATCH = "1.1.7.4";
 const RANKED_RELEASE_VERSION = "1.2";
 const DEVELOPMENT_VERSION = "1.2";
 const SAO_PAULO_TIME_ZONE = "America/Sao_Paulo";
@@ -32,6 +32,21 @@ const ACCUMULATION_BADGE_TARGETS = {
 
 const translations = {
   "pt-BR": {
+    devModeVersionLabel: "DEV · VERSÃO 1.2",
+    battlePassCollectionSetting: "Passes no perfil",
+    battlePassCollectionSettingHint: "Mostre no seu perfil o histórico dos passes. Os adquiridos aparecem em dourado e os demais em cinza.",
+    battlePassCollectionVisibility: "Exibir passes no meu perfil",
+    battlePassCollectionSaved: "Preferência de exibição dos passes salva.",
+    profilePasses: "Passes de batalha",
+    profilePassOwned: "Passe Ouro adquirido",
+    profilePassUnowned: "Passe Ouro não adquirido",
+    solarPassTokens: "Fichas solares",
+    passRewardProfileFrame: "Banner: {name}",
+    passPresaleTempestCopy: "Conjunto Tempest azul-neon, Passe Ouro e 15 níveis do Passe O Sol.",
+    passPresaleTempestReward: "Inclui o conjunto Tempest completo e 300 diamantes de volta.",
+    passPresaleTempestBuy: "Comprar pré-venda Tempest",
+    releaseNotesKicker1174: "ATUALIZAÇÃO 1.1.7.4",
+    releaseNotesCombat1174: "Chefes, inimigos, eventos e power-ups rebalanceados; escudo limitado a 90 HP e novos modificadores e poderes.",
     debug: "Depuração", menuOpen: "Abrir menu", menuClose: "Fechar menu",
     tagline: "UM SHOOTER DE OUTRA GALÁXIA", subtitle: "O vazio está chamando. Você vai responder?",
     play: "Jogar", trainingMode: "Treinamento", trainingHint: "Treine com sua nave e suas skins. Você não perde vida nem progresso.", trainingShield: "Testar escudo", trainingTripleShot: "Testar tiro triplo", trainingExit: "Sair do treinamento", trainingHits: "Alvos atingidos: {count}", credits: "Créditos", creditsKicker: "EQUIPE DO JOGO", creditsIdeas: "Diretora de ideias", creditsProgrammers: "Programadores principais", creditsArt: "Design gráfico", creditsDirector: "Diretor geral",
@@ -238,7 +253,7 @@ const translations = {
     missionPopups: "Avisos de missão", missionPopupsHint: "Exibe um aviso quando uma missão for concluída.", enabled: "Ativado",
     coins: "Neon-moedas", diamonds: "Diamantes", moneyVoid: "Money-Void", walletBalance: "CARTEIRA", score: "Pontos", lives: "Vidas", pause: "Pausar", resume: "Continuar",
     inbox: "Caixa de entrada", events: "Eventos", eventsHint: "Confira os eventos ativos e os próximos eventos.",
-    releaseNotes: "Novidades", releaseNotesKicker: "ATUALIZAÇÃO 1.1.7.3",
+    releaseNotes: "Novidades", releaseNotesKicker: "ATUALIZAÇÃO 1.1.7.4",
     releaseNotesTitle: "Novidades da atualização", releaseNotesAdded: "Novo conteúdo",
     releaseNotesFixed: "Correções e melhorias",
     releaseNotesLoginEvent: "Evento Login NEON com 15 recompensas e emblema Nova Era.",
@@ -535,9 +550,9 @@ const translations = {
     coinSkinBuy: "Comprar · {amount} moedas", coinSkinOwned: "Na coleção",
     coinSkinPurchaseFailed: "Não foi possível comprar esta skin.",
     passPresaleKicker: "PRÉ-VENDA · ÚLTIMAS 24 HORAS",
-    passPresaleTitle: "Pré-venda do Passe do Néon",
-    passPresaleCopy: "Passe Ouro e 15 níveis liberados, com uma nave branca e emblema Mítico exclusivos.",
-    passPresaleReward: "Inclui +300 diamantes e 10.000 Neon-moedas.",
+    passPresaleTitle: "Pré-venda do Passe O Sol",
+    passPresaleCopy: "Conjunto Tempest azul-neon, Passe Ouro e 15 níveis do Passe O Sol.",
+    passPresaleReward: "Inclui o conjunto Tempest completo e 300 diamantes de volta.",
     passPresaleBuy: "Comprar pré-venda · 750 diamantes",
     passPresaleUnavailable: "A pré-venda fica disponível nas últimas 24 horas antes da abertura do Passe.",
     passPresalePurchased: "Pré-venda resgatada: Passe Ouro, 15 níveis e itens concedidos!",
@@ -565,6 +580,11 @@ const translations = {
     accountSystem: "SISTEMA NEON VOID", welcomeBack: "Entre na sua conta", login: "Entrar",
     register: "Criar conta", playerName: "Nome de jogador", password: "Senha", emailAddress: "E-mail",
     loginIdentifier: "E-mail da conta na nuvem ou nome local antigo",
+    guestContinue: "Continuar como convidado",
+    guestAccountHint: "Conta temporária: o progresso será perdido ao sair da conta ou limpar os dados do navegador.",
+    guestPlayer: "Convidado",
+    guestStarted: "Sessão de convidado iniciada. O progresso não será salvo.",
+    guestCloudFeaturesHint: "Esta área exige uma conta conectada. Como convidado, você pode navegar, mas não usar recursos online.",
     accountPersistenceHint: "Contas criadas com e-mail ficam salvas na nuvem: entre com o mesmo e-mail e senha depois de limpar os dados do navegador. Contas antigas locais precisam ser migradas nas Configurações antes disso.",
     cloudMigration: "Migrar conta local", cloudMigrationTitle: "Migrar conta para Firebase",
     cloudMigrationHint: "Vincule esta conta local ao Firebase e sincronize seu progresso. Depois, entre com o e-mail e a senha da nuvem para recuperar a conta em outro navegador.",
@@ -704,6 +724,21 @@ const translations = {
   clanRankingNeedMembers: "precisa de 15 membros ou IA",
   },
   en: {
+    devModeVersionLabel: "DEV · VERSION 1.2",
+    battlePassCollectionSetting: "Passes on profile",
+    battlePassCollectionSettingHint: "Show your pass history on your profile. Purchased passes appear in gold and others in gray.",
+    battlePassCollectionVisibility: "Show passes on my profile",
+    battlePassCollectionSaved: "Pass display preference saved.",
+    profilePasses: "Battle passes",
+    profilePassOwned: "Gold Pass purchased",
+    profilePassUnowned: "Gold Pass not purchased",
+    solarPassTokens: "Solar Tokens",
+    passRewardProfileFrame: "Banner: {name}",
+    passPresaleTempestCopy: "Neon-blue Tempest set, Gold Pass, and 15 levels of The Sun Pass.",
+    passPresaleTempestReward: "Includes the complete Tempest set and 300 diamonds back.",
+    passPresaleTempestBuy: "Buy Tempest presale",
+    releaseNotesKicker1174: "UPDATE 1.1.7.4",
+    releaseNotesCombat1174: "Bosses, enemies, events, and power-ups rebalanced; shield capped at 90 HP with new modifiers and powers.",
     debug: "Debug", menuOpen: "Open menu", menuClose: "Close menu",
     tagline: "A SHOOTER FROM ANOTHER GALAXY", subtitle: "The void is calling. Will you answer?",
     play: "Play", trainingMode: "Training", trainingHint: "Practice with your ship and skins. You cannot lose lives or progress.", trainingShield: "Test shield", trainingTripleShot: "Test triple shot", trainingExit: "Exit training", trainingHits: "Targets hit: {count}", credits: "Credits", creditsKicker: "GAME TEAM", creditsIdeas: "Ideas director", creditsProgrammers: "Lead programmers", creditsArt: "Graphic design", creditsDirector: "Game director",
@@ -910,7 +945,7 @@ const translations = {
     missionPopups: "Mission notifications", missionPopupsHint: "Show a message when a mission is completed.", enabled: "Enabled",
     coins: "Neon Coins", diamonds: "Diamonds", moneyVoid: "Money-Void", walletBalance: "WALLET", score: "Score", lives: "Lives", pause: "Pause", resume: "Resume",
     inbox: "Inbox", events: "Events", eventsHint: "Browse active and upcoming events.",
-    releaseNotes: "What's New", releaseNotesKicker: "UPDATE 1.1.7.3",
+    releaseNotes: "What's New", releaseNotesKicker: "UPDATE 1.1.7.4",
     releaseNotesTitle: "Update highlights", releaseNotesAdded: "New content",
     releaseNotesFixed: "Fixes and improvements",
     releaseNotesLoginEvent: "NEON Login event with 15 rewards and the New Era badge.",
@@ -1207,9 +1242,9 @@ const translations = {
     coinSkinBuy: "Buy · {amount} coins", coinSkinOwned: "In collection",
     coinSkinPurchaseFailed: "Unable to purchase this skin.",
     passPresaleKicker: "PRESALE · LAST 24 HOURS",
-    passPresaleTitle: "Neon Pass Presale",
-    passPresaleCopy: "Gold Pass and 15 unlocked levels, with an exclusive white ship and Mythic badge.",
-    passPresaleReward: "Includes +300 diamonds and 10,000 Neon Coins.",
+    passPresaleTitle: "The Sun Pass Presale",
+    passPresaleCopy: "Neon-blue Tempest set, Gold Pass, and 15 levels of The Sun Pass.",
+    passPresaleReward: "Includes the complete Tempest set and 300 diamonds back.",
     passPresaleBuy: "Buy presale · 750 diamonds",
     passPresaleUnavailable: "The presale is available during the final 24 hours before the Pass opens.",
     passPresalePurchased: "Presale redeemed: Gold Pass, 15 levels, and items granted!",
@@ -1237,6 +1272,11 @@ const translations = {
     accountSystem: "NEON VOID ACCOUNT", welcomeBack: "Sign in to your account", login: "Sign in",
     register: "Create account", playerName: "Player name", password: "Password", emailAddress: "Email",
     loginIdentifier: "Cloud account email or old local player name",
+    guestContinue: "Continue as guest",
+    guestAccountHint: "Temporary account: progress is lost when you sign out or clear browser data.",
+    guestPlayer: "Guest",
+    guestStarted: "Guest session started. Progress will not be saved.",
+    guestCloudFeaturesHint: "This area requires a connected account. Guests can browse but cannot use online features.",
     accountPersistenceHint: "Accounts created with an email are saved in the cloud. Sign in with the same email and password after clearing browser data. Older local accounts must be migrated in Settings first.",
     cloudMigration: "Migrate local account", cloudMigrationTitle: "Migrate account to Firebase",
     cloudMigrationHint: "Link this local account to Firebase and sync its progress. Then sign in with the cloud email and password to recover it in another browser.",
@@ -1899,14 +1939,20 @@ function isDevelopmentVersion() {
 }
 
 function rankedFeaturesEnabled() {
-  return GAME_VERSION_AFTER_PATCH === RANKED_RELEASE_VERSION ||
+  return isGuestAccount() ||
+    GAME_VERSION_AFTER_PATCH === RANKED_RELEASE_VERSION ||
     account?.rankedModeUnlocked === true ||
     isDevelopmentVersion();
 }
 
 function clanFeaturesEnabled() {
-  return versionIsAtLeast(GAME_VERSION_AFTER_PATCH, RANKED_RELEASE_VERSION) ||
+  return isGuestAccount() ||
+    versionIsAtLeast(GAME_VERSION_AFTER_PATCH, RANKED_RELEASE_VERSION) ||
     (hasClanPreviewAccess() && account?.redeemedPromoCodes?.includes("NEONCLA"));
+}
+
+function isGuestAccount(accountData = account) {
+  return accountData?.guestMode === true && !accountData.cloudUid;
 }
 
 function getRankedConfig() {
@@ -1941,7 +1987,6 @@ function setDevelopmentMode(enabled) {
   developmentModeActive = enabled;
   if (!enabled) developmentSeasonStartAt = 0;
   document.body.classList.toggle("development-mode", enabled);
-  $("#dev-mode-banner").hidden = !enabled;
   const toggle = $("#dev-mode-toggle");
   if (toggle) toggle.textContent = t(enabled ? "devModeDisable" : "devModeEnable");
   if (enabled && rankedLeagueData && !rankedCatalogIntegrated) integrateRankedCatalog();
@@ -1964,7 +2009,8 @@ function renderAdminDevTools() {
   $("#starting-skill-shortcut").hidden = !canAccessStartingSkillShortcut();
   const toggle = $("#dev-mode-toggle");
   if (toggle) toggle.textContent = t(isDevelopmentVersion() ? "devModeDisable" : "devModeEnable");
-  $("#dev-mode-banner").hidden = !isDevelopmentVersion();
+  const exitButton = $("#dev-mode-exit");
+  if (exitButton) exitButton.hidden = !isDevelopmentVersion();
 }
 
 function showToast(message) {
@@ -2227,6 +2273,7 @@ function applyLocalMigrationDeadline() {
   let activeExpired = false;
   let expiredCount = 0;
   const accounts = readAccounts().filter((entry) => {
+    if (entry.guestMode === true && !entry.cloudUid) return true;
     if (entry.adminMode && !entry.cloudUid) {
       updated = true;
       return false;
@@ -3138,6 +3185,7 @@ function normalizeAccount(nextAccount) {
   };
   const normalized = {
     ...nextAccount,
+    guestMode: nextAccount.guestMode === true && !nextAccount.cloudUid,
     ownedSkins,
     favoriteSkins: normalizeFavoriteSkins(nextAccount.favoriteSkins),
     equippedSkins,
@@ -3159,6 +3207,7 @@ function normalizeAccount(nextAccount) {
     debugEnabled: nextAccount.debugEnabled === true,
     rankedModeUnlocked: nextAccount.rankedModeUnlocked === true,
     rankedProfileVisible: nextAccount.rankedProfileVisible === true,
+    battlePassCollectionVisible: nextAccount.battlePassCollectionVisible !== false,
     coins: boundedInteger(nextAccount.coins, MAX_CURRENCY_BALANCE),
     clanCoinsSpent: boundedInteger(nextAccount.clanCoinsSpent, MAX_CURRENCY_BALANCE),
     diamonds: boundedInteger(nextAccount.diamonds, MAX_CURRENCY_BALANCE),
@@ -3226,6 +3275,9 @@ function normalizeAccount(nextAccount) {
         : 0
     },
     passPresalePurchased: nextAccount.passPresalePurchased === true,
+    passPresalePurchases: [...new Set((Array.isArray(nextAccount.passPresalePurchases)
+      ? nextAccount.passPresalePurchases
+      : []).filter((seasonId) => typeof seasonId === "string" && /^[a-z0-9-]{1,80}$/i.test(seasonId)))],
     releaseNotesSeenVersion: nextAccount.releaseNotesSeenVersion === GAME_VERSION_AFTER_PATCH
       ? GAME_VERSION_AFTER_PATCH
       : "",
@@ -3506,6 +3558,31 @@ function activateAccount(nextAccount) {
   updateAccount(nextAccount);
 }
 
+function createGuestAccount() {
+  const guestId = randomHex(8).toUpperCase();
+  return normalizeAccount({
+    id: `guest-${guestId.toLowerCase()}`,
+    guestMode: true,
+    username: t("guestPlayer"),
+    normalizedName: `guest-${guestId.toLowerCase()}`,
+    playerId: `NV-GUEST-${guestId}`,
+    coins: 0,
+    diamonds: 0,
+    moneyVoid: 0,
+    ownedSkins: Object.values(defaultSkins),
+    equippedSkins: { ...defaultSkins },
+    upgrades: { damage: 1, hull: 1, shield: 1 },
+    nextUpgradePrices: newUpgradePrices(),
+    battlePass: {
+      abilityCharges: 0,
+      startingAbilityCharges: Object.fromEntries(STARTING_ABILITIES.map((ability) => [ability.id, 1]))
+    },
+    welcomeOffer: { available: true, purchased: false, expiresAt: Date.now() + 45 * 24 * 60 * 60 * 1000 },
+    inbox: { messages: [], rewards: [] },
+    createdAt: Date.now()
+  });
+}
+
 function persistAccount(nextAccount) {
   if (isDevelopmentVersion()) {
     updateAccount(normalizeAccount(nextAccount), { ephemeral: true });
@@ -3519,6 +3596,47 @@ function persistAccount(nextAccount) {
   writeAccounts(accounts);
   updateAccount(boundedAccount);
   scheduleCloudSync();
+}
+
+function discardGuestAccountData(guestAccount, clearActiveAccount = true) {
+  if (!isGuestAccount(guestAccount)) return;
+  writeAccounts(readAccounts().filter((entry) => entry.id !== guestAccount.id));
+  try {
+    localStorage.removeItem(`${STORAGE_KEYS.missions}.${guestAccount.playerId}`);
+    if (clearActiveAccount) localStorage.removeItem(STORAGE_KEYS.activeAccount);
+  } catch (error) {
+    throw new Error(`${t("localStorageUnavailable")} ${error.message}`);
+  }
+}
+
+async function startGuestSession() {
+  const button = $("#guest-account-button");
+  if (!button || account) return;
+  button.disabled = true;
+  $("#auth-status").textContent = "";
+  try {
+    clearTimeout(cloudSyncTimer);
+    if (adminSessionToken) {
+      try {
+        await endAdminSession();
+      } catch (error) {
+        showToast(error.message);
+      }
+    } else {
+      clearAdminSession();
+    }
+    clearCloudSession();
+    const guestAccount = createGuestAccount();
+    writeAccounts([...readAccounts(), guestAccount]);
+    activateAccount(guestAccount);
+    setPlayButtonsDisabled(false);
+    showScreen("home");
+    showToast(t("guestStarted"));
+  } catch (error) {
+    $("#auth-status").textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
 }
 
 function renderNeonAccounts() {
@@ -3540,6 +3658,7 @@ async function switchNeonAccount(accountId) {
   if (!accountId || accountId === account?.id) return;
   const savedAccount = readAccounts().find((entry) => entry.id === accountId);
   if (!savedAccount) return;
+  const previousGuest = isGuestAccount() ? account : null;
   if (game.running || game.overlayMode === "paused") abandonRun();
   cancelAnimationFrame(game.animationId);
   game.running = false;
@@ -3581,20 +3700,34 @@ async function switchNeonAccount(accountId) {
       clearCloudSession();
       activateAccount(savedAccount);
     }
+    if (previousGuest) discardGuestAccountData(previousGuest, false);
   } catch (error) {
     showToast(error.message);
     return;
   }
   showScreen("home");
+  if (previousGuest) {
+    window.location.reload();
+    return;
+  }
   showToast(t("switchAccountSuccess"));
 }
 
 async function addNeonAccount() {
+  const wasGuest = isGuestAccount();
   if (adminSessionToken) {
     try {
       await endAdminSession();
     } catch (error) {
       showToast(error.message);
+    }
+  }
+  if (wasGuest) {
+    try {
+      discardGuestAccountData(account);
+    } catch (error) {
+      showToast(error.message);
+      return;
     }
   }
   if (account) {
@@ -3607,6 +3740,7 @@ async function addNeonAccount() {
   setAuthMode("login");
   $("#auth-status").textContent = t("addAccountHint");
   showScreen("home");
+  if (wasGuest) window.location.reload();
 }
 
 function updateAccount(nextAccount, { ephemeral = false } = {}) {
@@ -3615,7 +3749,8 @@ function updateAccount(nextAccount, { ephemeral = false } = {}) {
     migrateLegacyInboxRewards(normalizeAccount(nextAccount))
   );
   const accountChanged = JSON.stringify(normalizedAccount) !== JSON.stringify(nextAccount);
-  if (accountChanged && !ephemeral && !isDevelopmentVersion()) {
+  const accountEphemeral = ephemeral || isDevelopmentVersion();
+  if (accountChanged && !accountEphemeral && !isDevelopmentVersion()) {
     try {
       const accounts = readAccounts();
       const index = accounts.findIndex((entry) => entry.id === nextAccount.id);
@@ -3653,18 +3788,23 @@ function updateAccount(nextAccount, { ephemeral = false } = {}) {
   $("#leaderboard-region").value = account.region || "";
   $("#leaderboard-opt-in").checked = account.leaderboardOptIn === true;
   $("#ranked-profile-opt-in").checked = account.rankedProfileVisible === true;
-  $("#cloud-migration-row").hidden = Boolean(account.cloudUid);
+  $("#battle-pass-collection-opt-in").checked = account.battlePassCollectionVisible !== false;
+  $("#cloud-migration-row").hidden = Boolean(account.cloudUid) || isGuestAccount(account);
   $("#account-cloud-status").hidden = !account.cloudUid;
+  $("#export-account-setting").hidden = isGuestAccount(account);
+  $("#delete-account-setting").hidden = isGuestAccount(account);
   renderUsernameSettings();
   const migrationNotice = $("#cloud-migration-notice");
-  migrationNotice.hidden = Boolean(account.cloudUid);
+  migrationNotice.hidden = Boolean(account.cloudUid) || isGuestAccount(account);
   if (!account.cloudUid && account.migrationDeadlineAt) {
     migrationNotice.textContent = t("localMigrationCountdown").replace("{time}", formatDuration(
       Math.max(0, account.migrationDeadlineAt - Date.now())
     ));
   }
   if (missionOwnerId !== account.playerId) {
-    const legacyProgress = missionOwnerId === null ? loadStored(STORAGE_KEYS.missions, null) : null;
+    const legacyProgress = missionOwnerId === null && !isGuestAccount(account)
+      ? loadStored(STORAGE_KEYS.missions, null)
+      : null;
     missionOwnerId = account.playerId;
     missionStorageKey = `${STORAGE_KEYS.missions}.${missionOwnerId}`;
     loadMissionState(account.missionState || legacyProgress);
@@ -3681,8 +3821,8 @@ function updateAccount(nextAccount, { ephemeral = false } = {}) {
   $("#logout-button").hidden = false;
   updateAdminPanelVisibility();
   $("#adm-quick-button").hidden = !account.admEnabled;
-  $("#friends-quick-button").hidden = !account.cloudUid;
-  $("#clans-quick-button").hidden = !account.cloudUid || !clanFeaturesEnabled();
+  $("#friends-quick-button").hidden = !account.cloudUid && !isGuestAccount(account);
+  $("#clans-quick-button").hidden = (!account.cloudUid && !isGuestAccount(account)) || !clanFeaturesEnabled();
   $("#debug-toggle").hidden = !account.debugEnabled;
   if (!account.debugEnabled) {
     $("#debug-panel").hidden = true;
@@ -3709,7 +3849,7 @@ function updateAccount(nextAccount, { ephemeral = false } = {}) {
   renderLoginEvent();
   maybeShowReleaseNotes();
   renderAdminDevTools();
-  if (accountChanged && !ephemeral && !isDevelopmentVersion()) scheduleCloudSync();
+  if (accountChanged && !accountEphemeral && !isDevelopmentVersion()) scheduleCloudSync();
 }
 
 function requireAuthentication() {
@@ -3731,6 +3871,7 @@ function requireAuthentication() {
   selectedSkins = { ...defaultSkins };
   missionOwnerId = null;
   missionStorageKey = STORAGE_KEYS.missions;
+  missionState = { cycle: 0, progress: {}, expiresAt: null, rewardGranted: false };
   verifiedProfileBadges = null;
   profileStatusKey = null;
   profileStatusMessage = null;
@@ -3745,7 +3886,6 @@ function requireAuthentication() {
   $("#admin-player-actions").hidden = true;
   $("#admin-dev-tools").hidden = true;
   $("#starting-skill-shortcut").hidden = !canAccessStartingSkillShortcut();
-  $("#dev-mode-banner").hidden = true;
   $("#player-id").hidden = true;
   $("#player-id").textContent = "";
   $("#settings-player-id").textContent = "";
@@ -4470,7 +4610,7 @@ function renderStore() {
   const uncommonPackItems = uncommonPack.items.filter((item) => !ownedSkins.has(item.skinId));
   const uncommonPackAvailable = uncommonPackItems.length > 0;
   const passPresaleAvailable = passPresaleIsActive() &&
-    !account.passPresalePurchased && !account.battlePass.premium;
+    !hasPurchasedPassPresale(storeData.passPresale);
   $("#year-end-pack-card").hidden = !yearEndAvailable;
   $("#uncommon-pack-card").hidden = !uncommonPackAvailable;
   $("#store-empty").hidden = (account.welcomeOffer.available && !account.welcomeOffer.purchased) ||
@@ -4602,23 +4742,38 @@ function renderPassPresale() {
   const offer = storeData?.passPresale;
   const card = $("#pass-presale-card");
   if (!card || !offer || !account) return;
-  const active = passPresaleIsActive() && !account.passPresalePurchased && !account.battlePass.premium;
+  const active = passPresaleIsActive() && !hasPurchasedPassPresale(offer);
   card.hidden = !active;
   if (!active) return;
-  const skin = skinData.categories.ship.find((entry) => entry.id === offer.skinId);
-  const badge = badgeData.badges.find((entry) => entry.id === offer.badgeId);
-  if (!skin || !badge) throw new Error("Os itens da pré-venda do Passe não foram encontrados.");
-  const ship = document.createElement("span");
-  ship.textContent = `${localizedText(skin.name)} · ${localizedText(skin.attributes)}`;
-  const emblem = document.createElement("span");
-  emblem.textContent = `${localizedText(badge.name)} · ${localizedText(skinData.rarities[badge.rarity])}`;
+  const passSkins = offer.skinIds.map((skinId) => findSkin(skinId));
+  if (passSkins.some((skin) => !skin)) throw new Error("Os itens da pré-venda do Passe não foram encontrados.");
+  const items = passSkins.map((skin) => {
+    const item = document.createElement("span");
+    item.className = "pass-presale-skin";
+    const visual = document.createElement("i");
+    visual.className = skinVisualClass(skin);
+    visual.style.setProperty("--skin-color", skin.color);
+    visual.style.setProperty("--accent-color", skin.accentColor || skin.color);
+    const label = document.createElement("span");
+    label.textContent = localizedText(skin.name);
+    item.append(visual, label);
+    return item;
+  });
   const level = document.createElement("span");
   level.textContent = `${t("battlePassPremium")} · ${offer.level} níveis`;
-  $("#pass-presale-lineup").replaceChildren(ship, emblem, level);
-  $("#pass-presale-reward").textContent = t("passPresaleReward");
+  $("#pass-presale-lineup").replaceChildren(...items, level);
+  $("#pass-presale-reward").textContent = t("passPresaleTempestReward");
   $("#buy-pass-presale").textContent =
-    `${t("passPresaleBuy")} · ${offer.priceDiamonds.toLocaleString(language)} ${t("diamonds")}`;
+    `${t("passPresaleTempestBuy")} · ${offer.priceDiamonds.toLocaleString(language)} ${t("diamonds")}`;
   $("#buy-pass-presale").disabled = account.diamonds < offer.priceDiamonds;
+}
+
+function hasPurchasedPassPresale(offer) {
+  const seasonId = offer?.seasonId;
+  const savedProgress = account?.battlePass?.seasonProgress?.[seasonId];
+  return Boolean(account?.passPresalePurchases?.includes(seasonId) ||
+    (account?.battlePass?.seasonId === seasonId && account.battlePass.premium) ||
+    savedProgress?.premium === true);
 }
 
 function passPresaleIsActive(now = Date.now()) {
@@ -4687,7 +4842,7 @@ function openPassPresalePurchase() {
     showToast(t("passPresaleUnavailable"));
     return;
   }
-  if (account.passPresalePurchased) {
+  if (hasPurchasedPassPresale(offer)) {
     showToast(t("passPresaleAlreadyPurchased"));
     return;
   }
@@ -4709,31 +4864,53 @@ function purchasePassPresale() {
   $("#pass-presale-purchase-error").textContent = "";
   try {
     if (!passPresaleIsActive()) throw new Error(t("passPresaleUnavailable"));
-    if (account.passPresalePurchased) throw new Error(t("passPresaleAlreadyPurchased"));
+    if (hasPurchasedPassPresale(offer)) throw new Error(t("passPresaleAlreadyPurchased"));
     if (account.diamonds < offer.priceDiamonds) throw new Error(t("passPresaleInsufficient"));
-    const level = Math.min(offer.level, battlePassData.levels.length);
-    const skin = skinData.categories.ship.find((entry) => entry.id === offer.skinId);
-    if (!skin || !badgeData.badges.some((entry) => entry.id === offer.badgeId)) {
+    const passCatalog = [originalBattlePassData, solarSystemBattlePassData]
+      .find((entry) => entry?.seasonId === offer.seasonId);
+    const skins = offer.skinIds.map((skinId) => findSkin(skinId));
+    if (!passCatalog || skins.some((skin) => !skin)) {
       throw new Error("Os itens da pré-venda do Passe não foram encontrados.");
     }
-    let updated = {
+    const level = Math.min(offer.level, passCatalog.levels.length);
+    const savedProgress = account.battlePass.seasonProgress?.[offer.seasonId] || {};
+    const rewardAccount = {
       ...account,
       diamonds: account.admEnabled
         ? ADM_BALANCE
         : account.diamonds - offer.priceDiamonds + offer.diamondReward,
-      coins: account.admEnabled ? ADM_BALANCE : account.coins + offer.coinReward,
-      ownedSkins: account.ownedSkins.includes(skin.id) ? [...account.ownedSkins] : [...account.ownedSkins, skin.id],
+      coins: account.admEnabled ? ADM_BALANCE : account.coins,
+      ownedSkins: [...new Set([...account.ownedSkins, ...skins.map((skin) => skin.id)])],
       passPresalePurchased: true,
+      passPresalePurchases: [...new Set([...account.passPresalePurchases, offer.seasonId])],
       battlePass: {
         ...account.battlePass,
-        level: Math.max(account.battlePass.level, level),
+        ...savedProgress,
+        seasonId: offer.seasonId,
+        level: Math.max(savedProgress.level || 1, level),
         tokens: 0,
-        premium: true
+        premium: true,
+        freeClaimed: [...(savedProgress.freeClaimed || [])],
+        premiumClaimed: [...(savedProgress.premiumClaimed || [])]
       }
     };
-    updated = grantBattlePassRewardsThrough(updated, "free", level);
-    updated = grantBattlePassRewardsThrough(updated, "premium", level);
-    updated = recordBadge(updated, offer.badgeId);
+    let updated = grantBattlePassRewardsThrough(rewardAccount, "free", level, passCatalog);
+    updated = grantBattlePassRewardsThrough(updated, "premium", level, passCatalog);
+    const storedPassProgress = Object.fromEntries([
+      "level", "tokens", "premium", "freeClaimed", "premiumClaimed",
+      "abilityCharges", "startingAbilityCharges", "treeLevel", "selectedTreeLevel",
+      "lightsMode", "sunStage", "sunLevel", "sunShieldStage"
+    ].filter((field) => Object.hasOwn(updated.battlePass, field))
+      .map((field) => [field, updated.battlePass[field]]));
+    updated.battlePass = account.battlePass.seasonId === offer.seasonId
+      ? updated.battlePass
+      : {
+        ...account.battlePass,
+        seasonProgress: {
+          ...account.battlePass.seasonProgress,
+          [offer.seasonId]: storedPassProgress
+        }
+      };
     updated = recordBadge(updated, "first-diamond-purchase");
     persistAccount(updated);
     $("#pass-presale-purchase-dialog").close();
@@ -6023,6 +6200,42 @@ function applyProfileFrame(element, frameId) {
   element.style.setProperty("--frame-detail", frame.detalhes.corDetalhe);
 }
 
+function acquiredBattlePassSeasonIds(battlePass) {
+  const progressBySeason = battlePass?.seasonProgress && typeof battlePass.seasonProgress === "object"
+    ? { ...battlePass.seasonProgress }
+    : {};
+  if (battlePass?.seasonId) progressBySeason[battlePass.seasonId] = battlePass;
+  return Object.entries(progressBySeason)
+    .filter(([, progress]) => progress?.premium === true)
+    .map(([seasonId]) => seasonId);
+}
+
+function renderBattlePassCollection(element, ownedSeasonIds, visible = true) {
+  if (!element) return;
+  element.hidden = !visible;
+  element.replaceChildren();
+  if (!visible) return;
+  const heading = document.createElement("h3");
+  heading.textContent = t("profilePasses");
+  element.append(heading);
+  const owned = new Set(ownedSeasonIds);
+  for (const pass of [originalBattlePassData, solarSystemBattlePassData].filter(Boolean)) {
+    const purchased = owned.has(pass.seasonId);
+    const card = document.createElement("article");
+    card.className = `profile-pass-card${purchased ? " owned" : ""}`;
+    const emblem = document.createElement("span");
+    emblem.className = "profile-pass-emblem";
+    emblem.setAttribute("aria-hidden", "true");
+    emblem.textContent = pass.seasonId === "solar-system-2027" ? "☀" : "✦";
+    const name = document.createElement("strong");
+    name.textContent = localizedText(pass.seasonName);
+    const status = document.createElement("small");
+    status.textContent = t(purchased ? "profilePassOwned" : "profilePassUnowned");
+    card.append(emblem, name, status);
+    element.append(card);
+  }
+}
+
 function renderLeagueSummary(element, rawProgress) {
   if (!element || !rankedLeagueData || !rankedFeaturesEnabled()) {
     if (element) element.hidden = true;
@@ -6108,6 +6321,7 @@ function renderOwnProfile() {
   renderRankedLobby();
   renderLeagueSummary($("#own-profile-league"), account.rankedLeague);
   renderRankedSeasonHistory($("#own-ranked-history"), account.rankedLeague, true);
+  renderBattlePassCollection($("#own-profile-passes"), acquiredBattlePassSeasonIds(account.battlePass));
   renderOwnResources();
 
   const equippedBadges = Array.isArray(account.equippedBadges) ? account.equippedBadges : [];
@@ -6324,6 +6538,7 @@ async function loadFriends(options = {}) {
     friendsData = { friends: [], incoming: [], outgoing: [] };
     updateInboxBadge();
     renderFriends();
+    $("#friends-status").textContent = isGuestAccount() ? t("guestCloudFeaturesHint") : "";
     return;
   }
   if (friendsLoadInProgress) return;
@@ -6404,7 +6619,13 @@ function renderFriends() {
 
 async function loadClans(options = {}) {
   const ownerUid = account?.cloudUid;
-  if (!ownerUid || clansLoadInProgress) return;
+  if (!ownerUid) {
+    clanData = { clans: [], ownClan: null };
+    $("#clans-status").textContent = isGuestAccount() ? t("guestCloudFeaturesHint") : "";
+    renderClans();
+    return;
+  }
+  if (clansLoadInProgress) return;
   clansLoadInProgress = true;
   try {
     const response = await cloudRequest("/api/clans");
@@ -8514,12 +8735,13 @@ function startLuckDropSpin(reward, dropKind = "store") {
           .flatMap((rarity) => getLuckDropEligibleSkins(rarity))
           .map((skin) => ({ type: "skin", skinId: skin.id, rarity: skin.rarity }));
   if (dropKind === "pass") {
-    for (const rarity of ["common", "uncommon", "rare", "epic", "legendary"]) {
+    for (const [rarity, amount] of Object.entries(battlePassData.luckDrop.coinRewards || {})) {
+      previews.push({ type: "coins", amount, rarity, source: "pass" });
+    }
+    for (const rarity of ["rare", "epic", "legendary"]) {
+      if (getBattlePassDropEligibleSkins(rarity).length) continue;
       previews.push({
-        type: "coins",
-        amount: battlePassData.luckDrop.duplicateCoins,
-        rarity,
-        source: "pass"
+        type: "coins", amount: battlePassData.luckDrop.duplicateCoins, rarity, source: "pass"
       });
     }
   } else if (dropKind !== "mission" && dropKind !== "login") {
@@ -9612,6 +9834,11 @@ function validateBattlePassData(data) {
             !Number.isSafeInteger(reward.amount) || reward.amount < 1 || reward.amount > 2) {
             throw new Error(`Carga inicial inválida no nível ${level.level} do Passe Neon.`);
           }
+        } else if (reward.type === "profile-frame") {
+          if (track !== "premium" || level.level !== 35 ||
+            !profileFrameData?.frames.some((frame) => frame.id === reward.frameId)) {
+            throw new Error(`Banner de perfil inválido no nível ${level.level} do Passe Neon.`);
+          }
         } else if (reward.type === "name-color") {
           if (track !== "premium" || level.level !== 25 || reward.color !== "gold") {
             throw new Error(`Cor de nome inválida no nível ${level.level} do Passe Neon.`);
@@ -9632,19 +9859,24 @@ function validateBattlePassData(data) {
     return total + odds;
   }, 0);
   if (isSolarPass && (
-    data.seasonName?.["pt-BR"] !== "Sistema Solar" ||
+    data.seasonName?.["pt-BR"] !== "O Sol" ||
     data.levels[9].premium.find((reward) => reward.skinId === "ship-mercury") === undefined ||
     !["ship-earth", "shield-earth-moon", "shot-earth-radio"].every((skinId) =>
-      data.levels[19].premium.some((reward) => reward.skinId === skinId)) ||
+      data.levels[24].premium.some((reward) => reward.skinId === skinId)) ||
+    !data.levels[34].premium.some((reward) =>
+      reward.type === "profile-frame" && reward.frameId === "solar_earth_banner") ||
     !["ship-sun", "shield-sun-crown", "shot-sun-jets"].every((skinId) =>
       data.levels[39].premium.some((reward) => reward.skinId === skinId)) ||
+    JSON.stringify(data.luckDrop.coinRewards) !== JSON.stringify({ common: 200, uncommon: 300 }) ||
+    !["ship-red-diamond", "shield-hot-gold", "shot-diffuse"].every((skinId) =>
+      data.luckDrop.skinIds.includes(skinId)) ||
     !data.levels[14].free.some((reward) =>
       reward.type === "skin" && reward.category === "shield" && reward.skinId === "shield-mars-moons") ||
     data.levels[38].free.find((reward) => reward.skinId === "shield-satellites") === undefined ||
     data.levels.some((level) => [...level.free, ...level.premium].some((reward) =>
       reward.type === "skin" && findSkin(reward.skinId)?.rarity !== "legendary"))
   )) {
-    throw new Error("As recompensas do Passe Sistema Solar estão incompletas ou inválidas.");
+    throw new Error("As recompensas do Passe O Sol estão incompletas ou inválidas.");
   }
   if (!isSolarPass && (Math.abs(totalOdds - 100) > 0.000001 ||
     Object.entries({ drop: 10, charge: 5, coins: 5, empty: 5, ship: 3, shield: 2 })
@@ -10133,19 +10365,23 @@ function validateStoreData(data, skinCatalog) {
   const presale = data.passPresale;
   const presaleStart = Date.parse(presale?.startsAt);
   const presaleEnd = Date.parse(presale?.endsAt);
-  const presaleShip = skinCatalog.categories.ship.find((skin) => skin.id === presale?.skinId);
-  const presaleBadge = badgeData?.badges.find((badge) => badge.id === presale?.badgeId);
+  const presaleSkins = Array.isArray(presale?.skinIds)
+    ? presale.skinIds.map((skinId) => skinCategories
+      .map((category) => skinCatalog.categories[category].find((skin) => skin.id === skinId))
+      .find(Boolean))
+    : [];
   const coinShopSkins = skinCategories.flatMap((category) =>
     skinCatalog.categories[category].filter((skin) => skin.coinShop === true));
   if (JSON.stringify(data.coinSkinBasePrices) !== JSON.stringify(expectedCoinSkinBases) ||
     JSON.stringify(data.coinSkinRarityIncreasePercent) !== JSON.stringify(expectedRarityIncreases) ||
     coinShopSkins.length !== 15 ||
     coinShopSkins.some((skin) => !expectedRarityIncreases[skin.rarity]) ||
-    !presale || presaleStart !== Date.parse("2026-11-30T03:00:00.000Z") ||
-    presaleEnd !== GAME_PATCH_RELEASE_AT || presale.priceDiamonds !== 750 ||
-    presale.diamondReward !== 300 || presale.coinReward !== 10000 || presale.level !== 15 ||
-    !presaleShip || presaleShip.livesBonus !== 2 ||
-    !presaleBadge || presaleBadge.rarity !== "mythic" || presaleBadge.secret !== true) {
+    !presale || presaleStart !== Date.parse("2026-12-31T03:00:00.000Z") ||
+    presaleEnd !== Date.parse("2027-01-01T03:00:00.000Z") || presale.priceDiamonds !== 750 ||
+    presale.diamondReward !== 300 || presale.level !== 15 ||
+    presale.seasonId !== "solar-system-2027" ||
+    JSON.stringify(presale.skinIds) !== JSON.stringify(["ship-tempest", "shield-tempest", "shot-tempest"]) ||
+    presaleSkins.some((skin) => !skin || skin.rarity !== "legendary")) {
     throw new Error("A pré-venda do Passe ou a loja de skins por moedas está incompleta ou inválida.");
   }
   const loginEvent = data.neonLoginEvent;
@@ -10299,6 +10535,10 @@ function renderBattlePassReward(reward, level, track, unlocked, claimed) {
     const color = NAME_COLORS[reward.color];
     if (!color) throw new Error(`Cor de nome inválida no nível ${level} do Passe Neon.`);
     content = `${escapeHtml(t("passRewardNameColor").replace("{name}", t(color.label)))}<span class="name-color-swatch" style="--name-color:${escapeHtml(color.css)}" aria-hidden="true"></span>`;
+  } else if (reward.type === "profile-frame") {
+    const frame = profileFrameData?.frames.find((entry) => entry.id === reward.frameId);
+    if (!frame) throw new Error(`Banner de perfil inválido no nível ${level} do Passe Neon.`);
+    content = `${escapeHtml(t("passRewardProfileFrame").replace("{name}", localizedText(frame.nome)))}<span class="profile-pass-emblem" aria-hidden="true">☀</span>`;
   } else {
     throw new Error(`Tipo de recompensa não reconhecido: ${reward.type}.`);
   }
@@ -10348,6 +10588,9 @@ function updateBattlePassCountdown(now = Date.now()) {
 function renderBattlePass() {
   if (!battlePassData || !account) return;
   const progress = account.battlePass;
+  const solarSeason = battlePassData.seasonId === "solar-system-2027";
+  $(".battle-pass-panel").classList.toggle("solar-season", solarSeason);
+  $("#battle-pass-token-label").textContent = t(solarSeason ? "solarPassTokens" : "battlePassTokens");
   $("#battle-pass-title").textContent = localizedText(battlePassData.seasonName) || t("battlePass");
   updateBattlePassCountdown();
   const maximumLevel = progress.level >= battlePassData.levels.length;
@@ -10405,6 +10648,7 @@ function updateBattlePassVisibility() {
   }
   const visible = Boolean(battlePassData &&
     (account?.adminMode || Date.now() >= battlePassData.visibleFrom));
+  document.body.classList.toggle("solar-pass-theme", visible && battlePassData?.seasonId === "solar-system-2027");
   $$('[data-screen="battle-pass"]').forEach((button) => { button.hidden = !visible; });
   if (!visible && $("#screen-battle-pass").classList.contains("active")) showScreen("home");
 }
@@ -10446,7 +10690,7 @@ function purchaseBattlePassPremium() {
   }
 }
 
-function applyBattlePassRewardsToLevel(nextAccount, level, track) {
+function applyBattlePassRewardsToLevel(nextAccount, level, track, catalog = battlePassData) {
   const progress = nextAccount.battlePass;
   const claimedKey = track === "free" ? "freeClaimed" : "premiumClaimed";
   if (progress[claimedKey].includes(level)) return nextAccount;
@@ -10460,7 +10704,7 @@ function applyBattlePassRewardsToLevel(nextAccount, level, track) {
     ownedNameColors: [...nextAccount.ownedNameColors],
     trialSkinExpiresAt: { ...nextAccount.trialSkinExpiresAt }
   };
-  for (const reward of battlePassData.levels[level - 1][track]) {
+  for (const reward of catalog.levels[level - 1][track]) {
     if (reward.type === "coins") {
       next.coins += reward.amount;
     } else if (reward.type === "charge") {
@@ -10494,15 +10738,17 @@ function applyBattlePassRewardsToLevel(nextAccount, level, track) {
       if (!next.ownedNameColors.includes(reward.color)) {
         next.ownedNameColors.push(reward.color);
       }
+    } else if (reward.type === "profile-frame") {
+      next.ownedProfileFrames = [...new Set([...(next.ownedProfileFrames || []), reward.frameId])];
     }
   }
   return next;
 }
 
-function grantBattlePassRewardsThrough(nextAccount, track, targetLevel) {
+function grantBattlePassRewardsThrough(nextAccount, track, targetLevel, catalog = battlePassData) {
   let updated = nextAccount;
   for (let level = 1; level <= targetLevel; level++) {
-    updated = applyBattlePassRewardsToLevel(updated, level, track);
+    updated = applyBattlePassRewardsToLevel(updated, level, track, catalog);
   }
   return updated;
 }
@@ -10601,7 +10847,7 @@ function rollBattlePassDropReward() {
   }
   return {
     type: "coins",
-    amount: battlePassData.luckDrop.duplicateCoins,
+    amount: battlePassData.luckDrop.coinRewards?.[rarity] || battlePassData.luckDrop.duplicateCoins,
     rarity,
     source: "pass"
   };
@@ -11066,11 +11312,11 @@ function showScreen(name) {
   if (isScheduledUpdateActive()) return;
   if (name === "admin" && !hasAdminPanelAccess()) return;
   if (name === "adm" && !account?.admEnabled) return;
-  if (name === "friends" && !account?.cloudUid) {
+  if (name === "friends" && !account?.cloudUid && !isGuestAccount()) {
     showToast(t("cloudApiUnavailable"));
     return;
   }
-  if (name === "clans" && !account?.cloudUid) {
+  if (name === "clans" && !account?.cloudUid && !isGuestAccount()) {
     showToast(t("cloudApiUnavailable"));
     return;
   }
@@ -11175,6 +11421,8 @@ async function openPublicProfile(uid) {
   $("#player-profile-badges").replaceChildren();
   $("#player-profile-ranked-history").hidden = true;
   $("#player-profile-ranked-history").replaceChildren();
+  $("#player-profile-passes").hidden = true;
+  $("#player-profile-passes").replaceChildren();
   if (!dialog.open) dialog.showModal();
   try {
     let response;
@@ -11206,6 +11454,11 @@ async function openPublicProfile(uid) {
     activePublicProfile = { ...activePublicProfile, ...profile, isFriend };
     renderLeagueSummary($("#player-profile-league"), profile.rankedLeague);
     renderRankedSeasonHistory($("#player-profile-ranked-history"), profile.rankedLeague, Boolean(profile.rankedLeague));
+    renderBattlePassCollection(
+      $("#player-profile-passes"),
+      profile.ownedBattlePassSeasons || [],
+      profile.battlePassCollectionVisible !== false
+    );
     applyProfileFrame($("#player-profile-frame"), profile.equippedProfileFrame);
     activeAdminProfileBanned = profile.banned === true;
     $("#admin-player-actions").hidden = !hasAdminPanelAccess();
@@ -15213,10 +15466,11 @@ function runDebugChecks() {
       originalBattlePassData?.levels.length === 40 && originalBattlePassData.priceDiamonds === 450 &&
       originalBattlePassData.tokenIntervalSeconds === 15 &&
       originalBattlePassData.visibleFrom === GAME_PATCH_RELEASE_AT],
-    ["Passe Sistema Solar mantém 40 níveis e os conjuntos nas recompensas previstas",
+    ["Passe O Sol mantém os conjuntos, o banner e as 40 recompensas",
       solarSystemBattlePassData?.levels.length === 40 &&
       solarSystemBattlePassData.levels[9].premium.some((reward) => reward.skinId === "ship-mercury") &&
-      solarSystemBattlePassData.levels[19].premium.some((reward) => reward.skinId === "ship-earth") &&
+      solarSystemBattlePassData.levels[24].premium.some((reward) => reward.skinId === "ship-earth") &&
+      solarSystemBattlePassData.levels[34].premium.some((reward) => reward.frameId === "solar_earth_banner") &&
       solarSystemBattlePassData.levels[39].premium.some((reward) => reward.skinId === "ship-sun")],
     ["A Joia do Sistema possui quatro fases e recompensa final de 900.000 pontos",
       Boolean(eventData?.events.some((event) =>
@@ -15862,6 +16116,24 @@ function saveRankedProfilePreference() {
   }
 }
 
+function saveBattlePassCollectionPreference() {
+  if (!account) return;
+  const optIn = $("#battle-pass-collection-opt-in");
+  const status = $("#battle-pass-collection-preference-status");
+  optIn.disabled = true;
+  status.textContent = "";
+  try {
+    persistAccount({ ...account, battlePassCollectionVisible: optIn.checked });
+    status.textContent = t("battlePassCollectionSaved");
+    renderOwnProfile();
+  } catch (error) {
+    optIn.checked = account.battlePassCollectionVisible !== false;
+    status.textContent = error.message;
+  } finally {
+    optIn.disabled = false;
+  }
+}
+
 document.addEventListener("click", (event) => {
   const nav = $("#quick-nav");
   const navToggle = $("#quick-nav-toggle");
@@ -16372,6 +16644,7 @@ $("#register-form").addEventListener("submit", (event) => {
   event.preventDefault();
   void submitAuthForm(event.currentTarget, "register");
 });
+$("#guest-account-button").addEventListener("click", () => void startGuestSession());
 $("#open-cloud-migration").addEventListener("click", () => {
   $("#cloud-migration-error").textContent = "";
   $("#cloud-migration-dialog").showModal();
@@ -16491,6 +16764,7 @@ $("#admin-toggle-ban").addEventListener("click", () => {
 $("#admin-toggle-creator").addEventListener("click", () => void toggleAdminCreatorStatus());
 $("#refresh-admin-players").addEventListener("click", () => void loadBannedPlayers());
 $("#logout-button").addEventListener("click", async () => {
+  const wasGuest = isGuestAccount();
   try {
     if (accuracyAttemptActive) finishAccuracyAttempt(false);
     clearTimeout(cloudSyncTimer);
@@ -16501,9 +16775,14 @@ $("#logout-button").addEventListener("click", async () => {
         showToast(error.message);
       }
     } else clearAdminSession();
+    if (wasGuest) discardGuestAccountData(account);
     clearCloudSession();
     localStorage.removeItem(STORAGE_KEYS.activeAccount);
     requireAuthentication();
+    if (wasGuest) {
+      window.location.reload();
+      return;
+    }
     showToast(t("loggedOut"));
   } catch (error) {
     $("#auth-status").textContent = error.message;
@@ -16602,6 +16881,7 @@ $("#accuracy-hit-area").addEventListener("click", attemptAccuracyHit);
 $("#leaderboard-opt-in").addEventListener("change", () => void saveLeaderboardPreferences());
 $("#leaderboard-region").addEventListener("change", () => void saveLeaderboardPreferences());
 $("#ranked-profile-opt-in").addEventListener("change", saveRankedProfilePreference);
+$("#battle-pass-collection-opt-in").addEventListener("change", saveBattlePassCollectionPreference);
 $("#sound-effects").addEventListener("change", (event) => {
   settings.soundEffects = event.currentTarget.checked;
   saveSettings();

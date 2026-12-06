@@ -275,6 +275,11 @@ function sanitizeGameState(value) {
     rewardedIds: Array.isArray(ranked.rewardedIds) ? [...new Set(ranked.rewardedIds.filter((id) => typeof id === "string" && /^[a-z0-9_-]{1,80}$/i.test(id)))].slice(0, 100) : []
   };
   state.rankedProfileVisible = state.rankedProfileVisible === true;
+  state.battlePassCollectionVisible = state.battlePassCollectionVisible !== false;
+  state.passPresalePurchases = Array.isArray(state.passPresalePurchases)
+    ? [...new Set(state.passPresalePurchases.filter((seasonId) =>
+      typeof seasonId === "string" && /^[a-z0-9-]{1,80}$/i.test(seasonId)))].slice(-20)
+    : [];
   const rankedWeeklyMissions = state.rankedWeeklyMissions && typeof state.rankedWeeklyMissions === "object" &&
     !Array.isArray(state.rankedWeeklyMissions) ? state.rankedWeeklyMissions : {};
   const rankedMissionIds = new Set(["play-one", "play-five", "score-3500", "score-15000"]);
@@ -290,8 +295,10 @@ function sanitizeGameState(value) {
   state.ownedProfileFrames = [...new Set([
     "default_cyan",
     "cyber_matrix",
+    "solar_earth_banner",
     ...(Array.isArray(state.ownedProfileFrames)
-      ? state.ownedProfileFrames.filter((id) => ["default_cyan", "cyber_matrix"].includes(id))
+      ? state.ownedProfileFrames.filter((id) =>
+        ["default_cyan", "cyber_matrix", "solar_earth_banner"].includes(id))
       : [])
   ])];
   state.equippedProfileFrame = state.ownedProfileFrames.includes(state.equippedProfileFrame)
@@ -364,6 +371,15 @@ function publicNameColor(profile) {
 
 function publicProfile(profile) {
   const state = profile.state && typeof profile.state === "object" ? profile.state : {};
+  const battlePass = state.battlePass && typeof state.battlePass === "object" ? state.battlePass : {};
+  const seasonProgress = battlePass.seasonProgress && typeof battlePass.seasonProgress === "object"
+    ? battlePass.seasonProgress
+    : {};
+  const ownedBattlePassSeasons = Object.entries({
+    ...seasonProgress,
+    ...(battlePass.seasonId ? { [battlePass.seasonId]: battlePass } : {})
+  }).filter(([, progress]) => progress?.premium === true).map(([seasonId]) => seasonId);
+  const battlePassCollectionVisible = state.battlePassCollectionVisible !== false;
   return {
     uid: profile.uid,
     playerId: profile.playerId || (profile.uid ? `NV-${profile.uid.slice(0, 8).toUpperCase()}` : ""),
@@ -406,6 +422,8 @@ function publicProfile(profile) {
       : null,
     equippedProfileFrame: state.ownedProfileFrames?.includes(state.equippedProfileFrame)
       ? state.equippedProfileFrame : "default_cyan",
+    battlePassCollectionVisible,
+    ownedBattlePassSeasons: battlePassCollectionVisible ? ownedBattlePassSeasons : [],
     region: typeof profile.region === "string" ? profile.region : "",
     createdAt: profile.createdAt
   };
@@ -1164,6 +1182,12 @@ async function setPlayerCreator(env, accessToken, uid, enabled) {
 }
 
 function adminPublicTarget(profile) {
+  const state = profile.state && typeof profile.state === "object" ? profile.state : {};
+  const battlePass = state.battlePass && typeof state.battlePass === "object" ? state.battlePass : {};
+  const seasonProgress = battlePass.seasonProgress && typeof battlePass.seasonProgress === "object"
+    ? battlePass.seasonProgress
+    : {};
+  const battlePassCollectionVisible = state.battlePassCollectionVisible !== false;
   return {
     uid: profile.uid,
     playerId: profile.playerId || (profile.uid ? `NV-${profile.uid.slice(0, 8).toUpperCase()}` : ""),
@@ -1175,6 +1199,15 @@ function adminPublicTarget(profile) {
     creatorOfficial: profile.creatorOfficial === true,
     badges: profile.badges && typeof profile.badges === "object" ? profile.badges : {},
     equippedBadges: Array.isArray(profile.equippedBadges) ? profile.equippedBadges : [],
+    equippedProfileFrame: state.ownedProfileFrames?.includes(state.equippedProfileFrame)
+      ? state.equippedProfileFrame : "default_cyan",
+    battlePassCollectionVisible,
+    ownedBattlePassSeasons: battlePassCollectionVisible
+      ? Object.entries({
+        ...seasonProgress,
+        ...(battlePass.seasonId ? { [battlePass.seasonId]: battlePass } : {})
+      }).filter(([, progress]) => progress?.premium === true).map(([seasonId]) => seasonId)
+      : [],
     region: typeof profile.region === "string" ? profile.region : ""
   };
 }

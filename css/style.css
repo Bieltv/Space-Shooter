@@ -3086,6 +3086,15 @@ body[data-quality="minimum"] .rarity-legendary {
   line-height: 1.9;
 }
 
+.guest-account-button {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.guest-account-hint {
+  text-align: center;
+}
+
 .faq-acknowledgement {
   display: flex;
   align-items: flex-start;
@@ -3910,7 +3919,11 @@ body[data-quality="minimum"] .rarity-legendary {
 
 .profile-summary {
   border-color: var(--frame-border);
-  background-color: var(--frame-background);
+  background: var(--frame-background);
+}
+
+.player-profile-frame {
+  background: var(--frame-background);
 }
 
 .profile-summary::after,
@@ -4035,6 +4048,78 @@ body[data-quality="minimum"] .rarity-legendary {
   z-index: 1;
   margin: 4px 0 8px;
   overflow-wrap: anywhere;
+}
+
+.profile-pass-collection {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 9px;
+  margin: 16px 0;
+}
+
+.profile-pass-collection h3 {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--cyan);
+  font-size: 8px;
+}
+
+.dev-mode-version-label {
+  margin: 0 0 12px;
+  color: #facc15;
+  font-size: 8px;
+  letter-spacing: .12em;
+}
+
+.pass-presale-skin {
+  display: inline-grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+.pass-presale-skin .skin-visual {
+  width: 42px;
+  height: 42px;
+  filter: drop-shadow(0 0 10px var(--skin-color));
+}
+
+.profile-pass-card {
+  display: grid;
+  min-height: 74px;
+  align-content: center;
+  justify-items: center;
+  gap: 5px;
+  padding: 10px;
+  border: 1px solid #74717d;
+  background: rgba(125, 125, 135, .12);
+  color: #a7a4ae;
+  text-align: center;
+}
+
+.profile-pass-card .profile-pass-emblem {
+  font-size: 18px;
+  line-height: 1;
+  filter: grayscale(1);
+}
+
+.profile-pass-card strong {
+  font-size: 7px;
+}
+
+.profile-pass-card small {
+  font-size: 6px;
+}
+
+.profile-pass-card.owned {
+  border-color: #facc15;
+  background: linear-gradient(145deg, rgba(120, 53, 15, .55), rgba(69, 26, 3, .35));
+  color: #fde68a;
+  box-shadow: 0 0 12px rgba(250, 204, 21, .22);
+}
+
+.profile-pass-card.owned .profile-pass-emblem {
+  color: #fde047;
+  filter: drop-shadow(0 0 6px #f59e0b);
 }
 
 .player-profile-frame .profile-league-summary {
@@ -5006,6 +5091,88 @@ body[data-quality="minimum"] .rarity-legendary {
 
 .battle-pass-panel {
   width: min(100%, 1180px);
+}
+
+.battle-pass-panel.solar-season {
+  border-color: rgba(251, 191, 36, .55);
+  background:
+    radial-gradient(ellipse at 82% 4%, rgba(251, 146, 60, .2), transparent 34%),
+    radial-gradient(ellipse at 5% 30%, rgba(14, 165, 233, .12), transparent 38%),
+    linear-gradient(150deg, rgba(37, 22, 12, .98), rgba(8, 18, 30, .98) 56%, rgba(21, 33, 17, .98));
+}
+
+.battle-pass-panel.solar-season .battle-pass-overview {
+  border-color: rgba(250, 204, 21, .48);
+  background: rgba(54, 29, 9, .56);
+}
+
+.battle-pass-panel.solar-season .battle-pass-level-summary strong,
+.battle-pass-panel.solar-season .battle-pass-token-summary strong {
+  color: #fde047;
+  text-shadow: 0 0 9px rgba(251, 191, 36, .55);
+}
+
+.battle-pass-panel.solar-season .battle-pass-progress {
+  border-color: rgba(250, 204, 21, .55);
+  background: rgba(249, 115, 22, .12);
+}
+
+.battle-pass-panel.solar-season .battle-pass-progress i {
+  background: linear-gradient(90deg, #f97316, #facc15, #fff7ad);
+  box-shadow: 0 0 12px #facc15;
+}
+
+.battle-pass-panel.solar-season .battle-pass-level-card.unlocked {
+  border-color: rgba(250, 204, 21, .55);
+}
+
+.battle-pass-panel.solar-season .battle-pass-level-card.current {
+  border-color: #fb923c;
+  box-shadow: 0 0 18px rgba(249, 115, 22, .3);
+}
+
+.battle-pass-panel.solar-season .pass-level-diamond {
+  border-color: #facc15;
+  background: rgba(249, 115, 22, .22);
+  color: #fff7ad;
+}
+
+.battle-pass-panel.solar-season .pass-track-premium {
+  border-color: rgba(250, 204, 21, .55);
+  background: rgba(249, 115, 22, .09);
+}
+
+.battle-pass-panel.solar-season .battle-pass-actions .gold-button,
+.solar-pass-theme .main-menu > .neon-button,
+.solar-pass-theme .play-mode-row #play-button,
+.solar-pass-theme .play-mode-row #play-mode-toggle,
+.solar-pass-theme .quick-nav-play-button {
+  border-color: #facc15;
+  background: linear-gradient(120deg, rgba(124, 45, 18, .94), rgba(120, 53, 15, .92) 50%, rgba(21, 68, 61, .94));
+  color: #fff7d6;
+  box-shadow: inset 0 0 0 1px rgba(255, 237, 163, .22), 0 0 15px rgba(251, 146, 60, .2);
+}
+
+.solar-pass-theme .main-menu > .neon-button::before,
+.solar-pass-theme .play-mode-row #play-button::before,
+.solar-pass-theme .play-mode-row #play-mode-toggle::before {
+  content: "☀";
+  display: inline-block;
+  width: auto;
+  height: auto;
+  margin-right: 9px;
+  background: none;
+  color: #fde047;
+  clip-path: none;
+}
+
+.solar-pass-theme .main-menu > .neon-button:hover,
+.solar-pass-theme .play-mode-row #play-button:hover,
+.solar-pass-theme .play-mode-row #play-mode-toggle:hover,
+.solar-pass-theme .quick-nav-play-button:hover {
+  border-color: #fff0a3;
+  background: linear-gradient(120deg, #9a3412, #a16207 52%, #115e59);
+  box-shadow: 0 0 20px rgba(250, 204, 21, .35);
 }
 
 .battle-pass-season-countdown {

@@ -229,14 +229,13 @@
     "legendary": 21
   },
   "passPresale": {
-    "startsAt": "2026-11-30T00:00:00-03:00",
-    "endsAt": "2026-12-01T00:00:00-03:00",
+    "startsAt": "2026-12-31T00:00:00-03:00",
+    "endsAt": "2027-01-01T00:00:00-03:00",
     "priceDiamonds": 750,
     "diamondReward": 300,
-    "coinReward": 10000,
     "level": 15,
-    "badgeId": "pre-pass-2026",
-    "skinId": "ship-prepass-white"
+    "seasonId": "solar-system-2027",
+    "skinIds": ["ship-tempest", "shield-tempest", "shot-tempest"]
   },
   "neonLoginEvent": {
     "startsAt": "2026-12-01T00:00:00-03:00",

@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
 
-const [store, skins, badges, events, clanCrests, battlePass, solarPass, app, html, style, masterSite, adminRequestSite, adminRequestScript, worker, wrangler, weeklyCompetitionSource, missions, promoCodes] = await Promise.all([
+const [store, skins, badges, events, clanCrests, battlePass, solarPass, app, html, style, masterSite, adminRequestSite, adminRequestScript, worker, wrangler, weeklyCompetitionSource, missions, promoCodes, profileFrames] = await Promise.all([
   readFile(new URL("../data/store.json", import.meta.url), "utf8").then(JSON.parse),
   readFile(new URL("../data/skins.json", import.meta.url), "utf8").then(JSON.parse),
   readFile(new URL("../data/badges.json", import.meta.url), "utf8").then(JSON.parse),
@@ -21,7 +21,8 @@ const [store, skins, badges, events, clanCrests, battlePass, solarPass, app, htm
   readFile(new URL("./wrangler.toml", import.meta.url), "utf8"),
   readFile(new URL("../js/weekly-competition.js", import.meta.url), "utf8"),
   readFile(new URL("../data/missions.json", import.meta.url), "utf8").then(JSON.parse),
-  readFile(new URL("../data/promo-codes.json", import.meta.url), "utf8").then(JSON.parse)
+  readFile(new URL("../data/promo-codes.json", import.meta.url), "utf8").then(JSON.parse),
+  readFile(new URL("../data/profile-frames.json", import.meta.url), "utf8").then(JSON.parse)
 ]);
 
 const weeklyCompetitionContext = {};
@@ -67,7 +68,7 @@ test("clan lobby exposes discovery, creation, access settings, and member reques
   const gateStart = app.indexOf("function clanFeaturesEnabled()");
   const gateEnd = app.indexOf("\nfunction getRankedConfig()", gateStart);
   const gateContext = {
-    GAME_VERSION_AFTER_PATCH: "1.1.7.3",
+    GAME_VERSION_AFTER_PATCH: "1.1.7.4",
     RANKED_RELEASE_VERSION: "1.2",
     account: { cloudUid: "player", admEnabled: true, redeemedPromoCodes: [] },
     versionIsAtLeast: () => false,
@@ -188,7 +189,7 @@ test("NEONRANK promo unlocks ranked for the redeeming account", () => {
     app.indexOf("\nfunction getRankedConfig()")
   );
   const context = {
-    GAME_VERSION_AFTER_PATCH: "1.1.7.3",
+    GAME_VERSION_AFTER_PATCH: "1.1.7.4",
     RANKED_RELEASE_VERSION: "1.2",
     account: { rankedModeUnlocked: false },
     isDevelopmentVersion: () => false
@@ -241,6 +242,22 @@ test("public profiles hide ranked rank and history until the owner opts in", () 
   assert.equal(publicLeague.history.length, 1);
   assert.equal("bestRunScore" in publicLeague, false);
   assert.equal("rewardedIds" in publicLeague, false);
+
+  profile.state.battlePass = {
+    seasonId: "neon-2026",
+    premium: true,
+    seasonProgress: {
+      "solar-system-2027": { premium: true },
+      "neon-2025": { premium: false }
+    }
+  };
+  let publicPasses = context.publicProfile(profile);
+  assert.equal(publicPasses.battlePassCollectionVisible, true);
+  assert.deepEqual([...publicPasses.ownedBattlePassSeasons].sort(), ["neon-2026", "solar-system-2027"]);
+  profile.state.battlePassCollectionVisible = false;
+  publicPasses = context.publicProfile(profile);
+  assert.equal(publicPasses.battlePassCollectionVisible, false);
+  assert.equal(publicPasses.ownedBattlePassSeasons.length, 0);
 });
 
 test("ranked weekly missions reward once per week and reset with the ranked week", () => {
@@ -307,6 +324,7 @@ test("the 40-level Neon Pass preserves existing rewards and adds timed trials, c
     app.indexOf("function validateEventData(")
   );
   const validationContext = {
+    profileFrameData: profileFrames,
     skinData: skins,
     skinCategories: ["ship", "shield", "shot"],
     STARTING_ABILITIES: [{ id: "triple" }, { id: "shield" }, { id: "extra-lives" }],
@@ -325,7 +343,7 @@ test("the 40-level Neon Pass preserves existing rewards and adds timed trials, c
   assert.equal(solarPass.levels.length, 40);
   assert.equal(battlePass.seasonName["pt-BR"], "Natal Neon");
   assert.equal(Date.parse(battlePass.endsAt), Date.parse(solarPass.visibleFrom));
-  assert.equal(solarPass.seasonName["pt-BR"], "Sistema Solar");
+  assert.equal(solarPass.seasonName["pt-BR"], "O Sol");
   assert.equal(battlePass.levelRequirements.length, 40);
   assert.ok(battlePass.levelRequirements.slice(30).every((count) => count === 25));
   const premiumSkins = battlePass.levels.slice(0, 30).flatMap((level) => level.premium)
@@ -357,9 +375,14 @@ test("the 40-level Neon Pass preserves existing rewards and adds timed trials, c
   );
   assert.ok(solarPass.levels[9].premium.some((reward) => reward.skinId === "ship-mercury"));
   assert.deepEqual(
-    solarPass.levels[19].premium.filter((reward) => reward.type === "skin").map((reward) => reward.skinId),
+    solarPass.levels[24].premium.filter((reward) => reward.type === "skin").map((reward) => reward.skinId),
     ["ship-earth", "shield-earth-moon", "shot-earth-radio"]
   );
+  assert.deepEqual(solarPass.levels[34].premium, [
+    { type: "profile-frame", frameId: "solar_earth_banner" }
+  ]);
+  assert.deepEqual(solarPass.luckDrop.coinRewards, { common: 200, uncommon: 300 });
+  assert.deepEqual(solarPass.luckDrop.skinIds, ["ship-red-diamond", "shield-hot-gold", "shot-diffuse"]);
   assert.deepEqual(
     solarPass.levels[39].premium.filter((reward) => reward.type === "skin").map((reward) => reward.skinId),
     ["ship-sun", "shield-sun-crown", "shot-sun-jets"]
@@ -640,6 +663,68 @@ test("new account registration uses Firebase without a misleading local-only gre
   assert.doesNotMatch(app, /inboxWelcomeBody: "Your local account is ready/);
 });
 
+test("guest accounts persist locally until sign-out and cannot access ADM or cloud features", () => {
+  assert.match(html, /id="guest-account-button"[^>]+data-i18n="guestContinue"/);
+  assert.match(html, /data-i18n="guestAccountHint"/);
+  assert.match(app, /localStorage\.removeItem\(`\$\{STORAGE_KEYS\.missions\}\.\$\{guestAccount\.playerId\}`\)/);
+  assert.match(app, /if \(entry\.guestMode === true && !entry\.cloudUid\) return true;/);
+
+  const guestFactorySource = app.slice(
+    app.indexOf("function createGuestAccount()"),
+    app.indexOf("\nfunction persistAccount(", app.indexOf("function createGuestAccount()"))
+  );
+  const factoryContext = {
+    randomHex: () => "a1b2c3d4",
+    normalizeAccount: (value) => value,
+    t: (key) => key,
+    defaultSkins: { ship: "ship-common", shield: "shield-common", shot: "shot-common" },
+    newUpgradePrices: () => ({ damage: 100, hull: 100, shield: 100 }),
+    STARTING_ABILITIES: [{ id: "triple" }, { id: "shield" }]
+  };
+  runInNewContext(`${guestFactorySource}\nglobalThis.createGuestAccount = createGuestAccount;`, factoryContext);
+  const guestAccount = factoryContext.createGuestAccount();
+  assert.equal(guestAccount.guestMode, true);
+  assert.equal(guestAccount.cloudUid, undefined);
+  assert.equal(guestAccount.adminMode, undefined);
+  assert.equal(guestAccount.admEnabled, undefined);
+  assert.equal(guestAccount.playerId, "NV-GUEST-A1B2C3D4");
+  assert.deepEqual(Object.keys(guestAccount.battlePass.startingAbilityCharges), ["triple", "shield"]);
+
+  const gateStart = app.indexOf("function hasAdminPanelAccess()");
+  const gateEnd = app.indexOf("\nfunction getRankedConfig()", gateStart);
+  const gateContext = {
+    account: guestAccount,
+    adminSessionToken: "untrusted-session",
+    developmentModeActive: false,
+    GAME_VERSION_AFTER_PATCH: "1.1.7.4",
+    RANKED_RELEASE_VERSION: "1.2",
+    hasAdminPanelAccess() { return false; }
+  };
+  runInNewContext(`${app.slice(gateStart, gateEnd)}\nglobalThis.gates = { hasAdminPanelAccess, hasDevelopmentAccess, rankedFeaturesEnabled, clanFeaturesEnabled };`, gateContext);
+  assert.equal(gateContext.gates.hasAdminPanelAccess(), false);
+  assert.equal(gateContext.gates.hasDevelopmentAccess(), false);
+  assert.equal(gateContext.gates.rankedFeaturesEnabled(), true);
+  assert.equal(gateContext.gates.clanFeaturesEnabled(), true);
+
+  const persistenceSource = app.slice(
+    app.indexOf("function persistAccount("),
+    app.indexOf("\nfunction discardGuestAccountData(", app.indexOf("function persistAccount("))
+  );
+  const persistedAccounts = [guestAccount];
+  const persistenceContext = {
+    isDevelopmentVersion: () => false,
+    readAccounts: () => persistedAccounts,
+    normalizeAccount: (value) => value,
+    writeAccounts(accounts) { persistedAccounts.splice(0, persistedAccounts.length, ...accounts); },
+    updateAccount() {},
+    scheduleCloudSync() {},
+    t: (key) => key
+  };
+  runInNewContext(`${persistenceSource}\nglobalThis.persistAccount = persistAccount;`, persistenceContext);
+  persistenceContext.persistAccount({ ...guestAccount, coins: 250 });
+  assert.equal(persistedAccounts[0].coins, 250);
+});
+
 test("account backups reconnect cloud profiles and restore local mission progress", () => {
   assert.match(html, /data-i18n="accountPersistenceHint"/);
   assert.match(html, /id="account-cloud-status"/);
@@ -713,22 +798,18 @@ test("the December Special Box catalog has valid exact odds and rewards", () => 
   assert.equal(Date.parse(box.endsAt), Date.parse("2026-12-25T00:00:00-03:00"));
 });
 
-test("the presale grants the mythic hidden badge and unique +2-life white ship", () => {
+test("the solar pass presale runs all of December 31 and grants the Tempest set", () => {
   const presale = store.passPresale;
-  const presaleShip = skins.categories.ship.find((skin) => skin.id === presale.skinId);
-  const presaleBadge = badges.badges.find((badge) => badge.id === presale.badgeId);
 
   assert.equal(presale.priceDiamonds, 750);
   assert.equal(presale.diamondReward, 300);
-  assert.equal(presale.coinReward, 10000);
   assert.equal(presale.level, 15);
-  assert.equal(Date.parse(presale.startsAt), Date.parse("2026-11-30T00:00:00-03:00"));
-  assert.equal(Date.parse(presale.endsAt), Date.parse(battlePass.visibleFrom));
-  assert.equal(presaleShip.livesBonus, 2);
-  assert.equal(presaleBadge.rarity, "mythic");
-  assert.equal(presaleBadge.secret, true);
-  assert.equal(presaleBadge.name["pt-BR"], "Temporada Natal Neon · Pré-venda");
-  assert.match(presaleBadge.description["pt-BR"], /temporada Natal Neon/);
+  assert.equal(presale.seasonId, solarPass.seasonId);
+  assert.deepEqual(presale.skinIds, ["ship-tempest", "shield-tempest", "shot-tempest"]);
+  assert.ok(presale.skinIds.every((skinId) =>
+    Object.values(skins.categories).flat().some((skin) => skin.id === skinId && skin.rarity === "legendary")));
+  assert.equal(Date.parse(presale.startsAt), Date.parse("2026-12-31T00:00:00-03:00"));
+  assert.equal(Date.parse(presale.endsAt), Date.parse("2027-01-01T00:00:00-03:00"));
   assert.match(app, /function purchasePassPresale\(\)/);
 });
 
@@ -1426,7 +1507,7 @@ test("background music settings apply the saved volume, mute, and menu/game filt
     ],
     backgroundMusicTrackIndex: 0,
     versionIsAtLeast: () => false,
-    GAME_VERSION_AFTER_PATCH: "1.1.7.3",
+    GAME_VERSION_AFTER_PATCH: "1.1.7.4",
     RANKED_RELEASE_VERSION: "1.2",
     hasAdminPanelAccess: () => false,
     account: null,
@@ -1463,9 +1544,9 @@ test("background music settings apply the saved volume, mute, and menu/game filt
     assert.match(serviceWorker, /"\.\/SONS\/NaveEspacialMotor\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremeventos\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremskins\.mpeg"/);
-    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v76`/);
-    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=87"/);
-    assert.match(serviceWorker, /"\.\/css\/style\.css\?v=64"/);
+    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v78`/);
+    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=88"/);
+    assert.match(serviceWorker, /"\.\/css\/style\.css\?v=65"/);
     assert.match(serviceWorker, /"\.\/data\/clan-crests\.json"/);
     assert.match(serviceWorker, /"\.\/data\/skins\.json\?v=115"/);
     assert.match(serviceWorker, /"\.\/data\/store\.json\?v=115"/);
@@ -1871,8 +1952,8 @@ test("the holiday inbox card updates from its announcement to the 1.1 release", 
   assert.equal(released[1].title.en, "New diamond token");
   assert.equal(released[1].read, false);
   assert.equal(context.updatePatchAnnouncement(released, Date.parse("2026-12-03T00:00:00-03:00")).length, 2);
-  assert.match(app, /const GAME_VERSION_AFTER_PATCH = "1\.1\.7\.3"/);
-  assert.match(html, /id="game-version">1\.1\.7\.3/);
+  assert.match(app, /const GAME_VERSION_AFTER_PATCH = "1\.1\.7\.4"/);
+  assert.match(html, /id="game-version">1\.1\.7\.4/);
   assert.match(app, /version\.textContent = released \? GAME_VERSION_AFTER_PATCH : GAME_VERSION_BEFORE_PATCH/);
   assert.match(app, /christmas-update-message/);
   assert.match(html, /data-i18n="releaseNotesDiamondToken"/);

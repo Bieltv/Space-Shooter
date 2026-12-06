@@ -19,6 +19,16 @@
       "detalhes": { "ornamento": "nenhum", "cantos": "cantoneiras", "corDetalhe": "#00ff88", "corSecundaria": "#00ff88", "animacao": "scanline" },
       "gratis": true,
       "padrao": false
+    },
+    {
+      "id": "solar_earth_banner",
+      "nome": { "pt-BR": "Banner Sol & Terra", "en": "Sun & Earth Banner" },
+      "fundo": "linear-gradient(120deg, #451a03, #075985 55%, #166534)",
+      "borda": { "cor": "#facc15", "largura": 2, "estilo": "solid", "raio": 10 },
+      "brilho": { "cor": "rgba(251, 191, 36, 0.55)", "intensidade": 22, "interno": true },
+      "detalhes": { "ornamento": "sol-terra", "cantos": "cantoneiras", "corDetalhe": "#fde68a", "corSecundaria": "#38bdf8", "animacao": "scanline" },
+      "gratis": false,
+      "padrao": false
     }
   ]
 }
