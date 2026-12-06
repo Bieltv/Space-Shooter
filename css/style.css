@@ -2735,6 +2735,12 @@ body.development-mode .topbar {
   box-shadow: 0 0 9px currentColor;
 }
 
+.life-segment.partial {
+  border-color: var(--life-color);
+  background: linear-gradient(90deg, var(--life-color) var(--life-fill), rgba(180, 172, 197, .08) var(--life-fill));
+  color: var(--life-color);
+}
+
 #powerup-status {
   max-width: 130px;
   color: #ffd45c;
@@ -6892,6 +6898,48 @@ body[data-quality="minimum"] .welcome-banner {
   font-size: 8px;
 }
 
+.clan-management-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+}
+
+.clan-management-card {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid rgba(49, 234, 255, .24);
+  background: rgba(8, 7, 20, .58);
+}
+
+.clan-management-card.is-wide {
+  grid-column: 1 / -1;
+}
+
+.clan-management-card > h4 {
+  margin: 0;
+  color: var(--cyan);
+  font-size: 8px;
+}
+
+.clan-own-panel .clan-management-card .clan-settings-form {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.clan-management-offer {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: rgba(8, 7, 20, .72);
+}
+
 .clans-list,
 .clan-member-list,
 .clan-request-list {
@@ -7051,6 +7099,29 @@ body[data-quality="minimum"] .welcome-banner {
   border: 1px solid var(--line);
 }
 
+.clan-shop-upgrade {
+  grid-template-columns: minmax(0, 1fr) minmax(90px, 120px) auto auto;
+  gap: 9px;
+}
+
+.clan-card-quantity {
+  display: grid;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 6px;
+}
+
+.clan-card-quantity input {
+  width: 100%;
+  min-width: 0;
+  min-height: 34px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  background: rgba(8, 7, 20, .86);
+  color: var(--text);
+  font: inherit;
+}
+
 .clan-health-bar {
   display: block;
   width: 100%;
@@ -7159,17 +7230,83 @@ body[data-quality="minimum"] .welcome-banner {
   margin: 5px;
 }
 
-.clan-own-content ol {
+.clan-ranking-list {
   display: grid;
   gap: 9px;
-  padding-left: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.clan-ranking-card {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: linear-gradient(110deg, rgba(49, 234, 255, .09), rgba(8, 7, 20, .78));
+}
+
+.clan-ranking-place {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid rgba(49, 234, 255, .4);
+  border-radius: 50%;
+  color: var(--cyan);
+  font-size: 9px;
+  font-weight: 900;
+}
+
+.clan-ranking-details {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.clan-ranking-details strong {
+  overflow-wrap: anywhere;
   color: var(--text);
   font-size: 8px;
 }
 
-.clan-own-content ol li {
-  padding: 8px;
-  border-bottom: 1px solid var(--line);
+.clan-ranking-details small {
+  color: var(--muted);
+  font-size: 6px;
+}
+
+.clan-ranking-badge {
+  padding: 5px 8px;
+  border: 1px solid rgba(255, 212, 92, .4);
+  color: #ffd45c;
+  font-size: 6px;
+}
+
+.clan-ranking-rewards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 9px;
+}
+
+.clan-ranking-reward {
+  display: grid;
+  gap: 7px;
+  padding: 12px;
+  border: 1px solid rgba(255, 212, 92, .28);
+  background: rgba(255, 212, 92, .06);
+}
+
+.clan-ranking-reward span {
+  color: var(--muted);
+  font-size: 7px;
+}
+
+.clan-ranking-reward strong {
+  color: #ffd45c;
+  font-size: 8px;
 }
 
 .clan-create-dialog {
@@ -7211,6 +7348,31 @@ body[data-quality="minimum"] .welcome-banner {
 
   .clan-member-entry {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .clan-management-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .clan-management-card.is-wide {
+    grid-column: auto;
+  }
+
+  .clan-shop-upgrade {
+    grid-template-columns: minmax(0, 1fr) minmax(75px, 100px);
+  }
+
+  .clan-shop-upgrade > strong {
+    grid-column: 1 / -1;
+  }
+
+  .clan-ranking-card {
+    grid-template-columns: 34px minmax(0, 1fr);
+  }
+
+  .clan-ranking-badge {
+    grid-column: 2;
+    justify-self: start;
   }
 }
 

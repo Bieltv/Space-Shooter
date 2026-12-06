@@ -2062,9 +2062,9 @@ test("bosses rotate through distinct attacks and stay below the health cap", () 
     app.indexOf("function updateBoss("),
     app.indexOf("\nfunction updateGameParticles(", app.indexOf("function updateBoss("))
   );
-  for (const [attack, expectedCount, expectedShape] of [
-    ["spread", 3, "orb"], ["aimed", 2, "orb"], ["fan", 5, "diamond"],
-    ["radial", 8, "square"], ["explosive", 1, "explosive"]
+  for (const [attack, expectedCount, expectedShape, expectedSpeed] of [
+    ["spread", 3, "orb", 185], ["aimed", 3, "orb", 220], ["fan", 4, "diamond", 165],
+    ["radial", 4, "square", 145], ["explosive", 3, "explosive", 175]
   ]) {
     const attackContext = {
       game: {
@@ -2075,6 +2075,7 @@ test("bosses rotate through distinct attacks and stay below the health cap", () 
         iceFrozenUntil: 0, elapsed: 0, player: { x: 180, y: 500 }, enemyBullets: []
       },
       BOSS_TELEGRAPH_SECONDS: 0.45,
+      BOSS_PROJECTILE_SPEED_MULTIPLIER: 1.25,
       renderBossHud() {}, createBossGuardians() {}
     };
     runInNewContext(`${attackSource}\nglobalThis.updateBoss = updateBoss;`, attackContext);
@@ -2084,11 +2085,12 @@ test("bosses rotate through distinct attacks and stay below the health cap", () 
     attackContext.updateBoss(0.45);
     assert.equal(attackContext.game.enemyBullets.length, expectedCount);
     assert.equal(attackContext.game.enemyBullets.every(({ shape }) => shape === expectedShape), true);
-    if (attack === "explosive") {
-      assert.equal(attackContext.game.enemyBullets[0].damage, 3);
-      assert.equal(attackContext.game.enemyBullets[0].shieldAbsorbs, true);
-      assert.equal(attackContext.game.enemyBullets[0].shieldDamage, 2);
-    }
+    assert.equal(attackContext.game.enemyBullets.every(({ damage, shieldDamage }) =>
+      damage === 3 && shieldDamage === 2), true);
+    assert.equal(Math.hypot(
+      attackContext.game.enemyBullets[0].vx,
+      attackContext.game.enemyBullets[0].vy
+    ), expectedSpeed * 1.25);
   }
   const timingSource = app.slice(
     app.indexOf("function nextBossSpawnAt("),
@@ -2100,7 +2102,7 @@ test("bosses rotate through distinct attacks and stay below the health cap", () 
   assert.match(app, /const BOSS_INTERVAL_SECONDS = 70/);
 });
 
-test("boss modifiers offer 15 choices, pause for five seconds, and bosses take 35% less damage", () => {
+test("boss modifiers offer sixteen choices, pause for fifteen seconds, and bosses take 50% less damage", () => {
   const catalogStart = app.indexOf("const BOSS_TYPES =");
   const catalogEnd = app.indexOf("\nconst KAMIKAZE_SPAWN_CHANCE", catalogStart);
   const catalogs = {};
@@ -2108,7 +2110,7 @@ test("boss modifiers offer 15 choices, pause for five seconds, and bosses take 3
     `${app.slice(catalogStart, catalogEnd)}\nglobalThis.RUN_MODIFIERS = RUN_MODIFIERS; globalThis.ARENA_EVENT_TYPES = ARENA_EVENT_TYPES;`,
     catalogs
   );
-  assert.equal(catalogs.RUN_MODIFIERS.length, 15);
+  assert.equal(catalogs.RUN_MODIFIERS.length, 16);
   assert.equal(catalogs.ARENA_EVENT_TYPES.length, 9);
   assert.deepEqual(
     JSON.parse(JSON.stringify(catalogs.ARENA_EVENT_TYPES.slice(2))),
@@ -2126,7 +2128,7 @@ test("boss modifiers offer 15 choices, pause for five seconds, and bosses take 3
       { id: "prism", health: 280 }, { id: "void", health: 380 },
       { id: "demolition", health: 220, weight: 3 }
     ],
-    BOSS_DAMAGE_REDUCTION: 0.35,
+    BOSS_DAMAGE_REDUCTION: 0.5,
     COMBO_TIMEOUT_SECONDS: 3,
     game: {
       activeModifiers: [],
@@ -2144,15 +2146,217 @@ test("boss modifiers offer 15 choices, pause for five seconds, and bosses take 3
     combatContext
   );
   assert.equal(combatContext.chooseBossType(() => 0.99).id, "demolition");
-  assert.equal(combatContext.bossDamageMultiplier(), 0.65);
+  assert.equal(combatContext.bossDamageMultiplier(), 0.5);
   combatContext.damageBoss(combatContext.game.boss, 100);
-  assert.equal(combatContext.game.boss.health, 35);
+  assert.equal(combatContext.game.boss.health, 50);
   assert.equal(combatContext.game.comboTimer, 3);
   combatContext.game.activeModifiers.push("boss-breaker");
-  assert.ok(Math.abs(combatContext.bossDamageMultiplier() - 0.7475) < 1e-10);
+  assert.ok(Math.abs(combatContext.bossDamageMultiplier() - 0.575) < 1e-10);
 });
 
-test("boss modifier offer pauses the run, renders three options, then resumes after selection", () => {
+test("Lost Treasure doubles the completed-run coin payout without stacking past x2", () => {
+  const modifierStart = app.indexOf("function modifierLevel(");
+  const modifierEnd = app.indexOf("\nfunction comboTimeoutDuration(", modifierStart);
+  const context = { game: { activeModifiers: [] } };
+  runInNewContext(
+    `${app.slice(modifierStart, modifierEnd)}\nglobalThis.runCoinMultiplier = runCoinMultiplier;`,
+    context
+  );
+  assert.equal(context.runCoinMultiplier(), 1);
+  context.game.activeModifiers.push("lost-treasure");
+  assert.equal(context.runCoinMultiplier(), 2);
+  context.game.activeModifiers.push("lost-treasure");
+  assert.equal(context.runCoinMultiplier(), 2);
+  assert.match(app, /coinsForScore\(earnedScore\) \* runCoinMultiplier\(\)/);
+});
+
+test("new power-ups restore shield and lives, cap triple shot, and time buffs at 15 seconds", () => {
+  const restoreStart = app.indexOf("function restoreShield(");
+  const restoreEnd = app.indexOf("\nfunction damagePlayer(", restoreStart);
+  const collectStart = app.indexOf("function collectGamePowerUp(");
+  const collectEnd = app.indexOf("\nfunction ", collectStart + 1);
+  const context = {
+    game: {
+      shieldHp: 85, elapsed: 10, tripleShotUntil: 100,
+      temporalDistortionUntil: 0, titanicUntil: 0, lives: 1, extraLivesUntil: 0
+    },
+    MAX_SHIELD_HP: 90,
+    SHIELD_PICKUP_HP: 15,
+    TRIPLE_SHOT_MAX_DURATION_SECONDS: 99,
+    TRIPLE_SHOT_DURATION_SECONDS: 15,
+    TITANIC_DURATION_SECONDS: 15,
+    upgradeValue: () => 2,
+    maximumPlayerLives: () => 5,
+    renderLives() {},
+    updatePowerupStatus() {},
+    playSound() {},
+    showToast() {},
+    t: (key) => key === "powerupHealingCollected" ? "+{amount}" : key
+  };
+  runInNewContext(
+    `${app.slice(restoreStart, restoreEnd)}\n${app.slice(collectStart, collectEnd)}\nglobalThis.collectGamePowerUp = collectGamePowerUp;`,
+    context
+  );
+  context.collectGamePowerUp({ type: "shield" });
+  assert.equal(context.game.shieldHp, 90);
+  context.collectGamePowerUp({ type: "triple" });
+  assert.equal(context.game.tripleShotUntil, 109);
+  context.collectGamePowerUp({ type: "regeneration" });
+  assert.equal(context.game.lives, 4);
+  context.collectGamePowerUp({ type: "temporal-distortion" });
+  assert.equal(context.game.temporalDistortionUntil, 25);
+  context.collectGamePowerUp({ type: "titanic" });
+  assert.equal(context.game.titanicUntil, 25);
+
+  assert.match(app, /POWERUP_DROP_CHANCE = 0\.1/);
+  assert.match(app, /\["regeneration", "temporal-distortion", "titanic"\]/);
+});
+
+test("life bar renders fractional ship health as a partially filled segment", () => {
+  const elements = {
+    "lives-value": { textContent: "" },
+    "life-bars": {
+      dataset: {},
+      attributes: {},
+      setAttribute(name, value) { this.attributes[name] = value; },
+      replaceChildren(...children) { this.children = children; }
+    }
+  };
+  class Segment {
+    constructor() {
+      this.dataset = {};
+      this.style = { properties: {}, setProperty(name, value) { this.properties[name] = value; } };
+    }
+  }
+  const context = {
+    game: { lives: 2.5 },
+    maximumPlayerLives: () => 5,
+    t: (key) => key,
+    $: (selector) => elements[selector.slice(1)],
+    document: { createElement: () => new Segment() }
+  };
+  const renderStart = app.indexOf("function renderLives()");
+  const renderEnd = app.indexOf("\nfunction maximumPlayerLives()", renderStart);
+  runInNewContext(
+    `${app.slice(renderStart, renderEnd)}\nglobalThis.renderLives = renderLives;`,
+    context
+  );
+  context.renderLives();
+  assert.equal(elements["lives-value"].textContent, "2.5");
+  assert.deepEqual(
+    elements["life-bars"].children.map((segment) => segment.className),
+    ["life-segment active", "life-segment active", "life-segment partial", "life-segment", "life-segment"]
+  );
+  assert.equal(elements["life-bars"].children[2].style.properties["--life-fill"], "50%");
+  assert.match(style, /\.life-segment\.partial\s*\{[^}]*linear-gradient/s);
+});
+
+test("arena hazards last fifteen seconds and hit for four ship damage and three shield HP", () => {
+  const eventStart = app.indexOf("function startRandomArenaEvent(");
+  const eventEnd = app.indexOf("\nfunction scheduleDiamondTokenDrop(", eventStart);
+  const eventSource = app.slice(eventStart, eventEnd);
+  assert.match(app, /const ARENA_EVENT_DURATION_SECONDS = 15/);
+  assert.equal((eventSource.match(/damagePlayer\(4, \{ shieldDamage: 3 \}\)/g) || []).length, 5);
+  assert.match(eventSource, /damage: 4,\s*shieldDamage: 3/);
+  assert.match(app, /eventWaveEnemy \? 4 : 1/);
+
+  const speedStart = app.indexOf("function enemySpeedAt(");
+  const speedEnd = app.indexOf("\nfunction updateYetiHorde(", speedStart);
+  const speedContext = { MAX_ENEMY_SPEED: 150, game: { elapsed: 1000 } };
+  runInNewContext(
+    `${app.slice(speedStart, speedEnd)}\nglobalThis.enemySpeedAt = enemySpeedAt;`,
+    speedContext
+  );
+  assert.equal(speedContext.enemySpeedAt(100, 0.8), 150);
+  assert.equal(speedContext.enemySpeedAt(100), 100);
+});
+
+test("clan card purchases update local data from the batch response without reloading the clan", async () => {
+  const shopStart = app.indexOf("async function performClanShop(");
+  const shopEnd = app.indexOf("\nasync function submitClanForm(", shopStart);
+  let requests = 0;
+  let renders = 0;
+  const context = {
+    clanData: {
+      ownClan: { id: "clan-1", cards: { attack: 0 }, guildBalance: 50, guildCoins: 20 }
+    },
+    async cloudRequest(path, options) {
+      requests += 1;
+      assert.equal(path, "/api/clans/clan-1/shop");
+      assert.equal(options.body.quantity, 10);
+      return {
+        clan: { id: "clan-1", cards: { attack: 10 } },
+        guildBalance: 0,
+        guildCoins: 0
+      };
+    },
+    renderClans() { renders += 1; },
+    showToast() {},
+    t: (key) => key,
+    $: () => ({ textContent: "" })
+  };
+  runInNewContext(
+    `${app.slice(shopStart, shopEnd)}\nglobalThis.performClanShop = performClanShop;`,
+    context
+  );
+  await context.performClanShop("cards", { type: "attack", quantity: 10 });
+  assert.equal(requests, 1);
+  assert.equal(renders, 1);
+  assert.equal(context.clanData.ownClan.cards.attack, 10);
+  assert.equal(context.clanData.ownClan.guildBalance, 0);
+  assert.match(app, /quantity\.max = "100"/);
+  assert.match(app, /dataset\.clanCardQuantity/);
+});
+
+test("weekly clan ranking renders each position and reward as a separate card", async () => {
+  class Element {
+    constructor(tagName) {
+      this.tagName = tagName;
+      this.children = [];
+      this.attributes = {};
+      this.className = "";
+      this.textContent = "";
+    }
+
+    append(...children) { this.children.push(...children); }
+    setAttribute(name, value) { this.attributes[name] = value; }
+  }
+  const content = new Element("main");
+  const rankingStart = app.indexOf("async function renderClanRankingPanel(");
+  const rankingEnd = app.indexOf("\nasync function loadClanAiMarket(", rankingStart);
+  const context = {
+    document: { createElement: (tagName) => new Element(tagName) },
+    clanData: { ownClan: { id: "clan-1" } },
+    async cloudRequest() {
+      return {
+        ranking: [{ name: "Nova", trophies: 1234, eligible: true }, { name: "Comet", trophies: 900, ai: true }],
+        rewards: [{ place: 1, amount: 1000 }]
+      };
+    },
+    $: () => ({ hidden: false }),
+    language: "en",
+    t: (key) => key
+  };
+  runInNewContext(
+    `${app.slice(rankingStart, rankingEnd)}\nglobalThis.renderClanRankingPanel = renderClanRankingPanel;`,
+    context
+  );
+  await context.renderClanRankingPanel(content);
+  assert.equal(content.children[1].className, "clan-ranking-list");
+  assert.deepEqual(content.children[1].children.map((item) => item.className), [
+    "clan-ranking-card", "clan-ranking-card"
+  ]);
+  assert.equal(content.children[1].children[0].children[1].children[0].textContent, "Nova");
+  assert.equal(content.children[2].className, "clan-ranking-rewards");
+  assert.equal(content.children[2].children[0].className, "clan-ranking-reward");
+
+  assert.match(app, /className = "clan-management-grid"/);
+  assert.match(app, /createManagementCard\(t\("clanManagementSettings"\)\)/);
+  assert.match(style, /\.clan-management-card\s*\{/);
+  assert.match(style, /\.clan-ranking-card\s*\{/);
+});
+
+test("boss modifier offer pauses the run for fifteen seconds, renders three options, then resumes", () => {
   const elements = new Map();
   for (const id of [
     "modifier-offer-options", "modifier-offer", "overlay-actions", "game-overlay",
@@ -2176,7 +2380,7 @@ test("boss modifier offer pauses the run, renders three options, then resumes af
       { id: "shield-battery", nameKey: "shield", descriptionKey: "shield-hint" },
       { id: "long-combo", nameKey: "combo", descriptionKey: "combo-hint" }
     ],
-    MODIFIER_SELECTION_SECONDS: 5,
+    MODIFIER_SELECTION_SECONDS: 15,
     game: { modifierOfferActive: false, activeModifiers: [], running: true, elapsed: 0, lives: 3 },
     offeredModifiers: [],
     modifierOfferDeadline: 0,
@@ -2203,7 +2407,9 @@ test("boss modifier offer pauses the run, renders three options, then resumes af
     gameFrame() {},
     renderLives() {},
     showToast() {},
-    upgradeValue: () => 1
+    upgradeValue: () => 1,
+    restoreShield() {},
+    SHIELD_PICKUP_HP: 15
   };
   runInNewContext(
     `${offerSource}\n${chooseSource}\nglobalThis.offerBossModifier = offerBossModifier; globalThis.chooseBossModifier = chooseBossModifier;`,
@@ -2273,7 +2479,7 @@ test("kill combos expire after three seconds, cap at x50, and x100 scores 300", 
   assert.equal(comboContext.scoreForEnemyKill(), 150);
 });
 
-test("kamikazes give a 1.2 second escape window and apply shield-reduced blast damage", () => {
+test("kamikaze blasts and HP shields preserve damage boundaries, and Titanic halves incoming damage", () => {
   const kamikazeSource = app.slice(
     app.indexOf("function updateKamikaze("),
     app.indexOf("\nfunction updateGame(", app.indexOf("function updateKamikaze("))
@@ -2305,7 +2511,7 @@ test("kamikazes give a 1.2 second escape window and apply shield-reduced blast d
   assert.equal(enemy.state, "exploding");
   kamikazeContext.detonateKamikaze(enemy);
   assert.equal(receivedDamage, 6);
-  assert.deepEqual({ ...damageOptions }, { shieldAbsorbs: true, shieldDamage: 4 });
+  assert.deepEqual({ ...damageOptions }, { shieldDamage: 4 });
   const damageSource = app.slice(
     app.indexOf("function damagePlayer("),
     app.indexOf("\nfunction useSpecialAbility(", app.indexOf("function damagePlayer("))
@@ -2314,55 +2520,61 @@ test("kamikazes give a 1.2 second escape window and apply shield-reduced blast d
   const damageContext = {
     game: {
       iceFrozenUntil: 0, invulnerableUntil: 0, elapsed: 0, damageCooldown: 0,
-      shieldHits: 1, lives: 8, player: { x: 0, y: 0 }
+      shieldHp: 90, titanicUntil: 0, lives: 8, player: { x: 0, y: 0 }
     },
     playSound() {}, playEventAudio() {}, eventAudio: { explosion: {} }, renderLives() {}, showGameOverlay() {},
     showReviveOffer() { reviveOffers += 1; }, burst() {},
     updatePowerupStatus() {}, updateSpecialAbilityStatus() {}
   };
   runInNewContext(`${damageSource}\nglobalThis.damagePlayer = damagePlayer;`, damageContext);
-  damageContext.damagePlayer(6);
-  assert.equal(damageContext.game.lives, 4);
-  damageContext.game.shieldHits = 0;
-  damageContext.game.damageCooldown = 0;
-  damageContext.damagePlayer(6);
-  assert.equal(damageContext.game.lives, 0);
-  assert.equal(reviveOffers, 1);
-  damageContext.game.lives = 8;
-  damageContext.game.shieldHits = 2;
-  damageContext.game.damageCooldown = 0;
-  damageContext.damagePlayer(6, { shieldAbsorbs: true, shieldDamage: 4 });
+  damageContext.damagePlayer(6, { shieldDamage: 3 });
+  assert.equal(damageContext.game.shieldHp, 87);
   assert.equal(damageContext.game.lives, 8);
-  assert.equal(damageContext.game.shieldHits, 0);
+  damageContext.game.shieldHp = 0;
+  damageContext.game.damageCooldown = 0;
+  damageContext.damagePlayer(6);
+  assert.equal(damageContext.game.lives, 2);
+  assert.equal(reviveOffers, 0);
   damageContext.game.lives = 8;
-  damageContext.game.shieldHits = 1;
+  damageContext.game.shieldHp = 2;
+  damageContext.game.damageCooldown = 0;
+  damageContext.damagePlayer(6, { shieldDamage: 4 });
+  assert.equal(damageContext.game.lives, 8);
+  assert.equal(damageContext.game.shieldHp, 0);
+  damageContext.game.damageCooldown = 0;
+  damageContext.game.titanicUntil = 10;
+  damageContext.damagePlayer(4, { shieldDamage: 3 });
+  assert.equal(damageContext.game.lives, 6);
+  damageContext.game.lives = 8;
+  damageContext.game.shieldHp = 90;
   damageContext.game.invulnerableUntil = 45;
   damageContext.game.damageCooldown = 0;
   damageContext.damagePlayer(6);
   assert.equal(damageContext.game.lives, 8);
-  assert.equal(damageContext.game.shieldHits, 1);
+  assert.equal(damageContext.game.shieldHp, 90);
 });
 
 test("mobile match HUD hides wallet balances and shows power-up timers", () => {
   assert.match(style, /body\.game-screen-active \.wallet-currencies/);
   assert.match(style, /#powerup-status\s*\{\s*display: block;/);
   assert.match(app, /function drawPlayerLifeBar\(\)/);
-  assert.match(app, /game\.shieldHits \/ Math\.max\(1, maximumShield\)/);
+  assert.match(app, /game\.shieldHp \/ maximumShield/);
   assert.match(app, /initialShieldActive\s*\?\s*1/);
 });
 
-test("the bar under the ship shows shield charges and gray initial protection", () => {
+test("the bar under the ship shows shield HP and gray initial protection", () => {
   const barSource = app.slice(
     app.indexOf("function drawPlayerLifeBar()"),
     app.indexOf("\nfunction burst(", app.indexOf("function drawPlayerLifeBar()"))
   );
   const fills = [];
   const barContext = {
+    MAX_SHIELD_HP: 90,
     game: {
       player: { x: 100, y: 500 },
       elapsed: 0,
       initialShieldUntil: 0,
-      shieldHits: 1,
+      shieldHp: 45,
       lives: 99
     },
     upgradeValue: () => 4,
@@ -2379,10 +2591,10 @@ test("the bar under the ship shows shield charges and gray initial protection", 
   };
   runInNewContext(`${barSource}\nglobalThis.drawPlayerLifeBar = drawPlayerLifeBar;`, barContext);
   barContext.drawPlayerLifeBar();
-  assert.equal(fills[1].args[2], 11);
+  assert.equal(fills[1].args[2], 22);
   assert.equal(fills[1].color, "#31eaff");
   fills.length = 0;
-  barContext.game.shieldHits = 0;
+  barContext.game.shieldHp = 0;
   barContext.game.initialShieldUntil = 5;
   barContext.drawPlayerLifeBar();
   assert.equal(fills[1].args[2], 44);
