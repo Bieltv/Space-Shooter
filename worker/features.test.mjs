@@ -92,6 +92,20 @@ test("clan lobby exposes discovery, creation, access settings, and member reques
   assert.match(wrangler, /crons = \["5 21 \* \* \*"\]/);
 });
 
+test("clan sections render as separate accessible tabs and panels", () => {
+  assert.match(html, /id="clan-tabs" role="tablist"/);
+  assert.match(html, /id="clans-browser" role="tabpanel"/);
+  assert.match(html, /id="clan-own-panel" role="tabpanel"[^>]*hidden/);
+  assert.match(app, /\["overview", t\("clanOverview"\)\]/);
+  assert.match(app, /\["members", t\("clanMembers"\)\]/);
+  assert.match(app, /\["management", t\("clanManagement"\)\]/);
+  assert.match(app, /function renderClanMembers\(/);
+  assert.match(app, /button\.setAttribute\("aria-selected", String\(activeClansTab === tab\)\)/);
+  assert.match(app, /event\.key === "ArrowRight"/);
+  assert.match(app, /activeClansTab = "overview";/);
+  assert.match(style, /\.clan-overview-grid\s*\{[^}]*grid-template-columns: repeat\(4/);
+});
+
 test("clan battle simulation applies upgrades and resolves non-divisible firing intervals", () => {
   const start = worker.indexOf("const CLAN_UPGRADE_TYPES");
   const end = worker.indexOf("\nfunction publicClan(", start);

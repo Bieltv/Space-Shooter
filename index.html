@@ -677,19 +677,19 @@
         <h2 id="clans-title" data-i18n="clans">Clãs</h2>
         <p class="section-copy" data-i18n="clansHint">Encontre um clã ou crie o seu. Cada clã pode ter até 200 membros.</p>
         <p class="inline-status" id="clans-status" role="status" aria-live="polite"></p>
+        <div class="skin-tabs clan-tabs" id="clan-tabs" role="tablist" aria-label="Seções de clãs"></div>
         <div class="clans-layout">
-          <section class="clans-browser" aria-labelledby="clans-browser-title">
+          <section class="clans-browser" id="clans-browser" role="tabpanel" aria-labelledby="clan-tab-discover">
             <h3 id="clans-browser-title" data-i18n="clanDiscover">Clãs disponíveis</h3>
-            <button class="small-button" type="button" data-clan-ranking data-i18n="clanWeeklyRanking">Ranking semanal</button>
             <div class="clans-list" id="clans-list"></div>
-          </section>
-          <section class="clan-own-panel" id="clan-own-panel" aria-labelledby="clan-own-title">
-            <div id="clan-own-content"></div>
             <div class="clan-create-prompt" id="clan-create-prompt">
               <h3 data-i18n="clanCreateTitle">Crie seu clã</h3>
               <p data-i18n="clanCreateCostHint">Fundar um clã custa 1.500 Neon-moedas. Seu cofre começa com 4.000 Néonitas.</p>
               <button class="neon-button cyan" id="clan-create-button" type="button" data-i18n="clanCreate">Criar clã</button>
             </div>
+          </section>
+          <section class="clan-own-panel" id="clan-own-panel" role="tabpanel" aria-labelledby="clan-tab-overview" hidden>
+            <div id="clan-own-content"></div>
           </section>
         </div>
         <button class="neon-button back-button" type="button" data-screen="home" data-i18n="back">Voltar</button>

@@ -6803,24 +6803,93 @@ body[data-quality="minimum"] .welcome-banner {
 
 .clans-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(280px, .9fr);
-  gap: 18px;
-  margin: 20px 0;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 14px 0 20px;
 }
 
 .clans-browser,
 .clan-own-panel {
   min-width: 0;
-  padding: 18px;
-  border: 1px solid var(--line);
-  background: rgba(8, 7, 20, .58);
+  padding: 20px;
+  border: 1px solid rgba(0, 240, 255, .18);
+  background: linear-gradient(145deg, rgba(14, 12, 35, .9), rgba(8, 7, 20, .78));
+  box-shadow: 0 12px 35px rgba(0, 0, 0, .2);
 }
 
 .clans-browser h3,
 .clan-own-panel h3 {
   margin: 0 0 14px;
   color: var(--cyan);
-  font-size: 9px;
+  font-size: 10px;
+}
+
+.clan-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin: 20px 0 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.clan-tabs button {
+  flex: 0 0 auto;
+}
+
+.clan-tabs button[aria-selected="true"] {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.clan-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.clan-overview-stat {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  background: rgba(8, 7, 20, .68);
+}
+
+.clan-overview-stat small {
+  color: var(--muted);
+}
+
+.clan-overview-stat strong {
+  color: var(--cyan);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.clan-overview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+#clan-own-content {
+  display: grid;
+  gap: 14px;
+}
+
+.clan-own-panel .clan-settings-form {
+  margin-top: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  background: rgba(8, 7, 20, .5);
+}
+
+.clan-own-panel .clan-settings-form h4 {
+  margin: 0;
+  color: var(--cyan);
+  font-size: 8px;
 }
 
 .clans-list,
@@ -6982,18 +7051,6 @@ body[data-quality="minimum"] .welcome-banner {
   border: 1px solid var(--line);
 }
 
-.clan-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 16px 0;
-}
-
-.clan-tabs [aria-pressed="true"] {
-  border-color: var(--cyan);
-  color: var(--cyan);
-}
-
 .clan-health-bar {
   display: block;
   width: 100%;
@@ -7130,8 +7187,13 @@ body[data-quality="minimum"] .welcome-banner {
 }
 
 @media (max-width: 650px) {
-  .clans-layout {
-    grid-template-columns: minmax(0, 1fr);
+  .clan-overview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .clans-browser,
+  .clan-own-panel {
+    padding: 14px;
   }
 
   .clan-entry {
