@@ -381,9 +381,12 @@ test("master approval grants provisional access and the sixth distinct gift revo
     assert.equal(activationResult.state.coins, 10_000_000_000);
     assert.equal(activationResult.state.diamonds, 10_000_000_000);
     assert.equal(profiles.get("alice").profile.adminRole, null);
-    assert.equal((await send("/api/adm/activate", "POST", {
+    const repeatedActivation = await send("/api/adm/activate", "POST", {
       code: env.ADM_ACTIVATION_CODE
-    }, { uid: "alice" })).status, 409);
+    }, { uid: "alice" });
+    assert.equal(repeatedActivation.status, 200);
+    const repeatedActivationBody = await repeatedActivation.json();
+    assert.equal(repeatedActivationBody.alreadyActive, true);
 
     profiles.get("alice").profile.friends = ["recipient-1", "recipient-2"];
     profiles.get("recipient-1").profile.friends = ["alice"];

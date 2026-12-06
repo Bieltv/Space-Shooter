@@ -1692,7 +1692,7 @@ function stopShipMotorAudio() {
 function advanceBackgroundMusic() {
   if (settings.musicTrack === "all") {
     const trackCount = versionIsAtLeast(GAME_VERSION_AFTER_PATCH, RANKED_RELEASE_VERSION) ||
-      (hasAdminPanelAccess() && account.redeemedPromoCodes.includes("NEONCLA"))
+        (hasClanPreviewAccess() && account.redeemedPromoCodes.includes("NEONCLA"))
       ? BACKGROUND_MUSIC_TRACKS.length
       : BACKGROUND_MUSIC_TRACKS.length - 1;
     backgroundMusicTrackIndex = (backgroundMusicTrackIndex + 1) % trackCount;
@@ -1714,7 +1714,7 @@ function stopJukeboxPreview() {
 function renderJukebox() {
   const list = $("#jukebox-track-list");
   const loopAvailable = versionIsAtLeast(GAME_VERSION_AFTER_PATCH, RANKED_RELEASE_VERSION) ||
-    (hasAdminPanelAccess() && account.redeemedPromoCodes.includes("NEONCLA"));
+    (hasClanPreviewAccess() && account.redeemedPromoCodes.includes("NEONCLA"));
   const trackKeys = ["musicTrackNatal1", "musicTrackNatal2", "musicTrackNatal3"];
   if (loopAvailable) trackKeys.push("musicTrackLoop");
   list.replaceChildren(...trackKeys.map((key, index) => {
@@ -1772,7 +1772,8 @@ function renderJukebox() {
   const codeForm = document.createElement("form");
   codeForm.className = "jukebox-preview-code";
   codeForm.hidden = versionIsAtLeast(GAME_VERSION_AFTER_PATCH, RANKED_RELEASE_VERSION) ||
-    !hasAdminPanelAccess() || account.redeemedPromoCodes.includes("NEONCLA");
+    (!hasClanPreviewAccess() && !hasAdminPanelAccess()) ||
+    account.redeemedPromoCodes.includes("NEONCLA");
   const codeLabel = document.createElement("label");
   codeLabel.textContent = t("jukeboxPreviewCode");
   const codeHint = document.createElement("small");
@@ -1792,7 +1793,7 @@ function renderJukebox() {
   codeForm.append(codeLabel, codeHint, codeInput, codeButton, codeStatus);
   codeForm.addEventListener("submit", (event) => {
     event.preventDefault();
-    if (!hasAdminPanelAccess()) {
+    if (!hasClanPreviewAccess() && !hasAdminPanelAccess()) {
       codeStatus.textContent = t("jukeboxPreviewCodeDenied");
       return;
     }
@@ -1805,6 +1806,7 @@ function renderJukebox() {
         ...account,
         redeemedPromoCodes: [...new Set([...account.redeemedPromoCodes, "NEONCLA"])]
       });
+      void flushCloudSync();
       renderMusicSettings();
       renderJukebox();
     } catch (error) {
@@ -1816,6 +1818,10 @@ function renderJukebox() {
 
 function hasAdminPanelAccess() {
   return Boolean((account?.adminMode || account?.admEnabled) && adminSessionToken);
+}
+
+function hasClanPreviewAccess() {
+  return Boolean(account?.admEnabled && account?.cloudUid);
 }
 
 function hasPermanentAdminPanelAccess() {
@@ -1861,7 +1867,7 @@ function rankedFeaturesEnabled() {
 
 function clanFeaturesEnabled() {
   return versionIsAtLeast(GAME_VERSION_AFTER_PATCH, RANKED_RELEASE_VERSION) ||
-    (hasAdminPanelAccess() && account?.redeemedPromoCodes?.includes("NEONCLA"));
+    (hasClanPreviewAccess() && account?.redeemedPromoCodes?.includes("NEONCLA"));
 }
 
 function getRankedConfig() {
@@ -1940,7 +1946,7 @@ function updateBackgroundMusic() {
 function renderMusicSettings() {
   const loopTrack = $("#music-track option[value=\"4\"]");
   const loopAvailable = versionIsAtLeast(GAME_VERSION_AFTER_PATCH, RANKED_RELEASE_VERSION) ||
-    (hasAdminPanelAccess() && account.redeemedPromoCodes.includes("NEONCLA"));
+    (hasClanPreviewAccess() && account.redeemedPromoCodes.includes("NEONCLA"));
   loopTrack.hidden = !loopAvailable;
   loopTrack.disabled = !loopAvailable;
   if (!loopAvailable && settings.musicTrack === "4") {

@@ -433,7 +433,11 @@ async function activateAdm(request, env, uid) {
       return jsonResponse({ error: "Perfil de jogo não encontrado." }, 404);
     }
     if (document.profile.admEnabled === true) {
-      return jsonResponse({ error: "Esta conta já tem o modo ADM." }, 409);
+      return jsonResponse({
+        profile: publicProfile(document.profile),
+        state: document.profile.state || {},
+        alreadyActive: true
+      });
     }
     const now = Date.now();
     const profile = {

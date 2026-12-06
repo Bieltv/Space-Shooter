@@ -43,6 +43,8 @@ test("clan lobby exposes discovery, creation, access settings, and member reques
   assert.equal(neonCla?.active, true);
   assert.deepEqual(neonCla?.unlockFeatures, ["clans"]);
   assert.match(app, /clanNameEditHint/);
+  assert.match(app, /function hasClanPreviewAccess/);
+  assert.match(worker, /alreadyActive: true/);
   assert.match(app, /name: data\.get\("name"\)/);
   assert.match(app, /dataset\.clanLike/);
   assert.match(app, /clan-ai-chat-form/);
@@ -67,10 +69,11 @@ test("clan lobby exposes discovery, creation, access settings, and member reques
   const gateContext = {
     GAME_VERSION_AFTER_PATCH: "1.1.7.3",
     RANKED_RELEASE_VERSION: "1.2",
-    account: { cloudUid: "player", redeemedPromoCodes: [] },
+    account: { cloudUid: "player", admEnabled: true, redeemedPromoCodes: [] },
     versionIsAtLeast: () => false,
     isDevelopmentVersion: () => false,
-    hasAdminPanelAccess: () => false
+    hasAdminPanelAccess: () => false,
+    hasClanPreviewAccess: function () { return true; }
   };
   runInNewContext(
     `${app.slice(gateStart, gateEnd)}\nglobalThis.clanFeaturesEnabled = clanFeaturesEnabled;`,
