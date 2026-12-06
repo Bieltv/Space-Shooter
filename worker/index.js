@@ -242,6 +242,7 @@ function sanitizeGameState(value) {
   state.favoriteSkins = sanitizeFavoriteSkins(state.favoriteSkins);
   state.coins = boundedInteger(state.coins, MAX_CURRENCY_BALANCE);
   state.diamonds = boundedInteger(state.diamonds, MAX_CURRENCY_BALANCE);
+  state.clanCoinsSpent = boundedInteger(state.clanCoinsSpent, MAX_CURRENCY_BALANCE);
   state.bestScore = boundedInteger(state.bestScore, MAX_GAME_SCORE);
   const ranked = state.rankedLeague && typeof state.rankedLeague === "object" &&
     !Array.isArray(state.rankedLeague) ? state.rankedLeague : {};
@@ -1398,6 +1399,18 @@ function mergeFriendGiftState(currentState, nextState) {
     }
     state[counter] = spent;
   }
+  const clanCoinsSpent = Number.isSafeInteger(currentState?.clanCoinsSpent) && currentState.clanCoinsSpent >= 0
+    ? currentState.clanCoinsSpent
+    : 0;
+  const acknowledgedClanCoinsSpent = Number.isSafeInteger(nextState.clanCoinsSpent) && nextState.clanCoinsSpent >= 0
+    ? nextState.clanCoinsSpent
+    : 0;
+  const pendingClanCoinSpend = Math.max(0, clanCoinsSpent - acknowledgedClanCoinsSpent);
+  if (pendingClanCoinSpend) {
+    const balance = Number.isSafeInteger(state.coins) && state.coins >= 0 ? state.coins : 0;
+    state.coins = Math.max(0, balance - pendingClanCoinSpend);
+  }
+  state.clanCoinsSpent = clanCoinsSpent;
   state.friendResourceGiftCount = Number.isSafeInteger(currentState?.friendResourceGiftCount) &&
     currentState.friendResourceGiftCount >= 0
     ? currentState.friendResourceGiftCount
@@ -2090,6 +2103,1356 @@ async function giftFriendResource(request, env, uid, friendUid) {
   return jsonResponse({ gifted: true, ...giftReceipt });
 }
 
+function clanMembers(clan) {
+  return Array.isArray(clan.members) ? clan.members : [];
+}
+
+function clanRequests(clan) {
+  return Array.isArray(clan.joinRequests) ? clan.joinRequests : [];
+}
+
+const CLAN_UPGRADE_TYPES = ["attack", "defense", "health", "fireRate"];
+const CLAN_AI_MARKET = [
+  { id: "npc_aurora", name: "Ordem Aurora", asking: 14000, members: 15 },
+  { id: "npc_comet", name: "Cometas Negros", asking: 12500, members: 18 },
+  { id: "npc_nova", name: "Legião Nova", asking: 17500, members: 20 },
+  { id: "npc_eclipse", name: "Eclipse Violeta", asking: 11000, members: 15 },
+  { id: "npc_solar", name: "Sentinelas Solares", asking: 22000, members: 22 }
+];
+
+function clanAiWeeklyScore(index, weekId, now) {
+  const startsAt = Date.parse(`${weekId}T21:00:00Z`);
+  const progress = Math.max(0, Math.min(1, (now - startsAt) / (7 * 24 * 60 * 60 * 1000)));
+  return Math.round((index + 1) * 350 + progress * (index + 1) * 280);
+}
+
+function clanUpgrades(clan) {
+  const upgrades = clan.upgrades && typeof clan.upgrades === "object" ? clan.upgrades : {};
+  return Object.fromEntries(CLAN_UPGRADE_TYPES.map((type) => [
+    type,
+    Number.isSafeInteger(upgrades[type]) ? Math.max(1, Math.min(25, upgrades[type])) : 1
+  ]));
+}
+
+function clanCards(clan) {
+  const cards = clan.cards && typeof clan.cards === "object" ? clan.cards : {};
+  return Object.fromEntries(CLAN_UPGRADE_TYPES.map((type) => [
+    type, boundedInteger(cards[type], 1_000_000)
+  ]));
+}
+
+function clanLocalDate(now = Date.now()) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Sao_Paulo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(now);
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${values.year}-${values.month}-${values.day}`;
+}
+
+function clanBattleClock(now = Date.now()) {
+  const [year, month, day] = clanLocalDate(now).split("-").map(Number);
+  const startsAt = Date.UTC(year, month - 1, day, 21, 0, 0);
+  return { startsAt, endsAt: startsAt + 5 * 60 * 1000, date: clanLocalDate(now) };
+}
+
+function clanClockForDate(date) {
+  const [year, month, day] = date.split("-").map(Number);
+  const startsAt = Date.UTC(year, month - 1, day, 21, 0, 0);
+  return { startsAt, endsAt: startsAt + 5 * 60 * 1000, date };
+}
+
+function clanShiftDate(date, days) {
+  const [year, month, day] = date.split("-").map(Number);
+  const shifted = new Date(Date.UTC(year, month - 1, day + days));
+  return shifted.toISOString().slice(0, 10);
+}
+
+function clanWeekKey(now = Date.now()) {
+  const [year, month, day] = clanLocalDate(now).split("-").map(Number);
+  const localDate = new Date(Date.UTC(year, month - 1, day));
+  const daysSinceSunday = localDate.getUTCDay();
+  localDate.setUTCDate(localDate.getUTCDate() - daysSinceSunday);
+  if (daysSinceSunday === 0 && now < Date.UTC(year, month - 1, day, 21, 0, 0)) {
+    localDate.setUTCDate(localDate.getUTCDate() - 7);
+  }
+  return localDate.toISOString().slice(0, 10);
+}
+
+function clanBattleResult(clan, date) {
+  const upgrades = clanUpgrades(clan);
+  const prepared = clan.preparedFor === date && clan.preparedUpgrades &&
+    typeof clan.preparedUpgrades === "object" ? clan.preparedUpgrades : upgrades;
+  const level = (type) => Number.isSafeInteger(prepared[type])
+    ? Math.max(1, Math.min(upgrades[type], prepared[type]))
+    : upgrades[type];
+  const maxHealth = Math.round(4000 * (1 + (level("health") - 1) * 0.1));
+  const hitDamage = Math.round(250 * (1 + (level("attack") - 1) * 0.1));
+  const hitInterval = Math.max(500, 3000 - (level("fireRate") - 1) * 100);
+  const enemyDamage = Math.max(25, Math.round(200 * (1 - (level("defense") - 1) * 0.03)));
+  let shipHealth = maxHealth;
+  let enemyHealth = 4000;
+  let elapsed = 0;
+  let nextShipAttack = hitInterval;
+  let nextEnemyAttack = 2000;
+  while (elapsed < 5 * 60 * 1000 && shipHealth > 0 && enemyHealth > 0) {
+    elapsed = Math.min(nextShipAttack, nextEnemyAttack, 5 * 60 * 1000);
+    if (elapsed === nextShipAttack) {
+      enemyHealth -= hitDamage;
+      nextShipAttack += hitInterval;
+    }
+    if (elapsed === nextEnemyAttack) {
+      shipHealth -= enemyDamage;
+      nextEnemyAttack += 2000;
+    }
+  }
+  shipHealth = Math.max(0, shipHealth);
+  enemyHealth = Math.max(0, enemyHealth);
+  const defended = enemyHealth === 0;
+  const healthRatio = shipHealth / maxHealth;
+  const damageLevel = defended
+    ? healthRatio > 0.5 ? "low" : "total"
+    : enemyHealth <= 400 ? "low" : "total";
+  const reward = defended ? 60 : damageLevel === "low" ? 50 : 20;
+  return {
+    date,
+    defended,
+    shipHealth,
+    maxHealth,
+    enemyHealth,
+    enemyMaxHealth: 4000,
+    elapsedMs: elapsed,
+    rewardTrophies: reward,
+    damageLevel
+  };
+}
+
+function publicClan(clan, viewerUid, viewerIsMember = null) {
+  const members = clanMembers(clan);
+  const memberCount = Number.isSafeInteger(clan.memberCount) && clan.memberCount >= 0
+    ? clan.memberCount + boundedInteger(clan.hiredAi, 15) + boundedInteger(clan.aiMembers, 200)
+    : members.length + boundedInteger(clan.hiredAi, 15) + boundedInteger(clan.aiMembers, 200);
+  const isMember = typeof viewerIsMember === "boolean"
+    ? viewerIsMember
+    : members.some((member) => member.uid === viewerUid);
+  return {
+    id: clan.id,
+    name: clan.name,
+    description: clan.description,
+    crestId: clan.crestId,
+    access: clan.access,
+    trophies: boundedInteger(clan.trophies, 3000),
+    memberCount,
+    acquiredBy: clan.acquiredBy || null,
+    likes: Array.isArray(clan.likes) ? clan.likes.filter((value) => typeof value === "string").length : 0,
+    aiInterest: boundedInteger(clan.aiInterest, 1000),
+    likedByViewer: Array.isArray(clan.likes) ? clan.likes.includes(viewerUid) : false,
+    leaderUid: clan.leaderUid,
+    isMember,
+    isLeader: clan.leaderUid === viewerUid,
+    ...(isMember ? {
+      guildCoins: clan.admInfiniteGuildCoins && clan.leaderUid === viewerUid
+        ? 1_000_000_000
+        : boundedInteger(clan.guildCoins, 1_000_000_000),
+      guildBalance: clan.admInfiniteGuildCoins && clan.leaderUid === viewerUid
+        ? 1_000_000_000
+        : boundedInteger(clan.guildWallets?.[viewerUid], 1_000_000_000),
+      upgrades: clanUpgrades(clan),
+      cards: clanCards(clan),
+      ownedCrests: Array.isArray(clan.ownedCrests) ? clan.ownedCrests : [clan.crestId],
+      guildSkins: clan.guildSkins === true,
+      hiredAi: Number.isSafeInteger(clan.hiredAi) ? clan.hiredAi : 0,
+      preparedUpgrades: clan.preparedFor === clanLocalDate()
+        ? clan.preparedUpgrades
+        : clanUpgrades(clan),
+      battleDate: typeof clan.battleDate === "string" ? clan.battleDate : "",
+      battleResult: clan.battleResult || null,
+      weeklyTrophies: boundedInteger(clan.weeklyTrophies, 3000),
+      weekId: typeof clan.weekId === "string" ? clan.weekId : "",
+      weeklyMedal: clan.weeklyMedal || null,
+      aiControlled: clan.aiControlled === true
+    } : {})
+  };
+}
+
+async function getClanDocument(env, accessToken, clanId) {
+  if (!/^[A-Za-z0-9_-]{1,128}$/.test(clanId)) return null;
+  try {
+    const document = await firebaseRequest(env, accessToken, `/clans/${encodeURIComponent(clanId)}`);
+    return { clan: fromFirestoreFields(document.fields), updateTime: document.updateTime };
+  } catch (error) {
+    if (error.status === 404) return null;
+    throw error;
+  }
+}
+
+async function commitClanWrites(env, accessToken, writes) {
+  await firebaseRequest(env, accessToken, ":commit", {
+    method: "POST",
+    body: JSON.stringify({
+      writes: writes.map(({ path, fields, updateTime, create }) => ({
+        update: {
+          name: `${projectRoot(env)}/${path}`,
+          fields: Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, firestoreValue(value)]))
+        },
+        ...(create ? { currentDocument: { exists: false } } :
+          updateTime ? { currentDocument: { updateTime } } : {})
+      }))
+    })
+  });
+}
+
+async function listClans(env, uid) {
+  const accessToken = await googleAccessToken(env);
+  const profile = await getProfile(env, uid, accessToken);
+  if (!profile) return jsonResponse({ error: "Perfil de jogo não encontrado." }, 404);
+  const result = await firebaseRequest(env, accessToken, ":runQuery", {
+    method: "POST",
+    body: JSON.stringify({
+      structuredQuery: {
+        select: {
+          fields: ["id", "name", "description", "crestId", "access", "trophies", "memberCount", "leaderUid", "guildCoins"]
+            .map((fieldPath) => ({ fieldPath }))
+        },
+        from: [{ collectionId: "clans" }],
+        limit: 500
+      }
+    })
+  });
+  const clans = result.filter((entry) => entry.document?.fields)
+    .map((entry) => fromFirestoreFields(entry.document.fields))
+    .filter((clan) => typeof clan.id === "string" && typeof clan.name === "string")
+    .map((clan) => publicClan(clan, uid, profile.clanId === clan.id))
+    .sort((left, right) => right.trophies - left.trophies || left.name.localeCompare(right.name));
+  const ownDocument = profile?.clanId ? await getClanDocument(env, accessToken, profile.clanId) : null;
+  return jsonResponse({
+    clans,
+    ownClan: ownDocument ? publicClan(ownDocument.clan, uid) : null
+  });
+}
+
+async function createClan(request, env, uid) {
+  const body = await request.json();
+  const name = typeof body.name === "string" ? body.name.trim() : "";
+  const description = typeof body.description === "string" ? body.description.trim() : "";
+  const crestId = Number(body.crestId);
+  if (!/^[\p{L}\p{N}][\p{L}\p{N} _.-]{2,23}$/u.test(name) ||
+      description.length > 200 || !["public", "approval", "closed"].includes(body.access) ||
+      !Number.isInteger(crestId) || crestId < 1 || crestId > 30) {
+    return jsonResponse({ error: "Confira o nome, a descrição, o brasão e o tipo de acesso." }, 400);
+  }
+  const accessToken = await googleAccessToken(env);
+  const profileDocument = await getProfileDocument(env, uid, accessToken);
+  if (!profileDocument) return jsonResponse({ error: "Perfil de jogo não encontrado." }, 404);
+  if (profileDocument.profile.clanId) return jsonResponse({ error: "Você já faz parte de um clã." }, 409);
+
+  const state = profileDocument.profile.state && typeof profileDocument.profile.state === "object"
+    ? profileDocument.profile.state
+    : {};
+  const isAdm = profileDocument.profile.admEnabled === true;
+  const balance = Number.isSafeInteger(state.coins) && state.coins >= 0 ? state.coins : 0;
+  if (!isAdm && balance < 1500) return jsonResponse({ error: "Você precisa de 1.500 Neon-moedas para criar um clã." }, 409);
+  const normalizedName = name.normalize("NFKC").toLocaleLowerCase("pt-BR");
+  const nameId = await digestHex(normalizedName);
+  const clanId = crypto.randomUUID();
+  const now = Date.now();
+  const clan = {
+    id: clanId, name, normalizedName, description, crestId, access: body.access,
+    leaderUid: uid, members: [{
+      uid, username: profileDocument.profile.username || "Jogador", role: "leader", joinedAt: now
+    }],
+    joinRequests: [], memberCount: 1, trophies: 0, guildCoins: 4000,
+    likes: [], aiInterest: 0,
+    ownedCrests: Array.from({ length: 30 }, (_, index) => index + 1),
+    upgrades: Object.fromEntries(CLAN_UPGRADE_TYPES.map((type) => [type, 1])),
+    guildWallets: { [uid]: 0 }, aiMembers: 0, admInfiniteGuildCoins: isAdm,
+    cards: Object.fromEntries(CLAN_UPGRADE_TYPES.map((type) => [type, 0])),
+    guildSkins: false, hiredAi: 0, weeklyTrophies: 0, weekId: clanWeekKey(now),
+    weeklyScores: { [clanWeekKey(now)]: 0 },
+    weeklyEligibility: { [clanWeekKey(now)]: false },
+    preparedUpgrades: Object.fromEntries(CLAN_UPGRADE_TYPES.map((type) => [type, 1])),
+    preparedFor: "", battleDate: "", claimedBattleMembers: [],
+    completedBattleDates: [], weeklyMedal: null, createdAt: now, updatedAt: now
+  };
+  const profile = {
+    ...profileDocument.profile, clanId,
+    state: {
+      ...state,
+      coins: isAdm ? ADM_BALANCE : balance - 1500,
+      clanCoinsSpent: boundedInteger(state.clanCoinsSpent, MAX_CURRENCY_BALANCE) + (isAdm ? 0 : 1500)
+    },
+    updatedAt: now
+  };
+  try {
+    await commitClanWrites(env, accessToken, [
+      { path: `clans/${clanId}`, fields: clan, create: true },
+      { path: `clanNames/${nameId}`, fields: { clanId, normalizedName }, create: true },
+      {
+        path: `users/${encodeURIComponent(uid)}`,
+        fields: profile,
+        updateTime: profileDocument.updateTime
+      }
+    ]);
+  } catch (error) {
+    if (error.status === 409) {
+      return jsonResponse({ error: "Esse nome de clã já está em uso ou sua conta foi atualizada. Atualize e tente novamente." }, 409);
+    }
+    throw error;
+  }
+  return jsonResponse({
+    clan: publicClan(clan, uid),
+    coins: profile.state.coins,
+    clanCoinsSpent: profile.state.clanCoinsSpent
+  }, 201);
+}
+
+async function clanDetails(env, uid, clanId) {
+  const accessToken = await googleAccessToken(env);
+  const document = await getClanDocument(env, accessToken, clanId);
+  if (!document) return jsonResponse({ error: "Clã não encontrado." }, 404);
+  const clan = document.clan;
+  const members = clanMembers(clan).map((member) => ({
+    uid: member.uid, username: member.username || "Jogador",
+    role: member.role, joinedAt: member.joinedAt
+  }));
+  const requests = clan.leaderUid === uid
+    ? clanRequests(clan).map((entry) => ({ uid: entry.uid, username: entry.username || "Jogador" }))
+    : [];
+  const memberView = publicClan(clan, uid);
+  const viewerProfile = await getProfile(env, uid, accessToken);
+  if (viewerProfile?.admEnabled === true && members.some((member) => member.uid === uid)) {
+    memberView.guildBalance = 1_000_000_000;
+    memberView.guildCoins = 1_000_000_000;
+  }
+  return jsonResponse({
+    clan: {
+      ...memberView,
+      members,
+      joinRequests: requests,
+      aiOffers: Array.isArray(clan.aiOffers) ? clan.aiOffers : [],
+      acquiredClans: Array.isArray(clan.acquiredClans) ? clan.acquiredClans : [],
+      saleOffers: playerClanSaleOffers(clan, uid)
+    }
+  });
+}
+
+async function joinClan(env, uid, clanId) {
+  const accessToken = await googleAccessToken(env);
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const [clanDocument, profileDocument] = await Promise.all([
+      getClanDocument(env, accessToken, clanId),
+      getProfileDocument(env, uid, accessToken)
+    ]);
+    if (!clanDocument) return jsonResponse({ error: "Clã não encontrado." }, 404);
+    if (!profileDocument) return jsonResponse({ error: "Perfil de jogo não encontrado." }, 404);
+    const clan = clanDocument.clan;
+    const profile = profileDocument.profile;
+    if (profile.clanId) return jsonResponse({ error: "Você já faz parte de um clã." }, 409);
+    if (clan.access === "closed") return jsonResponse({ error: "Este clã está fechado para novos membros." }, 403);
+    if (clanMembers(clan).length + boundedInteger(clan.hiredAi, 15) + boundedInteger(clan.aiMembers, 200) >= 200) {
+      return jsonResponse({ error: "Este clã já atingiu o limite de 200 membros." }, 409);
+    }
+    if (clanMembers(clan).some((member) => member.uid === uid)) {
+      return jsonResponse({ error: "Sua conta já consta na lista de membros." }, 409);
+    }
+    const now = Date.now();
+    const nextClan = { ...clan, updatedAt: now };
+    const writes = [];
+    if (clan.access === "approval") {
+      if (clanRequests(clan).some((entry) => entry.uid === uid)) {
+        return jsonResponse({ error: "Sua solicitação já está aguardando resposta." }, 409);
+      }
+      nextClan.joinRequests = [...clanRequests(clan), {
+        uid, username: profile.username || "Jogador", requestedAt: now
+      }];
+    } else {
+      nextClan.members = [...clanMembers(clan), {
+        uid, username: profile.username || "Jogador", role: "member", joinedAt: now
+      }];
+      nextClan.memberCount = clanMembers(clan).length + 1;
+      writes.push({
+        path: `users/${encodeURIComponent(uid)}`,
+        fields: { ...profile, clanId: clan.id, updatedAt: now },
+        updateTime: profileDocument.updateTime
+      });
+    }
+    try {
+      await commitClanWrites(env, accessToken, [
+        { path: `clans/${clan.id}`, fields: nextClan, updateTime: clanDocument.updateTime },
+        ...writes
+      ]);
+      return jsonResponse({ requested: clan.access === "approval", clan: publicClan(nextClan, uid) });
+    } catch (error) {
+      if (error.status !== 409 || attempt === 2) throw error;
+    }
+  }
+  throw new Error("Could not join clan after concurrent updates.");
+}
+
+async function answerClanRequest(env, uid, clanId, targetUid, accept) {
+  const accessToken = await googleAccessToken(env);
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const document = await getClanDocument(env, accessToken, clanId);
+    if (!document) return jsonResponse({ error: "Clã não encontrado." }, 404);
+    const clan = document.clan;
+    if (clan.leaderUid !== uid) return jsonResponse({ error: "Somente a liderança pode responder às solicitações." }, 403);
+    const requests = clanRequests(clan);
+    if (!requests.some((entry) => entry.uid === targetUid)) return jsonResponse({ error: "Solicitação não encontrada." }, 404);
+    let profileDocument = null;
+    if (accept) {
+      if (clanMembers(clan).length + boundedInteger(clan.hiredAi, 15) + boundedInteger(clan.aiMembers, 200) >= 200) {
+        return jsonResponse({ error: "Este clã já atingiu o limite de 200 membros." }, 409);
+      }
+      profileDocument = await getProfileDocument(env, targetUid, accessToken);
+      if (!profileDocument || profileDocument.profile.clanId) {
+        return jsonResponse({ error: "Este jogador já entrou em outro clã." }, 409);
+      }
+    }
+    const now = Date.now();
+    const nextClan = {
+      ...clan, joinRequests: requests.filter((entry) => entry.uid !== targetUid), updatedAt: now,
+      ...(accept ? {
+        members: [...clanMembers(clan), {
+          uid: targetUid, username: profileDocument.profile.username || "Jogador",
+          role: "member", joinedAt: now
+        }],
+        memberCount: clanMembers(clan).length + 1
+      } : {})
+    };
+    try {
+      await commitClanWrites(env, accessToken, [
+        { path: `clans/${clan.id}`, fields: nextClan, updateTime: document.updateTime },
+        ...(accept ? [{
+          path: `users/${encodeURIComponent(targetUid)}`,
+          fields: { ...profileDocument.profile, clanId: clan.id, updatedAt: now },
+          updateTime: profileDocument.updateTime
+        }] : [])
+      ]);
+      return jsonResponse({ accepted: accept });
+    } catch (error) {
+      if (error.status !== 409 || attempt === 2) throw error;
+    }
+  }
+  throw new Error("Could not respond to clan request after concurrent updates.");
+}
+
+async function leaveClan(env, uid) {
+  const accessToken = await googleAccessToken(env);
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const profileDocument = await getProfileDocument(env, uid, accessToken);
+    if (!profileDocument?.profile.clanId) return jsonResponse({ error: "Você não faz parte de um clã." }, 404);
+    const document = await getClanDocument(env, accessToken, profileDocument.profile.clanId);
+    if (!document) return jsonResponse({ error: "Clã não encontrado." }, 404);
+    const clan = document.clan;
+    if (clan.leaderUid === uid) return jsonResponse({ error: "A liderança precisa ser transferida antes de sair do clã." }, 409);
+    const now = Date.now();
+    try {
+      await commitClanWrites(env, accessToken, [
+        {
+          path: `clans/${clan.id}`,
+          fields: {
+            ...clan,
+            members: clanMembers(clan).filter((member) => member.uid !== uid),
+            memberCount: Math.max(0, clanMembers(clan).length - 1),
+            joinRequests: clanRequests(clan).filter((entry) => entry.uid !== uid),
+            updatedAt: now
+          },
+          updateTime: document.updateTime
+        },
+        {
+          path: `users/${encodeURIComponent(uid)}`,
+          fields: { ...profileDocument.profile, clanId: null, updatedAt: now },
+          updateTime: profileDocument.updateTime
+        }
+      ]);
+      return jsonResponse({ left: true });
+    } catch (error) {
+      if (error.status !== 409 || attempt === 2) throw error;
+    }
+  }
+  throw new Error("Could not leave clan after concurrent updates.");
+}
+
+async function updateClanSettings(request, env, uid, clanId) {
+  const body = await request.json();
+  const accessToken = await googleAccessToken(env);
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const document = await getClanDocument(env, accessToken, clanId);
+    if (!document) return jsonResponse({ error: "Clã não encontrado." }, 404);
+    const clan = document.clan;
+    if (clan.leaderUid !== uid) return jsonResponse({ error: "Somente a liderança pode alterar as configurações." }, 403);
+    const name = typeof body.name === "string" ? body.name.trim() : clan.name;
+    const description = typeof body.description === "string" ? body.description.trim() : clan.description;
+    const crestId = body.crestId === undefined ? clan.crestId : Number(body.crestId);
+    if (!/^[\p{L}\p{N}][\p{L}\p{N} _.-]{2,23}$/u.test(name) ||
+        description.length > 200 || !["public", "approval", "closed"].includes(body.access) ||
+        !Number.isInteger(crestId) || crestId < 1 || crestId > 30) {
+      return jsonResponse({ error: "Confira o nome, a descrição, o brasão e o tipo de acesso." }, 400);
+    }
+    if (!(Array.isArray(clan.ownedCrests) ? clan.ownedCrests : [clan.crestId]).includes(crestId)) {
+      return jsonResponse({ error: "Compre este brasão na Loja do Clã antes de equipá-lo." }, 409);
+    }
+    let treasury = boundedInteger(clan.guildCoins, 1_000_000_000);
+    if (name !== clan.name) {
+      if (!clan.admInfiniteGuildCoins && treasury < 50) {
+        return jsonResponse({ error: "São necessárias 50 Néonitas para alterar o nome do clã." }, 409);
+      }
+      if (!clan.admInfiniteGuildCoins) treasury -= 50;
+    }
+    const nextClan = {
+      ...clan,
+      name,
+      normalizedName: name.normalize("NFKC").toLocaleLowerCase("pt-BR"),
+      description,
+      access: body.access,
+      crestId,
+      guildCoins: clan.admInfiniteGuildCoins ? treasury : treasury,
+      updatedAt: Date.now()
+    };
+    try {
+      await commitClanWrites(env, accessToken, [{
+        path: `clans/${clan.id}`,
+        fields: nextClan,
+        updateTime: document.updateTime
+      }]);
+      return jsonResponse({ clan: publicClan(nextClan, uid) });
+    } catch (error) {
+      if (error.status !== 409 || attempt === 2) throw error;
+    }
+  }
+  throw new Error("Could not update clan settings after concurrent updates.");
+}
+
+async function clanCollection(env, accessToken) {
+  const result = await firebaseRequest(env, accessToken, ":runQuery", {
+    method: "POST",
+    body: JSON.stringify({
+      structuredQuery: {
+        from: [{ collectionId: "clans" }],
+        limit: 500
+      }
+    })
+  });
+  return result.filter((entry) => entry.document?.fields)
+    .map((entry) => ({
+      clan: fromFirestoreFields(entry.document.fields),
+      updateTime: entry.document.updateTime
+    }));
+}
+
+async function runScheduledClanBattles(env, scheduledTime = Date.now()) {
+  const clock = clanBattleClock(scheduledTime);
+  if (scheduledTime < clock.endsAt) return;
+  const accessToken = await googleAccessToken(env);
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const documents = await clanCollection(env, accessToken);
+    const writes = documents.filter(({ clan }) => clan.battleDate !== clock.date)
+      .map(({ clan, updateTime }) => {
+        const result = clanBattleResult(clan, clock.date);
+        const weekId = clanWeekKey(scheduledTime);
+        const weeklyScores = clan.weeklyScores && typeof clan.weeklyScores === "object"
+          ? clan.weeklyScores : {};
+        const currentScore = clan.weekId === weekId ? boundedInteger(clan.weeklyTrophies, 3000) : 0;
+        const earned = Math.min(result.rewardTrophies, Math.max(0, 3000 - boundedInteger(clan.trophies, 3000)));
+        const weeklyTotal = Math.min(3000, currentScore + earned);
+        const scoreEntries = Object.entries({ ...weeklyScores, [weekId]: weeklyTotal })
+          .sort(([left], [right]) => right.localeCompare(left)).slice(0, 12);
+        return {
+          path: `clans/${clan.id}`,
+          fields: {
+            ...clan,
+            battleDate: clock.date,
+            battleResult: result,
+            claimedBattleMembers: [],
+            completedBattleDates: [...(Array.isArray(clan.completedBattleDates) ? clan.completedBattleDates : []), clock.date].slice(-30),
+            trophies: Math.min(3000, boundedInteger(clan.trophies, 3000) + earned),
+            weekId,
+            weeklyTrophies: weeklyTotal,
+            weeklyScores: Object.fromEntries(scoreEntries),
+            updatedAt: scheduledTime
+          },
+          updateTime
+        };
+      });
+    if (!writes.length) return;
+    try {
+      for (let index = 0; index < writes.length; index += 450) {
+        await commitClanWrites(env, accessToken, writes.slice(index, index + 450));
+      }
+      return;
+    } catch (error) {
+      if (error.status !== 409 || attempt === 2) throw error;
+    }
+  }
+}
+
+function clanLuckAmount(result) {
+  const draw = Math.random() * 100;
+  const tier = draw < 4.1 ? 0 : draw < 19.1 ? 1 : draw < 50 ? 2 : 3;
+  const values = result.defended ? [400, 200, 100, 50] :
+    result.damageLevel === "low" ? [300, 200, 100, 50] : [100, 50, 30, 20];
+  return values[tier];
+}
+
+async function resolveClanBattle(env, accessToken, document, date, now) {
+  const clan = document.clan;
+  if (clan.battleDate === date && clan.battleResult) return clan;
+  const clock = clanClockForDate(date);
+  if (now < clock.endsAt) return null;
+  const result = clanBattleResult(clan, date);
+  const weekId = clanWeekKey(now);
+  const weeklyScores = clan.weeklyScores && typeof clan.weeklyScores === "object"
+    ? clan.weeklyScores : {};
+  const currentScore = clan.weekId === weekId ? boundedInteger(clan.weeklyTrophies, 3000) : 0;
+  const earned = Math.min(result.rewardTrophies, Math.max(0, 3000 - boundedInteger(clan.trophies, 3000)));
+  const weeklyTotal = Math.min(3000, currentScore + earned);
+  const scoreEntries = Object.entries({ ...weeklyScores, [weekId]: weeklyTotal })
+    .sort(([left], [right]) => right.localeCompare(left)).slice(0, 12);
+  const nextClan = {
+    ...clan,
+    battleDate: date,
+    battleResult: result,
+    claimedBattleMembers: [],
+    completedBattleDates: [...(Array.isArray(clan.completedBattleDates) ? clan.completedBattleDates : []), date].slice(-30),
+    trophies: Math.min(3000, boundedInteger(clan.trophies, 3000) + earned),
+    weekId,
+    weeklyTrophies: weeklyTotal,
+    weeklyScores: Object.fromEntries(scoreEntries),
+    updatedAt: now
+  };
+  await commitClanWrites(env, accessToken, [{
+    path: `clans/${clan.id}`, fields: nextClan, updateTime: document.updateTime
+  }]);
+  return nextClan;
+}
+
+async function getClanBattle(env, uid, clanId) {
+  const accessToken = await googleAccessToken(env);
+  const document = await getClanDocument(env, accessToken, clanId);
+  if (!document) return jsonResponse({ error: "Clã não encontrado." }, 404);
+  if (!clanMembers(document.clan).some((member) => member.uid === uid)) {
+    return jsonResponse({ error: "Somente membros podem consultar a batalha." }, 403);
+  }
+  const now = Date.now();
+  const clock = clanBattleClock(now);
+  let clan = document.clan;
+  try {
+    if (now >= clock.endsAt && clan.battleDate !== clock.date) {
+      clan = await resolveClanBattle(env, accessToken, document, clock.date, now);
+    }
+  } catch (error) {
+    if (error.status !== 409) throw error;
+    const refreshed = await getClanDocument(env, accessToken, clanId);
+    clan = refreshed?.clan || clan;
+  }
+  return jsonResponse({
+    battle: clan.battleDate === clock.date ? clan.battleResult : null,
+    scheduled: clock,
+    now,
+    preparedUpgrades: clan.preparedFor === clock.date ? clan.preparedUpgrades : clanUpgrades(clan),
+    canClaim: clan.battleDate === clock.date && clan.battleResult &&
+      !(Array.isArray(clan.claimedBattleMembers) && clan.claimedBattleMembers.includes(uid))
+  });
+}
+
+async function prepareClanBattle(request, env, uid, clanId) {
+  const body = await request.json();
+  const accessToken = await googleAccessToken(env);
+  const clock = clanBattleClock();
+  if (Date.now() >= clock.startsAt) return jsonResponse({ error: "A preparação fecha às 18h, horário de Brasília." }, 409);
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const document = await getClanDocument(env, accessToken, clanId);
+    if (!document) return jsonResponse({ error: "Clã não encontrado." }, 404);
+    const clan = document.clan;
+    if (!clanMembers(clan).some((member) => member.uid === uid)) {
+      return jsonResponse({ error: "Somente membros podem preparar a defesa." }, 403);
+    }
+    const upgrades = clanUpgrades(clan);
+    const requested = body.upgrades && typeof body.upgrades === "object" ? body.upgrades : {};
+    const preparedUpgrades = {};
+    for (const type of CLAN_UPGRADE_TYPES) {
+      const level = Number(requested[type] ?? upgrades[type]);
+      if (!Number.isSafeInteger(level) || level < 1 || level > upgrades[type]) {
+        return jsonResponse({ error: "Nível de melhoria inválido para a defesa." }, 400);
+      }
+      preparedUpgrades[type] = level;
+    }
+    const nextClan = { ...clan, preparedUpgrades, preparedFor: clock.date, updatedAt: Date.now() };
+    try {
+      await commitClanWrites(env, accessToken, [{
+        path: `clans/${clan.id}`, fields: nextClan, updateTime: document.updateTime
+      }]);
+      return jsonResponse({ preparedUpgrades });
+    } catch (error) {
+      if (error.status !== 409 || attempt === 2) throw error;
+    }
+  }
+  throw new Error("Could not prepare clan battle after concurrent updates.");
+}
+
+async function claimClanLuckDrop(env, uid, clanId) {
+  const accessToken = await googleAccessToken(env);
+  const clock = clanBattleClock();
+  if (Date.now() < clock.endsAt) return jsonResponse({ error: "A Luck Drop estará disponível após a batalha das 18h." }, 409);
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    let document = await getClanDocument(env, accessToken, clanId);
+    if (!document) return jsonResponse({ error: "Clã não encontrado." }, 404);
+    let clan = document.clan;
+    if (!clanMembers(clan).some((member) => member.uid === uid)) {
+      return jsonResponse({ error: "Somente membros podem resgatar a Luck Drop." }, 403);
+    }
+    if (clan.battleDate !== clock.date || !clan.battleResult) {
+      try {
+        clan = await resolveClanBattle(env, accessToken, document, clock.date, Date.now());
+        document = await getClanDocument(env, accessToken, clanId);
+      } catch (error) {
+        if (error.status !== 409 || attempt === 2) throw error;
+        continue;
+      }
+    }
+    const claimed = Array.isArray(clan.claimedBattleMembers) ? clan.claimedBattleMembers : [];
+    if (claimed.includes(uid)) return jsonResponse({ error: "Você já resgatou a Luck Drop desta batalha." }, 409);
+    const amount = clanLuckAmount(clan.battleResult);
+    const wallets = clan.guildWallets && typeof clan.guildWallets === "object" ? clan.guildWallets : {};
+    const nextWallet = Math.min(1_000_000_000, boundedInteger(wallets[uid], 1_000_000_000) + amount);
+    const nextClan = {
+      ...clan, guildWallets: { ...wallets, [uid]: nextWallet },
+      claimedBattleMembers: [...claimed, uid], updatedAt: Date.now()
+    };
+    try {
+      await commitClanWrites(env, accessToken, [{
+        path: `clans/${clan.id}`, fields: nextClan, updateTime: document.updateTime
+      }]);
+      return jsonResponse({ amount, guildBalance: nextWallet, result: clan.battleResult });
+    } catch (error) {
+      if (error.status !== 409 || attempt === 2) throw error;
+    }
+  }
+  throw new Error("Could not claim clan Luck Drop after concurrent updates.");
+}
+
+async function clanShop(request, env, uid, clanId) {
+  const body = await request.json();
+  const accessToken = await googleAccessToken(env);
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const document = await getClanDocument(env, accessToken, clanId);
+    if (!document) return jsonResponse({ error: "Clã não encontrado." }, 404);
+    const clan = document.clan;
+    if (!clanMembers(clan).some((member) => member.uid === uid)) {
+      return jsonResponse({ error: "Somente membros podem usar a Loja do Clã." }, 403);
+    }
+    const viewerProfile = await getProfile(env, uid, accessToken);
+    const isAdm = viewerProfile?.admEnabled === true;
+    const wallets = clan.guildWallets && typeof clan.guildWallets === "object" ? clan.guildWallets : {};
+    const wallet = boundedInteger(wallets[uid], 1_000_000_000);
+    const ownedCrests = Array.isArray(clan.ownedCrests) ? clan.ownedCrests : [clan.crestId];
+    let cost = 0;
+    let nextClan = { ...clan };
+    if (body.item === "crest") {
+      const crestId = Number(body.crestId);
+      if (!Number.isInteger(crestId) || crestId < 1 || crestId > 30) {
+        return jsonResponse({ error: "Brasão inválido." }, 400);
+      }
+      if (ownedCrests.includes(crestId)) return jsonResponse({ error: "Seu clã já possui este brasão." }, 409);
+      cost = 100;
+      nextClan.ownedCrests = [...ownedCrests, crestId];
+    } else if (body.item === "skins") {
+      if (clan.guildSkins) return jsonResponse({ error: "O pacote de skins já foi comprado." }, 409);
+      cost = 1500;
+      nextClan.guildSkins = true;
+    } else if (body.item === "cards") {
+      const type = body.type;
+      const quantity = Number(body.quantity);
+      if (!CLAN_UPGRADE_TYPES.includes(type) || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 100) {
+        return jsonResponse({ error: "Informe uma melhoria e uma quantidade de 1 a 100." }, 400);
+      }
+      cost = 25 * quantity;
+      const cards = clanCards(clan);
+      cards[type] = Math.min(1_000_000, cards[type] + quantity);
+      nextClan.cards = cards;
+    } else if (body.item === "upgrade") {
+      const type = body.type;
+      if (!CLAN_UPGRADE_TYPES.includes(type)) return jsonResponse({ error: "Melhoria inválida." }, 400);
+      const upgrades = clanUpgrades(clan);
+      const cards = clanCards(clan);
+      const required = 3 ** (upgrades[type] - 1);
+      if (upgrades[type] >= 25) return jsonResponse({ error: "Esta melhoria já atingiu o nível máximo." }, 409);
+      if (cards[type] < required) {
+        return jsonResponse({ error: `São necessárias ${required} cartas para o próximo nível.` }, 409);
+      }
+      cards[type] -= required;
+      upgrades[type] += 1;
+      nextClan.cards = cards;
+      nextClan.upgrades = upgrades;
+    } else {
+      return jsonResponse({ error: "Item da loja inválido." }, 400);
+    }
+    const treasury = boundedInteger(clan.guildCoins, 1_000_000_000);
+    const fromWallet = isAdm ? 0 : Math.min(wallet, cost);
+    const fromTreasury = isAdm ? 0 : cost - fromWallet;
+    if (fromTreasury && (clan.leaderUid !== uid || treasury < fromTreasury)) {
+      return jsonResponse({ error: "Saldo de Néonitas insuficiente. A liderança pode usar o cofre do clã." }, 409);
+    }
+    nextClan.guildWallets = { ...wallets, [uid]: wallet - fromWallet };
+    nextClan.guildCoins = treasury - fromTreasury;
+    nextClan.updatedAt = Date.now();
+    try {
+      await commitClanWrites(env, accessToken, [{
+        path: `clans/${clan.id}`, fields: nextClan, updateTime: document.updateTime
+      }]);
+      return jsonResponse({
+        clan: publicClan(nextClan, uid),
+        spent: isAdm ? 0 : cost,
+        guildBalance: isAdm ? 1_000_000_000 : nextClan.guildWallets[uid],
+        guildCoins: isAdm ? 1_000_000_000 : nextClan.guildCoins
+      });
+    } catch (error) {
+      if (error.status !== 409 || attempt === 2) throw error;
+    }
+  }
+  throw new Error("Could not purchase clan item after concurrent updates.");
+}
+
+async function distributeClanCoins(request, env, uid, clanId) {
+  const body = await request.json();
+  const targetUid = typeof body.uid === "string" ? body.uid : "";
+  const amount = Number(body.amount);
+  if (!targetUid || !Number.isSafeInteger(amount) || amount < 1 || amount > 1_000_000) {
+    return jsonResponse({ error: "Informe um membro e um valor entre 1 e 1.000.000." }, 400);
+  }
+  const accessToken = await googleAccessToken(env);
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const document = await getClanDocument(env, accessToken, clanId);
+    if (!document) return jsonResponse({ error: "Clã não encontrado." }, 404);
+    const clan = document.clan;
+    if (clan.leaderUid !== uid) return jsonResponse({ error: "Somente a liderança pode distribuir Néonitas." }, 403);
+    const viewerProfile = await getProfile(env, uid, accessToken);
+    const isAdm = viewerProfile?.admEnabled === true;
+    if (!clanMembers(clan).some((member) => member.uid === targetUid)) {
+      return jsonResponse({ error: "O jogador não é membro deste clã." }, 404);
+    }
+    const treasury = boundedInteger(clan.guildCoins, 1_000_000_000);
+    if (!isAdm && treasury < amount) return jsonResponse({ error: "Saldo insuficiente no cofre do clã." }, 409);
+    const wallets = clan.guildWallets && typeof clan.guildWallets === "object" ? clan.guildWallets : {};
+    const nextWallet = Math.min(1_000_000_000, boundedInteger(wallets[targetUid], 1_000_000_000) + amount);
+    const nextClan = {
+      ...clan, guildCoins: isAdm ? treasury : treasury - amount,
+      guildWallets: { ...wallets, [targetUid]: nextWallet }, updatedAt: Date.now()
+    };
+    try {
+      await commitClanWrites(env, accessToken, [{
+        path: `clans/${clan.id}`, fields: nextClan, updateTime: document.updateTime
+      }]);
+      return jsonResponse({ distributed: amount, guildCoins: isAdm ? 1_000_000_000 : nextClan.guildCoins });
+    } catch (error) {
+      if (error.status !== 409 || attempt === 2) throw error;
+    }
+  }
+  throw new Error("Could not distribute clan coins after concurrent updates.");
+}
+
+async function hireClanAi(env, uid, clanId) {
+  const accessToken = await googleAccessToken(env);
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const [document, profileDocument] = await Promise.all([
+      getClanDocument(env, accessToken, clanId), getProfileDocument(env, uid, accessToken)
+    ]);
+    if (!document) return jsonResponse({ error: "Clã não encontrado." }, 404);
+    if (!profileDocument) return jsonResponse({ error: "Perfil de jogo não encontrado." }, 404);
+    const clan = document.clan;
+    if (clan.leaderUid !== uid) return jsonResponse({ error: "Somente a liderança pode contratar jogadores de IA." }, 403);
+    if (clan.hiredAi >= 15) return jsonResponse({ error: "Seu clã já contratou os 15 jogadores de IA." }, 409);
+    if (clanMembers(clan).length + boundedInteger(clan.hiredAi, 15) +
+        boundedInteger(clan.aiMembers, 200) + 15 > 200) {
+      return jsonResponse({ error: "Não há espaço para mais 15 integrantes." }, 409);
+    }
+    const profile = profileDocument.profile;
+    const state = profile.state && typeof profile.state === "object" ? profile.state : {};
+    const adm = profile.admEnabled === true;
+    const coins = Number.isSafeInteger(state.coins) ? state.coins : 0;
+    if (!adm && coins < 3000) return jsonResponse({ error: "Contratar 15 jogadores de IA custa 3.000 Neon-moedas." }, 409);
+    const now = Date.now();
+    const nextProfile = {
+      ...profile,
+      state: {
+        ...state,
+        coins: adm ? ADM_BALANCE : coins - 3000,
+        clanCoinsSpent: boundedInteger(state.clanCoinsSpent, MAX_CURRENCY_BALANCE) + (adm ? 0 : 3000)
+      },
+      updatedAt: now
+    };
+    const nextClan = { ...clan, hiredAi: 15, updatedAt: now };
+    try {
+      await commitClanWrites(env, accessToken, [
+        { path: `clans/${clan.id}`, fields: nextClan, updateTime: document.updateTime },
+        { path: `users/${encodeURIComponent(uid)}`, fields: nextProfile, updateTime: profileDocument.updateTime }
+      ]);
+      return jsonResponse({ hiredAi: 15, coins: nextProfile.state.coins, clanCoinsSpent: nextProfile.state.clanCoinsSpent });
+    } catch (error) {
+      if (error.status !== 409 || attempt === 2) throw error;
+    }
+  }
+  throw new Error("Could not hire clan AI after concurrent updates.");
+}
+
+async function clanAiMarket(env, uid, clanId) {
+  const accessToken = await googleAccessToken(env);
+  const document = await getClanDocument(env, accessToken, clanId);
+  if (!document) return jsonResponse({ error: "Clã não encontrado." }, 404);
+  if (document.clan.leaderUid !== uid) return jsonResponse({ error: "Somente a liderança pode negociar clãs." }, 403);
+  return jsonResponse({ clans: CLAN_AI_MARKET });
+}
+
+async function toggleClanLike(env, uid, clanId) {
+  const accessToken = await googleAccessToken(env);
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const document = await getClanDocument(env, accessToken, clanId);
+    if (!document) return jsonResponse({ error: "Clã não encontrado." }, 404);
+    const clan = document.clan;
+    const likes = Array.isArray(clan.likes) ? clan.likes.filter((value) => typeof value === "string").slice(-2000) : [];
+    const nextLikes = likes.includes(uid) ? likes.filter((value) => value !== uid) : [...likes, uid];
+    const nextClan = { ...clan, likes: nextLikes, aiInterest: boundedInteger(clan.aiInterest, 1000) + (likes.includes(uid) ? 0 : 1), updatedAt: Date.now() };
+    try {
+      await commitClanWrites(env, accessToken, [{
+        path: `clans/${clan.id}`, fields: nextClan, updateTime: document.updateTime
+      }]);
+      return jsonResponse({ liked: nextLikes.includes(uid), likes: nextLikes.length, aiInterest: nextClan.aiInterest });
+    } catch (error) {
+      if (error.status !== 409 || attempt === 2) throw error;
+    }
+  }
+  throw new Error("Could not update clan likes after concurrent updates.");
+}
+
+async function chatWithClanAi(request, env, uid, clanId) {
+  await getProfile(env, uid, await googleAccessToken(env));
+  const body = await request.json();
+  const aiId = typeof body.aiId === "string" ? body.aiId : "";
+  const ai = CLAN_AI_MARKET.find((entry) => entry.id === aiId);
+  if (!ai) return jsonResponse({ error: "Clã de IA não encontrado." }, 404);
+  const message = typeof body.message === "string" ? body.message.trim() : "";
+  if (!message || message.length > 500) return jsonResponse({ error: "Digite uma mensagem de até 500 caracteres." }, 400);
+  const normalized = message.normalize("NFKC").toLocaleLowerCase("pt-BR");
+  let reply;
+  if (/quanto|preço|valor|cust/.test(normalized)) {
+    reply = `Abrimos negociação em ${ai.asking.toLocaleString("pt-BR")} Néonitas. Posso considerar propostas próximas ao valor ou uma contraproposta.`;
+  } else if (/membro|jogador|pessoa/.test(normalized)) {
+    reply = `Oferecemos ${ai.members} membros de IA preparados para competir semanalmente e fortalecer o clã.`;
+  } else if (/aceita|aceitar|fechado|negoci/.test(normalized)) {
+    reply = "Posso aceitar uma proposta justa. Informações muito abaixo do pedido têm chance de ser recusadas.";
+  } else if (/ol[aá]|bom dia|boa tarde|boa noite/.test(normalized)) {
+    reply = `Olá. Sou a liderança da ${ai.name}. Estamos interessados em conversar sobre uma aquisição.`;
+  } else {
+    reply = `Entendi sua proposta para ${ai.name}. Pode informar o valor em Néonitas para iniciarmos a negociação.`;
+  }
+  return jsonResponse({ aiId: ai.id, aiName: ai.name, reply });
+}
+
+function playerClanSaleOffers(clan, uid) {
+  const offers = Array.isArray(clan.saleOffers) ? clan.saleOffers : [];
+  return offers.filter((offer) =>
+    offer.buyerLeaderUid === uid || clan.leaderUid === uid);
+}
+
+async function listClanSaleOffers(env, uid, clanId) {
+  const accessToken = await googleAccessToken(env);
+  const document = await getClanDocument(env, accessToken, clanId);
+  if (!document) return jsonResponse({ error: "Clã não encontrado." }, 404);
+  return jsonResponse({ offers: playerClanSaleOffers(document.clan, uid) });
+}
+
+async function createClanSaleOffer(request, env, uid, sellerClanId) {
+  const body = await request.json();
+  const amount = Number(body.amount);
+  const message = typeof body.message === "string" ? body.message.trim().slice(0, 500) : "";
+  if (!Number.isSafeInteger(amount) || amount < 1 || amount > 1_000_000_000) {
+    return jsonResponse({ error: "Informe uma proposta válida em Néonitas." }, 400);
+  }
+  const accessToken = await googleAccessToken(env);
+  const profile = await getProfile(env, uid, accessToken);
+  if (!profile?.clanId) return jsonResponse({ error: "Entre em um clã para negociar." }, 409);
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const [sellerDocument, buyerDocument] = await Promise.all([
+      getClanDocument(env, accessToken, sellerClanId),
+      getClanDocument(env, accessToken, profile.clanId)
+    ]);
+    if (!sellerDocument || !buyerDocument) return jsonResponse({ error: "Clã não encontrado." }, 404);
+    const seller = sellerDocument.clan;
+    const buyer = buyerDocument.clan;
+    if (buyer.leaderUid !== uid) return jsonResponse({ error: "Somente a liderança pode fazer uma proposta." }, 403);
+    if (seller.id === buyer.id) return jsonResponse({ error: "Não é possível comprar o próprio clã." }, 409);
+    if (seller.acquiredBy?.clanId) return jsonResponse({ error: "Este clã já foi adquirido." }, 409);
+    if (seller.access === "closed") return jsonResponse({ error: "Este clã não aceita negociações abertas." }, 403);
+    const current = Array.isArray(seller.saleOffers) ? seller.saleOffers : [];
+    if (current.some((offer) =>
+      offer.buyerClanId === buyer.id && ["open", "counter"].includes(offer.status))) {
+      return jsonResponse({ error: "Já existe uma negociação aberta com este clã." }, 409);
+    }
+    const now = Date.now();
+    const offer = {
+      id: crypto.randomUUID(), buyerClanId: buyer.id, buyerClanName: buyer.name,
+      buyerLeaderUid: uid, sellerClanId: seller.id, amount,
+      status: "open", createdAt: now, expiresAt: now + 7 * 24 * 60 * 60 * 1000,
+      messages: message ? [{ senderUid: uid, senderName: profile.username || "Jogador", text: message, sentAt: now }] : []
+    };
+    try {
+      await commitClanWrites(env, accessToken, [
+        {
+          path: `clans/${seller.id}`, fields: {
+            ...seller, saleOffers: [...current, offer].slice(-100), updatedAt: now
+          }, updateTime: sellerDocument.updateTime
+        },
+        {
+          path: `clans/${buyer.id}`, fields: {
+            ...buyer,
+            saleOffers: [...(Array.isArray(buyer.saleOffers) ? buyer.saleOffers : []), offer].slice(-100),
+            updatedAt: now
+          }, updateTime: buyerDocument.updateTime
+        }
+      ]);
+      return jsonResponse({ offer });
+    } catch (error) {
+      if (error.status !== 409 || attempt === 2) throw error;
+    }
+  }
+  throw new Error("Could not create clan sale offer after concurrent updates.");
+}
+
+async function respondClanSaleOffer(request, env, uid, sellerClanId, offerId) {
+  const body = await request.json();
+  const action = typeof body.action === "string" ? body.action : "";
+  const message = typeof body.message === "string" ? body.message.trim().slice(0, 500) : "";
+  const accessToken = await googleAccessToken(env);
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const sellerDocument = await getClanDocument(env, accessToken, sellerClanId);
+    if (!sellerDocument) return jsonResponse({ error: "Clã não encontrado." }, 404);
+    const seller = sellerDocument.clan;
+    const offers = Array.isArray(seller.saleOffers) ? seller.saleOffers : [];
+    const offer = offers.find((entry) => entry.id === offerId);
+    if (!offer) return jsonResponse({ error: "Negociação não encontrada." }, 404);
+    if (seller.leaderUid !== uid && offer.buyerLeaderUid !== uid) {
+      return jsonResponse({ error: "Você não participa desta negociação." }, 403);
+    }
+    if (offer.expiresAt <= Date.now() && action !== "message") {
+      return jsonResponse({ error: "Esta negociação expirou." }, 409);
+    }
+    const senderProfile = await getProfile(env, uid, accessToken);
+    const senderName = senderProfile?.username || "Jogador";
+    const now = Date.now();
+
+    if (action === "message") {
+      if (!message) return jsonResponse({ error: "Digite uma mensagem." }, 400);
+      const nextOffer = {
+        ...offer,
+        messages: [...(Array.isArray(offer.messages) ? offer.messages : []),
+          { senderUid: uid, senderName, text: message, sentAt: now }].slice(-100)
+      };
+      try {
+        const buyerDocument = await getClanDocument(env, accessToken, offer.buyerClanId);
+        const writes = [{
+          path: `clans/${seller.id}`,
+          fields: { ...seller, saleOffers: offers.map((entry) => entry.id === offer.id ? nextOffer : entry), updatedAt: now },
+          updateTime: sellerDocument.updateTime
+        }];
+        if (buyerDocument) writes.push({
+          path: `clans/${buyerDocument.clan.id}`,
+          fields: {
+            ...buyerDocument.clan,
+            saleOffers: (Array.isArray(buyerDocument.clan.saleOffers) ? buyerDocument.clan.saleOffers : [])
+              .map((entry) => entry.id === offer.id ? nextOffer : entry),
+            updatedAt: now
+          },
+          updateTime: buyerDocument.updateTime
+        });
+        await commitClanWrites(env, accessToken, writes);
+        return jsonResponse({ offer: nextOffer });
+      } catch (error) {
+        if (error.status !== 409 || attempt === 2) throw error;
+        continue;
+      }
+    }
+
+    const isSellerLeader = seller.leaderUid === uid;
+    const isBuyerLeader = offer.buyerLeaderUid === uid;
+    if (!isSellerLeader && !(isBuyerLeader && action === "accept" && offer.status === "counter")) {
+      return jsonResponse({ error: "Somente a liderança envolvida pode responder." }, 403);
+    }
+    if (!["decline", "counter", "accept"].includes(action)) {
+      return jsonResponse({ error: "Ação de negociação inválida." }, 400);
+    }
+    let nextOffer = { ...offer, status: action, resolvedAt: now };
+    if (action === "counter") {
+      const amount = Number(body.amount);
+      if (!Number.isSafeInteger(amount) || amount < 1 || amount > 1_000_000_000) {
+        return jsonResponse({ error: "Informe uma contraproposta válida." }, 400);
+      }
+      nextOffer = { ...nextOffer, amount, status: "counter", expiresAt: now + 7 * 24 * 60 * 60 * 1000 };
+    }
+    if (action === "accept") {
+      const buyerDocument = await getClanDocument(env, accessToken, offer.buyerClanId);
+      if (!buyerDocument) return jsonResponse({ error: "Clã comprador não encontrado." }, 404);
+      const buyer = buyerDocument.clan;
+      if (buyer.leaderUid !== offer.buyerLeaderUid) return jsonResponse({ error: "A liderança compradora mudou." }, 409);
+      const buyerMembers = clanMembers(buyer);
+      const sellerMembers = clanMembers(seller);
+      if (buyerMembers.length + sellerMembers.length + boundedInteger(buyer.hiredAi, 15) +
+          boundedInteger(buyer.aiMembers, 200) + boundedInteger(seller.hiredAi, 15) +
+          boundedInteger(seller.aiMembers, 200) > 200) {
+        return jsonResponse({ error: "Os clãs ultrapassariam o limite de 200 membros após a aquisição." }, 409);
+      }
+      const buyerProfile = await getProfile(env, offer.buyerLeaderUid, accessToken);
+      const buyerIsAdm = buyerProfile?.admEnabled === true;
+      const buyerTreasury = boundedInteger(buyer.guildCoins, 1_000_000_000);
+      if (!buyerIsAdm && buyerTreasury < offer.amount) {
+        return jsonResponse({ error: "O cofre comprador não tem Néonitas suficientes." }, 409);
+      }
+      const mergedRealMembers = [...buyerMembers, ...sellerMembers.map((member) =>
+        member.uid === seller.leaderUid ? { ...member, role: "member" } : member)]
+        .filter((member, index, all) => all.findIndex((entry) => entry.uid === member.uid) === index);
+      const nextBuyer = {
+        ...buyer,
+        members: mergedRealMembers,
+        memberCount: mergedRealMembers.length,
+        guildCoins: buyerIsAdm ? buyerTreasury : buyerTreasury - offer.amount,
+        aiMembers: boundedInteger(buyer.aiMembers, 200) + boundedInteger(seller.aiMembers, 200),
+        hiredAi: boundedInteger(buyer.hiredAi, 15) + boundedInteger(seller.hiredAi, 15),
+        acquiredClans: [...(Array.isArray(buyer.acquiredClans) ? buyer.acquiredClans : []),
+          { id: seller.id, name: seller.name, acquiredAt: now, members: sellerMembers.length }],
+        saleOffers: (Array.isArray(buyer.saleOffers) ? buyer.saleOffers : [])
+          .map((entry) => entry.id === offer.id ? nextOffer : entry),
+        updatedAt: now
+      };
+      const sellerIsAdm = await getProfile(env, seller.leaderUid, accessToken);
+      const sellerTreasury = boundedInteger(seller.guildCoins, 1_000_000_000);
+      const nextSeller = {
+        ...seller,
+        leaderUid: offer.buyerLeaderUid,
+        members: [],
+        memberCount: 0,
+        access: "closed",
+        guildCoins: sellerIsAdm?.admEnabled === true ? sellerTreasury : sellerTreasury + offer.amount,
+        acquiredBy: { clanId: buyer.id, clanName: buyer.name, leaderUid: offer.buyerLeaderUid, acquiredAt: now },
+        saleOffers: offers.map((entry) => entry.id === offer.id ? nextOffer : entry),
+        updatedAt: now
+      };
+      const writes = [
+        { path: `clans/${seller.id}`, fields: nextSeller, updateTime: sellerDocument.updateTime },
+        { path: `clans/${buyer.id}`, fields: nextBuyer, updateTime: buyerDocument.updateTime }
+      ];
+      for (const member of sellerMembers) {
+        const profileDocument = await getProfileDocument(env, member.uid, accessToken);
+        if (profileDocument) {
+          writes.push({
+            path: `users/${encodeURIComponent(member.uid)}`,
+            fields: { ...profileDocument.profile, clanId: buyer.id, updatedAt: now },
+            updateTime: profileDocument.updateTime
+          });
+        }
+      }
+      try {
+        await commitClanWrites(env, accessToken, writes);
+        return jsonResponse({ acquired: seller.name, offer: nextOffer, clan: publicClan(nextBuyer, uid) });
+      } catch (error) {
+        if (error.status !== 409 || attempt === 2) throw error;
+        continue;
+      }
+    }
+
+    try {
+      const buyerDocument = await getClanDocument(env, accessToken, offer.buyerClanId);
+      const writes = [{
+        path: `clans/${seller.id}`,
+        fields: { ...seller, saleOffers: offers.map((entry) => entry.id === offer.id ? nextOffer : entry), updatedAt: now },
+        updateTime: sellerDocument.updateTime
+      }];
+      if (buyerDocument) writes.push({
+        path: `clans/${buyerDocument.clan.id}`,
+        fields: {
+          ...buyerDocument.clan,
+          saleOffers: (Array.isArray(buyerDocument.clan.saleOffers) ? buyerDocument.clan.saleOffers : [])
+            .map((entry) => entry.id === offer.id ? nextOffer : entry),
+          updatedAt: now
+        },
+        updateTime: buyerDocument.updateTime
+      });
+      await commitClanWrites(env, accessToken, writes);
+      return jsonResponse({ offer: nextOffer });
+    } catch (error) {
+      if (error.status !== 409 || attempt === 2) throw error;
+    }
+  }
+  throw new Error("Could not respond to clan sale offer after concurrent updates.");
+}
+
+async function negotiateClanAi(request, env, uid, clanId) {
+  const body = await request.json();
+  const accessToken = await googleAccessToken(env);
+  const ai = CLAN_AI_MARKET.find((entry) => entry.id === body.aiId);
+  if (!ai) return jsonResponse({ error: "Clã de IA não encontrado." }, 404);
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const document = await getClanDocument(env, accessToken, clanId);
+    if (!document) return jsonResponse({ error: "Clã não encontrado." }, 404);
+    const clan = document.clan;
+    if (clan.leaderUid !== uid) return jsonResponse({ error: "Somente a liderança pode negociar clãs." }, 403);
+    const viewerProfile = await getProfile(env, uid, accessToken);
+    const isAdm = viewerProfile?.admEnabled === true;
+    if ((Array.isArray(clan.acquiredClans) ? clan.acquiredClans : []).some((entry) => entry.id === ai.id)) {
+      return jsonResponse({ error: "Este clã de IA já foi adquirido." }, 409);
+    }
+    const offers = Array.isArray(clan.aiOffers) ? clan.aiOffers : [];
+    const now = Date.now();
+    if (body.acceptOfferId) {
+      const offer = offers.find((entry) => entry.id === body.acceptOfferId && entry.aiId === ai.id);
+      if (!offer || offer.status !== "counter" || offer.expiresAt <= now) {
+        return jsonResponse({ error: "A contraproposta não existe ou expirou." }, 409);
+      }
+      const treasury = boundedInteger(clan.guildCoins, 1_000_000_000);
+      if (!isAdm && treasury < offer.amount) return jsonResponse({ error: "O cofre do clã não tem Néonitas suficientes." }, 409);
+      if (clanMembers(clan).length + boundedInteger(clan.hiredAi, 15) +
+          boundedInteger(clan.aiMembers, 200) + ai.members > 200) {
+        return jsonResponse({ error: "Não há espaço para absorver todos os membros deste clã." }, 409);
+      }
+      const nextClan = {
+        ...clan,
+        guildCoins: isAdm ? treasury : treasury - offer.amount,
+        aiMembers: boundedInteger(clan.aiMembers, 200) + ai.members,
+        acquiredClans: [...(Array.isArray(clan.acquiredClans) ? clan.acquiredClans : []),
+          { id: ai.id, name: ai.name, acquiredAt: now, members: ai.members }],
+        aiOffers: offers.map((entry) => entry.id === offer.id ? { ...entry, status: "accepted", resolvedAt: now } : entry),
+        updatedAt: now
+      };
+      try {
+        await commitClanWrites(env, accessToken, [{
+          path: `clans/${clan.id}`, fields: nextClan, updateTime: document.updateTime
+        }]);
+        return jsonResponse({ acquired: ai.name, clan: publicClan(nextClan, uid) });
+      } catch (error) {
+        if (error.status !== 409 || attempt === 2) throw error;
+        continue;
+      }
+    }
+    const amount = Number(body.amount);
+    if (!Number.isSafeInteger(amount) || amount < 1 || amount > 1_000_000_000) {
+      return jsonResponse({ error: "Informe uma oferta válida em Néonitas." }, 400);
+    }
+    const roll = Math.random();
+    const accepted = amount >= ai.asking || roll < 1 / 15;
+    const declined = amount < ai.asking && roll >= 1 / 15 && roll < 2 / 15;
+    const counter = Math.min(ai.asking, Math.max(amount + 500, Math.ceil(ai.asking * 0.93 / 500) * 500));
+    const offer = {
+      id: crypto.randomUUID(), aiId: ai.id, aiName: ai.name,
+      amount: accepted ? amount : counter,
+      status: accepted ? "accepted" : declined ? "declined" : "counter",
+      expiresAt: now + 7 * 24 * 60 * 60 * 1000,
+      createdAt: now
+    };
+    const treasury = boundedInteger(clan.guildCoins, 1_000_000_000);
+    if (accepted && !isAdm && treasury < amount) {
+      return jsonResponse({ error: "A IA aceitou, mas o cofre do clã não tem Néonitas suficientes." }, 409);
+    }
+    if (accepted && clanMembers(clan).length + boundedInteger(clan.hiredAi, 15) +
+        boundedInteger(clan.aiMembers, 200) + ai.members > 200) {
+      return jsonResponse({ error: "Não há espaço para absorver todos os membros deste clã." }, 409);
+    }
+    const nextClan = accepted ? {
+      ...clan,
+      guildCoins: isAdm ? treasury : treasury - amount,
+      aiMembers: boundedInteger(clan.aiMembers, 200) + ai.members,
+      acquiredClans: [...(Array.isArray(clan.acquiredClans) ? clan.acquiredClans : []),
+        { id: ai.id, name: ai.name, acquiredAt: now, members: ai.members }],
+      aiOffers: [...offers, offer].slice(-20),
+      updatedAt: now
+    } : { ...clan, aiOffers: [...offers, offer].slice(-20), updatedAt: now };
+    try {
+      await commitClanWrites(env, accessToken, [{
+        path: `clans/${clan.id}`, fields: nextClan, updateTime: document.updateTime
+      }]);
+      return jsonResponse({ accepted, offer, clan: publicClan(nextClan, uid) });
+    } catch (error) {
+      if (error.status !== 409 || attempt === 2) throw error;
+    }
+  }
+  throw new Error("Could not negotiate AI clan after concurrent updates.");
+}
+
+async function clanRanking(env, uid) {
+  const accessToken = await googleAccessToken(env);
+  const documents = await clanCollection(env, accessToken);
+  const now = Date.now();
+  const currentWeek = clanWeekKey(now);
+  const previousWeek = clanShiftDate(currentWeek, -7);
+  const rewards = [5000, 3500, 2500, 1500, 1000];
+  const eligible = documents.map(({ clan, updateTime }) => ({
+    clan, updateTime,
+    score: boundedInteger(clan.weeklyScores?.[previousWeek], 3000)
+  })).filter(({ clan }) => clanMembers(clan).length + boundedInteger(clan.hiredAi, 15) +
+    boundedInteger(clan.aiMembers, 200) >= 15);
+  const placements = [
+    ...eligible.map((entry) => ({ id: entry.clan.id, name: entry.clan.name, score: entry.score, isAi: false })),
+    ...CLAN_AI_MARKET.map((ai, index) => ({
+      id: ai.id, name: ai.name, score: clanAiWeeklyScore(index, previousWeek, Date.parse(`${currentWeek}T21:00:00Z`)),
+      isAi: true
+    }))
+  ].sort((left, right) => right.score - left.score || left.name.localeCompare(right.name));
+  const placeById = new Map(placements.map((entry, index) => [entry.id, index + 1]));
+  const changes = [];
+  for (const entry of eligible) {
+    if (entry.clan.settledWeek === previousWeek) continue;
+    const place = placeById.get(entry.clan.id);
+    changes.push({
+      path: `clans/${entry.clan.id}`,
+      fields: {
+        ...entry.clan,
+        settledWeek: previousWeek,
+        ...(place <= 5 ? {
+          guildCoins: Math.min(1_000_000_000, boundedInteger(entry.clan.guildCoins, 1_000_000_000) + rewards[place - 1]),
+          weeklyMedal: { weekId: previousWeek, place, awardedAt: now }
+        } : {})
+      },
+      updateTime: entry.updateTime
+    });
+  }
+  if (changes.length) {
+    try {
+      await commitClanWrites(env, accessToken, changes.slice(0, 450));
+    } catch (error) {
+      if (error.status !== 409) throw error;
+    }
+  }
+  const rivals = CLAN_AI_MARKET.map((clan, index) => ({
+    id: clan.id, name: clan.name, ai: true,
+    trophies: clanAiWeeklyScore(index, currentWeek, now)
+  }));
+  const rows = [
+    ...documents.map(({ clan }) => ({
+      id: clan.id, name: clan.name, crestId: clan.crestId, ai: false,
+      trophies: boundedInteger(clan.weeklyScores?.[currentWeek], 3000),
+      memberCount: clanMembers(clan).length + boundedInteger(clan.hiredAi, 15) +
+        boundedInteger(clan.aiMembers, 200),
+      eligible: clanMembers(clan).length + boundedInteger(clan.hiredAi, 15) +
+        boundedInteger(clan.aiMembers, 200) >= 15,
+      isOwn: clan.leaderUid === uid || clanMembers(clan).some((member) => member.uid === uid)
+    })),
+    ...rivals
+  ].sort((left, right) => right.trophies - left.trophies || left.name.localeCompare(right.name));
+  return jsonResponse({
+    weekId: currentWeek,
+    previousWeek,
+    ranking: rows.slice(0, 50),
+    rewards: rewards.map((amount, index) => ({ place: index + 1, amount }))
+  });
+}
+
+async function canAccessClans(env, uid) {
+  if (env.CLANS_PUBLIC_ENABLED === "true") return true;
+  const profile = await getProfile(env, uid, await googleAccessToken(env));
+  return profile?.admEnabled === true &&
+    Array.isArray(profile.state?.redeemedPromoCodes) &&
+    profile.state.redeemedPromoCodes.includes("NEONCLA");
+}
+
 function allowedOrigin(request, env) {
   const origin = request.headers.get("origin");
   const allowList = (env.ALLOWED_ORIGINS || "").split(",").map((value) => value.trim()).filter(Boolean);
@@ -2098,6 +3461,12 @@ function allowedOrigin(request, env) {
 }
 
 export default {
+  async scheduled(controller, env, ctx) {
+    ctx.waitUntil((async () => {
+      await runScheduledClanBattles(env, controller.scheduledTime);
+      await clanRanking(env, "");
+    })());
+  },
   async fetch(request, env) {
     const origin = allowedOrigin(request, env);
     const corsHeaders = origin ? {
@@ -2199,6 +3568,67 @@ export default {
             }
           }
         }
+      } else if (url.pathname.startsWith("/api/clans")) {
+        const uid = await authenticate(request, env);
+        if (!uid) {
+          response = jsonResponse({ error: "Autenticação necessária." }, 401);
+        } else if (!await canAccessClans(env, uid)) {
+          response = jsonResponse({ error: "Os clãs estão disponíveis para teste ADM com NEONCLA ou após a liberação da versão 1.2." }, 403);
+        } else if (request.method === "GET" && url.pathname === "/api/clans") {
+          response = await listClans(env, uid);
+        } else if (request.method === "POST" && url.pathname === "/api/clans") {
+          response = await createClan(request, env, uid);
+        } else if (request.method === "POST" && url.pathname === "/api/clans/leave") {
+          response = await leaveClan(env, uid);
+        } else if (request.method === "GET" && url.pathname === "/api/clans/ranking") {
+          response = await clanRanking(env, uid);
+        } else {
+          const featureMatch = url.pathname.match(/^\/api\/clans\/([^/]+)\/(shop|battle|prepare|distribute|hire-ai|ai-market|ai-offers|like|chat)(?:\/(claim))?$/);
+          const saleMatch = url.pathname.match(/^\/api\/clans\/([^/]+)\/sale-offers(?:\/([^/]+))?$/);
+          const requestMatch = url.pathname.match(/^\/api\/clans\/([^/]+)\/requests\/([^/]+)\/(accept|decline)$/);
+          const actionMatch = url.pathname.match(/^\/api\/clans\/([^/]+)\/(join)$/);
+          const clanMatch = url.pathname.match(/^\/api\/clans\/([^/]+)$/);
+          if (featureMatch && featureMatch[2] === "battle" && featureMatch[3] === "claim" && request.method === "POST") {
+            response = await claimClanLuckDrop(env, uid, decodeURIComponent(featureMatch[1]));
+          } else if (featureMatch && featureMatch[2] === "battle" && !featureMatch[3] && request.method === "GET") {
+            response = await getClanBattle(env, uid, decodeURIComponent(featureMatch[1]));
+          } else if (featureMatch && featureMatch[2] === "prepare" && request.method === "POST") {
+            response = await prepareClanBattle(request, env, uid, decodeURIComponent(featureMatch[1]));
+          } else if (featureMatch && featureMatch[2] === "shop" && request.method === "POST") {
+            response = await clanShop(request, env, uid, decodeURIComponent(featureMatch[1]));
+          } else if (featureMatch && featureMatch[2] === "distribute" && request.method === "POST") {
+            response = await distributeClanCoins(request, env, uid, decodeURIComponent(featureMatch[1]));
+          } else if (featureMatch && featureMatch[2] === "hire-ai" && request.method === "POST") {
+            response = await hireClanAi(env, uid, decodeURIComponent(featureMatch[1]));
+          } else if (featureMatch && featureMatch[2] === "ai-market" && request.method === "GET") {
+            response = await clanAiMarket(env, uid, decodeURIComponent(featureMatch[1]));
+          } else if (featureMatch && featureMatch[2] === "ai-offers" && request.method === "POST") {
+            response = await negotiateClanAi(request, env, uid, decodeURIComponent(featureMatch[1]));
+          } else if (featureMatch && featureMatch[2] === "like" && request.method === "POST") {
+            response = await toggleClanLike(env, uid, decodeURIComponent(featureMatch[1]));
+          } else if (featureMatch && featureMatch[2] === "chat" && request.method === "POST") {
+            response = await chatWithClanAi(request, env, uid, decodeURIComponent(featureMatch[1]));
+          } else if (saleMatch && request.method === "GET") {
+            response = await listClanSaleOffers(env, uid, decodeURIComponent(saleMatch[1]));
+          } else if (saleMatch && !saleMatch[2] && request.method === "POST") {
+            response = await createClanSaleOffer(request, env, uid, decodeURIComponent(saleMatch[1]));
+          } else if (saleMatch && saleMatch[2] && request.method === "POST") {
+            response = await respondClanSaleOffer(request, env, uid, decodeURIComponent(saleMatch[1]), decodeURIComponent(saleMatch[2]));
+          } else if (requestMatch && request.method === "POST") {
+            response = await answerClanRequest(
+              env, uid, decodeURIComponent(requestMatch[1]), decodeURIComponent(requestMatch[2]),
+              requestMatch[3] === "accept"
+            );
+          } else if (actionMatch && request.method === "POST") {
+            response = await joinClan(env, uid, decodeURIComponent(actionMatch[1]));
+          } else if (clanMatch && request.method === "GET") {
+            response = await clanDetails(env, uid, decodeURIComponent(clanMatch[1]));
+          } else if (clanMatch && request.method === "PUT") {
+            response = await updateClanSettings(request, env, uid, decodeURIComponent(clanMatch[1]));
+          } else {
+            response = jsonResponse({ error: "Rota não encontrada." }, 404);
+          }
+        }
       } else if (url.pathname.startsWith("/api/friends")) {
         const uid = await authenticate(request, env);
         if (!uid) {
@@ -2285,6 +3715,9 @@ export default {
             "/api/friends/:uid/profile (GET)", "/api/friends/:uid/gift-pass (POST)",
             "/api/friends/:uid/gift (POST)",
             "/api/friends/:uid (DELETE)",
+            "/api/clans (GET, POST)", "/api/clans/:id (GET, PUT)",
+            "/api/clans/:id/join (POST)",
+            "/api/clans/:id/requests/:uid/accept|decline (POST)", "/api/clans/leave (POST)",
             "/api/adm/activate (POST)", "/api/leaderboard", "/api/me (GET, PUT, DELETE)",
             "/api/me/username (PUT)",
             "/api/me/equipped-badges (PUT)", "/api/profiles/:uid"

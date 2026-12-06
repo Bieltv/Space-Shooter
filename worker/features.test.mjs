@@ -3,11 +3,12 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
 
-const [store, skins, badges, events, battlePass, solarPass, app, html, style, masterSite, adminRequestSite, adminRequestScript, worker, wrangler, weeklyCompetitionSource, missions, promoCodes] = await Promise.all([
+const [store, skins, badges, events, clanCrests, battlePass, solarPass, app, html, style, masterSite, adminRequestSite, adminRequestScript, worker, wrangler, weeklyCompetitionSource, missions, promoCodes] = await Promise.all([
   readFile(new URL("../data/store.json", import.meta.url), "utf8").then(JSON.parse),
   readFile(new URL("../data/skins.json", import.meta.url), "utf8").then(JSON.parse),
   readFile(new URL("../data/badges.json", import.meta.url), "utf8").then(JSON.parse),
   readFile(new URL("../data/events.json", import.meta.url), "utf8").then(JSON.parse),
+  readFile(new URL("../data/clan-crests.json", import.meta.url), "utf8").then(JSON.parse),
   readFile(new URL("../data/battle-pass.json", import.meta.url), "utf8").then(JSON.parse),
   readFile(new URL("../data/battle-pass-2027.json", import.meta.url), "utf8").then(JSON.parse),
   readFile(new URL("../js/app.js", import.meta.url), "utf8"),
@@ -26,6 +27,122 @@ const [store, skins, badges, events, battlePass, solarPass, app, html, style, ma
 const weeklyCompetitionContext = {};
 runInNewContext(weeklyCompetitionSource, weeklyCompetitionContext);
 const weeklyCompetition = weeklyCompetitionContext.WeeklyCompetition;
+
+test("clan crest catalog contains 30 unique presets in all five requested categories", () => {
+  assert.equal(clanCrests.crests.length, 30);
+  assert.equal(new Set(clanCrests.crests.map((crest) => crest.id)).size, 30);
+  assert.deepEqual(
+    [...new Set(clanCrests.crests.map((crest) => crest.category))].sort(),
+    ["arcano", "coroa", "estandarte", "geometrico", "medalhao"]
+  );
+  assert.ok(clanCrests.crests.every((crest) => crest.name && crest.base && crest.emblem));
+});
+
+test("clan lobby exposes discovery, creation, access settings, and member requests", () => {
+  const neonCla = promoCodes.codes.find((entry) => entry.code === "NEONCLA");
+  assert.equal(neonCla?.active, true);
+  assert.deepEqual(neonCla?.unlockFeatures, ["clans"]);
+  assert.match(app, /clanNameEditHint/);
+  assert.match(app, /name: data\.get\("name"\)/);
+  assert.match(app, /dataset\.clanLike/);
+  assert.match(app, /clan-ai-chat-form/);
+  assert.match(worker, /async function toggleClanLike/);
+  assert.match(worker, /async function chatWithClanAi/);
+  assert.match(app, /clan-real-negotiation-form/);
+  assert.match(app, /clanOfferAccept/);
+  assert.match(worker, /async function createClanSaleOffer/);
+  assert.match(worker, /async function respondClanSaleOffer/);
+  assert.match(worker, /acquiredBy/);
+  assert.match(worker, /São necessárias 50 Néonitas para alterar o nome do clã/);
+  assert.match(html, /id="clans-quick-button"[^>]+data-screen="clans"/);
+  assert.match(html, /id="screen-clans"/);
+  assert.match(html, /id="clans-list"/);
+  assert.match(html, /id="clan-create-dialog"/);
+  assert.match(html, /<option value="approval"[^>]*>Solicitar autorização<\/option>/);
+  assert.match(app, /cloudRequest\("\/api\/clans"/);
+  assert.match(app, /data\.get\("crestId"\)/);
+  assert.match(app, /function answerClanRequestFromUi/);
+  const gateStart = app.indexOf("function clanFeaturesEnabled()");
+  const gateEnd = app.indexOf("\nfunction getRankedConfig()", gateStart);
+  const gateContext = {
+    GAME_VERSION_AFTER_PATCH: "1.1.7.3",
+    RANKED_RELEASE_VERSION: "1.2",
+    account: { cloudUid: "player", redeemedPromoCodes: [] },
+    versionIsAtLeast: () => false,
+    isDevelopmentVersion: () => false,
+    hasAdminPanelAccess: () => false
+  };
+  runInNewContext(
+    `${app.slice(gateStart, gateEnd)}\nglobalThis.clanFeaturesEnabled = clanFeaturesEnabled;`,
+    gateContext
+  );
+  assert.equal(gateContext.clanFeaturesEnabled(), false);
+  gateContext.account.redeemedPromoCodes = ["NEONCLA"];
+  gateContext.hasAdminPanelAccess = () => true;
+  assert.equal(gateContext.clanFeaturesEnabled(), true);
+  gateContext.account.redeemedPromoCodes = [];
+  gateContext.versionIsAtLeast = () => true;
+  assert.equal(gateContext.clanFeaturesEnabled(), true);
+  assert.match(worker, /url\.pathname\.startsWith\("\/api\/clans"\)/);
+  assert.match(worker, /clanMembers\(clan\)\.length \+ boundedInteger\(clan\.hiredAi, 15\)/);
+  assert.match(worker, /async scheduled\(controller, env, ctx\)/);
+  assert.match(wrangler, /crons = \["5 21 \* \* \*"\]/);
+});
+
+test("clan battle simulation applies upgrades and resolves non-divisible firing intervals", () => {
+  const start = worker.indexOf("const CLAN_UPGRADE_TYPES");
+  const end = worker.indexOf("\nfunction publicClan(", start);
+  const context = {
+    boundedInteger(value, maximum) {
+      return Number.isSafeInteger(value) && value >= 0 ? Math.min(value, maximum) : 0;
+    }
+  };
+  runInNewContext(
+    `${worker.slice(start, end)}\nglobalThis.clanBattleResult = clanBattleResult;`,
+    context
+  );
+  const baseline = context.clanBattleResult({
+    upgrades: { attack: 1, defense: 1, health: 1, fireRate: 1 }
+  }, "2026-11-15");
+  assert.equal(baseline.defended, false);
+  assert.equal(baseline.rewardTrophies, 20);
+  assert.equal(baseline.shipHealth, 0);
+  assert.equal(baseline.maxHealth, 4000);
+
+  const lowDamage = context.clanBattleResult({
+    upgrades: { attack: 3, defense: 1, health: 1, fireRate: 1 }
+  }, "2026-11-15");
+  assert.equal(lowDamage.defended, false);
+  assert.equal(lowDamage.damageLevel, "low");
+  assert.equal(lowDamage.rewardTrophies, 50);
+
+  const upgraded = context.clanBattleResult({
+    upgrades: { attack: 25, defense: 25, health: 25, fireRate: 25 },
+    preparedUpgrades: { attack: 25, defense: 25, health: 25, fireRate: 25 },
+    preparedFor: "2026-11-15"
+  }, "2026-11-15");
+  assert.equal(upgraded.maxHealth, 13600);
+  assert.equal(upgraded.defended, true);
+  assert.equal(upgraded.enemyHealth, 0);
+  assert.ok(upgraded.elapsedMs < baseline.elapsedMs);
+});
+
+test("clan Luck Drops use the specified four-tier odds and outcome reward tables", () => {
+  const start = worker.indexOf("function clanLuckAmount(");
+  const end = worker.indexOf("\nasync function resolveClanBattle(", start);
+  const getTier = (random, result) => {
+    const context = { Math: { random: () => random } };
+    runInNewContext(
+      `${worker.slice(start, end)}\nglobalThis.clanLuckAmount = clanLuckAmount;`,
+      context
+    );
+    return context.clanLuckAmount(result);
+  };
+  const draws = [0, 0.05, 0.2, 0.75];
+  assert.deepEqual(draws.map((draw) => getTier(draw, { defended: true })), [400, 200, 100, 50]);
+  assert.deepEqual(draws.map((draw) => getTier(draw, { damageLevel: "low" })), [300, 200, 100, 50]);
+  assert.deepEqual(draws.map((draw) => getTier(draw, { damageLevel: "total" })), [100, 50, 30, 20]);
+});
 
 test("NEONRANK promo unlocks ranked for the redeeming account", () => {
   const promo = promoCodes.codes.find((entry) => entry.code === "NEONRANK");
@@ -46,7 +163,7 @@ test("NEONRANK promo unlocks ranked for the redeeming account", () => {
   assert.match(app, /rankedModeUnlocked: account\.rankedModeUnlocked \|\| unlocksRanked/);
   assert.match(app, /rankedModeUnlocked: nextAccount\.rankedModeUnlocked === true/);
   assert.match(app, /account = normalizedAccount;\s+if \(rankedFeaturesEnabled\(\) && rankedLeagueData\) integrateRankedCatalog\(\);/);
-  assert.match(app, /promo\.unlockFeatures\.some\(\(feature\) => !\["debug", "ranked"\]\.includes\(feature\)\)/);
+  assert.match(app, /promo\.unlockFeatures\.some\(\(feature\) => !\["debug", "ranked", "clans"\]\.includes\(feature\)\)/);
   assert.match(worker, /state\.rankedModeUnlocked = state\.rankedModeUnlocked === true/);
 
   const source = app.slice(
@@ -1255,7 +1372,12 @@ test("background music settings apply the saved volume, mute, and menu/game filt
   assert.match(html, /id="music-mute"/);
   assert.match(html, /id="music-volume" type="range"/);
   assert.match(html, /id="music-track"/);
-  assert.match(html, /<option value="3" data-i18n="musicTrackNatal3">MusicaNatal3<\/option>/);
+  assert.match(html, /<option value="3" data-i18n="musicTrackNatal3">Corrida Neon<\/option>/);
+  assert.match(html, /<option value="4" data-i18n="musicTrackLoop" hidden>Looping<\/option>/);
+  assert.match(html, /id="jukebox-dialog"/);
+  assert.match(html, /id="open-jukebox"/);
+  assert.match(app, /JUKEBOX_PREVIEW_DURATION_MS = 15_000/);
+  assert.match(app, /audio\.currentTime = Math\.max\(0, audio\.duration \/ 2\)/);
   assert.match(html, /data-i18n="releaseNotesMusic1173"/);
   assert.match(html, /data-i18n="releaseNotesMenuSounds1173"/);
   assert.match(html, /data-score-animation="off"/);
@@ -1282,9 +1404,15 @@ test("background music settings apply the saved volume, mute, and menu/game filt
     BACKGROUND_MUSIC_TRACKS: [
       "./MUSICAS/MusicaNatal.mpeg",
       "./MUSICAS/MusicaNatal2.mpeg",
-      "./MUSICAS/MusicaNatal3.mpeg"
+      "./MUSICAS/MusicaNatal3.mpeg",
+      "./MUSICAS/Neonloop.mpeg"
     ],
     backgroundMusicTrackIndex: 0,
+    versionIsAtLeast: () => false,
+    GAME_VERSION_AFTER_PATCH: "1.1.7.3",
+    RANKED_RELEASE_VERSION: "1.2",
+    hasAdminPanelAccess: () => false,
+    account: null,
     backgroundMusic: {
       src: "./MUSICAS/MusicaNatal.mpeg",
       addEventListener(event, handler) {
@@ -1308,6 +1436,7 @@ test("background music settings apply the saved volume, mute, and menu/game filt
     assert.match(serviceWorker, /"\.\/MUSICAS\/MusicaNatal\.mpeg"/);
     assert.match(serviceWorker, /"\.\/MUSICAS\/MusicaNatal2\.mpeg"/);
     assert.match(serviceWorker, /"\.\/MUSICAS\/MusicaNatal3\.mpeg"/);
+    assert.match(serviceWorker, /"\.\/MUSICAS\/Neonloop\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/BotaoClicar\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/EntrarNaLoja\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/EntrarModoRanqueado\.mpeg"/);
@@ -1317,9 +1446,10 @@ test("background music settings apply the saved volume, mute, and menu/game filt
     assert.match(serviceWorker, /"\.\/SONS\/NaveEspacialMotor\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremeventos\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremskins\.mpeg"/);
-    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v69`/);
-    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=81"/);
-    assert.match(serviceWorker, /"\.\/css\/style\.css\?v=60"/);
+    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v76`/);
+    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=87"/);
+    assert.match(serviceWorker, /"\.\/css\/style\.css\?v=64"/);
+    assert.match(serviceWorker, /"\.\/data\/clan-crests\.json"/);
     assert.match(serviceWorker, /"\.\/data\/skins\.json\?v=115"/);
     assert.match(serviceWorker, /"\.\/data\/store\.json\?v=115"/);
   });

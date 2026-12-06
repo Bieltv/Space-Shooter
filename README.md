@@ -1,4 +1,4 @@
-# Neon Void
+﻿# Neon Void
 
 Jogo estático de tiro vertical em HTML, CSS, JavaScript e JSON. A interface funciona no navegador; autenticação, contas compartilhadas e ranking usam Firebase por meio de um Cloudflare Worker.
 
@@ -23,7 +23,7 @@ GitHub Actions pode atrasar o início de uma agenda em alguns minutos. Para uma 
 - `index.html`: telas de conta, menu, configurações, skins, loja, missões, partida e diálogos.
 - `css/style.css`: identidade visual neon e layout adaptável para desktop e mobile.
 - `js/app.js`: interface, controles, jogo, persistência local e integração com a API de contas.
-- `worker/index.js`: API Cloudflare Worker para Firebase Authentication, perfis, sincronização de conta e ranking.
+- `worker/index.js`: API Cloudflare Worker para Firebase Authentication, perfis, sincronização de conta, ranking e sistemas online dos Clãs.
 - `worker/wrangler.toml`: projeto Firebase, origens CORS e configuração do Wrangler.
 - `worker/package.json` e `worker/package-lock.json`: dependências e comandos locais/publicação do Worker.
 - `worker/.dev.vars.example`: modelo local para secrets do Worker; copie para `worker/.dev.vars` e preencha sem versionar.
@@ -33,6 +33,7 @@ GitHub Actions pode atrasar o início de uma agenda em alguns minutos. Para uma 
 - `data/missions.json`: conjuntos de missões em português brasileiro e inglês.
 - `data/skins.json`: catálogo visual, raridades e futuras skins de eventos.
 - `data/events.json`: eventos ativos, agendados e futuros exibidos na tela de Eventos, incluindo fases e metas.
+- `data/clan-crests.json`: catálogo dos 30 brasões predefinidos, separados em estandartes, medalhões, formas geométricas, símbolos arcanos e coroas/insígnias aladas.
 - `data/battle-pass.json` e `data/battle-pass-2027.json`: níveis, fichas e recompensas das temporadas do Passe.
 - `data/badges.json`: catálogo traduzido de emblemas, raridades e descrições.
 - `data/promo-codes.json`: códigos promocionais, prazos opcionais e recompensas.
@@ -59,6 +60,11 @@ GitHub Actions pode atrasar o início de uma agenda em alguns minutos. Para uma 
 - Em **Gráficos**, a animação do contador de pontos pode ficar desativada ou suave. A barra de Música permite escolher a faixa Natal 1, Natal 2 ou alternar entre as duas; volume e silenciamento continuam separados. O som `BotaoClicar.mpeg` toca em cada botão geral e `EntrarNaLoja.mpeg` na abertura da Loja. Ambos respeitam Efeitos sonoros.
 - Na coleção de skins, cada categoria permite até 12 favoritas; elas ficam destacadas e no topo. O botão de organização alterna raridade crescente/decrescente. Vazio Neon não aparece como desbloqueável, mas continua disponível para quem já a possui. Os botões Eventos e Skins usam `entraremeventos.mpeg` e `entraremskins.mpeg`.
 - Contas conectadas podem enviar e aceitar/recusar pedidos de amizade por ID ou nome. Amigos podem ver skins e status do Passe; saldos permanecem privados. Presentear o Passe Neon Ouro custa 600 diamantes para contas comuns; o modo ADM pode presentear até 10 Passes no total. Moedas e diamantes também podem ser presenteados a amigos, com limites de 10.000 Neon-moedas e 1.000 diamantes por presente para ADM.
+- A Jukebox oferece prévias de 15 segundos das faixas `Natal Neon`, `Neon Natalino` e `Corrida Neon`; `Looping` usa `MUSICAS/Neonloop.mpeg` e fica disponível na 1.2 ou por prévia ADM com `NEONCLA`.
+- A aba Clãs fica disponível na versão 1.2; contas ADM podem testá-la com `NEONCLA`. Permite descobrir e criar clãs por 1.500 Neon-moedas, usar 30 brasões e configurar entrada pública, por autorização ou fechada. O limite é 200 membros e clãs começam com 4.000 Néonitas.
+- A Loja do Clã vende cartas de melhoria por 25 Néonitas, brasões adicionais por 100 e o pacote de skins por 1.500. Quatro melhorias chegam ao nível 25; cada nível exige três vezes as cartas do nível anterior. A liderança pode distribuir o cofre sem possibilidade de estorno.
+- A batalha de clãs roda diariamente às 18h de Brasília e dura cinco minutos; o Worker usa um Cron às 18h05 para registrar o resultado mesmo sem jogadores online. A nave tem 4.000 HP, 250 de dano e dispara a cada 3 segundos; o inimigo tem 4.000 HP, causa 200 de dano por ataque e ataca a cada 2 segundos. A preparação seleciona níveis já comprados. O clã recebe até 60 troféus por defesa, 50 se o inimigo ficar com até 10% de vida ou 20 por dano total, limitado a 3.000; cada membro pode resgatar uma Luck Drop por batalha com as faixas e chances definidas no Worker.
+- O ranking semanal exige 15 integrantes reais ou contratados por 3.000 Neon-moedas; os cinco primeiros recebem medalha e 5.000, 3.500, 2.500, 1.500 e 1.000 Néonitas. Rivais de IA avançam durante a semana. A liderança pode negociar a compra dos cinco clãs de IA; contrapropostas expiram em sete dias e clãs adquiridos passam seus membros de IA ao comprador.
 - A loja tem a Caixa Especial de 8 a 24 de dezembro de 2026: 600 diamantes por caixa, com compra de 1 a 50 giros pelo preço unitário multiplicado pela quantidade. As caixas compradas ficam no Cofre até serem abertas. Cada skin especial tem 3,1% de chance; as recompensas de moedas configuradas totalizam 87,6%. Repetições de skin são convertidas em 100 moedas.
 - A loja não aceita pagamentos reais. O Pacote Inicial e Luck Drops usam Neon-moedas; diamantes usam Money-Void, uma moeda virtual obtida no minigame de precisão. Novas contas recebem a oferta do pacote inicial por 45 dias.
 - O Pacote Fim de Ano custa 1.000 diamantes virtuais e fica disponível de 1º de dezembro de 2026 a 1º de janeiro de 2027. Inclui uma esfera azul neon com “2027” dourado, o escudo circular Nova Era/New Era e disparos de fogos com partículas ajustadas à qualidade gráfica.

@@ -105,13 +105,24 @@ const translations = {
     goldShieldRotation: "Rotação do escudo estrela dourada",
     rotateShield: "Girar o escudo durante a partida",
     soundEffects: "Efeitos sonoros", soundEffectsHint: "Ativa os sons dos menus, da roleta e das partidas.",
-    music: "Música", musicHint: "Três trilhas natalinas alternam em sequência; abafadas nos menus e normais durante a partida.",
+    music: "Música", musicHint: "Escolha entre as trilhas disponíveis na Jukebox; prévias de 15 segundos começam no meio da faixa.",
     musicVolume: "Volume", muteMusic: "Silenciar música", unmuteMusic: "Ativar música",
     musicTrack: "Faixa",
-    musicTrackAll: "Alternar as três",
-    musicTrackNatal1: "MusicaNatal",
-    musicTrackNatal2: "MusicaNatal2",
-    musicTrackNatal3: "MusicaNatal3",
+    musicTrackAll: "Alternar faixas disponíveis",
+    musicTrackNatal1: "Natal Neon",
+    musicTrackNatal2: "Neon Natalino",
+    musicTrackNatal3: "Corrida Neon",
+    musicTrackLoop: "Looping",
+    openJukebox: "Jukebox",
+    jukeboxTitle: "Jukebox",
+    jukeboxHint: "Ouça uma prévia de 15 segundos antes de escolher uma faixa.",
+    jukeboxPreview: "Ouvir prévia · 15 s",
+    jukeboxSelect: "Selecionar faixa",
+    jukeboxSelected: "Faixa selecionada",
+    jukeboxPreviewCode: "Prévia de atualização para ADM",
+    jukeboxPreviewCodeHint: "Digite NEONCLA para testar faixas da atualização 1.2.",
+    jukeboxPreviewCodeActivate: "Ativar prévia",
+    jukeboxPreviewCodeDenied: "O código de teste está disponível apenas para contas ADM.",
     scoreAnimation: "Animação da pontuação",
     scoreAnimationSmooth: "Suave",
     scoreAnimationOff: "Desativada",
@@ -619,7 +630,64 @@ const translations = {
     eventLocked: "Esta skin pertence a um evento e ainda está bloqueada.",
     exitNotice: "Para sair, feche esta aba do navegador.", progressReset: "Progresso das missões reiniciado.",
     abandoned: "Partida abandonada. O progresso desta partida não foi salvo.",
-    checkPassed: "OK", checkFailed: "FALHOU"
+    checkPassed: "OK", checkFailed: "FALHOU",
+    clans: "Clãs", clansHint: "Encontre um clã ou crie o seu. Cada clã pode ter até 200 membros.",
+    clanDiscover: "Clãs disponíveis", clanCreateTitle: "Crie seu clã", clanCreate: "Criar clã",
+    clanCreateDialog: "Criar clã", clanName: "Nome do clã", clanDescription: "Descrição",
+    clanCrest: "Brasão inicial", clanAccess: "Acesso", clanPublic: "Público - entrada imediata",
+    clanApproval: "Solicitar autorização", clanClosed: "Fechado", clanCreateSubmit: "Fundar por 1.500 moedas",
+    clanCreateCostHint: "Fundar um clã custa 1.500 Neon-moedas. Seu cofre começa com 4.000 Néonitas.",
+    clanEmpty: "Ainda não há clãs disponíveis.", clanAccessApprovalLabel: "Com autorização",
+    clanFull: "Lotado", clanJoin: "Entrar", clanRequestJoin: "Pedir para entrar",
+    clanOwn: "Seu clã", clanNoDescription: "Sem descrição.", clanMemberCount: "{count}/200 membros",
+    clanGuildCoinLabel: "Néonitas", clanSaveSettings: "Salvar configurações",
+    clanNameEditHint: "Alterar o nome custa 50 Néonitas.",
+    clanLeave: "Sair do clã", clanMembers: "Membros", clanLeader: "Líder",
+    clanMember: "Membro", clanRequests: "Solicitações para entrar",
+    clanNoRequests: "Nenhuma solicitação pendente.", clanAccept: "Aceitar", clanDecline: "Recusar",
+    clanCreateSuccess: "Clã criado!", clanRequestSent: "Solicitação enviada ao líder.",
+    clanJoined: "Você entrou no clã!", clanSettingsSaved: "Configurações do clã salvas.",
+    clanLeft: "Você saiu do clã.", clanUnavailable: "Os clãs ficam disponíveis na versão 1.2.",
+  clanTab: "Clã", clanShop: "Loja do clã", clanBattle: "Batalha",
+  clanWeeklyRanking: "Ranking semanal", clanHireAi: "Contratar 15 jogadores de IA · 3.000 Neon-moedas",
+  clanBackDiscovery: "Voltar aos clãs",
+  clanAiHired: "15 jogadores de IA contratados", clanAiOfferPlaceholder: "Sua oferta em Néonitas",
+  clanAiOfferAction: "Negociar com clã de IA", clanDistributeHeading: "Distribuir Néonitas do cofre",
+  clanAiAsking: "Pedido: {amount} Néonitas", clanAiCounterAccept: "Aceitar {name} por {amount} Néonitas",
+  clanAmountPlaceholder: "Quantidade", clanDistribute: "Distribuir",
+  clanShopTitle: "Loja do clã", clanYourBalance: "Seu saldo: {amount} Néonitas",
+  clanVaultBalance: "Cofre: {amount} Néonitas", clanBuyCrest: "Brasão {name} · 100 Néonitas",
+  clanSkinPackBought: "Pacote de skins comprado", clanBuySkinPack: "Pacote de skins do clã · 1.500 Néonitas",
+  clanUpgradeAttack: "Ataque", clanUpgradeDefense: "Defesa", clanUpgradeHealth: "Vida",
+  clanUpgradeFireRate: "Velocidade de tiro", clanUpgradeCard: "Comprar carta · 25 Néonitas",
+  clanUpgradeLevel: "nível {level}/25 · {cards} cartas",
+  clanUpgradeNext: "Evoluir · {count} carta(s)", clanUpgradeMax: "Nível máximo",
+  clanBattleTitle: "Batalha diária · 18h–18h05 (Brasília)",
+  clanBattleHint: "A nave e o losango combatem automaticamente. Prepare os níveis antes das 18h.",
+  clanBattleSchedule: "A nave e o losango combatem automaticamente. {start}–{end} (Brasília). Prepare os níveis antes das 18h.",
+  clanLevelOption: "Nível {level}", clanShipLabel: "Nave", clanEnemyLabel: "Inimigo",
+  clanAiLabel: "IA", clanRankingEntry: "{name}{ai} — {trophies} troféus{eligibility}",
+  clanRankingReward: "{place}º lugar: {amount} Néonitas",
+  clanBattleRefresh: "Atualizar batalha", clanPrepareDefense: "Preparar defesa",
+  clanBattleDone: "Batalha concluída", clanBattleActive: "Defendendo a base",
+  clanBattlePreparing: "Base em preparação", clanShipHealth: "Vida da nave do clã",
+  clanEnemyHealth: "Vida do inimigo", clanBattleVictory: "Defesa concluída",
+  clanBattleDamage: "A base sofreu dano", clanEnemyLosango: "Inimigo losango",
+  clanClaimDrop: "Resgatar Luck Drop", clanDropClaimed: "Luck Drop já resgatada",
+  clanBuySuccess: "Compra concluída na Loja do Clã.",
+  clanPreparationSaved: "Defesa preparada para a batalha.",
+  clanClaimSuccess: "Luck Drop: {amount} Néonitas adicionadas à sua carteira.",
+  clanDistributionSuccess: "Néonitas distribuídas. Esta transferência não pode ser desfeita.",
+  clanAiAcquired: "Clã de IA adquirido.", clanAiOfferAccepted: "Oferta aceita: {name} agora faz parte do clã.",
+  clanAiOfferDeclined: "{name} recusou a oferta.",
+  clanAiCounterOffer: "Contraproposta recebida: {amount} Néonitas. Válida por 7 dias.",
+  clanAiChat: "Conversa com a liderança de IA", clanAiChatPlaceholder: "Pergunte pelo preço ou pelos membros...",
+  clanAiSend: "Enviar mensagem",
+  clanRealNegotiation: "Negociação entre clãs reais", clanOfferAmount: "Sua proposta em Néonitas",
+  clanSendOffer: "Enviar proposta", clanOfferStatusOpen: "Pendente", clanOfferStatusCounter: "Contraproposta",
+  clanOfferAccept: "Aceitar", clanOfferDecline: "Recusar", clanOfferCounter: "Contraproposta",
+  clanOfferMessage: "Mensagem", clanOfferSendMessage: "Enviar",
+  clanRankingNeedMembers: "precisa de 15 membros ou IA",
   },
   en: {
     debug: "Debug", menuOpen: "Open menu", menuClose: "Close menu",
@@ -695,13 +763,24 @@ const translations = {
     goldShieldRotation: "Golden Star Shield rotation",
     rotateShield: "Rotate the shield during a match",
     soundEffects: "Sound effects", soundEffectsHint: "Enable sounds for menus, the reward wheel, and matches.",
-    music: "Music", musicHint: "Three Christmas tracks alternate in sequence; muffled in menus and normal during a match.",
+    music: "Music", musicHint: "Choose from available tracks in the Jukebox; 15-second previews start halfway through each track.",
     musicVolume: "Volume", muteMusic: "Mute music", unmuteMusic: "Turn on music",
     musicTrack: "Track",
-    musicTrackAll: "Cycle through all three",
-    musicTrackNatal1: "Christmas Music 1",
-    musicTrackNatal2: "Christmas Music 2",
-    musicTrackNatal3: "Christmas Music 3",
+    musicTrackAll: "Cycle through available tracks",
+    musicTrackNatal1: "Neon Christmas",
+    musicTrackNatal2: "Christmas Neon",
+    musicTrackNatal3: "Neon Race",
+    musicTrackLoop: "Looping",
+    openJukebox: "Jukebox",
+    jukeboxTitle: "Jukebox",
+    jukeboxHint: "Listen to a 15-second preview before selecting a track.",
+    jukeboxPreview: "Play preview · 15 sec",
+    jukeboxSelect: "Select track",
+    jukeboxSelected: "Selected track",
+    jukeboxPreviewCode: "Update preview for ADM",
+    jukeboxPreviewCodeHint: "Enter NEONCLA to test tracks from update 1.2.",
+    jukeboxPreviewCodeActivate: "Enable preview",
+    jukeboxPreviewCodeDenied: "The test code is available only to ADM accounts.",
     scoreAnimation: "Score animation",
     scoreAnimationSmooth: "Smooth",
     scoreAnimationOff: "Off",
@@ -1209,7 +1288,64 @@ const translations = {
     eventLocked: "This skin belongs to an event and is still locked.",
     exitNotice: "To exit, close this browser tab.", progressReset: "Mission progress reset.",
     abandoned: "Run abandoned. This run's mission progress was not saved.",
-    checkPassed: "PASS", checkFailed: "FAIL"
+    checkPassed: "PASS", checkFailed: "FAIL",
+    clans: "Clans", clansHint: "Find a clan or create your own. Each clan can have up to 200 members.",
+    clanDiscover: "Available clans", clanCreateTitle: "Create your clan", clanCreate: "Create clan",
+    clanCreateDialog: "Create clan", clanName: "Clan name", clanDescription: "Description",
+    clanCrest: "Starting crest", clanAccess: "Access", clanPublic: "Public - instant join",
+    clanApproval: "Request approval", clanClosed: "Closed", clanCreateSubmit: "Create for 1,500 coins",
+    clanCreateCostHint: "Creating a clan costs 1,500 Neon Coins. Its vault starts with 4,000 Neonites.",
+    clanEmpty: "There are no clans available yet.", clanAccessApprovalLabel: "Approval required",
+    clanFull: "Full", clanJoin: "Join", clanRequestJoin: "Request to join",
+    clanOwn: "Your clan", clanNoDescription: "No description.", clanMemberCount: "{count}/200 members",
+    clanGuildCoinLabel: "Neonites", clanSaveSettings: "Save settings",
+    clanNameEditHint: "Renaming costs 50 Neonites.",
+    clanLeave: "Leave clan", clanMembers: "Members", clanLeader: "Leader",
+    clanMember: "Member", clanRequests: "Join requests",
+    clanNoRequests: "No pending requests.", clanAccept: "Accept", clanDecline: "Decline",
+    clanCreateSuccess: "Clan created!", clanRequestSent: "Request sent to the leader.",
+    clanJoined: "You joined the clan!", clanSettingsSaved: "Clan settings saved.",
+    clanLeft: "You left the clan.", clanUnavailable: "Clans are available in version 1.2.",
+    clanTab: "Clan", clanShop: "Clan shop", clanBattle: "Battle",
+    clanWeeklyRanking: "Weekly ranking", clanHireAi: "Hire 15 AI players · 3,000 Neon Coins",
+    clanBackDiscovery: "Back to clan browser",
+    clanAiHired: "15 AI players hired", clanAiOfferPlaceholder: "Your offer in Neonites",
+    clanAiOfferAction: "Negotiate with an AI clan", clanDistributeHeading: "Distribute vault Neonites",
+    clanAiAsking: "Asking: {amount} Neonites", clanAiCounterAccept: "Accept {name} for {amount} Neonites",
+    clanAmountPlaceholder: "Amount", clanDistribute: "Distribute",
+    clanShopTitle: "Clan shop", clanYourBalance: "Your balance: {amount} Neonites",
+    clanVaultBalance: "Vault: {amount} Neonites", clanBuyCrest: "Crest {name} · 100 Neonites",
+    clanSkinPackBought: "Skin pack purchased", clanBuySkinPack: "Clan skin pack · 1,500 Neonites",
+    clanUpgradeAttack: "Attack", clanUpgradeDefense: "Defense", clanUpgradeHealth: "Health",
+    clanUpgradeFireRate: "Fire rate", clanUpgradeCard: "Buy card · 25 Neonites",
+    clanUpgradeLevel: "level {level}/25 · {cards} cards",
+    clanUpgradeNext: "Upgrade · {count} card(s)", clanUpgradeMax: "Maximum level",
+    clanBattleTitle: "Daily battle · 6:00–6:05 PM (Brasília)",
+    clanBattleHint: "The ship and diamond fight automatically. Prepare your levels before 6 PM.",
+    clanBattleSchedule: "The ship and diamond fight automatically. {start}–{end} (Brasília). Prepare your levels before 6 PM.",
+    clanLevelOption: "Level {level}", clanShipLabel: "Ship", clanEnemyLabel: "Enemy",
+    clanAiLabel: "AI", clanRankingEntry: "{name}{ai} — {trophies} trophies{eligibility}",
+    clanRankingReward: "{place}th place: {amount} Neonites",
+    clanBattleRefresh: "Refresh battle", clanPrepareDefense: "Prepare defense",
+    clanBattleDone: "Battle complete", clanBattleActive: "Defending the base",
+    clanBattlePreparing: "Base is being prepared", clanShipHealth: "Clan ship health",
+    clanEnemyHealth: "Enemy health", clanBattleVictory: "Defense successful",
+    clanBattleDamage: "The base took damage", clanEnemyLosango: "Diamond enemy",
+    clanClaimDrop: "Claim Luck Drop", clanDropClaimed: "Luck Drop already claimed",
+    clanBuySuccess: "Purchase completed in the Clan Shop.",
+    clanPreparationSaved: "Defense prepared for battle.",
+    clanClaimSuccess: "Luck Drop: {amount} Neonites added to your wallet.",
+    clanDistributionSuccess: "Neonites distributed. This transfer cannot be undone.",
+    clanAiAcquired: "AI clan acquired.", clanAiOfferAccepted: "Offer accepted: {name} is now part of your clan.",
+    clanAiOfferDeclined: "{name} declined the offer.",
+    clanAiCounterOffer: "Counteroffer: {amount} Neonites. Valid for 7 days.",
+    clanAiChat: "Chat with AI leadership", clanAiChatPlaceholder: "Ask about price or members...",
+    clanAiSend: "Send message",
+    clanRealNegotiation: "Real clan negotiation", clanOfferAmount: "Your offer in Neonites",
+    clanSendOffer: "Send offer", clanOfferStatusOpen: "Pending", clanOfferStatusCounter: "Counteroffer",
+    clanOfferAccept: "Accept", clanOfferDecline: "Decline", clanOfferCounter: "Counteroffer",
+    clanOfferMessage: "Message", clanOfferSendMessage: "Send",
+    clanRankingNeedMembers: "needs 15 members or AI players",
   }
 };
 
@@ -1385,6 +1521,14 @@ let cloudSession = null;
 let friendsData = { friends: [], incoming: [], outgoing: [] };
 let friendsOwnerUid = null;
 let friendsLoadInProgress = false;
+let clanData = { clans: [], ownClan: null };
+let activeClansTab = "clan";
+let clanAiMarketCache = { clanId: "", clans: [] };
+let clanAiMarketLoadingFor = "";
+let clanBattleSnapshot = null;
+let clanCatalog = [];
+let clansOwnerUid = null;
+let clansLoadInProgress = false;
 let adminSessionToken = null;
 let activeAdminProfileUid = null;
 let activeAdminProfileBanned = false;
@@ -1467,8 +1611,12 @@ let musicInGame = false;
 const BACKGROUND_MUSIC_TRACKS = [
   "./MUSICAS/MusicaNatal.mpeg",
   "./MUSICAS/MusicaNatal2.mpeg",
-  "./MUSICAS/MusicaNatal3.mpeg"
+  "./MUSICAS/MusicaNatal3.mpeg",
+  "./MUSICAS/Neonloop.mpeg"
 ];
+const JUKEBOX_PREVIEW_DURATION_MS = 15_000;
+let jukeboxPreviewAudio = null;
+let jukeboxPreviewTimeout = null;
 const UI_BUTTON_SOUND = "./SONS/BotaoClicar.mpeg";
 const STORE_ENTER_SOUND = "./SONS/EntrarNaLoja.mpeg";
 const EVENTS_ENTER_SOUND = "./SONS/entraremeventos.mpeg";
@@ -1543,13 +1691,128 @@ function stopShipMotorAudio() {
 
 function advanceBackgroundMusic() {
   if (settings.musicTrack === "all") {
-    backgroundMusicTrackIndex = (backgroundMusicTrackIndex + 1) % BACKGROUND_MUSIC_TRACKS.length;
+    const trackCount = versionIsAtLeast(GAME_VERSION_AFTER_PATCH, RANKED_RELEASE_VERSION) ||
+      (hasAdminPanelAccess() && account.redeemedPromoCodes.includes("NEONCLA"))
+      ? BACKGROUND_MUSIC_TRACKS.length
+      : BACKGROUND_MUSIC_TRACKS.length - 1;
+    backgroundMusicTrackIndex = (backgroundMusicTrackIndex + 1) % trackCount;
   }
   backgroundMusic.src = BACKGROUND_MUSIC_TRACKS[backgroundMusicTrackIndex];
   if (!settings.musicMuted) void startBackgroundMusic();
 }
 
 backgroundMusic.addEventListener("ended", advanceBackgroundMusic);
+
+function stopJukeboxPreview() {
+  clearTimeout(jukeboxPreviewTimeout);
+  jukeboxPreviewTimeout = null;
+  if (!jukeboxPreviewAudio) return;
+  jukeboxPreviewAudio.pause();
+  jukeboxPreviewAudio = null;
+}
+
+function renderJukebox() {
+  const list = $("#jukebox-track-list");
+  const loopAvailable = versionIsAtLeast(GAME_VERSION_AFTER_PATCH, RANKED_RELEASE_VERSION) ||
+    (hasAdminPanelAccess() && account.redeemedPromoCodes.includes("NEONCLA"));
+  const trackKeys = ["musicTrackNatal1", "musicTrackNatal2", "musicTrackNatal3"];
+  if (loopAvailable) trackKeys.push("musicTrackLoop");
+  list.replaceChildren(...trackKeys.map((key, index) => {
+    const card = document.createElement("article");
+    card.className = "jukebox-track-card";
+    const title = document.createElement("h3");
+    title.textContent = t(key);
+    const preview = document.createElement("button");
+    preview.className = "small-button";
+    preview.type = "button";
+    preview.textContent = t("jukeboxPreview");
+    preview.addEventListener("click", () => {
+      stopJukeboxPreview();
+      const audio = new Audio(BACKGROUND_MUSIC_TRACKS[index]);
+      jukeboxPreviewAudio = audio;
+      audio.volume = settings.musicMuted ? 0 : settings.musicVolume / 100;
+      audio.addEventListener("loadedmetadata", () => {
+        if (jukeboxPreviewAudio !== audio) return;
+        audio.currentTime = Math.max(0, audio.duration / 2);
+        const playback = audio.play();
+        if (playback && typeof playback.catch === "function") {
+          playback.catch((error) => showToast(`${t("musicPlaybackError")} ${error.message}`));
+        }
+        jukeboxPreviewTimeout = setTimeout(stopJukeboxPreview, JUKEBOX_PREVIEW_DURATION_MS);
+      }, { once: true });
+      audio.addEventListener("error", () => {
+        if (jukeboxPreviewAudio !== audio) return;
+        stopJukeboxPreview();
+        showToast(`${t("musicPlaybackError")} ${t("musicUnsupported")}`);
+      }, { once: true });
+      audio.load();
+    });
+    const select = document.createElement("button");
+    select.className = "small-button";
+    select.type = "button";
+    select.textContent = t(settings.musicTrack === String(index + 1)
+      ? "jukeboxSelected"
+      : "jukeboxSelect");
+    select.disabled = settings.musicTrack === String(index + 1);
+    select.addEventListener("click", () => {
+      stopJukeboxPreview();
+      settings.musicTrack = String(index + 1);
+      backgroundMusicTrackIndex = index;
+      backgroundMusic.loop = index === 3;
+      backgroundMusic.src = BACKGROUND_MUSIC_TRACKS[index];
+      backgroundMusic.load();
+      saveSettings();
+      renderMusicSettings();
+      renderJukebox();
+      if (!settings.musicMuted) void startBackgroundMusic();
+    });
+    card.append(title, preview, select);
+    return card;
+  }));
+  const codeForm = document.createElement("form");
+  codeForm.className = "jukebox-preview-code";
+  codeForm.hidden = versionIsAtLeast(GAME_VERSION_AFTER_PATCH, RANKED_RELEASE_VERSION) ||
+    !hasAdminPanelAccess() || account.redeemedPromoCodes.includes("NEONCLA");
+  const codeLabel = document.createElement("label");
+  codeLabel.textContent = t("jukeboxPreviewCode");
+  const codeHint = document.createElement("small");
+  codeHint.textContent = t("jukeboxPreviewCodeHint");
+  const codeInput = document.createElement("input");
+  codeInput.type = "text";
+  codeInput.autocomplete = "off";
+  codeInput.maxLength = 40;
+  codeInput.required = true;
+  const codeButton = document.createElement("button");
+  codeButton.className = "small-button";
+  codeButton.type = "submit";
+  codeButton.textContent = t("jukeboxPreviewCodeActivate");
+  const codeStatus = document.createElement("p");
+  codeStatus.className = "inline-status";
+  codeStatus.setAttribute("role", "status");
+  codeForm.append(codeLabel, codeHint, codeInput, codeButton, codeStatus);
+  codeForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!hasAdminPanelAccess()) {
+      codeStatus.textContent = t("jukeboxPreviewCodeDenied");
+      return;
+    }
+    if (codeInput.value.trim().toUpperCase() !== "NEONCLA") {
+      codeStatus.textContent = t("promoCodeInvalid");
+      return;
+    }
+    try {
+      persistAccount({
+        ...account,
+        redeemedPromoCodes: [...new Set([...account.redeemedPromoCodes, "NEONCLA"])]
+      });
+      renderMusicSettings();
+      renderJukebox();
+    } catch (error) {
+      codeStatus.textContent = error.message;
+    }
+  });
+  list.append(codeForm);
+}
 
 function hasAdminPanelAccess() {
   return Boolean((account?.adminMode || account?.admEnabled) && adminSessionToken);
@@ -1594,6 +1857,11 @@ function rankedFeaturesEnabled() {
   return GAME_VERSION_AFTER_PATCH === RANKED_RELEASE_VERSION ||
     account?.rankedModeUnlocked === true ||
     isDevelopmentVersion();
+}
+
+function clanFeaturesEnabled() {
+  return versionIsAtLeast(GAME_VERSION_AFTER_PATCH, RANKED_RELEASE_VERSION) ||
+    (hasAdminPanelAccess() && account?.redeemedPromoCodes?.includes("NEONCLA"));
 }
 
 function getRankedConfig() {
@@ -1670,6 +1938,15 @@ function updateBackgroundMusic() {
 }
 
 function renderMusicSettings() {
+  const loopTrack = $("#music-track option[value=\"4\"]");
+  const loopAvailable = versionIsAtLeast(GAME_VERSION_AFTER_PATCH, RANKED_RELEASE_VERSION) ||
+    (hasAdminPanelAccess() && account.redeemedPromoCodes.includes("NEONCLA"));
+  loopTrack.hidden = !loopAvailable;
+  loopTrack.disabled = !loopAvailable;
+  if (!loopAvailable && settings.musicTrack === "4") {
+    settings.musicTrack = "all";
+    backgroundMusicTrackIndex = 0;
+  }
   $("#music-volume").value = String(settings.musicVolume);
   $("#music-track").value = settings.musicTrack;
   $("#music-mute").setAttribute("aria-pressed", String(settings.musicMuted));
@@ -1797,8 +2074,9 @@ function loadSettings() {
   $$("[data-score-animation]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.scoreAnimation === settings.scoreAnimation)));
   const selectedTrack = ["1", "2", "3"].includes(settings.musicTrack)
     ? Number(settings.musicTrack) - 1
-    : backgroundMusicTrackIndex;
+    : settings.musicTrack === "4" ? 3 : 0;
   backgroundMusicTrackIndex = selectedTrack;
+  backgroundMusic.loop = selectedTrack === 3;
   backgroundMusic.src = BACKGROUND_MUSIC_TRACKS[selectedTrack];
   applyTranslations();
 }
@@ -1836,6 +2114,7 @@ function applyTranslations() {
   if ($("#tutorial-dialog").open) renderTutorialStep();
   if (!$("#screen-starting-skills").hidden) renderStartingSkills();
   if (!$("#screen-leaderboard").hidden) void loadLeaderboard(activeLeaderboardScope);
+  if (!$("#screen-clans").hidden) renderClans();
 }
 
 function saveSettings() {
@@ -2836,6 +3115,7 @@ function normalizeAccount(nextAccount) {
     rankedModeUnlocked: nextAccount.rankedModeUnlocked === true,
     rankedProfileVisible: nextAccount.rankedProfileVisible === true,
     coins: boundedInteger(nextAccount.coins, MAX_CURRENCY_BALANCE),
+    clanCoinsSpent: boundedInteger(nextAccount.clanCoinsSpent, MAX_CURRENCY_BALANCE),
     diamonds: boundedInteger(nextAccount.diamonds, MAX_CURRENCY_BALANCE),
     bestScore: boundedInteger(nextAccount.bestScore, MAX_GAME_SCORE),
     friendPassGiftCount: Number.isSafeInteger(nextAccount.friendPassGiftCount) && nextAccount.friendPassGiftCount >= 0
@@ -3310,6 +3590,14 @@ function updateAccount(nextAccount, { ephemeral = false } = {}) {
     friendsData = { friends: [], incoming: [], outgoing: [] };
     if (account.cloudUid) void loadFriends({ silent: true });
   }
+  if (clansOwnerUid !== (account.cloudUid || null)) {
+    clansOwnerUid = account.cloudUid || null;
+    clanData = { clans: [], ownClan: null };
+    activeClansTab = "clan";
+    clanBattleSnapshot = null;
+    clanAiMarketCache = { clanId: "", clans: [] };
+    if (account.cloudUid) void loadClans({ silent: true });
+  }
   $("#leaderboard-button").hidden = false;
   $("#vault-button").hidden = false;
   $("#vault-quick-button").hidden = false;
@@ -3348,6 +3636,7 @@ function updateAccount(nextAccount, { ephemeral = false } = {}) {
   updateAdminPanelVisibility();
   $("#adm-quick-button").hidden = !account.admEnabled;
   $("#friends-quick-button").hidden = !account.cloudUid;
+  $("#clans-quick-button").hidden = !account.cloudUid || !clanFeaturesEnabled();
   $("#debug-toggle").hidden = !account.debugEnabled;
   if (!account.debugEnabled) {
     $("#debug-panel").hidden = true;
@@ -6009,6 +6298,959 @@ function renderFriends() {
   }
 }
 
+async function loadClans(options = {}) {
+  const ownerUid = account?.cloudUid;
+  if (!ownerUid || clansLoadInProgress) return;
+  clansLoadInProgress = true;
+  try {
+    const response = await cloudRequest("/api/clans");
+    if (account?.cloudUid !== ownerUid) return;
+    clanData = {
+      clans: Array.isArray(response.clans) ? response.clans : [],
+      ownClan: response.ownClan || null
+    };
+    if (clanData.ownClan?.id) {
+      const details = await cloudRequest(`/api/clans/${encodeURIComponent(clanData.ownClan.id)}`);
+      if (account?.cloudUid !== ownerUid) return;
+      clanData.ownClan = details.clan || clanData.ownClan;
+    }
+    $("#clans-status").textContent = "";
+    renderClans();
+  } catch (error) {
+    if (account?.cloudUid === ownerUid) {
+      $("#clans-status").textContent = error.message;
+      if (!options.silent || !$("#screen-clans").hidden) showToast(error.message);
+    }
+  } finally {
+    clansLoadInProgress = false;
+  }
+}
+
+function clanAccessLabel(access) {
+  return ({
+    public: t("clanPublic"),
+    approval: t("clanAccessApprovalLabel"),
+    closed: t("clanClosed")
+  })[access] || t("clanClosed");
+}
+
+function clanCrestElement(crestId, className = "clan-crest") {
+  const crest = clanCatalog.find((entry) => entry.id === crestId);
+  const element = document.createElement("span");
+  element.className = className;
+  const symbols = {
+    wolf: "W", swords: "⚔", sun_emblem: "☀", crown_emblem: "♛", hammer: "H",
+    crystal: "◆", eagle: "A", moon: "◐", flame: "F", eye: "◉",
+    axe: "A", skull: "☠", lightning: "ϟ", tower: "T", serpent: "S",
+    trident: "ψ", leaf: "L", anchor: "⚓", star_north: "★", dragon: "D",
+    feather: "F", horns: "Y", hourglass: "⌛", bow: "↗", claws: "X",
+    gear: "G", compass: "✥", infinity_rune: "∞", mountain: "▲", key: "⚿"
+  };
+  const shapes = {
+    banner_v: "50,0 92,12 84,78 50,100 16,78 8,12",
+    banner_triple: "50,0 88,10 78,62 50,100 22,62 12,10",
+    medallion_sun: "50,4 68,10 82,24 96,50 82,76 68,90 50,96 32,90 18,76 4,50 18,24 32,10",
+    medallion_laurel: "50,2 78,14 94,38 94,62 78,86 50,98 22,86 6,62 6,38 22,14",
+    crowned: "50,0 64,12 78,4 84,28 96,26 88,82 50,100 12,82 4,26 16,28 22,4 36,12",
+    winged: "50,8 62,18 76,14 82,34 98,42 88,68 70,72 50,96 30,72 12,68 2,42 18,34 24,14 38,18",
+    hexagon: "50,2 86,20 86,78 50,98 14,78 14,20",
+    diamond: "50,0 86,50 50,100 14,50",
+    octagram: "50,0 62,36 100,50 64,62 50,100 38,64 0,50 36,38",
+    triangle_rune: "50,4 94,88 6,88"
+  };
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 100 100");
+  svg.setAttribute("aria-hidden", "true");
+  const polygon = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+  polygon.setAttribute("points", shapes[crest?.base] || shapes.hexagon);
+  polygon.setAttribute("class", "clan-crest-shape");
+  const ring = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+  ring.setAttribute("points", polygon.getAttribute("points"));
+  ring.setAttribute("class", "clan-crest-ring");
+  const emblem = document.createElementNS("http://www.w3.org/2000/svg", "text");
+  emblem.setAttribute("x", "50");
+  emblem.setAttribute("y", "63");
+  emblem.setAttribute("text-anchor", "middle");
+  emblem.setAttribute("class", "clan-crest-emblem");
+  emblem.textContent = symbols[crest?.emblem] || "✦";
+  svg.append(polygon, ring, emblem);
+  element.replaceChildren(svg);
+  element.title = crest ? `${crest.name} · ${crest.category}` : t("clanCrest");
+  element.setAttribute("aria-label", element.title);
+  return element;
+}
+
+function renderClans() {
+  const list = $("#clans-list");
+  const content = $("#clan-own-content");
+  const prompt = $("#clan-create-prompt");
+  const crestSelect = $("#clan-create-crest");
+  if (!list || !content || !prompt) return;
+  if (crestSelect && !crestSelect.options.length && clanCatalog.length) {
+    crestSelect.replaceChildren(...clanCatalog.map((crest) => {
+      const option = document.createElement("option");
+      option.value = String(crest.id);
+      option.textContent = `${crest.name} · ${crest.category}`;
+      return option;
+    }));
+  }
+  if (!clanData.clans.length) {
+    const empty = document.createElement("p");
+    empty.className = "inbox-empty";
+    empty.textContent = t("clanEmpty");
+    list.replaceChildren(empty);
+  } else {
+    list.replaceChildren(...clanData.clans.map((clan) => {
+      const card = document.createElement("article");
+      card.className = "clan-entry";
+      card.append(clanCrestElement(clan.crestId));
+      card.addEventListener("dblclick", () => {
+        $("#clans-status").textContent =
+          `${clan.name} · ${clan.memberCount}/200 · ${clan.trophies} ${t("rankedTrophies")} · ${clan.likes || 0} curtidas · ${clan.aiInterest || 0} interesses de IA`;
+      });
+      const copy = document.createElement("div");
+      copy.className = "clan-entry-copy";
+      const title = document.createElement("strong");
+      title.textContent = clan.name;
+      const summary = document.createElement("small");
+      summary.textContent =
+        `${clanAccessLabel(clan.access)} · ${t("clanMemberCount").replace("{count}", clan.memberCount)} · ${clan.trophies} ${t("rankedTrophies")}`;
+      copy.append(title, summary);
+      const description = document.createElement("small");
+      description.textContent = clan.description || t("clanNoDescription");
+      copy.append(description);
+      card.append(copy);
+      const actions = document.createElement("div");
+      actions.className = "clan-entry-actions";
+      const like = document.createElement("button");
+      like.className = "small-button";
+      like.type = "button";
+      like.textContent = `${clan.likedByViewer ? "♥" : "♡"} ${clan.likes || 0}`;
+      like.dataset.clanLike = clan.id;
+      const join = document.createElement("button");
+      join.className = "small-button";
+      join.type = "button";
+      const alreadyMember = clanData.ownClan?.id === clan.id || clan.isMember;
+      const unavailable = clan.access === "closed" || clan.memberCount >= 200;
+      join.disabled = alreadyMember || unavailable || Boolean(clanData.ownClan);
+      join.textContent = alreadyMember ? t("clanOwn") :
+        unavailable ? (clan.access === "closed" ? t("clanClosed") : t("clanFull")) :
+          clan.access === "approval" ? t("clanRequestJoin") : t("clanJoin");
+      if (!alreadyMember && !unavailable && !clanData.ownClan) {
+        join.dataset.clanJoin = clan.id;
+      }
+      if (clanData.ownClan?.isLeader && clanData.ownClan.id !== clan.id) {
+        const propose = document.createElement("button");
+        propose.className = "small-button";
+        propose.type = "button";
+        propose.dataset.clanPropose = clan.id;
+        propose.textContent = t("clanRealNegotiation");
+        actions.append(propose);
+      }
+      actions.append(like, join);
+      card.append(actions);
+      return card;
+    }));
+  }
+
+  const clan = clanData.ownClan;
+  prompt.hidden = Boolean(clan) || activeClansTab === "ranking";
+  if (!clan) {
+    content.replaceChildren();
+    if (activeClansTab === "ranking") {
+      renderClanRankingPanel(content);
+    }
+    return;
+  }
+  const crest = clanCrestElement(clan.crestId);
+  const members = Array.isArray(clan.members) ? clan.members : [];
+  const requests = Array.isArray(clan.joinRequests) ? clan.joinRequests : [];
+  const isLeader = clan.isLeader === true;
+  const summary = document.createElement("div");
+  summary.className = "clan-own-summary";
+  summary.append(crest);
+  const summaryCopy = document.createElement("div");
+  summaryCopy.className = "clan-own-summary-copy";
+  const name = document.createElement("strong");
+  name.textContent = clan.name;
+  name.title = `${t("clanMemberCount").replace("{count}", clan.memberCount)} · ${clan.trophies} ${t("rankedTrophies")} · ${t("clanLeader")}: ${members.find((member) => member.role === "leader")?.username || "-"}`;
+  name.addEventListener("dblclick", () => {
+    $("#clans-status").textContent = name.title;
+  });
+  const stats = document.createElement("small");
+  stats.textContent = `${clan.trophies} ${t("rankedTrophies")} · ${t("clanMemberCount").replace("{count}", clan.memberCount)} · ${(clan.guildCoins || 0).toLocaleString(language)} ${t("clanGuildCoinLabel")}`;
+  summaryCopy.append(name, stats);
+  summary.append(summaryCopy);
+  content.replaceChildren(summary);
+
+  const description = document.createElement("p");
+  description.className = "section-copy";
+  description.textContent = clan.description || t("clanNoDescription");
+  content.append(description);
+
+  const tabs = document.createElement("div");
+  tabs.className = "clan-tabs";
+  for (const [tab, label] of [["clan", t("clanTab")], ["shop", t("clanShop")], ["battle", t("clanBattle")]]) {
+    const button = document.createElement("button");
+    button.className = "small-button";
+    button.type = "button";
+    button.dataset.clanTab = tab;
+    button.setAttribute("aria-pressed", String(activeClansTab === tab));
+    button.textContent = label;
+    tabs.append(button);
+  }
+  const rankingButton = document.createElement("button");
+  rankingButton.className = "small-button";
+  rankingButton.type = "button";
+  rankingButton.dataset.clanRanking = "";
+  rankingButton.textContent = t("clanWeeklyRanking");
+  tabs.append(rankingButton);
+  content.append(tabs);
+
+  if (activeClansTab === "shop") {
+    renderClanShop(content, clan);
+    return;
+  }
+  if (activeClansTab === "battle") {
+    renderClanBattlePanel(content, clan);
+    return;
+  }
+  if (activeClansTab === "ranking") {
+    renderClanRankingPanel(content);
+    return;
+  }
+
+  if (isLeader) {
+    const realNegotiation = document.createElement("form");
+    realNegotiation.className = "clan-settings-form";
+    realNegotiation.id = "clan-real-negotiation-form";
+    const negotiationHeading = document.createElement("h4");
+    negotiationHeading.textContent = t("clanRealNegotiation");
+    const sellerSelect = document.createElement("select");
+    sellerSelect.name = "sellerClanId";
+    for (const other of clanData.clans) {
+      if (other.id === clan.id || other.acquiredBy) continue;
+      const option = document.createElement("option");
+      option.value = other.id;
+      option.textContent = `${other.name} · ${other.trophies} ${t("rankedTrophies")}`;
+      sellerSelect.append(option);
+    }
+    const offerAmount = document.createElement("input");
+    offerAmount.name = "amount";
+    offerAmount.type = "number";
+    offerAmount.min = "1";
+    offerAmount.max = "1000000000";
+    offerAmount.required = true;
+    offerAmount.placeholder = t("clanOfferAmount");
+    const offerMessage = document.createElement("input");
+    offerMessage.name = "message";
+    offerMessage.type = "text";
+    offerMessage.maxLength = 500;
+    offerMessage.placeholder = t("clanOfferMessage");
+    const sendOffer = document.createElement("button");
+    sendOffer.className = "small-button";
+    sendOffer.type = "submit";
+    sendOffer.textContent = t("clanSendOffer");
+    realNegotiation.append(negotiationHeading, sellerSelect, offerAmount, offerMessage, sendOffer);
+    realNegotiation.addEventListener("submit", (event) => {
+      event.preventDefault();
+      void submitClanSaleOffer(realNegotiation);
+    });
+    content.append(realNegotiation);
+
+    for (const offer of clan.saleOffers || []) {
+      if (!["open", "counter"].includes(offer.status)) continue;
+      const card = document.createElement("article");
+      card.className = "clan-own-section";
+      const copy = document.createElement("strong");
+      copy.textContent = `${offer.buyerClanName || t("clanOwn")} · ${offer.amount.toLocaleString(language)} Néonitas · ${
+        offer.status === "counter" ? t("clanOfferStatusCounter") : t("clanOfferStatusOpen")}`;
+      card.append(copy);
+      if (offer.messages?.length) {
+        const history = document.createElement("small");
+        history.textContent = offer.messages.map((entry) => `${entry.senderName}: ${entry.text}`).join(" | ");
+        card.append(history);
+      }
+      const isSeller = clan.leaderUid === account.cloudUid;
+      const isBuyerCounter = offer.status === "counter" && offer.buyerLeaderUid === account.cloudUid;
+      if (isSeller) {
+        const accept = document.createElement("button");
+        accept.className = "small-button";
+        accept.dataset.clanSaleOfferAction = "accept";
+        accept.dataset.clanSaleOfferId = offer.id;
+        accept.textContent = t("clanOfferAccept");
+        const decline = document.createElement("button");
+        decline.className = "small-button";
+        decline.dataset.clanSaleOfferAction = "decline";
+        decline.dataset.clanSaleOfferId = offer.id;
+        decline.textContent = t("clanOfferDecline");
+        const counter = document.createElement("button");
+        counter.className = "small-button";
+        counter.dataset.clanSaleOfferAction = "counter";
+        counter.dataset.clanSaleOfferId = offer.id;
+        counter.textContent = t("clanOfferCounter");
+        card.append(accept, decline, counter);
+      } else if (isBuyerCounter) {
+        const accept = document.createElement("button");
+        accept.className = "small-button";
+        accept.dataset.clanSaleOfferAction = "accept";
+        accept.dataset.clanSaleOfferId = offer.id;
+        accept.textContent = t("clanOfferAccept");
+        card.append(accept);
+      }
+      const messageForm = document.createElement("form");
+      messageForm.className = "clan-settings-form";
+      const messageInput = document.createElement("input");
+      messageInput.name = "message";
+      messageInput.placeholder = t("clanOfferMessage");
+      messageInput.required = true;
+      const messageSend = document.createElement("button");
+      messageSend.className = "small-button";
+      messageSend.type = "submit";
+      messageSend.textContent = t("clanOfferSendMessage");
+      messageForm.append(messageInput, messageSend);
+      messageForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        void respondClanSaleOffer(offer.sellerClanId || clan.id, offer.id, "message", null, messageInput.value);
+      });
+      card.append(messageForm);
+      content.append(card);
+    }
+
+    const hiredAi = document.createElement("button");
+    hiredAi.className = "small-button";
+    hiredAi.type = "button";
+    hiredAi.dataset.clanHireAi = "";
+    hiredAi.disabled = clan.hiredAi >= 15;
+    hiredAi.textContent = clan.hiredAi >= 15 ? t("clanAiHired") : t("clanHireAi");
+    content.append(hiredAi);
+
+    const chat = document.createElement("form");
+    chat.className = "clan-settings-form";
+    chat.id = "clan-ai-chat-form";
+    const chatHeading = document.createElement("h4");
+    chatHeading.textContent = t("clanAiChat");
+    const aiChatSelect = document.createElement("select");
+    aiChatSelect.name = "aiId";
+    const aiChatMarket = clanAiMarketCache.clanId === clan.id ? clanAiMarketCache.clans : [];
+    for (const ai of aiChatMarket) {
+      const option = document.createElement("option");
+      option.value = ai.id;
+      option.textContent = ai.name;
+      aiChatSelect.append(option);
+    }
+    const chatMessage = document.createElement("input");
+    chatMessage.name = "message";
+    chatMessage.type = "text";
+    chatMessage.maxLength = 500;
+    chatMessage.required = true;
+    chatMessage.placeholder = t("clanAiChatPlaceholder");
+    const chatSend = document.createElement("button");
+    chatSend.className = "small-button";
+    chatSend.type = "submit";
+    chatSend.textContent = t("clanAiSend");
+    const chatStatus = document.createElement("p");
+    chatStatus.className = "inline-status";
+    chat.addEventListener("submit", (event) => {
+      event.preventDefault();
+      void (async () => {
+        const data = new FormData(chat);
+        try {
+          const response = await cloudRequest(`/api/clans/${encodeURIComponent(clan.id)}/chat`, {
+            method: "POST",
+            body: { aiId: data.get("aiId"), message: data.get("message") }
+          });
+          chatStatus.textContent = `${response.aiName}: ${response.reply}`;
+        } catch (error) {
+          chatStatus.textContent = error.message;
+        }
+      })();
+    });
+    chat.append(chatHeading, aiChatSelect, chatMessage, chatSend, chatStatus);
+    content.append(chat);
+
+    const negotiation = document.createElement("form");
+    negotiation.className = "clan-settings-form";
+    negotiation.id = "clan-ai-offer-form";
+    const aiSelect = document.createElement("select");
+    aiSelect.name = "aiId";
+    const aiMarket = clanAiMarketCache.clanId === clan.id ? clanAiMarketCache.clans : [];
+    for (const ai of aiMarket) {
+      const option = document.createElement("option");
+      option.value = ai.id;
+      option.textContent = `${ai.name} · ${t("clanAiAsking").replace("{amount}", ai.asking.toLocaleString(language))}`;
+      aiSelect.append(option);
+    }
+    const offer = document.createElement("input");
+    offer.name = "amount";
+    offer.type = "number";
+    offer.min = "1";
+    offer.max = "1000000000";
+    offer.required = true;
+    offer.placeholder = t("clanAiOfferPlaceholder");
+    const submitOffer = document.createElement("button");
+    submitOffer.className = "small-button";
+    submitOffer.type = "submit";
+    submitOffer.textContent = t("clanAiOfferAction");
+    negotiation.append(aiSelect, offer, submitOffer);
+    content.append(negotiation);
+    for (const pendingOffer of clan.aiOffers || []) {
+      if (pendingOffer.status !== "counter" || pendingOffer.expiresAt <= Date.now()) continue;
+      const accept = document.createElement("button");
+      accept.className = "small-button";
+      accept.type = "button";
+      accept.dataset.clanAcceptAiOffer = pendingOffer.id;
+      accept.dataset.clanAiId = pendingOffer.aiId;
+      accept.textContent = t("clanAiCounterAccept")
+        .replace("{name}", pendingOffer.aiName)
+        .replace("{amount}", pendingOffer.amount.toLocaleString(language));
+      content.append(accept);
+    }
+    const walletTitle = document.createElement("h4");
+    walletTitle.textContent = t("clanDistributeHeading");
+    content.append(walletTitle);
+    const distribute = document.createElement("form");
+    distribute.className = "clan-settings-form";
+    distribute.id = "clan-distribute-form";
+    const target = document.createElement("select");
+    target.name = "uid";
+    for (const member of clan.members || []) {
+      const option = document.createElement("option");
+      option.value = member.uid;
+      option.textContent = member.username;
+      target.append(option);
+    }
+    const amount = document.createElement("input");
+    amount.name = "amount";
+    amount.type = "number";
+    amount.min = "1";
+    amount.max = String(Math.max(1, clan.guildCoins || 0));
+    amount.required = true;
+    amount.placeholder = t("clanAmountPlaceholder");
+    const distributeButton = document.createElement("button");
+    distributeButton.className = "small-button";
+    distributeButton.type = "submit";
+    distributeButton.textContent = t("clanDistribute");
+    distribute.append(target, amount, distributeButton);
+    content.append(distribute);
+    if (clanAiMarketCache.clanId !== clan.id && clanAiMarketLoadingFor !== clan.id) {
+      void loadClanAiMarket(clan.id);
+    }
+
+    const settings = document.createElement("form");
+    settings.className = "clan-settings-form";
+    settings.id = "clan-settings-form";
+    const nameLabel = document.createElement("label");
+    nameLabel.textContent = t("clanName");
+    const nameInput = document.createElement("input");
+    nameInput.name = "name";
+    nameInput.type = "text";
+    nameInput.minLength = 3;
+    nameInput.maxLength = 24;
+    nameInput.required = true;
+    nameInput.value = clan.name;
+    nameLabel.append(nameInput);
+    const nameHint = document.createElement("small");
+    nameHint.textContent = t("clanNameEditHint");
+    const descriptionLabel = document.createElement("label");
+    descriptionLabel.textContent = t("clanDescription");
+    const descriptionInput = document.createElement("textarea");
+    descriptionInput.name = "description";
+    descriptionInput.maxLength = 200;
+    descriptionInput.value = clan.description || "";
+    descriptionLabel.append(descriptionInput);
+    const crestLabel = document.createElement("label");
+    crestLabel.textContent = t("clanCrest");
+    const crestInput = document.createElement("select");
+    crestInput.name = "crestId";
+    crestInput.replaceChildren(...clanCatalog.map((entry) => {
+      const option = document.createElement("option");
+      option.value = String(entry.id);
+      option.textContent = `${entry.name} · ${entry.category}`;
+      option.selected = entry.id === clan.crestId;
+      return option;
+    }));
+    crestLabel.append(crestInput);
+    const accessLabel = document.createElement("label");
+    accessLabel.textContent = t("clanAccess");
+    const accessInput = document.createElement("select");
+    accessInput.name = "access";
+    for (const [value, label] of [
+      ["public", t("clanPublic")],
+      ["approval", t("clanApproval")],
+      ["closed", t("clanClosed")]
+    ]) {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = label;
+      option.selected = value === clan.access;
+      accessInput.append(option);
+    }
+    accessLabel.append(accessInput);
+    const save = document.createElement("button");
+    save.className = "neon-button cyan";
+    save.type = "submit";
+    save.textContent = t("clanSaveSettings");
+    settings.addEventListener("submit", (event) => void submitClanSettings(event));
+    settings.append(nameLabel, nameHint, descriptionLabel, crestLabel, accessLabel, save);
+    content.append(settings);
+  } else {
+    const leave = document.createElement("button");
+    leave.className = "small-button";
+    leave.type = "button";
+    leave.dataset.clanLeave = "";
+    leave.textContent = t("clanLeave");
+    content.append(leave);
+  }
+
+  const memberSection = document.createElement("section");
+  memberSection.className = "clan-own-section";
+  const memberHeading = document.createElement("h4");
+  memberHeading.textContent = t("clanMembers");
+  const memberList = document.createElement("div");
+  memberList.className = "clan-member-list";
+  memberList.replaceChildren(...members.map((member) => {
+    const item = document.createElement("div");
+    item.className = "clan-member-entry";
+    const identity = document.createElement("strong");
+    identity.textContent = member.username;
+    const role = document.createElement("small");
+    role.textContent = member.role === "leader" ? t("clanLeader") : t("clanMember");
+    item.append(identity, role);
+    return item;
+  }));
+  memberSection.append(memberHeading, memberList);
+  content.append(memberSection);
+
+  if (isLeader) {
+    const requestSection = document.createElement("section");
+    requestSection.className = "clan-own-section";
+    const heading = document.createElement("h4");
+    heading.textContent = t("clanRequests");
+    const requestList = document.createElement("div");
+    requestList.className = "clan-request-list";
+    if (!requests.length) {
+      const empty = document.createElement("p");
+      empty.className = "inbox-empty";
+      empty.textContent = t("clanNoRequests");
+      requestList.append(empty);
+    } else {
+      requestList.replaceChildren(...requests.map((request) => {
+        const item = document.createElement("div");
+        item.className = "clan-member-entry";
+        const identity = document.createElement("strong");
+        identity.textContent = request.username;
+        const actions = document.createElement("div");
+        actions.className = "clan-member-actions";
+        for (const [action, label] of [["accept", t("clanAccept")], ["decline", t("clanDecline")]]) {
+          const button = document.createElement("button");
+          button.className = "small-button";
+          button.type = "button";
+          button.dataset.clanRequestAction = action;
+          button.dataset.clanRequestUid = request.uid;
+          button.textContent = label;
+          actions.append(button);
+        }
+        item.append(identity, actions);
+        return item;
+      }));
+    }
+    requestSection.append(heading, requestList);
+    content.append(requestSection);
+  }
+}
+
+function renderClanShop(content, clan) {
+  const heading = document.createElement("h3");
+  heading.textContent = t("clanShopTitle");
+  const balance = document.createElement("p");
+  balance.className = "section-copy";
+  balance.textContent = `${t("clanYourBalance").replace("{amount}", (clan.guildBalance || 0).toLocaleString(language))} · ${t("clanVaultBalance").replace("{amount}", (clan.guildCoins || 0).toLocaleString(language))}`;
+  content.append(heading, balance);
+  for (const crest of clanCatalog) {
+    if ((clan.ownedCrests || []).includes(crest.id)) continue;
+    const button = document.createElement("button");
+    button.className = "small-button";
+    button.type = "button";
+    button.dataset.clanBuyCrest = String(crest.id);
+    button.textContent = t("clanBuyCrest").replace("{name}", crest.name);
+    content.append(button);
+  }
+  const skins = document.createElement("button");
+  skins.className = "small-button";
+  skins.type = "button";
+  skins.dataset.clanBuySkins = "";
+  skins.disabled = clan.guildSkins;
+  skins.textContent = clan.guildSkins ? t("clanSkinPackBought") : t("clanBuySkinPack");
+  content.append(skins);
+  for (const type of ["attack", "defense", "health", "fireRate"]) {
+    const line = document.createElement("div");
+    line.className = "clan-member-entry";
+    const label = document.createElement("strong");
+    const names = {
+      attack: t("clanUpgradeAttack"), defense: t("clanUpgradeDefense"),
+      health: t("clanUpgradeHealth"), fireRate: t("clanUpgradeFireRate")
+    };
+    label.textContent = `${names[type]} · ${t("clanUpgradeLevel")
+      .replace("{level}", String(clan.upgrades?.[type] || 1))
+      .replace("{cards}", String(clan.cards?.[type] || 0))}`;
+    const buy = document.createElement("button");
+    buy.className = "small-button";
+    buy.type = "button";
+    buy.dataset.clanBuyCards = type;
+    buy.textContent = t("clanUpgradeCard");
+    const upgrade = document.createElement("button");
+    upgrade.className = "small-button";
+    upgrade.type = "button";
+    upgrade.dataset.clanUpgrade = type;
+    const required = 3 ** ((clan.upgrades?.[type] || 1) - 1);
+    upgrade.disabled = (clan.upgrades?.[type] || 1) >= 25 || (clan.cards?.[type] || 0) < required;
+    upgrade.textContent = (clan.upgrades?.[type] || 1) >= 25
+      ? t("clanUpgradeMax")
+      : t("clanUpgradeNext").replace("{count}", String(required));
+    line.append(label, buy, upgrade);
+    content.append(line);
+  }
+}
+
+function renderClanBattlePanel(content, clan) {
+  const heading = document.createElement("h3");
+  heading.textContent = t("clanBattleTitle");
+  const details = document.createElement("p");
+  details.className = "section-copy";
+  details.textContent = clanBattleSnapshot?.scheduled
+    ? t("clanBattleSchedule").replace("{start}", new Intl.DateTimeFormat(language, {
+      timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit"
+    }).format(clanBattleSnapshot.scheduled.startsAt)).replace("{end}", new Intl.DateTimeFormat(language, {
+      timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit"
+    }).format(clanBattleSnapshot.scheduled.endsAt))
+    : t("clanBattleHint");
+  content.append(heading, details);
+  const refresh = document.createElement("button");
+  refresh.className = "small-button";
+  refresh.type = "button";
+  refresh.dataset.clanRefreshBattle = "";
+  refresh.textContent = t("clanBattleRefresh");
+  content.append(refresh);
+  const upgrades = clan.preparedUpgrades || clan.upgrades || {};
+  const healthLevel = upgrades.health || 1;
+  const maxHealth = Math.round(4000 * (1 + (healthLevel - 1) * 0.1));
+  const arena = document.createElement("div");
+  arena.className = `clan-battle-arena${clanBattleSnapshot?.now >= clanBattleSnapshot?.scheduled?.startsAt &&
+    clanBattleSnapshot?.now < clanBattleSnapshot?.scheduled?.endsAt ? " is-active" : ""}`;
+  const ship = document.createElement("div");
+  ship.className = `clan-battle-ship${clan.guildSkins ? " is-gold" : ""}`;
+  const shipCrest = clanCrestElement(clan.crestId, "clan-battle-ship-crest");
+  const shipTrophies = document.createElement("strong");
+  shipTrophies.textContent = String(clan.trophies || 0);
+  ship.append(shipCrest, shipTrophies);
+  const shipHealth = document.createElement("progress");
+  shipHealth.className = "clan-health-bar";
+  shipHealth.max = maxHealth;
+  shipHealth.value = maxHealth;
+  shipHealth.setAttribute("aria-label", t("clanShipHealth"));
+  const enemy = document.createElement("div");
+  enemy.className = "clan-battle-enemy";
+  enemy.setAttribute("aria-label", t("clanEnemyLosango"));
+  const enemyHealth = document.createElement("progress");
+  enemyHealth.className = "clan-health-bar enemy";
+  enemyHealth.max = 4000;
+  enemyHealth.value = 4000;
+  enemyHealth.setAttribute("aria-label", t("clanEnemyHealth"));
+  const arenaLabel = document.createElement("small");
+  arenaLabel.textContent = clanBattleSnapshot?.battle
+    ? t("clanBattleDone")
+    : arena.classList.contains("is-active") ? t("clanBattleActive") : t("clanBattlePreparing");
+  arena.append(ship, enemy, arenaLabel);
+  if (!clanBattleSnapshot?.battle) arena.append(shipHealth, enemyHealth);
+  content.append(arena);
+  const prepare = document.createElement("form");
+  prepare.className = "clan-settings-form";
+  prepare.id = "clan-prepare-form";
+  for (const type of ["attack", "defense", "health", "fireRate"]) {
+    const label = document.createElement("label");
+    const names = {
+      attack: t("clanUpgradeAttack"), defense: t("clanUpgradeDefense"),
+      health: t("clanUpgradeHealth"), fireRate: t("clanUpgradeFireRate")
+    };
+    label.textContent = `${names[type]} `;
+    const select = document.createElement("select");
+    select.name = type;
+    const max = clan.upgrades?.[type] || 1;
+    for (let level = 1; level <= max; level += 1) {
+      const option = document.createElement("option");
+      option.value = String(level);
+      option.textContent = t("clanLevelOption").replace("{level}", String(level));
+      option.selected = level === (clan.preparedUpgrades?.[type] || max);
+      select.append(option);
+    }
+    label.append(select);
+    prepare.append(label);
+  }
+  const save = document.createElement("button");
+  save.className = "small-button";
+  save.type = "submit";
+  save.textContent = t("clanPrepareDefense");
+  prepare.append(save);
+  content.append(prepare);
+  if (clanBattleSnapshot?.battle && clan.battleResult) {
+    const shipBar = document.createElement("progress");
+    shipBar.className = "clan-health-bar";
+    shipBar.max = clan.battleResult.maxHealth;
+    shipBar.value = clan.battleResult.shipHealth;
+    shipBar.setAttribute("aria-label", t("clanShipHealth"));
+    const enemyBar = document.createElement("progress");
+    enemyBar.className = "clan-health-bar enemy";
+    enemyBar.max = clan.battleResult.enemyMaxHealth;
+    enemyBar.value = clan.battleResult.enemyHealth;
+    enemyBar.setAttribute("aria-label", t("clanEnemyHealth"));
+    const result = document.createElement("p");
+    result.className = "section-copy";
+    result.textContent = `${clan.battleResult.defended ? t("clanBattleVictory") : t("clanBattleDamage")} · ${t("clanShipLabel")} ${clan.battleResult.shipHealth}/${clan.battleResult.maxHealth} HP · ${t("clanEnemyLabel")} ${clan.battleResult.enemyHealth}/${clan.battleResult.enemyMaxHealth} HP · +${clan.battleResult.rewardTrophies} ${t("rankedTrophies")}`;
+    content.append(shipBar, enemyBar, result);
+    const claim = document.createElement("button");
+    claim.className = "neon-button cyan";
+    claim.type = "button";
+    claim.dataset.clanClaimDrop = "";
+    claim.disabled = clanBattleSnapshot?.canClaim === false;
+    claim.textContent = claim.disabled ? t("clanDropClaimed") : t("clanClaimDrop");
+    content.append(claim);
+  }
+}
+
+async function renderClanRankingPanel(content) {
+  const heading = document.createElement("h3");
+  heading.textContent = t("clanWeeklyRanking");
+  content.append(heading);
+  if (!clanData.ownClan) {
+    const back = document.createElement("button");
+    back.className = "small-button";
+    back.type = "button";
+    back.dataset.clanTab = "clan";
+    back.textContent = t("clanBackDiscovery");
+    content.append(back);
+  }
+  try {
+    const data = await cloudRequest("/api/clans/ranking");
+    if (!$("#screen-clans").hidden) {
+      const list = document.createElement("ol");
+      for (const row of data.ranking || []) {
+        const item = document.createElement("li");
+        item.textContent = t("clanRankingEntry")
+          .replace("{name}", row.name)
+          .replace("{ai}", row.ai ? ` · ${t("clanAiLabel")}` : "")
+          .replace("{trophies}", String(row.trophies))
+          .replace("{eligibility}", row.eligible === false ? ` · ${t("clanRankingNeedMembers")}` : "");
+        list.append(item);
+      }
+      content.append(list);
+      for (const reward of data.rewards || []) {
+        const item = document.createElement("p");
+        item.textContent = t("clanRankingReward")
+          .replace("{place}", language === "en" ? ["1st", "2nd", "3rd", "4th", "5th"][reward.place - 1] : `${reward.place}º`)
+          .replace("{amount}", reward.amount.toLocaleString(language));
+        content.append(item);
+      }
+    }
+  } catch (error) {
+    const status = document.createElement("p");
+    status.className = "inline-status";
+    status.textContent = error.message;
+    content.append(status);
+  }
+}
+
+async function loadClanAiMarket(clanId) {
+  if (clanAiMarketCache.clanId === clanId || clanAiMarketLoadingFor === clanId) return;
+  clanAiMarketLoadingFor = clanId;
+  try {
+    const response = await cloudRequest(`/api/clans/${encodeURIComponent(clanId)}/ai-market`);
+    if (clanData.ownClan?.id !== clanId) return;
+    clanAiMarketCache = { clanId, clans: response.clans || [] };
+    if (activeClansTab === "clan") renderClans();
+  } catch (error) {
+    $("#clans-status").textContent = error.message;
+  } finally {
+    if (clanAiMarketLoadingFor === clanId) clanAiMarketLoadingFor = "";
+  }
+}
+
+async function submitClanSaleOffer(form) {
+  const data = new FormData(form);
+  const sellerClanId = data.get("sellerClanId");
+  if (!sellerClanId) return;
+  try {
+    await cloudRequest(`/api/clans/${encodeURIComponent(sellerClanId)}/sale-offers`, {
+      method: "POST",
+      body: {
+        amount: Number(data.get("amount")),
+        message: data.get("message")
+      }
+    });
+    form.reset();
+    await loadClans({ silent: true });
+    showToast(t("clanSendOffer"));
+  } catch (error) {
+    $("#clans-status").textContent = error.message;
+  }
+}
+
+async function respondClanSaleOffer(sellerClanId, offerId, action, amount = null, message = "") {
+  try {
+    await cloudRequest(`/api/clans/${encodeURIComponent(sellerClanId)}/sale-offers/${encodeURIComponent(offerId)}`, {
+      method: "POST",
+      body: { action, amount, message }
+    });
+    await loadClans({ silent: true });
+  } catch (error) {
+    $("#clans-status").textContent = error.message;
+  }
+}
+
+async function refreshClanBattle() {
+  const clan = clanData.ownClan;
+  if (!clan) return;
+  try {
+    const response = await cloudRequest(`/api/clans/${encodeURIComponent(clan.id)}/battle`);
+    clanBattleSnapshot = response;
+    clan.battleResult = response.battle;
+    clan.preparedUpgrades = response.preparedUpgrades;
+    renderClans();
+  } catch (error) {
+    $("#clans-status").textContent = error.message;
+  }
+}
+
+async function performClanShop(item, values = {}) {
+  const clan = clanData.ownClan;
+  if (!clan) return;
+  try {
+    await cloudRequest(`/api/clans/${encodeURIComponent(clan.id)}/shop`, {
+      method: "POST", body: { item, ...values }
+    });
+    await loadClans({ silent: true });
+    showToast(t("clanBuySuccess"));
+  } catch (error) {
+    $("#clans-status").textContent = error.message;
+  }
+}
+
+async function submitClanForm(form, path, body, successMessage) {
+  const clan = clanData.ownClan;
+  if (!clan) return;
+  try {
+    const result = await cloudRequest(`/api/clans/${encodeURIComponent(clan.id)}${path}`, { method: "POST", body });
+    if (path === "/battle/claim" && clanBattleSnapshot) clanBattleSnapshot.canClaim = false;
+    await loadClans({ silent: true });
+    if (path === "/battle/claim" && Number.isSafeInteger(result.amount)) {
+      showToast(t("clanClaimSuccess").replace("{amount}", String(result.amount)));
+      renderClans();
+    } else {
+      showToast(successMessage);
+    }
+  } catch (error) {
+    $("#clans-status").textContent = error.message;
+  }
+}
+
+async function submitClanCreate(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const submit = form.querySelector('button[type="submit"]');
+  const data = new FormData(form);
+  submit.disabled = true;
+  $("#clan-create-status").textContent = "";
+  try {
+    const response = await cloudRequest("/api/clans", {
+      method: "POST",
+      body: {
+        name: data.get("name"),
+        description: data.get("description"),
+        crestId: Number(data.get("crestId")),
+        access: data.get("access")
+      }
+    });
+    if (account && Number.isSafeInteger(response.coins)) {
+      persistAccount({
+        ...account,
+        coins: response.coins,
+        clanCoinsSpent: Number.isSafeInteger(response.clanCoinsSpent)
+          ? response.clanCoinsSpent
+          : account.clanCoinsSpent
+      });
+    }
+    form.reset();
+    $("#clan-create-dialog").close();
+    showToast(t("clanCreateSuccess"));
+    await loadClans({ silent: true });
+  } catch (error) {
+    $("#clan-create-status").textContent = error.message;
+  } finally {
+    submit.disabled = false;
+  }
+}
+
+async function submitClanSettings(event) {
+  event.preventDefault();
+  const clan = clanData.ownClan;
+  if (!clan) return;
+  const form = event.currentTarget;
+  const submit = form.querySelector('button[type="submit"]');
+  const data = new FormData(form);
+  submit.disabled = true;
+  $("#clans-status").textContent = "";
+  try {
+    await cloudRequest(`/api/clans/${encodeURIComponent(clan.id)}`, {
+      method: "PUT",
+      body: {
+        name: data.get("name"),
+        description: data.get("description"),
+        crestId: Number(data.get("crestId")),
+        access: data.get("access")
+      }
+    });
+    await loadClans({ silent: true });
+    showToast(t("clanSettingsSaved"));
+  } catch (error) {
+    $("#clans-status").textContent = error.message;
+  } finally {
+    submit.disabled = false;
+  }
+}
+
+async function joinClanFromUi(clanId) {
+  try {
+    const result = await cloudRequest(`/api/clans/${encodeURIComponent(clanId)}/join`, { method: "POST" });
+    await loadClans({ silent: true });
+    showToast(result.requested ? t("clanRequestSent") : t("clanJoined"));
+  } catch (error) {
+    $("#clans-status").textContent = error.message;
+  }
+}
+
+async function answerClanRequestFromUi(uid, action) {
+  const clan = clanData.ownClan;
+  if (!clan) return;
+  try {
+    await cloudRequest(`/api/clans/${encodeURIComponent(clan.id)}/requests/${encodeURIComponent(uid)}/${action}`, {
+      method: "POST"
+    });
+    await loadClans({ silent: true });
+  } catch (error) {
+    $("#clans-status").textContent = error.message;
+  }
+}
+
+async function leaveClanFromUi() {
+  try {
+    await cloudRequest("/api/clans/leave", { method: "POST" });
+    await loadClans({ silent: true });
+    showToast(t("clanLeft"));
+  } catch (error) {
+    $("#clans-status").textContent = error.message;
+  }
+}
+
 function createFriendRequestCard(request, withActions = false) {
   const card = document.createElement("article");
   card.className = "friend-entry";
@@ -8352,7 +9594,7 @@ function validatePromoCodeData(data, skinCatalog) {
         (!Array.isArray(promo.unlockFeatures) || !promo.unlockFeatures.length)) ||
       (promo.unlockFeatures !== undefined &&
         (!Array.isArray(promo.unlockFeatures) ||
-          promo.unlockFeatures.some((feature) => !["debug", "ranked"].includes(feature)))) ||
+          promo.unlockFeatures.some((feature) => !["debug", "ranked", "clans"].includes(feature)))) ||
       !Number.isFinite(startsAt) || !(Number.isFinite(endsAt) || endsAt === Infinity) ||
       endsAt <= startsAt) {
       throw new Error(`Código promocional inválido ou repetido: ${promo.code || "(sem código)"}.`);
@@ -9600,6 +10842,14 @@ function showScreen(name) {
     showToast(t("cloudApiUnavailable"));
     return;
   }
+  if (name === "clans" && !account?.cloudUid) {
+    showToast(t("cloudApiUnavailable"));
+    return;
+  }
+  if (name === "clans" && !clanFeaturesEnabled()) {
+    showToast(t("clanUnavailable"));
+    return;
+  }
   if (name === "battle-pass" && battlePassData && Date.now() < battlePassData.visibleFrom &&
     !account?.adminMode) {
     showToast(t("battlePassUnavailable"));
@@ -9640,6 +10890,10 @@ function showScreen(name) {
   if (name === "friends") {
     renderFriends();
     void loadFriends();
+  }
+  if (name === "clans") {
+    renderClans();
+    void loadClans();
   }
   if (name === "accounts") renderNeonAccounts();
   if (name === "admin") {
@@ -13784,7 +15038,7 @@ async function initialize() {
   $("#scheduled-update-dialog").addEventListener("cancel", (event) => event.preventDefault());
   scheduleScheduledUpdate();
   try {
-    const [missionResponse, skinResponse, storeResponse, eventResponse, badgeResponse, promoCodeResponse, battlePassResponse, solarPassResponse, rankedResponse, rankedSkinResponse, frameResponse] = await Promise.all([
+    const [missionResponse, skinResponse, storeResponse, eventResponse, badgeResponse, promoCodeResponse, battlePassResponse, solarPassResponse, rankedResponse, rankedSkinResponse, frameResponse, clanCrestResponse] = await Promise.all([
       fetch("data/missions.json"),
       fetch("data/skins.json?v=115", { cache: "no-store" }),
       fetch("data/store.json?v=115", { cache: "no-store" }),
@@ -13795,11 +15049,12 @@ async function initialize() {
       fetch("data/battle-pass-2027.json"),
       fetch("data/ranked-leagues.json"),
       fetch("data/ranked-skins.json"),
-      fetch("data/profile-frames.json")
+      fetch("data/profile-frames.json"),
+      fetch("data/clan-crests.json")
     ]);
     if ([missionResponse, skinResponse, storeResponse, eventResponse, badgeResponse,
       promoCodeResponse, battlePassResponse, solarPassResponse, rankedResponse,
-      rankedSkinResponse, frameResponse].some((response) => !response.ok)) {
+      rankedSkinResponse, frameResponse, clanCrestResponse].some((response) => !response.ok)) {
       throw new Error(t("gameDataLoadError"));
     }
     [missionData, skinData, storeData, eventData, badgeData, promoCodeData, originalBattlePassData, solarSystemBattlePassData, rankedLeagueData, rankedSkinData, profileFrameData] = await Promise.all([
@@ -13807,6 +15062,13 @@ async function initialize() {
       eventResponse.json(), badgeResponse.json(), promoCodeResponse.json(),
       battlePassResponse.json(), solarPassResponse.json(), rankedResponse.json(), rankedSkinResponse.json(), frameResponse.json()
     ]);
+    const clanCrestData = await clanCrestResponse.json();
+    clanCatalog = Array.isArray(clanCrestData.crests) ? clanCrestData.crests : [];
+    if (!clanCatalog.length || clanCatalog.some((crest) =>
+      !Number.isInteger(crest.id) || typeof crest.name !== "string" ||
+      typeof crest.category !== "string" || typeof crest.emblem !== "string")) {
+      throw new Error("O catálogo de brasões dos clãs está inválido.");
+    }
     battlePassData = originalBattlePassData;
     validateMissionData(missionData);
     validateSkinData(skinData);
@@ -14492,6 +15754,131 @@ document.addEventListener("click", (event) => {
   if (target.id === "cancel-year-end-pack") $("#year-end-pack-purchase-dialog").close();
   if (target.dataset.friendProfile) void openPublicProfile(target.dataset.friendProfile);
   if (target.dataset.removeFriend) void removeFriendFromUi(target.dataset.removeFriend);
+  if (target.id === "clan-create-button") {
+    $("#clan-create-dialog").showModal();
+    return;
+  }
+  if (target.id === "clan-create-cancel") {
+    $("#clan-create-dialog").close();
+    return;
+  }
+  if (target.dataset.clanTab) {
+    activeClansTab = target.dataset.clanTab;
+    renderClans();
+    if (activeClansTab === "battle") void refreshClanBattle();
+    return;
+  }
+  if (target.hasAttribute("data-clan-ranking")) {
+    activeClansTab = "ranking";
+    renderClans();
+    return;
+  }
+  if (target.dataset.clanSaleOfferAction) {
+    let counterAmount = null;
+    if (target.dataset.clanSaleOfferAction === "counter") {
+      const value = window.prompt(t("clanOfferAmount"));
+      if (value === null) return;
+      counterAmount = Number(value);
+      if (!Number.isSafeInteger(counterAmount) || counterAmount < 1) return;
+    }
+    const saleOffer = (clanData.ownClan?.saleOffers || [])
+      .find((offer) => offer.id === target.dataset.clanSaleOfferId);
+    void respondClanSaleOffer(
+      saleOffer?.sellerClanId || clanData.ownClan?.id,
+      target.dataset.clanSaleOfferId,
+      target.dataset.clanSaleOfferAction,
+      counterAmount
+    );
+    return;
+  }
+  if (target.dataset.clanPropose) {
+    activeClansTab = "clan";
+    renderClans();
+    const form = $("#clan-real-negotiation-form");
+    if (form) {
+      form.sellerClanId.value = target.dataset.clanPropose;
+      form.scrollIntoView({ behavior: "smooth", block: "center" });
+      form.amount?.focus();
+    }
+    return;
+  }
+  if (target.dataset.clanLike) {
+    void (async () => {
+      try {
+        await cloudRequest(`/api/clans/${encodeURIComponent(target.dataset.clanLike)}/like`, { method: "POST", body: {} });
+        await loadClans({ silent: true });
+      } catch (error) {
+        $("#clans-status").textContent = error.message;
+      }
+    })();
+    return;
+  }
+  if (target.dataset.clanBuyCrest) {
+    void performClanShop("crest", { crestId: Number(target.dataset.clanBuyCrest) });
+    return;
+  }
+  if (target.hasAttribute("data-clan-buy-skins")) {
+    void performClanShop("skins");
+    return;
+  }
+  if (target.dataset.clanBuyCards) {
+    void performClanShop("cards", { type: target.dataset.clanBuyCards, quantity: 1 });
+    return;
+  }
+  if (target.dataset.clanUpgrade) {
+    void performClanShop("upgrade", { type: target.dataset.clanUpgrade });
+    return;
+  }
+  if (target.hasAttribute("data-clan-refresh-battle")) {
+    void refreshClanBattle();
+    return;
+  }
+  if (target.hasAttribute("data-clan-claim-drop")) {
+    const clan = clanData.ownClan;
+    if (clan) void submitClanForm(null, "/battle/claim", {}, t("clanClaimDrop"));
+    return;
+  }
+  if (target.hasAttribute("data-clan-hire-ai")) {
+    const clan = clanData.ownClan;
+    if (!clan) return;
+    void (async () => {
+      try {
+        const result = await cloudRequest(`/api/clans/${encodeURIComponent(clan.id)}/hire-ai`, { method: "POST" });
+        if (account && Number.isSafeInteger(result.coins)) {
+          persistAccount({
+            ...account,
+            coins: result.coins,
+            clanCoinsSpent: result.clanCoinsSpent
+          });
+        }
+        await loadClans({ silent: true });
+        showToast(t("clanAiHired"));
+      } catch (error) {
+        $("#clans-status").textContent = error.message;
+      }
+    })();
+    return;
+  }
+  if (target.dataset.clanAcceptAiOffer && target.dataset.clanAiId) {
+    const clan = clanData.ownClan;
+    if (clan) void submitClanForm(null, "/ai-offers", {
+      aiId: target.dataset.clanAiId,
+      acceptOfferId: target.dataset.clanAcceptAiOffer
+    }, t("clanAiAcquired"));
+    return;
+  }
+  if (target.dataset.clanJoin) {
+    void joinClanFromUi(target.dataset.clanJoin);
+    return;
+  }
+  if (target.dataset.clanRequestAction) {
+    void answerClanRequestFromUi(target.dataset.clanRequestUid, target.dataset.clanRequestAction);
+    return;
+  }
+  if (target.hasAttribute("data-clan-leave")) {
+    void leaveClanFromUi();
+    return;
+  }
   if (target.dataset.friendRequestAction) {
     void answerFriendRequestFromUi(target.dataset.friendRequestId, target.dataset.friendRequestAction);
   }
@@ -14646,6 +16033,42 @@ $("#game-site-dialog").addEventListener("close", () => {
   $("#game-site-frame").removeAttribute("src");
 });
 $("#friend-search-form").addEventListener("submit", (event) => void submitFriendSearch(event));
+$("#clan-create-form").addEventListener("submit", (event) => void submitClanCreate(event));
+document.addEventListener("submit", (event) => {
+  const form = event.target;
+  if (!["clan-prepare-form", "clan-ai-offer-form", "clan-distribute-form"].includes(form.id)) return;
+  event.preventDefault();
+  const values = new FormData(form);
+  if (form.id === "clan-prepare-form") {
+    const upgrades = Object.fromEntries(["attack", "defense", "health", "fireRate"]
+      .map((type) => [type, Number(values.get(type))]));
+    void submitClanForm(form, "/prepare", { upgrades }, t("clanPreparationSaved"));
+  } else if (form.id === "clan-ai-offer-form") {
+    void (async () => {
+      try {
+        const clan = clanData.ownClan;
+        if (!clan) return;
+        const result = await cloudRequest(`/api/clans/${encodeURIComponent(clan.id)}/ai-offers`, {
+          method: "POST",
+          body: { aiId: values.get("aiId"), amount: Number(values.get("amount")) }
+        });
+        await loadClans({ silent: true });
+        showToast(result.accepted
+          ? t("clanAiOfferAccepted").replace("{name}", result.offer.aiName)
+          : result.offer.status === "declined"
+            ? t("clanAiOfferDeclined").replace("{name}", result.offer.aiName)
+            : t("clanAiCounterOffer").replace("{amount}", result.offer.amount.toLocaleString(language)));
+      } catch (error) {
+        $("#clans-status").textContent = error.message;
+      }
+    })();
+  } else {
+    void submitClanForm(form, "/distribute", {
+      uid: values.get("uid"),
+      amount: Number(values.get("amount"))
+    }, t("clanDistributionSuccess"));
+  }
+});
 $("#profile-resources-button").addEventListener("click", (event) => {
   const expanded = event.currentTarget.getAttribute("aria-expanded") !== "true";
   event.currentTarget.setAttribute("aria-expanded", String(expanded));
@@ -14899,23 +16322,32 @@ $("#music-mute").addEventListener("click", () => {
   settings.musicMuted = !settings.musicMuted;
   saveSettings();
   renderMusicSettings();
+  if (jukeboxPreviewAudio) jukeboxPreviewAudio.volume = settings.musicMuted ? 0 : settings.musicVolume / 100;
   if (!settings.musicMuted) void startBackgroundMusic();
 });
 $("#music-volume").addEventListener("input", (event) => {
   settings.musicVolume = Number(event.currentTarget.value);
   saveSettings();
   updateBackgroundMusic();
+  if (jukeboxPreviewAudio) jukeboxPreviewAudio.volume = settings.musicMuted ? 0 : settings.musicVolume / 100;
   if (settings.musicVolume > 0 && !settings.musicMuted) void startBackgroundMusic();
 });
 $("#music-track").addEventListener("change", (event) => {
   settings.musicTrack = event.currentTarget.value;
-  backgroundMusicTrackIndex = ["1", "2", "3"].includes(settings.musicTrack)
-    ? Number(settings.musicTrack) - 1
-    : 0;
+  backgroundMusicTrackIndex = ["1", "2", "3", "4"].includes(settings.musicTrack)
+    ? Number(settings.musicTrack) - 1 : 0;
+  backgroundMusic.loop = settings.musicTrack === "4";
   backgroundMusic.src = BACKGROUND_MUSIC_TRACKS[backgroundMusicTrackIndex];
+  backgroundMusic.load();
   saveSettings();
   if (!settings.musicMuted) void startBackgroundMusic();
 });
+$("#open-jukebox").addEventListener("click", () => {
+  renderJukebox();
+  $("#jukebox-dialog").showModal();
+});
+$("#close-jukebox").addEventListener("click", () => $("#jukebox-dialog").close());
+$("#jukebox-dialog").addEventListener("close", stopJukeboxPreview);
 document.addEventListener("pointerdown", unlockBackgroundMusic, { once: true });
 document.addEventListener("keydown", unlockBackgroundMusic, { once: true });
 document.addEventListener("change", (event) => {

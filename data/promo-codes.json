@@ -38,6 +38,16 @@
       },
       "unlockFeatures": ["ranked"],
       "rewards": []
+    },
+    {
+      "code": "NEONCLA",
+      "active": true,
+      "title": {
+        "pt-BR": "Prévia de Clãs e Jukebox",
+        "en": "Clan and Jukebox preview"
+      },
+      "unlockFeatures": ["clans"],
+      "rewards": []
     }
   ]
 }

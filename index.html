@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="pt-BR">
 
 <head>
@@ -14,11 +14,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=60">
+  <link rel="stylesheet" href="css/style.css?v=64">
   <script defer src="js/config.js"></script>
   <script defer src="js/weekly-competition.js"></script>
   <script defer src="js/neon-league.js"></script>
-  <script defer src="js/app.js?v=81"></script>
+  <script defer src="js/app.js?v=87"></script>
 </head>
 
 <body>
@@ -85,6 +85,11 @@
           data-screen="friends" data-i18n-aria-label="friends" title="Amizades">
           <span aria-hidden="true">♙</span>
           <span class="quick-nav-label" data-i18n="friends">Amizades</span>
+        </button>
+        <button class="quick-nav-button clans-quick-button" id="clans-quick-button" type="button"
+          data-screen="clans" data-i18n-aria-label="clans" title="Clãs" aria-label="Clãs" hidden>
+          <span aria-hidden="true">♜</span>
+          <span class="quick-nav-label" data-i18n="clans">Clãs</span>
         </button>
         <button class="quick-nav-button accounts-quick-button" type="button" data-screen="accounts"
           data-i18n-aria-label="neonAccounts" title="NEON CONTAS">
@@ -450,11 +455,13 @@
               <span data-i18n="musicTrack">Faixa</span>
               <select id="music-track" aria-label="Faixa musical">
                 <option value="all" data-i18n="musicTrackAll">Alternar as três</option>
-                <option value="1" data-i18n="musicTrackNatal1">MusicaNatal</option>
-                <option value="2" data-i18n="musicTrackNatal2">MusicaNatal2</option>
-                <option value="3" data-i18n="musicTrackNatal3">MusicaNatal3</option>
+                <option value="1" data-i18n="musicTrackNatal1">Natal Neon</option>
+                <option value="2" data-i18n="musicTrackNatal2">Neon Natalino</option>
+                <option value="3" data-i18n="musicTrackNatal3">Corrida Neon</option>
+                <option value="4" data-i18n="musicTrackLoop" hidden>Looping</option>
               </select>
             </label>
+            <button class="small-button" id="open-jukebox" type="button" data-i18n="jukeboxTitle">Jukebox</button>
             <label class="music-volume-control" for="music-volume">
               <span data-i18n="musicVolume">Volume</span>
               <input id="music-volume" type="range" min="0" max="100" step="1" value="45">
@@ -662,6 +669,53 @@
         </section>
         <button class="neon-button back-button" data-screen="home" data-i18n="back">Voltar</button>
       </div>
+    </section>
+
+    <section class="screen" id="screen-clans" aria-labelledby="clans-title" hidden>
+      <div class="panel clans-panel">
+        <p class="eyebrow" data-i18n="menuLabel">MENU</p>
+        <h2 id="clans-title" data-i18n="clans">Clãs</h2>
+        <p class="section-copy" data-i18n="clansHint">Encontre um clã ou crie o seu. Cada clã pode ter até 200 membros.</p>
+        <p class="inline-status" id="clans-status" role="status" aria-live="polite"></p>
+        <div class="clans-layout">
+          <section class="clans-browser" aria-labelledby="clans-browser-title">
+            <h3 id="clans-browser-title" data-i18n="clanDiscover">Clãs disponíveis</h3>
+            <button class="small-button" type="button" data-clan-ranking data-i18n="clanWeeklyRanking">Ranking semanal</button>
+            <div class="clans-list" id="clans-list"></div>
+          </section>
+          <section class="clan-own-panel" id="clan-own-panel" aria-labelledby="clan-own-title">
+            <div id="clan-own-content"></div>
+            <div class="clan-create-prompt" id="clan-create-prompt">
+              <h3 data-i18n="clanCreateTitle">Crie seu clã</h3>
+              <p data-i18n="clanCreateCostHint">Fundar um clã custa 1.500 Neon-moedas. Seu cofre começa com 4.000 Néonitas.</p>
+              <button class="neon-button cyan" id="clan-create-button" type="button" data-i18n="clanCreate">Criar clã</button>
+            </div>
+          </section>
+        </div>
+        <button class="neon-button back-button" type="button" data-screen="home" data-i18n="back">Voltar</button>
+      </div>
+      <dialog class="dialog-panel clan-create-dialog" id="clan-create-dialog">
+        <form id="clan-create-form">
+          <h2 data-i18n="clanCreateDialog">Criar clã</h2>
+          <label><span data-i18n="clanName">Nome do clã</span>
+            <input name="name" type="text" minlength="3" maxlength="24" required autocomplete="off"></label>
+          <label><span data-i18n="clanDescription">Descrição</span>
+            <textarea name="description" maxlength="200" rows="3"></textarea></label>
+          <label><span data-i18n="clanCrest">Brasão inicial</span>
+            <select name="crestId" id="clan-create-crest" required></select></label>
+          <label><span data-i18n="clanAccess">Acesso</span>
+            <select name="access">
+              <option value="public" data-i18n="clanPublic">Público - entrada imediata</option>
+              <option value="approval" data-i18n="clanApproval">Solicitar autorização</option>
+              <option value="closed" data-i18n="clanClosed">Fechado</option>
+            </select></label>
+          <p class="inline-status" id="clan-create-status" role="status" aria-live="polite"></p>
+          <div class="dialog-actions">
+            <button class="neon-button cyan" type="submit" data-i18n="clanCreateSubmit">Fundar por 1.500 moedas</button>
+            <button class="neon-button back-button" id="clan-create-cancel" type="button" data-i18n="cancel">Cancelar</button>
+          </div>
+        </form>
+      </dialog>
     </section>
 
     <section class="screen" id="screen-accounts" aria-labelledby="accounts-title" hidden>
@@ -1200,6 +1254,24 @@
       <p class="game-controls" data-i18n="gameHint">Mova o mouse ou toque para mover · Tiro automático · Esc pausa</p>
     </section>
   </main>
+
+  <dialog class="game-dialog" id="jukebox-dialog" aria-labelledby="jukebox-title">
+    <h2 id="jukebox-title" data-i18n="jukeboxTitle">Jukebox</h2>
+    <p class="section-copy" data-i18n="jukeboxHint">Ouça uma prévia de 15 segundos antes de escolher uma faixa.</p>
+    <div class="jukebox-track-list" id="jukebox-track-list"></div>
+    <form class="jukebox-preview-code" id="jukebox-preview-code-form" hidden>
+      <label>
+        <span id="jukebox-preview-code-label" data-i18n="jukeboxPreviewCode">Prévia de atualização para ADM</span>
+        <input id="jukebox-preview-code-input" type="text" maxlength="32" autocomplete="off">
+      </label>
+      <p class="section-copy" id="jukebox-preview-code-hint" data-i18n="jukeboxPreviewCodeHint">Digite NEONCLA para testar faixas da atualização 1.2.</p>
+      <button class="small-button" id="jukebox-preview-code-button" type="submit" data-i18n="jukeboxPreviewCodeActivate">Ativar prévia</button>
+    </form>
+    <p class="inline-status" id="jukebox-preview-code-status" role="status" aria-live="polite"></p>
+    <div class="dialog-actions">
+      <button class="neon-button back-button" id="close-jukebox" type="button" data-i18n="close">Fechar</button>
+    </div>
+  </dialog>
 
   <dialog class="game-dialog" id="export-account-dialog" aria-labelledby="export-account-title">
     <form class="dialog-panel" id="export-account-form">
