@@ -14456,8 +14456,8 @@ function milkyWayRgba(hex, alpha) {
   return `rgba(${(value >> 16) & 255}, ${(value >> 8) & 255}, ${value & 255}, ${alpha})`;
 }
 
-function createMilkyWayTexture(galaxy) {
-  const cacheKey = JSON.stringify(galaxy);
+function createMilkyWayTexture(galaxy, { includeCore = true, includeArms = true } = {}) {
+  const cacheKey = `${includeCore ? "core" : "no-core"}:${includeArms ? "arms" : "no-arms"}:${JSON.stringify(galaxy)}`;
   if (milkyWayTextureCache.has(cacheKey)) return milkyWayTextureCache.get(cacheKey);
 
   const canvas = document.createElement("canvas");
@@ -14474,16 +14474,18 @@ function createMilkyWayTexture(galaxy) {
   const random = milkyWayRandom(galaxy.metadata.seed);
   ctx.clearRect(0, 0, size, size);
 
-  const halo = ctx.createRadialGradient(cx, cy, maxRadius * 0.05, cx, cy, maxRadius);
-  halo.addColorStop(0, milkyWayRgba(colors.armIndigoHalo, 0.34));
-  halo.addColorStop(0.55, milkyWayRgba(colors.armIndigoHalo, 0.14));
-  halo.addColorStop(1, "rgba(3,5,12,0)");
-  ctx.fillStyle = halo;
-  ctx.beginPath();
-  ctx.arc(cx, cy, maxRadius, 0, Math.PI * 2);
-  ctx.fill();
+  if (includeCore && includeArms) {
+    const halo = ctx.createRadialGradient(cx, cy, maxRadius * 0.05, cx, cy, maxRadius);
+    halo.addColorStop(0, milkyWayRgba(colors.armIndigoHalo, 0.34));
+    halo.addColorStop(0.55, milkyWayRgba(colors.armIndigoHalo, 0.14));
+    halo.addColorStop(1, "rgba(3,5,12,0)");
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(cx, cy, maxRadius, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
-  if (spiral.visible) {
+  if (includeArms && spiral.visible) {
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
     const barEndDistance = core.barLength * maxRadius * 0.88;
@@ -14585,7 +14587,7 @@ function createMilkyWayTexture(galaxy) {
     ctx.restore();
   }
 
-  if (core.visible) {
+  if (includeCore && core.visible) {
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
     ctx.translate(cx, cy);
@@ -14625,14 +14627,23 @@ function createMilkyWayTexture(galaxy) {
   return canvas;
 }
 
-function drawMilkyWayArtwork(artwork) {
-  if (artwork.mode === "full-galaxy") {
+function drawMilkyWayArtwork(artwork, mode = artwork.mode) {
+  if (mode === "spiral-shield") {
+    const galaxy = artwork.galaxy;
+    const radius = artwork.radius || 98;
+    const texture = createMilkyWayTexture(galaxy, { includeCore: false });
+    const drawSize = radius * 2.8;
+    context.globalAlpha = 0.9;
+    context.rotate(game.elapsed * galaxy.spiralArms.rotationSpeed);
+    context.drawImage(texture, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
+    return;
+  }
+  if (mode === "full-galaxy") {
     const galaxy = artwork.galaxy;
     const radius = artwork.radius || 44;
     context.save();
-    const texture = createMilkyWayTexture(galaxy);
-    const drawSize = radius * 2.18;
-    context.rotate(game.elapsed * galaxy.spiralArms.rotationSpeed);
+    const texture = createMilkyWayTexture(galaxy, { includeArms: false });
+    const drawSize = radius * 3;
     context.drawImage(texture, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
     context.restore();
     return;
@@ -14843,7 +14854,7 @@ function drawMilkyWayArtwork(artwork) {
   context.restore();
 }
 
-function drawSkinArtwork(artwork, x, y, scale) {
+function drawSkinArtwork(artwork, x, y, scale, artworkMode = artwork?.mode) {
   if (!artwork) return;
   context.save();
   context.translate(x, y);
@@ -14852,7 +14863,7 @@ function drawSkinArtwork(artwork, x, y, scale) {
     context.globalAlpha *= 0.88 + Math.sin(game.elapsed * 3) * 0.12;
   }
   if (artwork.galaxy?.objectType === "barred-spiral-galaxy") {
-    drawMilkyWayArtwork(artwork);
+    drawMilkyWayArtwork(artwork, artworkMode);
     context.restore();
     return;
   }
@@ -15781,7 +15792,8 @@ function drawShield() {
     return;
   }
   if (shieldSkin.artwork) {
-    drawSkinArtwork(shieldSkin.artwork, game.player.x, game.player.y, 0.46);
+    drawSkinArtwork(shieldSkin.artwork, game.player.x, game.player.y, 0.46,
+      shieldSkin.id === "shield-lactea" ? "spiral-shield" : shieldSkin.artwork.mode);
     return;
   }
   if (shieldSkin.shape === "moon-orbit" || shieldSkin.id === "shield-mars-moons") {
