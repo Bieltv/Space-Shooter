@@ -59,7 +59,7 @@
     { "level": 22, "free": [{ "type": "charge" }], "premium": [{ "type": "drop" }] },
     { "level": 23, "free": [{ "type": "drop" }], "premium": [{ "type": "coins", "amount": 200 }] },
     { "level": 24, "free": [{ "type": "coins", "amount": 100 }], "premium": [{ "type": "charge" }] },
-    { "level": 25, "free": [{ "type": "coins", "amount": 100 }], "premium": [{ "type": "skin", "category": "ship", "skinId": "ship-earth" }, { "type": "skin", "category": "shield", "skinId": "shield-earth-moon" }, { "type": "skin", "category": "shot", "skinId": "shot-earth-radio" }] },
+    { "level": 25, "free": [{ "type": "coins", "amount": 100 }, { "type": "profile-frame", "frameId": "sol_e_terra" }], "premium": [{ "type": "skin", "category": "ship", "skinId": "ship-earth" }, { "type": "skin", "category": "shield", "skinId": "shield-earth-moon" }, { "type": "skin", "category": "shot", "skinId": "shot-earth-radio" }] },
     { "level": 26, "free": [{ "type": "drop" }], "premium": [{ "type": "coins", "amount": 200 }] },
     { "level": 27, "free": [{ "type": "charge" }], "premium": [{ "type": "drop" }] },
     { "level": 28, "free": [{ "type": "coins", "amount": 100 }], "premium": [{ "type": "charge" }] },

@@ -2058,9 +2058,15 @@ test("pass tokens stay unavailable before December 1 and pass drops do not open 
 test("event cards show their date range and accumulation badges use rarity-colored progress", () => {
   const renderEvents = app.slice(app.indexOf("function renderEvents()"), app.indexOf("function updateEventCountdown()"));
   const badgesRenderer = app.slice(app.indexOf("function renderBadges()"), app.indexOf("function populateAdminGiftSkins()"));
+  const solarNeon = events.events.find((event) => event.id === "solar-neon-2027");
   assert.match(renderEvents, /const startsAt = timestamp\(event\.startsAt\)/);
   assert.match(renderEvents, /const endsAt = timestamp\(event\.endsAt\)/);
   assert.match(renderEvents, /eventDateRange/);
+  assert.equal(solarNeon.cardGalaxy.metadata.id, "M31-ANDROMEDA");
+  assert.match(renderEvents, /event\.id === "solar-neon-2027" && event\.cardGalaxy/);
+  assert.match(renderEvents, /drawEventGalaxy\(canvas, event\.cardGalaxy\)/);
+  assert.match(renderEvents, /button\.dataset\.eventId = event\.id/);
+  assert.match(style, /\.event-list-card\.solar-neon-event-card/);
   assert.match(badgesRenderer, /ACCUMULATION_BADGE_TARGETS/);
   assert.match(badgesRenderer, /document\.createElement\("progress"\)/);
   assert.match(style, /\.badge-progress[\s\S]*var\(--badge-color\)/);
@@ -2251,7 +2257,7 @@ test("Lost Treasure doubles the completed-run coin payout without stacking past 
   assert.match(app, /coinsForScore\(earnedScore\) \* runCoinMultiplier\(\)/);
 });
 
-test("new power-ups restore shield and lives, cap triple shot, and time buffs at 15 seconds", () => {
+test("new power-ups restore shield and lives, cap triple shot, and limit time buffs to 7 and 25 seconds", () => {
   const restoreStart = app.indexOf("function restoreShield(");
   const restoreEnd = app.indexOf("\nfunction damagePlayer(", restoreStart);
   const collectStart = app.indexOf("function collectGamePowerUp(");
@@ -2265,7 +2271,8 @@ test("new power-ups restore shield and lives, cap triple shot, and time buffs at
     SHIELD_PICKUP_HP: 15,
     TRIPLE_SHOT_MAX_DURATION_SECONDS: 99,
     TRIPLE_SHOT_DURATION_SECONDS: 15,
-    TITANIC_DURATION_SECONDS: 15,
+    TEMPORAL_DISTORTION_DURATION_SECONDS: 7,
+    TITANIC_DURATION_SECONDS: 25,
     upgradeValue: () => 2,
     maximumPlayerLives: () => 5,
     renderLives() {},
@@ -2285,12 +2292,17 @@ test("new power-ups restore shield and lives, cap triple shot, and time buffs at
   context.collectGamePowerUp({ type: "regeneration" });
   assert.equal(context.game.lives, 4);
   context.collectGamePowerUp({ type: "temporal-distortion" });
-  assert.equal(context.game.temporalDistortionUntil, 25);
+  assert.equal(context.game.temporalDistortionUntil, 17);
+  context.collectGamePowerUp({ type: "temporal-distortion" });
+  assert.equal(context.game.temporalDistortionUntil, 17);
   context.collectGamePowerUp({ type: "titanic" });
-  assert.equal(context.game.titanicUntil, 25);
+  assert.equal(context.game.titanicUntil, 35);
+  context.collectGamePowerUp({ type: "titanic" });
+  assert.equal(context.game.titanicUntil, 35);
 
-  assert.match(app, /POWERUP_DROP_CHANCE = 0\.1/);
-  assert.match(app, /\["regeneration", "temporal-distortion", "titanic"\]/);
+  assert.match(app, /REGENERATION_DROP_CHANCE = 0\.03/);
+  assert.match(app, /TEMPORAL_DISTORTION_DROP_CHANCE = 0\.05/);
+  assert.match(app, /TITANIC_DROP_CHANCE = 0\.05/);
 });
 
 test("life bar renders fractional ship health as a partially filled segment", () => {

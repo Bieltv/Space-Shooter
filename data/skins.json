@@ -854,6 +854,32 @@
         "shape": "triangle-wide",
         "name": { "pt-BR": "Nave Tempest", "en": "Tempest Ship" },
         "description": { "pt-BR": "Uma nave azul-neon brilhante do conjunto Tempest.", "en": "A brilliant neon-blue ship from the Tempest set." }
+      },
+      {
+        "id": "ship-via",
+        "rarity": "legendary",
+        "color": "#fef9c3",
+        "accentColor": "#d97706",
+        "shape": "planet-orb",
+        "artwork": {
+          "shape": "circle",
+          "size": 28,
+          "fill": "#fef9c3",
+          "stroke": "#fde047",
+          "strokeWidth": 2,
+          "glow": "#fbbf24",
+          "glowBlur": 16,
+          "clipLayers": true,
+          "layers": [
+            { "shape": "ellipse", "radiusX": 25, "radiusY": 5, "rotation": -46, "fill": "rgba(217,119,6,0.62)", "stroke": "#fef08a", "strokeWidth": 1.5 },
+            { "shape": "ellipse", "radiusX": 22, "radiusY": 3, "rotation": 134, "fill": "rgba(253,224,71,0.4)" },
+            { "shape": "circle", "size": 7, "fill": "#ffffff", "glow": "#ffffff", "glowBlur": 10 },
+            { "shape": "circle", "size": 2, "offsetX": -8, "offsetY": -9, "fill": "#f8fafc" },
+            { "shape": "circle", "size": 2, "offsetX": 9, "offsetY": 7, "fill": "#fef08a" }
+          ]
+        },
+        "name": { "pt-BR": "Via", "en": "Via" },
+        "description": { "pt-BR": "O bojo dourado da Via Láctea, com uma barra central e braços espirais.", "en": "The golden bulge of the Milky Way, with a central bar and spiral arms." }
       }
     ],
     "shield": [
@@ -1573,6 +1599,35 @@
         "shape": "gold-pulse",
         "name": { "pt-BR": "Escudo Tempest", "en": "Tempest Shield" },
         "description": { "pt-BR": "Um escudo azul-neon brilhante do conjunto Tempest.", "en": "A brilliant neon-blue shield from the Tempest set." }
+      },
+      {
+        "id": "shield-lactea",
+        "rarity": "legendary",
+        "color": "#3b82f6",
+        "accentColor": "#93c5fd",
+        "shape": "planet-rings",
+        "artwork": {
+          "shape": "circle",
+          "radius": 98,
+          "stroke": "rgba(147,197,253,0.62)",
+          "strokeWidth": 2,
+          "glow": "#3b82f6",
+          "glowBlur": 18,
+          "rotateSpeed": 0.04,
+          "backLayers": [
+            { "shape": "ellipse", "radiusX": 92, "radiusY": 27, "rotation": -46, "stroke": "rgba(59,130,246,0.78)", "strokeWidth": 8, "glow": "#3b82f6", "glowBlur": 16 },
+            { "shape": "ellipse", "radiusX": 82, "radiusY": 20, "rotation": 42, "stroke": "rgba(30,58,138,0.85)", "strokeWidth": 7, "glow": "#1e3a8a", "glowBlur": 12 }
+          ],
+          "layers": [
+            { "shape": "ellipse", "radiusX": 76, "radiusY": 15, "rotation": 134, "stroke": "rgba(147,197,253,0.8)", "strokeWidth": 4, "glow": "#93c5fd", "glowBlur": 12 },
+            { "shape": "ellipse", "radiusX": 68, "radiusY": 12, "rotation": -138, "stroke": "rgba(30,58,138,0.82)", "strokeWidth": 4, "glow": "#1e3a8a", "glowBlur": 10 },
+            { "shape": "circle", "size": 17, "fill": "#fef9c3", "stroke": "#ffffff", "strokeWidth": 2, "glow": "#fde047", "glowBlur": 14 },
+            { "shape": "circle", "size": 5, "offsetX": -49, "offsetY": -25, "fill": "#f8fafc", "glow": "#93c5fd" },
+            { "shape": "circle", "size": 4, "offsetX": 53, "offsetY": 20, "fill": "#fb7185", "glow": "#e11d48" }
+          ]
+        },
+        "name": { "pt-BR": "Láctea", "en": "Láctea" },
+        "description": { "pt-BR": "Braços espirais luminosos da Via Láctea usados como escudo, com alcance maior que o raio normal.", "en": "The Milky Way's luminous spiral arms form a shield with a radius larger than the normal shield." }
       }
     ],
     "shot": [

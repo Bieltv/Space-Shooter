@@ -197,8 +197,8 @@ const translations = {
     powerupRegeneration: "Regeneração", powerupTemporalDistortion: "Distorção temporal",
     powerupTitanic: "Nave Titânica",
     powerupHealingCollected: "Regeneração: +{amount} vida(s)",
-    powerupTemporalCollected: "Inimigos lentos por 15s",
-    powerupTitanicCollected: "Dano recebido reduzido em 50% por 15s",
+    powerupTemporalCollected: "Inimigos lentos por até 7s",
+    powerupTitanicCollected: "Dano recebido reduzido em 50% por até 25s",
     powerupStatusTimer: "{name} · {seconds}s",
     bossNameDemolition: "Demolidor Laranja",
     reviveTitle: "Você perdeu!",
@@ -889,8 +889,8 @@ const translations = {
     powerupRegeneration: "Regeneration", powerupTemporalDistortion: "Temporal distortion",
     powerupTitanic: "Titanic Ship",
     powerupHealingCollected: "Regeneration: +{amount} life/lives",
-    powerupTemporalCollected: "Enemies slowed for 15s",
-    powerupTitanicCollected: "Damage taken reduced by 50% for 15s",
+    powerupTemporalCollected: "Enemies slowed for up to 7s",
+    powerupTitanicCollected: "Damage taken reduced by 50% for up to 25s",
     powerupStatusTimer: "{name} · {seconds}s",
     bossNameDemolition: "Orange Demolisher",
     reviveTitle: "You lost!",
@@ -1494,7 +1494,7 @@ const MAX_SHIELD_HP = 90;
 const SHIELD_PICKUP_HP = 15;
 const MAX_ENEMY_SPEED = 150;
 const TEMPORAL_DISTORTION_SCALE = 0.5;
-const TITANIC_DURATION_SECONDS = 15;
+const TITANIC_DURATION_SECONDS = 25;
 const KAMIKAZE_SPAWN_CHANCE = 0.12;
 const KAMIKAZE_FUSE_SECONDS = 1.2;
 const KAMIKAZE_BLAST_RADIUS = 56;
@@ -1510,7 +1510,10 @@ const DIAMOND_TOKEN_DROP_CHANCE = 1 / 10;
 const DIAMOND_TOKEN_REWARD = 10;
 const TRIPLE_SHOT_DURATION_SECONDS = 15;
 const TRIPLE_SHOT_MAX_DURATION_SECONDS = 99;
-const POWERUP_DROP_CHANCE = 0.1;
+const REGENERATION_DROP_CHANCE = 0.03;
+const TEMPORAL_DISTORTION_DROP_CHANCE = 0.05;
+const TITANIC_DROP_CHANCE = 0.05;
+const TEMPORAL_DISTORTION_DURATION_SECONDS = 7;
 const COMBO_TIMEOUT_SECONDS = 3;
 const COMBO_MAXIMUM = 50;
 const ARENA_EVENT_INTERVAL_SECONDS = 30;
@@ -2962,6 +2965,7 @@ function normalizeAccount(nextAccount) {
   const ownedProfileFrames = [...new Set([
     "default_cyan",
     "cyber_matrix",
+    "aurora_boreal",
     ...(Array.isArray(nextAccount.ownedProfileFrames) ? nextAccount.ownedProfileFrames : [])
   ].filter((id) => typeof id === "string" && /^[a-z0-9_-]{1,60}$/i.test(id)))];
   const equippedProfileFrame = ownedProfileFrames.includes(nextAccount.equippedProfileFrame)
@@ -4182,10 +4186,16 @@ function collectGamePowerUp(powerUp) {
     renderLives();
     showToast(t("powerupHealingCollected").replace("{amount}", String(restored)));
   } else if (powerUp.type === "temporal-distortion") {
-    game.temporalDistortionUntil = Math.max(game.temporalDistortionUntil, game.elapsed) + 15;
+    game.temporalDistortionUntil = Math.min(
+      game.elapsed + TEMPORAL_DISTORTION_DURATION_SECONDS,
+      Math.max(game.temporalDistortionUntil, game.elapsed) + TEMPORAL_DISTORTION_DURATION_SECONDS
+    );
     showToast(t("powerupTemporalCollected"));
   } else if (powerUp.type === "titanic") {
-    game.titanicUntil = Math.max(game.titanicUntil, game.elapsed) + TITANIC_DURATION_SECONDS;
+    game.titanicUntil = Math.min(
+      game.elapsed + TITANIC_DURATION_SECONDS,
+      Math.max(game.titanicUntil, game.elapsed) + TITANIC_DURATION_SECONDS
+    );
     showToast(t("powerupTitanicCollected"));
   }
   updatePowerupStatus();
@@ -5444,6 +5454,116 @@ function isEventCompleted(event, accountData = account) {
     (accountData.eventProgress?.[event.id] || 0) >= finalTarget;
 }
 
+function drawEventGalaxy(canvas, galaxy) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const { width, height } = canvas;
+  let seed = galaxy.metadata.seed >>> 0;
+  const random = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const core = galaxy.galacticCore;
+  const arms = galaxy.spiralArms;
+  const centerX = width * 0.66;
+  const centerY = height * 0.5;
+  const radius = Math.min(width * 0.42, height * 0.46);
+
+  ctx.fillStyle = "#07040a";
+  ctx.fillRect(0, 0, width, height);
+  for (let index = 0; index < galaxy.starfield.count; index += 1) {
+    const x = random() * width;
+    const y = random() * height;
+    const size = random() > 0.96 ? 1.8 : 0.7;
+    ctx.globalAlpha = 0.45 + random() * 0.55;
+    ctx.fillStyle = galaxy.starfield.colorTemperatures[index % galaxy.starfield.colorTemperatures.length];
+    ctx.fillRect(x, y, size, size);
+    if (galaxy.starfield.brightStarSpikes && size > 1) {
+      ctx.globalAlpha = 0.45;
+      ctx.fillRect(x - 3, y + 0.7, size + 6, 0.5);
+      ctx.fillRect(x + 0.7, y - 3, 0.5, size + 6);
+    }
+  }
+  ctx.globalAlpha = 1;
+
+  if (arms.visible) {
+    ctx.save();
+    ctx.translate(centerX, centerY);
+    ctx.rotate((arms.tiltDegrees * Math.PI) / 180);
+    ctx.scale(1, arms.inclinationAspect);
+    const halo = ctx.createRadialGradient(0, 0, radius * 0.08, 0, 0, radius);
+    halo.addColorStop(0, `${arms.colors.armVioletHalo}bb`);
+    halo.addColorStop(0.55, `${arms.colors.armBlueOuter}45`);
+    halo.addColorStop(1, "transparent");
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.globalCompositeOperation = "lighter";
+    const pointCount = Math.round(150 * arms.densityMultiplier);
+    for (let arm = 0; arm < 2; arm += 1) {
+      for (let index = 0; index < pointCount; index += 1) {
+        const progress = index / pointCount;
+        const distance = radius * (0.12 + progress * 0.8);
+        const angle = arm * Math.PI + progress * Math.PI * 4.2;
+        const x = Math.cos(angle) * distance;
+        const y = Math.sin(angle) * distance;
+        ctx.globalAlpha = 0.18 + (1 - progress) * 0.38;
+        ctx.fillStyle = progress < 0.28
+          ? arms.colors.diskWarmInner
+          : arms.colors.armBlueOuter;
+        ctx.beginPath();
+        ctx.arc(x, y, 1 + (1 - progress) * 2, 0, Math.PI * 2);
+        ctx.fill();
+        if (index % 9 === 0) {
+          ctx.globalAlpha = 0.6;
+          ctx.fillStyle = index % 18 === 0 ? arms.colors.hiiMagenta : arms.colors.starWhite;
+          ctx.beginPath();
+          ctx.arc(x, y, 1.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+    ctx.globalCompositeOperation = "source-over";
+
+    if (core.visible) {
+      const bulge = ctx.createRadialGradient(0, 0, 0, 0, 0, radius * core.bulgeRadius * 2.2);
+      bulge.addColorStop(0, core.colors.centerWhite);
+      bulge.addColorStop(0.22, core.colors.innerCream);
+      bulge.addColorStop(0.65, core.colors.midPeach);
+      bulge.addColorStop(1, `${core.colors.outerWarmGlow}00`);
+      ctx.globalAlpha = Math.min(1, core.intensity / 1.3);
+      ctx.fillStyle = bulge;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * core.bulgeRadius * 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  for (const satellite of arms.satelliteGalaxies || []) {
+    const x = centerX + satellite.x * radius;
+    const y = centerY + satellite.y * radius * arms.inclinationAspect;
+    const satelliteRadius = radius * satellite.radiusX;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate((satellite.tiltDeg * Math.PI) / 180);
+    ctx.scale(1, satellite.radiusY / satellite.radiusX);
+    const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, satelliteRadius * 2.5);
+    glow.addColorStop(0, satellite.colorCore);
+    glow.addColorStop(0.25, satellite.colorHalo);
+    glow.addColorStop(1, "transparent");
+    ctx.globalAlpha = Math.min(1, satellite.intensity);
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, 0, satelliteRadius * 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+}
+
 function renderEvents() {
   const list = $("#events-list");
   if (!list || !eventData) return;
@@ -5466,11 +5586,24 @@ function renderEvents() {
     const endsAt = timestamp(event.endsAt);
     const locked = !account?.adminMode && event.startsAt > now && event.scheduledDaysBefore > 0;
     const completed = isEventCompleted(event);
+    const hasGalaxyCard = event.id === "solar-neon-2027" && event.cardGalaxy;
     const card = document.createElement("article");
-    card.className = "event-list-card";
+    card.className = `event-list-card${hasGalaxyCard ? " solar-neon-event-card" : ""}`;
     card.classList.toggle("event-locked", locked);
     card.classList.toggle("event-completed", completed);
+    if (hasGalaxyCard) {
+      const canvas = document.createElement("canvas");
+      canvas.className = "solar-neon-galaxy";
+      canvas.width = 720;
+      canvas.height = 500;
+      canvas.setAttribute("aria-hidden", "true");
+      const veil = document.createElement("div");
+      veil.className = "solar-neon-galaxy-veil";
+      card.append(canvas, veil);
+      drawEventGalaxy(canvas, event.cardGalaxy);
+    }
     const copy = document.createElement("div");
+    if (hasGalaxyCard) copy.className = "solar-neon-event-copy";
     const title = document.createElement("h3");
     title.textContent = `${locked ? "🔒 " : ""}${localizedText(event.title)}`;
     const description = document.createElement("p");
@@ -5932,7 +6065,7 @@ function renderRankedLobby() {
   quickModeToggle.setAttribute("aria-label", modeLabel);
   quickModeToggle.title = modeLabel;
   $(".quick-nav-label", quickModeToggle).textContent = modeLabel;
-  $("#profile-frame-section").hidden = !enabled;
+  $("#profile-frame-section").hidden = !account || !profileFrameData;
   if (!enabled) {
     $("#ranked-lobby").hidden = true;
     document.body.classList.remove("ranked-mode-active");
@@ -6190,6 +6323,10 @@ function applyProfileFrame(element, frameId) {
   if (!frame) return;
   element.classList.toggle("frame-scanline", frame.detalhes.animacao === "scanline");
   element.classList.toggle("frame-corners", frame.detalhes.cantos === "cantoneiras");
+  element.classList.toggle("frame-aurora", frame.fundoEfeito === "aurora");
+  element.classList.toggle("frame-sol-terra", frame.fundoEfeito === "sol_terra");
+  element.classList.toggle("frame-pulse", frame.detalhes.animacao === "pulso");
+  element.classList.toggle("frame-spectral", frame.detalhes.ornamento === "fluxo_espectral");
   element.style.setProperty("--frame-border", frame.borda.cor);
   element.style.setProperty("--frame-background", frame.fundo);
   element.style.setProperty("--frame-width", `${frame.borda.largura}px`);
@@ -6198,6 +6335,7 @@ function applyProfileFrame(element, frameId) {
   element.style.setProperty("--frame-glow", frame.brilho.cor);
   element.style.setProperty("--frame-glow-size", `${frame.brilho.intensidade}px`);
   element.style.setProperty("--frame-detail", frame.detalhes.corDetalhe);
+  element.style.setProperty("--frame-secondary", frame.detalhes.corSecundaria);
 }
 
 function acquiredBattlePassSeasonIds(battlePass) {
@@ -9835,7 +9973,11 @@ function validateBattlePassData(data) {
             throw new Error(`Carga inicial inválida no nível ${level.level} do Passe Neon.`);
           }
         } else if (reward.type === "profile-frame") {
-          if (track !== "premium" || level.level !== 35 ||
+          const solarFreeFrame = isSolarPass && track === "free" &&
+            level.level === 25 && reward.frameId === "sol_e_terra";
+          const solarPremiumFrame = track === "premium" &&
+            level.level === 35 && reward.frameId === "solar_earth_banner";
+          if ((!solarFreeFrame && !solarPremiumFrame) ||
             !profileFrameData?.frames.some((frame) => frame.id === reward.frameId)) {
             throw new Error(`Banner de perfil inválido no nível ${level.level} do Passe Neon.`);
           }
@@ -9863,6 +10005,8 @@ function validateBattlePassData(data) {
     data.levels[9].premium.find((reward) => reward.skinId === "ship-mercury") === undefined ||
     !["ship-earth", "shield-earth-moon", "shot-earth-radio"].every((skinId) =>
       data.levels[24].premium.some((reward) => reward.skinId === skinId)) ||
+    !data.levels[24].free.some((reward) =>
+      reward.type === "profile-frame" && reward.frameId === "sol_e_terra") ||
     !data.levels[34].premium.some((reward) =>
       reward.type === "profile-frame" && reward.frameId === "solar_earth_banner") ||
     !["ship-sun", "shield-sun-crown", "shot-sun-jets"].every((skinId) =>
@@ -9918,6 +10062,18 @@ function validateEventData(data) {
         (!Number.isInteger(event.scheduledDaysBefore) || event.scheduledDaysBefore < 1 || event.scheduledDaysBefore > 30))) {
       throw new Error(`Evento inválido ou ID repetido: ${event.id || "(sem ID)"}.`);
     }
+    if (event.cardGalaxy &&
+      (event.cardGalaxy.schema !== "astro-galaxy-viewer/v2" ||
+        event.cardGalaxy.objectType !== "inclined-spiral-galaxy" ||
+        event.cardGalaxy.metadata?.id !== "M31-ANDROMEDA" ||
+        !Number.isSafeInteger(event.cardGalaxy.metadata?.seed) ||
+        !event.cardGalaxy.galacticCore?.colors ||
+        !event.cardGalaxy.spiralArms?.colors ||
+        !Array.isArray(event.cardGalaxy.spiralArms.satelliteGalaxies) ||
+        !Array.isArray(event.cardGalaxy.starfield?.colorTemperatures) ||
+        !Number.isSafeInteger(event.cardGalaxy.starfield.count))) {
+      throw new Error(`Configuração de galáxia inválida no evento ${event.id}.`);
+    }
     event.startsAt = startsAt;
     event.endsAt = endsAt;
     if (event.gameMode !== undefined &&
@@ -9931,7 +10087,7 @@ function validateEventData(data) {
         throw new Error(`Configuração de fases inválida no evento ${event.id}.`);
       }
     } else if (event.gameMode === "standard" &&
-      (!Array.isArray(event.phases) || ![3, 4].includes(event.phases.length) ||
+      (!Array.isArray(event.phases) || ![3, 4, 6].includes(event.phases.length) ||
         !Array.isArray(event.milestoneRewards) || !event.milestoneRewards.length)) {
       throw new Error(`Configuração de fases inválida no evento ${event.id}.`);
     } else if (event.gameMode === "frost-tokens") {
@@ -13637,10 +13793,13 @@ function updateGame(delta) {
           TRIPLE_SHOT_DROP_CHANCE * (1 + modifierStacks("extra-loot") * 0.5));
         if (Math.random() < shieldDropChance) game.powerUps.push({ x: enemy.x, y: enemy.y, type: "shield", speed: 80 });
         if (Math.random() < tripleDropChance) game.powerUps.push({ x: enemy.x, y: enemy.y, type: "triple", speed: 80 });
-        const newPowerupChance = Math.min(0.5,
-          POWERUP_DROP_CHANCE * (1 + modifierStacks("extra-loot") * 0.5));
-        for (const type of ["regeneration", "temporal-distortion", "titanic"]) {
-          if (Math.random() < newPowerupChance) {
+        const lootMultiplier = 1 + modifierStacks("extra-loot") * 0.5;
+        for (const [type, dropChance] of [
+          ["regeneration", REGENERATION_DROP_CHANCE],
+          ["temporal-distortion", TEMPORAL_DISTORTION_DROP_CHANCE],
+          ["titanic", TITANIC_DROP_CHANCE]
+        ]) {
+          if (Math.random() < Math.min(0.5, dropChance * lootMultiplier)) {
             game.powerUps.push({ x: enemy.x, y: enemy.y, type, speed: 80 });
           }
         }
@@ -15425,6 +15584,8 @@ function runDebugChecks() {
     ["Canvas vertical 360 x 640", canvas.width === 360 && canvas.height === 640],
     ["Dados de missão válidos", Boolean(missionData?.missionSets?.length)],
     ["Dados de skins válidos", Boolean(skinData?.categories?.ship?.length && skinData?.categories?.shield?.length && skinData?.categories?.shot?.length)],
+    ["Escudo Láctea ultrapassa o raio normal",
+      skinData?.categories?.shield.find((skin) => skin.id === "shield-lactea")?.artwork?.radius * 0.46 > 25],
     ["Dados de eventos válidos", Array.isArray(eventData?.events)],
     ["Evento de Natal tem quatro fases e chefe de 5.000 pontos",
       Boolean(eventData?.events.some((event) =>
@@ -15437,6 +15598,16 @@ function runDebugChecks() {
         event.yeti.enragedLaserIntervalMs === 300 &&
         event.completionReward?.badgeId === "yeti-champion-2026" &&
         event.completionReward.diamonds === 1000))],
+    ["Solar Neon tem seis fases e recompensa Via e Láctea em 1.100.000 pontos",
+      Boolean(eventData?.events.some((event) =>
+        event.id === "solar-neon-2027" && event.gameMode === "standard" &&
+        event.phases?.length === 6 && event.phases.at(-1).scoreTargets.at(-1) === 1100000 &&
+        event.cardGalaxy?.metadata?.id === "M31-ANDROMEDA" &&
+        event.cardGalaxy?.starfield?.count === 340 &&
+        event.milestoneRewards?.length === 2 &&
+        event.milestoneRewards.every((reward) => reward.atScore === 1100000) &&
+        event.milestoneRewards.some((reward) => reward.skinId === "ship-via") &&
+        event.milestoneRewards.some((reward) => reward.skinId === "shield-lactea")))],
     ["Desafio Neon Cinza tem três etapas e pacote épico na meta de 440.000",
       Boolean(eventData?.events.some((event) =>
         event.id === "neon-cinza-2026" && event.gameMode === "standard" &&
@@ -15462,6 +15633,11 @@ function runDebugChecks() {
     ["Chance de escudo de 1 em 50", SHIELD_DROP_CHANCE === 1 / 50],
     ["Chance de tiro triplo de 1 em 20", TRIPLE_SHOT_DROP_CHANCE === 1 / 20],
     ["Tiro triplo dura 15 segundos", TRIPLE_SHOT_DURATION_SECONDS === 15],
+    ["Distorção temporal tem limite de 7s e blindagem titânica de 25s",
+      TEMPORAL_DISTORTION_DURATION_SECONDS === 7 && TITANIC_DURATION_SECONDS === 25],
+    ["Chances dos power-ups especiais foram reduzidas",
+      REGENERATION_DROP_CHANCE < TEMPORAL_DISTORTION_DROP_CHANCE &&
+      TEMPORAL_DISTORTION_DROP_CHANCE < 0.1 && TITANIC_DROP_CHANCE < 0.1],
     ["Passe Neon possui 40 níveis, custa 450 diamantes e solta fichas a cada 15 segundos",
       originalBattlePassData?.levels.length === 40 && originalBattlePassData.priceDiamonds === 450 &&
       originalBattlePassData.tokenIntervalSeconds === 15 &&
@@ -15472,6 +15648,10 @@ function runDebugChecks() {
       solarSystemBattlePassData.levels[24].premium.some((reward) => reward.skinId === "ship-earth") &&
       solarSystemBattlePassData.levels[34].premium.some((reward) => reward.frameId === "solar_earth_banner") &&
       solarSystemBattlePassData.levels[39].premium.some((reward) => reward.skinId === "ship-sun")],
+    ["Aurora Boreal é grátis e Sol & Terra está no nível 25 grátis",
+      profileFrameData?.frames.some((frame) => frame.id === "aurora_boreal" && frame.gratis) &&
+      solarSystemBattlePassData?.levels[24].free.some((reward) =>
+        reward.type === "profile-frame" && reward.frameId === "sol_e_terra")],
     ["A Joia do Sistema possui quatro fases e recompensa final de 900.000 pontos",
       Boolean(eventData?.events.some((event) =>
         event.id === "joia-do-sistema-2027" && event.phases?.length === 4 &&

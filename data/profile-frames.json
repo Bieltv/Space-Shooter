@@ -21,6 +21,40 @@
       "padrao": false
     },
     {
+      "id": "aurora_boreal",
+      "nome": { "pt-BR": "Aurora Boreal", "en": "Aurora Borealis" },
+      "fundo": "#07131e",
+      "fundoEfeito": "aurora",
+      "borda": { "cor": "#34d399", "largura": 2, "estilo": "solid", "raio": 14 },
+      "brilho": { "cor": "rgba(52, 211, 153, 0.45)", "intensidade": 22, "interno": true },
+      "detalhes": {
+        "ornamento": "fluxo_espectral",
+        "cantos": "nenhum",
+        "corDetalhe": "#6ee7b7",
+        "corSecundaria": "#38bdf8",
+        "animacao": "pulso"
+      },
+      "gratis": true,
+      "padrao": false
+    },
+    {
+      "id": "sol_e_terra",
+      "nome": { "pt-BR": "Sol & Terra", "en": "Sun & Earth" },
+      "fundo": "#07040a",
+      "fundoEfeito": "sol_terra",
+      "borda": { "cor": "#fb923c", "largura": 2, "estilo": "solid", "raio": 14 },
+      "brilho": { "cor": "rgba(251, 146, 60, 0.55)", "intensidade": 24, "interno": true },
+      "detalhes": {
+        "ornamento": "fluxo_espectral",
+        "cantos": "nenhum",
+        "corDetalhe": "#fde047",
+        "corSecundaria": "#38bdf8",
+        "animacao": "pulso"
+      },
+      "gratis": false,
+      "padrao": false
+    },
+    {
       "id": "solar_earth_banner",
       "nome": { "pt-BR": "Banner Sol & Terra", "en": "Sun & Earth Banner" },
       "fundo": "linear-gradient(120deg, #451a03, #075985 55%, #166534)",
