@@ -9965,6 +9965,23 @@ function validateSkinData(data) {
     if (!artwork || typeof artwork !== "object" || Array.isArray(artwork)) return false;
     if (Array.isArray(artwork.stages)) return artwork.stages.length === 3 && artwork.stages.every(validateArtwork);
     if (!validArtworkShapes.includes(artwork.shape)) return false;
+    if (artwork.mode !== undefined &&
+      (artwork.mode !== "full-galaxy" || !artwork.galaxy)) return false;
+    if (artwork.galaxy !== undefined) {
+      const galaxy = artwork.galaxy;
+      if (galaxy?.schema !== "astro-galaxy-viewer/v2" ||
+        galaxy.objectType !== "barred-spiral-galaxy" ||
+        !Number.isSafeInteger(galaxy.metadata?.seed) ||
+        typeof galaxy.galacticCore?.visible !== "boolean" ||
+        !Number.isFinite(galaxy.galacticCore?.barAngleDegrees) ||
+        !Array.isArray(galaxy.spiralArms?.arms) || !galaxy.spiralArms.arms.length ||
+        galaxy.spiralArms.arms.some((arm) => !Number.isFinite(arm.startAngleDeg) ||
+          !Number.isFinite(arm.lengthTurns) || !Number.isFinite(arm.width) ||
+          !Number.isFinite(arm.strength)) ||
+        !Number.isInteger(galaxy.starfield?.count) ||
+        !Array.isArray(galaxy.starfield?.colorTemperatures) ||
+        !galaxy.starfield.colorTemperatures.length) return false;
+    }
     for (const field of ["layers", "backLayers"]) {
       if (artwork[field] !== undefined &&
         (!Array.isArray(artwork[field]) || !artwork[field].every(validateArtwork))) return false;
@@ -14422,13 +14439,14 @@ function drawSkinArtElement(element) {
   context.restore();
 }
 
-function drawMilkyWayShieldArtwork(artwork) {
+function drawMilkyWayArtwork(artwork) {
   const galaxy = artwork.galaxy;
   const core = galaxy.galacticCore;
   const spiral = galaxy.spiralArms;
   const starfield = galaxy.starfield;
   const radius = artwork.radius || 98;
   const colors = spiral.colors;
+  const fullGalaxy = artwork.mode === "full-galaxy";
   let seed = galaxy.metadata.seed >>> 0;
   const random = () => {
     seed = (seed * 1664525 + 1013904223) >>> 0;
@@ -14436,41 +14454,52 @@ function drawMilkyWayShieldArtwork(artwork) {
   };
 
   context.save();
-  const diskGlow = context.createRadialGradient(0, 0, radius * 0.08, 0, 0, radius);
-  diskGlow.addColorStop(0, `${colors.armIndigoHalo}99`);
-  diskGlow.addColorStop(0.52, `${colors.armBlueMid}cc`);
-  diskGlow.addColorStop(0.82, `${colors.armBlueMid}bb`);
-  diskGlow.addColorStop(0.96, `${colors.armBlueBright}88`);
-  diskGlow.addColorStop(1, "transparent");
-  context.fillStyle = diskGlow;
-  context.beginPath();
-  context.arc(0, 0, radius, 0, Math.PI * 2);
-  context.fill();
-
-  for (const ring of [
-    { radius: 0.68, color: colors.armIndigoHalo, width: 0.055, alpha: 0.72 },
-    { radius: 0.83, color: colors.armBlueMid, width: 0.065, alpha: 0.62 },
-    { radius: 0.95, color: colors.armBlueBright, width: 0.025, alpha: 0.82 }
-  ]) {
-    context.globalAlpha = ring.alpha;
-    context.strokeStyle = ring.color;
-    context.lineWidth = radius * ring.width;
-    context.shadowColor = ring.color;
-    context.shadowBlur = settings.quality === "minimum" ? 0 : 7;
+  if (fullGalaxy) {
+    const halo = context.createRadialGradient(0, 0, radius * 0.08, 0, 0, radius * 1.35);
+    halo.addColorStop(0, `${colors.armIndigoHalo}77`);
+    halo.addColorStop(0.62, `${colors.armBlueMid}44`);
+    halo.addColorStop(1, "transparent");
+    context.fillStyle = halo;
     context.beginPath();
-    context.arc(0, 0, radius * ring.radius, 0, Math.PI * 2);
-    context.stroke();
+    context.arc(0, 0, radius * 1.35, 0, Math.PI * 2);
+    context.fill();
+  } else {
+    const diskGlow = context.createRadialGradient(0, 0, radius * 0.08, 0, 0, radius);
+    diskGlow.addColorStop(0, `${colors.armIndigoHalo}99`);
+    diskGlow.addColorStop(0.52, `${colors.armBlueMid}cc`);
+    diskGlow.addColorStop(0.82, `${colors.armBlueMid}bb`);
+    diskGlow.addColorStop(0.96, `${colors.armBlueBright}88`);
+    diskGlow.addColorStop(1, "transparent");
+    context.fillStyle = diskGlow;
+    context.beginPath();
+    context.arc(0, 0, radius, 0, Math.PI * 2);
+    context.fill();
+
+    for (const ring of [
+      { radius: 0.68, color: colors.armIndigoHalo, width: 0.055, alpha: 0.72 },
+      { radius: 0.83, color: colors.armBlueMid, width: 0.065, alpha: 0.62 },
+      { radius: 0.95, color: colors.armBlueBright, width: 0.025, alpha: 0.82 }
+    ]) {
+      context.globalAlpha = ring.alpha;
+      context.strokeStyle = ring.color;
+      context.lineWidth = radius * ring.width;
+      context.shadowColor = ring.color;
+      context.shadowBlur = settings.quality === "minimum" ? 0 : 7;
+      context.beginPath();
+      context.arc(0, 0, radius * ring.radius, 0, Math.PI * 2);
+      context.stroke();
+    }
   }
   context.shadowBlur = 0;
 
   for (let index = 0; index < starfield.count; index += 1) {
     const angle = random() * Math.PI * 2;
-    const distance = Math.sqrt(random()) * radius * 0.94;
-    context.globalAlpha = 0.18 + random() * 0.28;
+    const distance = Math.sqrt(random()) * radius * (fullGalaxy ? 1.28 : 0.94);
+    context.globalAlpha = fullGalaxy ? 0.35 + random() * 0.5 : 0.18 + random() * 0.28;
     context.fillStyle = starfield.colorTemperatures[index % starfield.colorTemperatures.length];
     context.beginPath();
     context.arc(Math.cos(angle) * distance, Math.sin(angle) * distance,
-      0.7 + random() * 0.8, 0, Math.PI * 2);
+      fullGalaxy ? 0.45 + random() * 1.1 : 0.7 + random() * 0.8, 0, Math.PI * 2);
     context.fill();
   }
   context.globalAlpha = 1;
@@ -14479,13 +14508,14 @@ function drawMilkyWayShieldArtwork(artwork) {
   if (spiral.rotationSpeed) context.rotate(game.elapsed * spiral.rotationSpeed);
   if (spiral.visible) {
     for (const arm of spiral.arms) {
-      const pointCount = Math.max(36, Math.round(86 * spiral.densityMultiplier * arm.lengthTurns));
+      const turns = arm.lengthTurns * (fullGalaxy ? Math.sqrt(spiral.armTightness / 2) : 1);
+      const pointCount = Math.max(36, Math.round(86 * spiral.densityMultiplier * turns));
       const points = [];
       const startAngle = (arm.startAngleDeg * Math.PI) / 180;
       for (let index = 0; index <= pointCount; index += 1) {
         const progress = index / pointCount;
-        const distance = radius * (0.08 + 0.84 * Math.pow(progress, spiral.armTightness));
-        const angle = startAngle + progress * Math.PI * 2 * arm.lengthTurns;
+        const distance = radius * (0.08 + 0.84 * Math.pow(progress, fullGalaxy ? 1.15 : spiral.armTightness));
+        const angle = startAngle + progress * Math.PI * 2 * turns;
         points.push({ x: Math.cos(angle) * distance, y: Math.sin(angle) * distance, angle });
       }
 
@@ -14494,9 +14524,9 @@ function drawMilkyWayShieldArtwork(artwork) {
         if (index === 0) path.moveTo(point.x, point.y);
         else path.lineTo(point.x, point.y);
       });
-      const lineWidth = radius * arm.width * 0.22;
+      const lineWidth = radius * arm.width * (fullGalaxy ? 0.42 : 0.22);
       context.save();
-      context.globalAlpha = arm.strength * 0.32;
+      context.globalAlpha = arm.strength * (fullGalaxy ? 0.58 : 0.32);
       context.strokeStyle = colors.armIndigoHalo;
       context.lineWidth = lineWidth * 2.5;
       context.lineCap = "round";
@@ -14511,11 +14541,24 @@ function drawMilkyWayShieldArtwork(artwork) {
       armGradient.addColorStop(0, colors.armBlueMid);
       armGradient.addColorStop(0.55, colors.armBlueBright);
       armGradient.addColorStop(1, colors.armBlueMid);
-      context.globalAlpha = arm.strength * 0.56;
+      context.globalAlpha = arm.strength * (fullGalaxy ? 0.9 : 0.56);
       context.strokeStyle = armGradient;
       context.lineWidth = lineWidth;
-      context.shadowBlur = settings.quality === "minimum" ? 0 : 8;
+      context.shadowBlur = settings.quality === "minimum" ? 0 : fullGalaxy ? 13 : 8;
       context.stroke(path);
+
+      if (fullGalaxy) {
+        for (let index = 2; index < points.length; index += 2) {
+          const point = points[index];
+          context.globalAlpha = arm.strength * (0.18 + random() * 0.25);
+          context.fillStyle = index % 4 === 0 ? colors.armBlueBright : colors.starWhite;
+          context.shadowColor = colors.armBlueBright;
+          context.shadowBlur = settings.quality === "minimum" ? 0 : 4;
+          context.beginPath();
+          context.arc(point.x, point.y, 0.45 + random() * 0.7, 0, Math.PI * 2);
+          context.fill();
+        }
+      }
 
       if (arm.hasDustLane) {
         const dustLane = new Path2D();
@@ -14526,24 +14569,25 @@ function drawMilkyWayShieldArtwork(artwork) {
           if (index === 0) dustLane.moveTo(x, y);
           else dustLane.lineTo(x, y);
         });
-        context.globalAlpha = spiral.dustLaneOpacity * arm.strength * 0.45;
+        context.globalAlpha = spiral.dustLaneOpacity * arm.strength * (fullGalaxy ? 0.72 : 0.45);
         context.strokeStyle = colors.dustDark;
         context.lineWidth = Math.max(1, lineWidth * 0.16);
         context.shadowBlur = 0;
         context.stroke(dustLane);
       }
 
-      const nebulaStep = Math.max(5, Math.floor(12 / spiral.hiiNebulaDensity));
+      const nebulaStep = Math.max(fullGalaxy ? 4 : 5,
+        Math.floor((fullGalaxy ? 8 : 12) / spiral.hiiNebulaDensity));
       for (let index = nebulaStep; index < points.length; index += nebulaStep) {
         const point = points[index];
-        context.globalAlpha = arm.strength * (0.25 + random() * 0.15);
+        context.globalAlpha = arm.strength * (fullGalaxy ? 0.62 + random() * 0.22 : 0.25 + random() * 0.15);
         context.fillStyle = index % (nebulaStep * 2) === 0 ? colors.hiiPink : colors.hiiRed;
         context.shadowColor = context.fillStyle;
         context.shadowBlur = settings.quality === "minimum" ? 0 : 7;
         context.beginPath();
         context.arc(point.x, point.y, 1.2 + random() * 1.2, 0, Math.PI * 2);
         context.fill();
-        context.globalAlpha = arm.strength * 0.35;
+        context.globalAlpha = arm.strength * (fullGalaxy ? 0.58 : 0.35);
         context.fillStyle = colors.starWhite;
         context.shadowBlur = 0;
         context.beginPath();
@@ -14588,14 +14632,16 @@ function drawMilkyWayShieldArtwork(artwork) {
     context.fill();
   }
 
-  context.globalAlpha = 0.9;
-  context.strokeStyle = artwork.stroke;
-  context.lineWidth = artwork.strokeWidth || 1;
-  context.shadowColor = artwork.glow;
-  context.shadowBlur = settings.quality === "minimum" ? 0 : artwork.glowBlur || 8;
-  context.beginPath();
-  context.arc(0, 0, radius, 0, Math.PI * 2);
-  context.stroke();
+  if (!fullGalaxy) {
+    context.globalAlpha = 0.9;
+    context.strokeStyle = artwork.stroke;
+    context.lineWidth = artwork.strokeWidth || 1;
+    context.shadowColor = artwork.glow;
+    context.shadowBlur = settings.quality === "minimum" ? 0 : artwork.glowBlur || 8;
+    context.beginPath();
+    context.arc(0, 0, radius, 0, Math.PI * 2);
+    context.stroke();
+  }
   context.restore();
 }
 
@@ -14608,7 +14654,7 @@ function drawSkinArtwork(artwork, x, y, scale) {
     context.globalAlpha *= 0.88 + Math.sin(game.elapsed * 3) * 0.12;
   }
   if (artwork.galaxy?.objectType === "barred-spiral-galaxy") {
-    drawMilkyWayShieldArtwork(artwork);
+    drawMilkyWayArtwork(artwork);
     context.restore();
     return;
   }
@@ -16064,7 +16110,7 @@ async function initialize() {
   try {
     const dataFiles = [
       "data/missions.json",
-      "data/skins.json?v=116",
+      "data/skins.json?v=117",
       "data/store.json?v=116",
       "data/events.json",
       "data/badges.json",

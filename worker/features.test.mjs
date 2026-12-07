@@ -1545,11 +1545,11 @@ test("background music settings apply the saved volume, mute, and menu/game filt
     assert.match(serviceWorker, /"\.\/SONS\/NaveEspacialMotor\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremeventos\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremskins\.mpeg"/);
-    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v83`/);
-    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=93"/);
+    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v86`/);
+    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=96"/);
     assert.match(serviceWorker, /"\.\/css\/style\.css\?v=66"/);
     assert.match(serviceWorker, /"\.\/data\/clan-crests\.json"/);
-    assert.match(serviceWorker, /"\.\/data\/skins\.json\?v=116"/);
+    assert.match(serviceWorker, /"\.\/data\/skins\.json\?v=117"/);
     assert.match(serviceWorker, /"\.\/data\/store\.json\?v=116"/);
   });
 });
@@ -1707,6 +1707,17 @@ test("planet skins use textured surfaces and Saturn shields use layered three-di
   assert.match(style, /\.skin-visual\.skin-shield-mars-moons/);
 });
 
+test("Via uses the full Milky Way galaxy artwork shared with the Láctea shield", () => {
+  const via = skins.categories.ship.find((skin) => skin.id === "ship-via");
+  const lactea = skins.categories.shield.find((skin) => skin.id === "shield-lactea");
+  assert.ok(via);
+  assert.ok(lactea);
+  assert.equal(via.artwork.mode, "full-galaxy");
+  assert.deepEqual(via.artwork.galaxy, lactea.artwork.galaxy);
+  assert.match(app, /const fullGalaxy = artwork\.mode === "full-galaxy"/);
+  assert.match(app, /if \(spiral\.rotationSpeed\) context\.rotate\(game\.elapsed \* spiral\.rotationSpeed\)/);
+});
+
 test("the store validator accepts the presale, coin-skin catalog, and updated box prices", () => {
   const validationSource = app.slice(
     app.indexOf("function validateStoreData("),
@@ -1734,7 +1745,7 @@ test("the Uncommon Pack grants its 15 unique skins for 10,000 coins", () => {
   );
   assert.equal(new Set(packSkins.map((skin) => skin.color)).size, 15);
   assert.ok(packSkins.every((skin) => skin.rarity === "uncommon"));
-  assert.match(app, /"data\/skins\.json\?v=116"/);
+  assert.match(app, /"data\/skins\.json\?v=117"/);
   assert.match(app, /"data\/store\.json\?v=116"/);
   assert.match(html, /id="uncommon-pack-card"/);
   assert.match(html, /id="uncommon-pack-purchase-dialog"/);
