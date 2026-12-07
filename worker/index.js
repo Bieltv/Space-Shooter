@@ -298,7 +298,7 @@ function sanitizeGameState(value) {
     "solar_earth_banner",
     ...(Array.isArray(state.ownedProfileFrames)
       ? state.ownedProfileFrames.filter((id) =>
-        ["default_cyan", "cyber_matrix", "solar_earth_banner"].includes(id))
+        ["default_cyan", "cyber_matrix", "aurora_boreal", "sol_e_terra", "solar_earth_banner"].includes(id))
       : [])
   ])];
   state.equippedProfileFrame = state.ownedProfileFrames.includes(state.equippedProfileFrame)
@@ -360,9 +360,14 @@ function publicNameColor(profile) {
   const state = profile.state && typeof profile.state === "object" ? profile.state : {};
   const owned = Array.isArray(state.ownedNameColors) ? state.ownedNameColors : [];
   if (color === "gold") {
-    return state.battlePass?.premium === true &&
+    const adminGifted = Array.isArray(state.inbox?.rewards) && state.inbox.rewards.some((reward) =>
+      reward?.source === "admin" && reward.type === "name-color" &&
+      reward.color === "gold" && reward.claimed === true);
+    const earnedInPass = state.battlePass?.premium === true &&
       Array.isArray(state.battlePass.premiumClaimed) &&
-      state.battlePass.premiumClaimed.includes(25)
+      state.battlePass.premiumClaimed.includes(25);
+    return earnedInPass || profile.admEnabled === true ||
+      ["provisional", "permanent"].includes(profile.adminRole) || adminGifted
       ? "gold"
       : "gray";
   }
@@ -1298,18 +1303,31 @@ async function giftPlayer(request, env, admin, uid) {
   const type = body.type;
   const amount = body.amount;
   const skinId = body.skinId;
-  if (type === "skin"
-    ? typeof skinId !== "string" || !/^[a-z0-9-]{1,60}$/i.test(skinId)
-    : !["coins", "diamonds"].includes(type) ||
-      !Number.isSafeInteger(amount) || amount < 1 || amount > 1_000_000) {
-    return jsonResponse({ error: type === "skin"
-      ? "Informe uma skin válida."
-      : "Informe um presente válido entre 1 e 1.000.000." }, 400);
+  const frameId = body.frameId;
+  const badgeId = body.badgeId;
+  const color = body.color;
+  const validFrameIds = new Set([
+    "default_cyan", "cyber_matrix", "aurora_boreal", "sol_e_terra", "solar_earth_banner"
+  ]);
+  const validSkinGift = type === "skin" &&
+    typeof skinId === "string" && /^[a-z0-9-]{1,60}$/i.test(skinId);
+  const validFrameGift = type === "profile-frame" &&
+    typeof frameId === "string" && validFrameIds.has(frameId);
+  const validBadgeGift = type === "badge" &&
+    typeof badgeId === "string" && /^[a-z0-9-]{1,60}$/i.test(badgeId);
+  const validNameColorGift = type === "name-color" && PUBLIC_NAME_COLORS.has(color);
+  const validCurrencyGift = ["coins", "diamonds"].includes(type) &&
+    Number.isSafeInteger(amount) && amount >= 1 && amount <= 1_000_000;
+  if (!validSkinGift && !validFrameGift && !validBadgeGift && !validNameColorGift && !validCurrencyGift) {
+    return jsonResponse({ error: "Informe um item catalogado ou um presente válido entre 1 e 1.000.000." }, 400);
   }
   const reward = {
     id: encodeBase64Url(crypto.getRandomValues(new Uint8Array(12))),
     type,
-    ...(type === "skin" ? { skinId, fallbackCoins: 100 } : { amount }),
+    ...(type === "skin" ? { skinId, fallbackCoins: 100 } :
+      type === "profile-frame" ? { frameId } :
+        type === "badge" ? { badgeId } :
+          type === "name-color" ? { color } : { amount }),
     source: "admin",
     createdAt: Date.now(),
     claimed: false

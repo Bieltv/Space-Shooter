@@ -305,7 +305,7 @@ const translations = {
     admDescription: "Sua conta tem saldo infinito e pode presentear amigos.",
     admInfiniteWallet: "Neon-moedas e diamantes: infinitos",
     admUnlockCollection: "Liberar coleção completa",
-    admUnlockCollectionHint: "Desbloqueia todas as skins, emblemas e cores de nome sem alterar níveis, partidas, moedas ou diamantes.",
+    admUnlockCollectionHint: "Desbloqueia skins, banners/molduras, emblemas e cores de nome sem alterar níveis, partidas, moedas ou diamantes.",
     admUnlockCollectionSuccess: "Coleção completa liberada.",
     admUnlockCollectionRequiresAdm: "Este recurso só está disponível no Modo ADM.",
     admUnlockCollectionUnavailable: "Os catálogos do jogo ainda não foram carregados.",
@@ -367,11 +367,16 @@ const translations = {
     creatorStatus: "Criador Oficial de Conteúdo",
     adminPlayerActions: "Ações administrativas", giftType: "Tipo de presente",
     skinGift: "Skin",
+    profileFrameGift: "Banner / moldura de perfil",
+    nameColorGift: "Cor do nome",
     giftAmount: "Quantidade", sendGift: "Enviar presente",
     adminGiftReceived: "Presente enviado pelo administrador.",
     adminGiftCoins: "Presente ADM: {amount} Neon-moedas",
     adminGiftDiamonds: "Presente ADM: {amount} diamantes",
     adminGiftSkin: "Presente ADM: skin {name}",
+    adminGiftProfileFrame: "Presente ADM: banner/moldura {name}",
+    adminGiftBadge: "Presente ADM: emblema {name}",
+    adminGiftNameColor: "Presente ADM: cor do nome {name}",
     giftSent: "Presente enviado para a caixa de entrada do jogador.",
     adminActionSuccess: "Ação administrativa concluída.",
     removeFromRanking: "Remover do ranking", banAccount: "Banir conta",
@@ -997,7 +1002,7 @@ const translations = {
     admDescription: "Your account has an infinite balance and can gift friends.",
     admInfiniteWallet: "Neon Coins and diamonds: unlimited",
     admUnlockCollection: "Unlock full collection",
-    admUnlockCollectionHint: "Unlocks every skin, badge, and name color without changing levels, matches, coins, or diamonds.",
+    admUnlockCollectionHint: "Unlocks skins, banners/profile frames, badges, and name colors without changing levels, matches, coins, or diamonds.",
     admUnlockCollectionSuccess: "Full collection unlocked.",
     admUnlockCollectionRequiresAdm: "This feature is only available in ADM mode.",
     admUnlockCollectionUnavailable: "The game catalogs have not loaded yet.",
@@ -1059,11 +1064,16 @@ const translations = {
     creatorStatus: "Official Content Creator",
     adminPlayerActions: "Admin actions", giftType: "Gift type",
     skinGift: "Skin",
+    profileFrameGift: "Profile banner / frame",
+    nameColorGift: "Name color",
     giftAmount: "Amount", sendGift: "Send gift",
     adminGiftReceived: "Gift sent by the administrator.",
     adminGiftCoins: "Admin gift: {amount} Neon Coins",
     adminGiftDiamonds: "Admin gift: {amount} diamonds",
     adminGiftSkin: "Admin gift: {name} skin",
+    adminGiftProfileFrame: "Admin gift: {name} banner/frame",
+    adminGiftBadge: "Admin gift: {name} badge",
+    adminGiftNameColor: "Admin gift: {name} name color",
     giftSent: "Gift sent to the player's inbox.",
     adminActionSuccess: "Admin action completed.",
     removeFromRanking: "Remove from leaderboard", banAccount: "Ban account",
@@ -3103,7 +3113,10 @@ function normalizeAccount(nextAccount) {
     ...(Array.isArray(nextAccount.ownedNameColors)
       ? nextAccount.ownedNameColors.filter((color) =>
         Object.hasOwn(NAME_COLORS, color) &&
-        (color !== "gold" || nextAccount.admEnabled === true))
+        (color !== "gold" || nextAccount.admEnabled === true ||
+          (Array.isArray(nextAccount.inbox?.rewards) && nextAccount.inbox.rewards.some((reward) =>
+            reward.source === "admin" && reward.type === "name-color" &&
+            reward.color === "gold" && reward.claimed === true))))
       : [])
   ]);
   if (savedBattlePass?.premium === true &&
@@ -3302,6 +3315,14 @@ function normalizeAccount(nextAccount) {
       ...normalized.ownedSkins,
       ...(skinData ? skinCategories.flatMap((category) => skinData.categories[category].map((skin) => skin.id)) : [])
     ])];
+    normalized.ownedProfileFrames = [...new Set([
+      ...normalized.ownedProfileFrames,
+      ...(profileFrameData?.frames || []).map((frame) => frame.id)
+    ])];
+    normalized.ownedNameColors = [...new Set([
+      ...normalized.ownedNameColors,
+      ...Object.keys(NAME_COLORS)
+    ])];
     normalized.badges = {
       ...normalized.badges,
       ...Object.fromEntries((badgeData?.badges || []).map((badge) => [
@@ -3327,8 +3348,24 @@ function normalizeAccount(nextAccount) {
   if (normalized.admEnabled) {
     normalized.coins = ADM_BALANCE;
     normalized.diamonds = ADM_BALANCE;
+    normalized.ownedSkins = [...new Set([
+      ...normalized.ownedSkins,
+      ...(skinData ? skinCategories.flatMap((category) => skinData.categories[category].map((skin) => skin.id)) : [])
+    ])];
+    normalized.ownedProfileFrames = [...new Set([
+      ...normalized.ownedProfileFrames,
+      ...(profileFrameData?.frames || []).map((frame) => frame.id)
+    ])];
+    normalized.ownedNameColors = [...new Set([
+      ...normalized.ownedNameColors,
+      ...Object.keys(NAME_COLORS)
+    ])];
     normalized.badges = {
       ...normalized.badges,
+      ...Object.fromEntries((badgeData?.badges || []).map((badge) => [
+        badge.id,
+        normalized.badges[badge.id] || Date.now()
+      ])),
       "admin-account": normalized.badges["admin-account"] || Date.now()
     };
   }
@@ -6000,14 +6037,55 @@ function populateAdminGiftSkins() {
   select.replaceChildren(...options);
 }
 
+function populateAdminGiftCatalogs() {
+  populateAdminGiftSkins();
+  const frameSelect = $("#admin-gift-form [name='frameId']");
+  if (frameSelect && profileFrameData) {
+    frameSelect.replaceChildren(...profileFrameData.frames.map((frame) => {
+      const option = document.createElement("option");
+      option.value = frame.id;
+      option.textContent = localizedText(frame.nome);
+      return option;
+    }));
+  }
+  const badgeSelect = $("#admin-gift-form [name='badgeId']");
+  if (badgeSelect && badgeData) {
+    badgeSelect.replaceChildren(...badgeData.badges.map((badge) => {
+      const option = document.createElement("option");
+      option.value = badge.id;
+      option.textContent = localizedText(badge.name);
+      return option;
+    }));
+  }
+  const colorSelect = $("#admin-gift-form [name='color']");
+  if (colorSelect) {
+    colorSelect.replaceChildren(...Object.entries(NAME_COLORS).map(([color, details]) => {
+      const option = document.createElement("option");
+      option.value = color;
+      option.textContent = t(details.label);
+      return option;
+    }));
+  }
+}
+
 function updateAdminGiftFields() {
   const form = $("#admin-gift-form");
   if (!form) return;
-  const isSkin = form.elements.type.value === "skin";
-  $("#admin-gift-skin-field").hidden = !isSkin;
-  $("#admin-gift-amount-field").hidden = isSkin;
-  form.elements.skinId.required = isSkin;
-  form.elements.amount.required = !isSkin;
+  const type = form.elements.type.value;
+  const fields = {
+    skin: ["#admin-gift-skin-field", form.elements.skinId],
+    "profile-frame": ["#admin-gift-frame-field", form.elements.frameId],
+    badge: ["#admin-gift-badge-field", form.elements.badgeId],
+    "name-color": ["#admin-gift-name-color-field", form.elements.color]
+  };
+  for (const [giftType, [fieldSelector, input]] of Object.entries(fields)) {
+    const active = type === giftType;
+    $(fieldSelector).hidden = !active;
+    input.required = active;
+  }
+  const requiresAmount = type === "coins" || type === "diamonds";
+  $("#admin-gift-amount-field").hidden = !requiresAmount;
+  form.elements.amount.required = requiresAmount;
 }
 
 function renderMedals() {
@@ -6537,7 +6615,7 @@ function unlockAdmCollection() {
     showToast(t("admUnlockCollectionRequiresAdm"));
     return;
   }
-  if (!skinData || !badgeData) {
+  if (!skinData || !badgeData || !profileFrameData) {
     showToast(t("admUnlockCollectionUnavailable"));
     return;
   }
@@ -6545,6 +6623,8 @@ function unlockAdmCollection() {
   const ownedSkins = new Set(account.ownedSkins);
   skinCategories.flatMap((category) => skinData.categories[category])
     .forEach((skin) => ownedSkins.add(skin.id));
+  const ownedProfileFrames = new Set(account.ownedProfileFrames);
+  profileFrameData.frames.forEach((frame) => ownedProfileFrames.add(frame.id));
   const badges = { ...account.badges };
   badgeData.badges.forEach((badge) => {
     if (!badges[badge.id]) badges[badge.id] = unlockedAt;
@@ -6553,6 +6633,7 @@ function unlockAdmCollection() {
     persistAccount({
       ...account,
       ownedSkins: [...ownedSkins],
+      ownedProfileFrames: [...ownedProfileFrames],
       ownedNameColors: [...new Set([...account.ownedNameColors, ...Object.keys(NAME_COLORS)])],
       badges
     });
@@ -9358,7 +9439,7 @@ function claimInboxReward(rewardId) {
     } else if (reward.type === "diamonds") {
       changes.diamonds = account.diamonds + reward.amount;
       if (!Number.isSafeInteger(changes.diamonds)) throw new Error(t("rewardBalanceError"));
-    } else {
+    } else if (reward.type === "skin") {
       const skinExists = skinCategories.some((category) =>
         skinData.categories[category].some((skin) => skin.id === reward.skinId)
       );
@@ -9376,15 +9457,31 @@ function claimInboxReward(rewardId) {
       } else {
         changes.ownedSkins = [...account.ownedSkins, reward.skinId];
       }
+    } else if (reward.type === "profile-frame") {
+      if (!profileFrameData?.frames.some((frame) => frame.id === reward.frameId)) {
+        throw new Error(t("backupInvalid"));
+      }
+      changes.ownedProfileFrames = [...new Set([...account.ownedProfileFrames, reward.frameId])];
+    } else if (reward.type === "badge") {
+      if (!badgeData?.badges.some((badge) => badge.id === reward.badgeId)) {
+        throw new Error(t("backupInvalid"));
+      }
+      changes.badges = { ...account.badges, [reward.badgeId]: account.badges[reward.badgeId] || Date.now() };
+    } else if (reward.type === "name-color") {
+      if (!Object.hasOwn(NAME_COLORS, reward.color)) throw new Error(t("backupInvalid"));
+      changes.ownedNameColors = [...new Set([...account.ownedNameColors, reward.color])];
+    } else {
+      throw new Error(t("backupInvalid"));
     }
     const updatedRewards = account.inbox.rewards.map((entry) =>
       entry.id === rewardId ? updatedReward : entry
     );
-    persistAccount({
+    const updatedAccount = {
       ...account,
       ...changes,
       inbox: { ...account.inbox, rewards: updatedRewards }
-    });
+    };
+    persistAccount(reward.type === "badge" ? recordBadge(updatedAccount, reward.badgeId) : updatedAccount);
     showToast(t("rewardClaimed"));
   } catch (error) {
     showToast(error.message);
@@ -15790,7 +15887,7 @@ async function initialize() {
     validateRankedData(rankedLeagueData, profileFrameData);
     integrateRankedCatalog();
     selectBattlePassCatalog(account);
-    populateAdminGiftSkins();
+    populateAdminGiftCatalogs();
     updateAdminGiftFields();
     renderMissions();
     renderEvents();
@@ -16900,24 +16997,49 @@ $("#admin-gift-form").addEventListener("submit", async (event) => {
   const type = String(data.get("type"));
   button.disabled = true;
   $("#admin-player-status").textContent = "";
+  const itemFields = {
+    skin: { skinId: String(data.get("skinId")) },
+    "profile-frame": { frameId: String(data.get("frameId")) },
+    badge: { badgeId: String(data.get("badgeId")) },
+    "name-color": { color: String(data.get("color")) }
+  };
   try {
     const response = await adminRequest(
       `/api/admin/players/${encodeURIComponent(activeAdminProfileUid)}/gift`,
       {
         method: "POST",
-        body: type === "skin"
-          ? { type, skinId: String(data.get("skinId")) }
+        body: Object.hasOwn(itemFields, type)
+          ? { type, ...itemFields[type] }
           : { type, amount: Number(data.get("amount")) }
       }
     );
-    const giftText = response.reward.type === "skin"
-      ? t("adminGiftSkin").replace("{name}", localizedText(
+    const reward = response.reward;
+    let giftText;
+    if (reward.type === "skin") {
+      giftText = t("adminGiftSkin").replace("{name}", localizedText(
         skinCategories.flatMap((category) => skinData.categories[category])
-          .find((skin) => skin.id === response.reward.skinId)?.name || { "pt-BR": response.reward.skinId }
-      ))
-      : response.reward.type === "coins"
-        ? t("adminGiftCoins").replace("{amount}", response.reward.amount.toLocaleString(language))
-        : t("adminGiftDiamonds").replace("{amount}", response.reward.amount.toLocaleString(language));
+          .find((skin) => skin.id === reward.skinId)?.name || { "pt-BR": reward.skinId }
+      ));
+    } else if (reward.type === "profile-frame") {
+      giftText = t("adminGiftProfileFrame").replace("{name}", localizedText(
+        profileFrameData.frames.find((frame) => frame.id === reward.frameId)?.nome ||
+          { "pt-BR": reward.frameId }
+      ));
+    } else if (reward.type === "badge") {
+      giftText = t("adminGiftBadge").replace("{name}", localizedText(
+        badgeData.badges.find((badge) => badge.id === reward.badgeId)?.name ||
+          { "pt-BR": reward.badgeId }
+      ));
+    } else if (reward.type === "name-color") {
+      const colorDetails = NAME_COLORS[reward.color];
+      if (!colorDetails) throw new Error("Cor retornada inválida.");
+      giftText = t("adminGiftNameColor").replace("{name}", t(colorDetails.label));
+    } else if (["coins", "diamonds"].includes(reward.type)) {
+      giftText = t(reward.type === "coins" ? "adminGiftCoins" : "adminGiftDiamonds")
+        .replace("{amount}", reward.amount.toLocaleString(language));
+    } else {
+      throw new Error("Tipo de presente retornado inválido.");
+    }
     $("#admin-player-status").textContent = `${t("giftSent")} ${giftText}`;
   } catch (error) {
     $("#admin-player-status").textContent = error.message;

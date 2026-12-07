@@ -1818,12 +1818,21 @@
           <label><span data-i18n="giftType">Tipo de presente</span>
             <select name="type">
               <option value="skin" data-i18n="skinGift">Skin</option>
+              <option value="profile-frame" data-i18n="profileFrameGift">Banner / moldura de perfil</option>
+              <option value="badge" data-i18n="rankedRewardBadge">Emblema</option>
+              <option value="name-color" data-i18n="nameColorGift">Cor do nome</option>
               <option value="coins" data-i18n="coins">Neon-moedas</option>
               <option value="diamonds" data-i18n="diamonds">Diamantes</option>
             </select>
           </label>
           <label id="admin-gift-skin-field"><span data-i18n="skinGift">Skin</span><select
               name="skinId"></select></label>
+          <label id="admin-gift-frame-field" hidden><span data-i18n="profileFrameGift">Banner / moldura de perfil</span>
+            <select name="frameId"></select></label>
+          <label id="admin-gift-badge-field" hidden><span data-i18n="rankedRewardBadge">Emblema</span>
+            <select name="badgeId"></select></label>
+          <label id="admin-gift-name-color-field" hidden><span data-i18n="nameColorGift">Cor do nome</span>
+            <select name="color"></select></label>
           <label id="admin-gift-amount-field"><span data-i18n="giftAmount">Quantidade</span><input name="amount"
               type="number" min="1" max="1000000" required value="100"></label>
           <button class="small-button" type="submit" data-i18n="sendGift">Enviar presente</button>

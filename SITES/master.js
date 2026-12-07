@@ -8,6 +8,9 @@ const requestList = document.querySelector("#requests");
 const giftForm = document.querySelector("#master-gift-form");
 const giftType = document.querySelector("#master-gift-type");
 const giftSkin = document.querySelector("#master-gift-skin");
+const giftFrame = document.querySelector("#master-gift-frame");
+const giftBadge = document.querySelector("#master-gift-badge");
+const giftNameColor = document.querySelector("#master-gift-name-color");
 const giftStatus = document.querySelector("#gift-status");
 const giftSubmit = giftForm.querySelector('button[type="submit"]');
 const storedCode = sessionStorage.getItem(codeKey);
@@ -36,29 +39,66 @@ async function apiRequest(path, options = {}) {
 }
 
 function updateGiftFields() {
-  const isSkin = giftType.value === "skin";
-  document.querySelector("#master-gift-skin-field").hidden = !isSkin;
-  giftSkin.hidden = !isSkin;
+  const fields = {
+    skin: ["#master-gift-skin-field", giftSkin],
+    "profile-frame": ["#master-gift-frame-field", giftFrame],
+    badge: ["#master-gift-badge-field", giftBadge],
+    "name-color": ["#master-gift-name-color-field", giftNameColor]
+  };
+  for (const [type, [fieldSelector, input]] of Object.entries(fields)) {
+    const active = giftType.value === type;
+    document.querySelector(fieldSelector).hidden = !active;
+    input.hidden = !active;
+    input.required = active;
+  }
+  const requiresAmount = giftType.value === "coins" || giftType.value === "diamonds";
   const amountField = document.querySelector("#master-gift-amount-field");
   const amount = document.querySelector("#master-gift-amount");
-  amountField.hidden = isSkin;
-  amount.hidden = isSkin;
-  amount.required = !isSkin;
-  giftSkin.required = isSkin;
+  amountField.hidden = !requiresAmount;
+  amount.hidden = !requiresAmount;
+  amount.required = requiresAmount;
 }
 
-async function loadGiftSkins() {
-  const response = await fetch("../data/skins.json");
-  if (!response.ok) throw new Error(`Não foi possível carregar as skins (HTTP ${response.status}).`);
-  const catalog = await response.json();
-  const options = Object.values(catalog.categories).flat().map((skin) => {
+async function loadGiftCatalogs() {
+  const paths = ["skins", "profile-frames", "badges"];
+  const responses = await Promise.all(paths.map((file) => fetch(`../data/${file}.json`)));
+  const failed = responses.find((response) => !response.ok);
+  if (failed) throw new Error(`Não foi possível carregar os catálogos (HTTP ${failed.status}).`);
+  const [skins, frames, badges] = await Promise.all(responses.map((response) => response.json()));
+  const skinOptions = Object.values(skins.categories).flat().map((skin) => {
     const option = document.createElement("option");
     option.value = skin.id;
     option.textContent = skin.name["pt-BR"] || skin.id;
     return option;
   });
-  if (!options.length) throw new Error("O catálogo de skins está vazio.");
-  giftSkin.replaceChildren(...options);
+  const frameOptions = frames.frames.map((frame) => {
+    const option = document.createElement("option");
+    option.value = frame.id;
+    option.textContent = frame.nome["pt-BR"] || frame.id;
+    return option;
+  });
+  const badgeOptions = badges.badges.map((badge) => {
+    const option = document.createElement("option");
+    option.value = badge.id;
+    option.textContent = badge.name["pt-BR"] || badge.id;
+    return option;
+  });
+  const nameColors = [
+    ["black", "Preto"], ["white", "Branco"], ["gray", "Cinza"], ["purple", "Roxo"],
+    ["green", "Verde"], ["yellow", "Amarelo"], ["blue", "Azul"], ["gold", "Dourado"]
+  ].map(([value, label]) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    return option;
+  });
+  if (!skinOptions.length || !frameOptions.length || !badgeOptions.length) {
+    throw new Error("Um catálogo de itens está vazio.");
+  }
+  giftSkin.replaceChildren(...skinOptions);
+  giftFrame.replaceChildren(...frameOptions);
+  giftBadge.replaceChildren(...badgeOptions);
+  giftNameColor.replaceChildren(...nameColors);
 }
 
 function renderRequests(requests) {
@@ -147,7 +187,7 @@ document.querySelector("#refresh-requests").addEventListener("click", () => void
 giftType.addEventListener("change", updateGiftFields);
 updateGiftFields();
 giftSubmit.disabled = true;
-void loadGiftSkins().then(
+void loadGiftCatalogs().then(
   () => { giftSubmit.disabled = false; },
   (error) => { giftStatus.textContent = error.message; }
 );
@@ -157,8 +197,14 @@ giftForm.addEventListener("submit", async (event) => {
   giftStatus.textContent = "";
   const data = new FormData(giftForm);
   const type = String(data.get("type"));
-  const body = type === "skin"
-    ? { type, skinId: String(data.get("skinId")) }
+  const itemFields = {
+    skin: { skinId: String(data.get("skinId")) },
+    "profile-frame": { frameId: String(data.get("frameId")) },
+    badge: { badgeId: String(data.get("badgeId")) },
+    "name-color": { color: String(data.get("color")) }
+  };
+  const body = Object.hasOwn(itemFields, type)
+    ? { type, ...itemFields[type] }
     : { type, amount: Number(data.get("amount")) };
   try {
     await apiRequest(`/api/admin/players/${encodeURIComponent(String(data.get("uid")).trim())}/gift`, {

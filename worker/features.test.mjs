@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
 
-const [store, skins, badges, events, clanCrests, battlePass, solarPass, app, html, style, masterSite, adminRequestSite, adminRequestScript, worker, wrangler, weeklyCompetitionSource, missions, promoCodes, profileFrames] = await Promise.all([
+const [store, skins, badges, events, clanCrests, battlePass, solarPass, app, html, style, masterSite, masterAdminScript, adminRequestSite, adminRequestScript, worker, wrangler, weeklyCompetitionSource, missions, promoCodes, profileFrames] = await Promise.all([
   readFile(new URL("../data/store.json", import.meta.url), "utf8").then(JSON.parse),
   readFile(new URL("../data/skins.json", import.meta.url), "utf8").then(JSON.parse),
   readFile(new URL("../data/badges.json", import.meta.url), "utf8").then(JSON.parse),
@@ -15,6 +15,7 @@ const [store, skins, badges, events, clanCrests, battlePass, solarPass, app, htm
   readFile(new URL("../index.html", import.meta.url), "utf8"),
   readFile(new URL("../css/style.css", import.meta.url), "utf8"),
   readFile(new URL("../SITES/master.html", import.meta.url), "utf8"),
+  readFile(new URL("../SITES/master.js", import.meta.url), "utf8"),
   readFile(new URL("../SITES/request-admin.html", import.meta.url), "utf8"),
   readFile(new URL("../SITES/request-admin.js", import.meta.url), "utf8"),
   readFile(new URL("./index.js", import.meta.url), "utf8"),
@@ -1868,16 +1869,91 @@ test("ADM accounts receive the full admin panel while retaining bounded ADM gift
   assert.match(app, /LOCAL_MIGRATION_GRACE_MS = 3 \* 24 \* 60 \* 60 \* 1000/);
 });
 
-test("admins receive game entitlements and both admin panels can send skins", () => {
+test("ADM unlocks all cataloged cosmetics and both admin panels can gift skins, frames, badges, and name colors", () => {
+  const giftCatalogSource = app.slice(
+    app.indexOf("function populateAdminGiftCatalogs()"),
+    app.indexOf("\nfunction updateAdminGiftFields()")
+  );
+  assert.match(giftCatalogSource, /^function populateAdminGiftCatalogs\(\) \{\s*populateAdminGiftSkins\(\);/);
   assert.match(app, /if \(normalized\.adminMode\) \{/);
   assert.match(app, /normalized\.coins = ADM_BALANCE/);
   assert.match(app, /normalized\.diamonds = ADM_BALANCE/);
   assert.match(app, /normalized\.ownedSkins = \[\.\.\.new Set\(\[\s*\.\.\.normalized\.ownedSkins,\s*\.\.\.\(skinData \? skinCategories\.flatMap\(\(category\) => skinData\.categories\[category\]\.map\(\(skin\) => skin\.id\)\)/);
+  assert.match(app, /normalized\.ownedProfileFrames = \[\.\.\.new Set/);
+  assert.match(app, /profileFrameData\.frames\.forEach\(\(frame\) => ownedProfileFrames\.add\(frame\.id\)\)/);
   assert.match(app, /normalized\.badges = \{/);
   assert.match(html, /<option value="skin" data-i18n="skinGift">/);
+  assert.match(html, /<option value="profile-frame" data-i18n="profileFrameGift">/);
+  assert.match(html, /<option value="name-color" data-i18n="nameColorGift">/);
+  assert.match(html, /name="frameId"/);
+  assert.match(html, /name="badgeId"/);
+  assert.match(html, /name="color"/);
   assert.match(masterSite, /id="master-gift-skin"/);
-  assert.match(worker, /type === "skin"/);
+  assert.match(masterSite, /id="master-gift-frame"/);
+  assert.match(masterSite, /<option value="badge">Emblema<\/option>/);
+  assert.match(masterSite, /<option value="name-color">Cor do nome<\/option>/);
+  assert.match(masterAdminScript, /loadGiftCatalogs/);
+  assert.match(masterAdminScript, /"name-color": \{ color: String\(data\.get\("color"\)\) \}/);
+  assert.match(worker, /type === "profile-frame"/);
+  assert.match(worker, /type === "badge"/);
+  assert.match(worker, /type === "name-color" && PUBLIC_NAME_COLORS\.has\(color\)/);
+  assert.match(worker, /"aurora_boreal", "sol_e_terra"/);
   assert.match(worker, /fallbackCoins: 100/);
+});
+
+test("admin-gifted gold name colors display publicly only after the gift is claimed", () => {
+  const start = worker.indexOf("function publicNameColor(");
+  const publicNameColorSource = worker.slice(start, worker.indexOf("\nfunction publicProfile(", start));
+  const context = { PUBLIC_NAME_COLORS: new Set(["gray", "gold"]) };
+  runInNewContext(`${publicNameColorSource}\nglobalThis.publicNameColor = publicNameColor;`, context);
+  assert.equal(context.publicNameColor({
+    nameColor: "gold",
+    state: { inbox: { rewards: [{ source: "admin", type: "name-color", color: "gold", claimed: true }] } }
+  }), "gold");
+  assert.equal(context.publicNameColor({
+    nameColor: "gold",
+    state: { inbox: { rewards: [{ source: "admin", type: "name-color", color: "gold", claimed: false }] } }
+  }), "gray");
+});
+
+test("admin gifts unlock cataloged profile frames, badges, and name colors when claimed", () => {
+  const claimSource = app.slice(
+    app.indexOf("function claimInboxReward("),
+    app.indexOf("\nfunction openGameSite(", app.indexOf("function claimInboxReward("))
+  );
+  const rewards = [
+    { id: "frame-gift", type: "profile-frame", frameId: "sol_e_terra", source: "admin", claimed: false },
+    { id: "badge-gift", type: "badge", badgeId: "badge-one", source: "admin", claimed: false },
+    { id: "color-gift", type: "name-color", color: "gold", source: "admin", claimed: false }
+  ];
+  const context = {
+    account: {
+      ownedSkins: [],
+      ownedProfileFrames: ["default_cyan"],
+      ownedNameColors: ["gray"],
+      badges: {},
+      inbox: { rewards }
+    },
+    profileFrameData: { frames: [{ id: "sol_e_terra" }] },
+    badgeData: { badges: [{ id: "badge-one" }] },
+    NAME_COLORS: { gold: {} },
+    skinCategories: ["ship", "shield", "shot"],
+    skinData: { categories: { ship: [], shield: [], shot: [] } },
+    recordBadge(nextAccount, badgeId) {
+      return { ...nextAccount, badges: { ...nextAccount.badges, [badgeId]: Date.now() } };
+    },
+    persistAccount(nextAccount) {
+      context.account = nextAccount;
+    },
+    showToast() {},
+    t: (key) => key
+  };
+  runInNewContext(`${claimSource}\nglobalThis.claimInboxReward = claimInboxReward;`, context);
+  for (const reward of rewards) context.claimInboxReward(reward.id);
+  assert.ok(context.account.ownedProfileFrames.includes("sol_e_terra"));
+  assert.ok(context.account.badges["badge-one"]);
+  assert.ok(context.account.ownedNameColors.includes("gold"));
+  assert.ok(context.account.inbox.rewards.every((reward) => reward.claimed));
 });
 
 test("the December maintenance screen blocks ADM too and the home menu has Christmas styling", () => {
@@ -2741,6 +2817,7 @@ test("ADM collection unlock is repeatable and gated to ADM accounts", () => {
       admEnabled: false,
       cloudUid: "test-user",
       ownedSkins: [],
+      ownedProfileFrames: [],
       ownedNameColors: ["gray"],
       badges: {}
     },
@@ -2750,6 +2827,7 @@ test("ADM collection unlock is repeatable and gated to ADM accounts", () => {
       shield: [{ id: "shield-one" }],
       shot: [{ id: "shot-one" }]
     } },
+    profileFrameData: { frames: [{ id: "frame-one" }] },
     badgeData: { badges: [{ id: "badge-one" }, { id: "badge-two" }] },
     NAME_COLORS: { gray: {}, gold: {} },
     persistAccount(nextAccount) {
@@ -2769,12 +2847,14 @@ test("ADM collection unlock is repeatable and gated to ADM accounts", () => {
   context.account.admEnabled = true;
   context.unlockAdmCollection();
   assert.deepEqual([...persisted.ownedSkins].sort(), ["shield-one", "ship-one", "shot-one"]);
+  assert.deepEqual([...persisted.ownedProfileFrames], ["frame-one"]);
   assert.deepEqual(Object.keys(persisted.badges).sort(), ["badge-one", "badge-two"]);
   assert.ok(persisted.ownedNameColors.includes("gold"));
   const originalBadgeDates = { ...persisted.badges };
   context.unlockAdmCollection();
   assert.deepEqual({ ...persisted.badges }, originalBadgeDates);
   assert.deepEqual([...persisted.ownedSkins].sort(), ["shield-one", "ship-one", "shot-one"]);
+  assert.deepEqual([...persisted.ownedProfileFrames], ["frame-one"]);
 });
 
 test("Login NEON button is home-only and pinned near the upper-left corner", () => {
