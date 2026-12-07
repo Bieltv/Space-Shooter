@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "neon-void-";
-const CACHE_NAME = `${CACHE_PREFIX}v78`;
+const CACHE_NAME = `${CACHE_PREFIX}v83`;
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -7,11 +7,11 @@ const APP_SHELL = [
   "./icons/neon-void.svg",
   "./icons/neon-void-192.png",
   "./icons/neon-void-512.png",
-  "./css/style.css?v=65",
+  "./css/style.css?v=66",
   "./js/config.js",
   "./js/weekly-competition.js",
   "./js/neon-league.js",
-  "./js/app.js?v=88",
+  "./js/app.js?v=93",
   "./MUSICAS/MusicaNatal.mpeg",
   "./MUSICAS/MusicaNatal2.mpeg",
   "./MUSICAS/MusicaNatal3.mpeg",
@@ -33,8 +33,8 @@ const APP_SHELL = [
   "./SITES/master.html",
   "./SITES/master.js",
   "./data/missions.json",
-  "./data/skins.json?v=115",
-  "./data/store.json?v=115",
+  "./data/skins.json?v=116",
+  "./data/store.json?v=116",
   "./data/events.json",
   "./data/clan-crests.json",
   "./data/badges.json",

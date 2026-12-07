@@ -321,6 +321,15 @@ test("master approval grants provisional access and the sixth distinct gift revo
     assert.equal(masterReward.skinId, "ship-special-flame");
     assert.equal(masterReward.fallbackCoins, 100);
     assert.equal(masterReward.source, "admin");
+    const profileFrameGift = await send("/api/admin/players/recipient-1/gift", "POST", {
+      type: "profile-frame",
+      frameId: "sol_e_terra"
+    }, { adminToken: masterToken });
+    assert.equal(profileFrameGift.status, 200);
+    const profileFrameReward = (await profileFrameGift.json()).reward;
+    assert.equal(profileFrameReward.type, "profile-frame");
+    assert.equal(profileFrameReward.frameId, "sol_e_terra");
+    assert.equal("amount" in profileFrameReward, false);
     const pending = await send("/api/master/requests", "GET", null, { adminToken: masterToken });
     assert.equal((await pending.json()).requests[0].uid, "alice");
     const approval = await send("/api/master/requests/alice", "PUT", { action: "approve" }, {

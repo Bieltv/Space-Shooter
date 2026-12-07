@@ -1613,18 +1613,100 @@
           "strokeWidth": 2,
           "glow": "#3b82f6",
           "glowBlur": 18,
-          "rotateSpeed": 0.04,
-          "backLayers": [
-            { "shape": "ellipse", "radiusX": 92, "radiusY": 27, "rotation": -46, "stroke": "rgba(59,130,246,0.78)", "strokeWidth": 8, "glow": "#3b82f6", "glowBlur": 16 },
-            { "shape": "ellipse", "radiusX": 82, "radiusY": 20, "rotation": 42, "stroke": "rgba(30,58,138,0.85)", "strokeWidth": 7, "glow": "#1e3a8a", "glowBlur": 12 }
-          ],
-          "layers": [
-            { "shape": "ellipse", "radiusX": 76, "radiusY": 15, "rotation": 134, "stroke": "rgba(147,197,253,0.8)", "strokeWidth": 4, "glow": "#93c5fd", "glowBlur": 12 },
-            { "shape": "ellipse", "radiusX": 68, "radiusY": 12, "rotation": -138, "stroke": "rgba(30,58,138,0.82)", "strokeWidth": 4, "glow": "#1e3a8a", "glowBlur": 10 },
-            { "shape": "circle", "size": 17, "fill": "#fef9c3", "stroke": "#ffffff", "strokeWidth": 2, "glow": "#fde047", "glowBlur": 14 },
-            { "shape": "circle", "size": 5, "offsetX": -49, "offsetY": -25, "fill": "#f8fafc", "glow": "#93c5fd" },
-            { "shape": "circle", "size": 4, "offsetX": 53, "offsetY": 20, "fill": "#fb7185", "glow": "#e11d48" }
-          ]
+          "galaxy": {
+            "schema": "astro-galaxy-viewer/v2",
+            "objectType": "barred-spiral-galaxy",
+            "metadata": {
+              "id": "MILKY-WAY",
+              "name": "Via Láctea (Galáxia Espiral Barrada SBbc)",
+              "constellation": "Sagittarius (Centro Galáctico)",
+              "diameterLightYears": 105700,
+              "estimatedStars": "200 a 400 bilhões",
+              "seed": 26000
+            },
+            "galacticCore": {
+              "visible": true,
+              "intensity": 1.25,
+              "barAngleDegrees": -46,
+              "barLength": 0.3,
+              "barWidth": 0.125,
+              "bulgeRadius": 0.16,
+              "colors": {
+                "centerCore": "#ffffff",
+                "innerGold": "#fef9c3",
+                "midAmber": "#fde047",
+                "outerWarm": "#d97706"
+              }
+            },
+            "spiralArms": {
+              "visible": true,
+              "densityMultiplier": 1.35,
+              "rotationSpeed": 0.04,
+              "armTightness": 3.35,
+              "dustLaneOpacity": 0.72,
+              "hiiNebulaDensity": 1.3,
+              "colors": {
+                "armBlueBright": "#93c5fd",
+                "armBlueMid": "#3b82f6",
+                "armIndigoHalo": "#1e3a8a",
+                "starWhite": "#f8fafc",
+                "hiiPink": "#fb7185",
+                "hiiRed": "#e11d48",
+                "dustDark": "#03050c"
+              },
+              "arms": [
+                {
+                  "name": "Braço de Perseu",
+                  "startAngleDeg": 134,
+                  "lengthTurns": 1.18,
+                  "width": 0.145,
+                  "strength": 1,
+                  "hasDustLane": true
+                },
+                {
+                  "name": "Braço Escudo-Centauro",
+                  "startAngleDeg": 314,
+                  "lengthTurns": 1.18,
+                  "width": 0.145,
+                  "strength": 1,
+                  "hasDustLane": true
+                },
+                {
+                  "name": "Braço de Sagitário",
+                  "startAngleDeg": 168,
+                  "lengthTurns": 0.95,
+                  "width": 0.105,
+                  "strength": 0.72,
+                  "hasDustLane": true
+                },
+                {
+                  "name": "Braço de Norma / Externo",
+                  "startAngleDeg": 348,
+                  "lengthTurns": 0.95,
+                  "width": 0.105,
+                  "strength": 0.72,
+                  "hasDustLane": true
+                },
+                {
+                  "name": "Esporão de Órion (Sistema Solar)",
+                  "startAngleDeg": 225,
+                  "lengthTurns": 0.42,
+                  "width": 0.065,
+                  "strength": 0.48,
+                  "hasDustLane": false
+                }
+              ]
+            },
+            "starfield": {
+              "count": 140,
+              "brightStarSpikes": false,
+              "colorTemperatures": [
+                "#dbeafe",
+                "#ffffff",
+                "#fef08a"
+              ]
+            }
+          }
         },
         "name": { "pt-BR": "Láctea", "en": "Láctea" },
         "description": { "pt-BR": "Braços espirais luminosos da Via Láctea usados como escudo, com alcance maior que o raio normal.", "en": "The Milky Way's luminous spiral arms form a shield with a radius larger than the normal shield." }

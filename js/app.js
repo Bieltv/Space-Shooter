@@ -2364,14 +2364,19 @@ function clearCloudSession() {
 async function refreshCloudSession() {
   if (!cloudSession?.refreshToken) throw new Error(t("cloudApiUnavailable"));
   if (!API_BASE_URL) throw new Error(t("cloudApiUnavailable"));
-  const response = await fetch(`${API_BASE_URL}/api/auth/refresh`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ refreshToken: cloudSession.refreshToken })
-  });
+  let response;
+  try {
+    response = await fetch(`${API_BASE_URL}/api/auth/refresh`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ refreshToken: cloudSession.refreshToken })
+    });
+  } catch (error) {
+    throw new Error(`${t("cloudApiUnavailable")} ${error.message}`);
+  }
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
-    clearCloudSession();
+    if ([400, 401, 403].includes(response.status)) clearCloudSession();
     const error = new Error(payload.error || t("cloudApiUnavailable"));
     error.status = response.status;
     throw error;
@@ -14417,6 +14422,183 @@ function drawSkinArtElement(element) {
   context.restore();
 }
 
+function drawMilkyWayShieldArtwork(artwork) {
+  const galaxy = artwork.galaxy;
+  const core = galaxy.galacticCore;
+  const spiral = galaxy.spiralArms;
+  const starfield = galaxy.starfield;
+  const radius = artwork.radius || 98;
+  const colors = spiral.colors;
+  let seed = galaxy.metadata.seed >>> 0;
+  const random = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+
+  context.save();
+  const diskGlow = context.createRadialGradient(0, 0, radius * 0.08, 0, 0, radius);
+  diskGlow.addColorStop(0, `${colors.armIndigoHalo}99`);
+  diskGlow.addColorStop(0.52, `${colors.armBlueMid}cc`);
+  diskGlow.addColorStop(0.82, `${colors.armBlueMid}bb`);
+  diskGlow.addColorStop(0.96, `${colors.armBlueBright}88`);
+  diskGlow.addColorStop(1, "transparent");
+  context.fillStyle = diskGlow;
+  context.beginPath();
+  context.arc(0, 0, radius, 0, Math.PI * 2);
+  context.fill();
+
+  for (const ring of [
+    { radius: 0.68, color: colors.armIndigoHalo, width: 0.055, alpha: 0.72 },
+    { radius: 0.83, color: colors.armBlueMid, width: 0.065, alpha: 0.62 },
+    { radius: 0.95, color: colors.armBlueBright, width: 0.025, alpha: 0.82 }
+  ]) {
+    context.globalAlpha = ring.alpha;
+    context.strokeStyle = ring.color;
+    context.lineWidth = radius * ring.width;
+    context.shadowColor = ring.color;
+    context.shadowBlur = settings.quality === "minimum" ? 0 : 7;
+    context.beginPath();
+    context.arc(0, 0, radius * ring.radius, 0, Math.PI * 2);
+    context.stroke();
+  }
+  context.shadowBlur = 0;
+
+  for (let index = 0; index < starfield.count; index += 1) {
+    const angle = random() * Math.PI * 2;
+    const distance = Math.sqrt(random()) * radius * 0.94;
+    context.globalAlpha = 0.18 + random() * 0.28;
+    context.fillStyle = starfield.colorTemperatures[index % starfield.colorTemperatures.length];
+    context.beginPath();
+    context.arc(Math.cos(angle) * distance, Math.sin(angle) * distance,
+      0.7 + random() * 0.8, 0, Math.PI * 2);
+    context.fill();
+  }
+  context.globalAlpha = 1;
+
+  context.save();
+  if (spiral.rotationSpeed) context.rotate(game.elapsed * spiral.rotationSpeed);
+  if (spiral.visible) {
+    for (const arm of spiral.arms) {
+      const pointCount = Math.max(36, Math.round(86 * spiral.densityMultiplier * arm.lengthTurns));
+      const points = [];
+      const startAngle = (arm.startAngleDeg * Math.PI) / 180;
+      for (let index = 0; index <= pointCount; index += 1) {
+        const progress = index / pointCount;
+        const distance = radius * (0.08 + 0.84 * Math.pow(progress, spiral.armTightness));
+        const angle = startAngle + progress * Math.PI * 2 * arm.lengthTurns;
+        points.push({ x: Math.cos(angle) * distance, y: Math.sin(angle) * distance, angle });
+      }
+
+      const path = new Path2D();
+      points.forEach((point, index) => {
+        if (index === 0) path.moveTo(point.x, point.y);
+        else path.lineTo(point.x, point.y);
+      });
+      const lineWidth = radius * arm.width * 0.22;
+      context.save();
+      context.globalAlpha = arm.strength * 0.32;
+      context.strokeStyle = colors.armIndigoHalo;
+      context.lineWidth = lineWidth * 2.5;
+      context.lineCap = "round";
+      context.lineJoin = "round";
+      context.shadowColor = colors.armBlueMid;
+      context.shadowBlur = settings.quality === "minimum" ? 0 : 12;
+      context.stroke(path);
+      const lastPoint = points[points.length - 1];
+      const armGradient = context.createLinearGradient(
+        points[0].x, points[0].y, lastPoint.x, lastPoint.y
+      );
+      armGradient.addColorStop(0, colors.armBlueMid);
+      armGradient.addColorStop(0.55, colors.armBlueBright);
+      armGradient.addColorStop(1, colors.armBlueMid);
+      context.globalAlpha = arm.strength * 0.56;
+      context.strokeStyle = armGradient;
+      context.lineWidth = lineWidth;
+      context.shadowBlur = settings.quality === "minimum" ? 0 : 8;
+      context.stroke(path);
+
+      if (arm.hasDustLane) {
+        const dustLane = new Path2D();
+        points.forEach((point, index) => {
+          const offset = lineWidth * 0.18;
+          const x = point.x + Math.cos(point.angle) * offset;
+          const y = point.y + Math.sin(point.angle) * offset;
+          if (index === 0) dustLane.moveTo(x, y);
+          else dustLane.lineTo(x, y);
+        });
+        context.globalAlpha = spiral.dustLaneOpacity * arm.strength * 0.45;
+        context.strokeStyle = colors.dustDark;
+        context.lineWidth = Math.max(1, lineWidth * 0.16);
+        context.shadowBlur = 0;
+        context.stroke(dustLane);
+      }
+
+      const nebulaStep = Math.max(5, Math.floor(12 / spiral.hiiNebulaDensity));
+      for (let index = nebulaStep; index < points.length; index += nebulaStep) {
+        const point = points[index];
+        context.globalAlpha = arm.strength * (0.25 + random() * 0.15);
+        context.fillStyle = index % (nebulaStep * 2) === 0 ? colors.hiiPink : colors.hiiRed;
+        context.shadowColor = context.fillStyle;
+        context.shadowBlur = settings.quality === "minimum" ? 0 : 7;
+        context.beginPath();
+        context.arc(point.x, point.y, 1.2 + random() * 1.2, 0, Math.PI * 2);
+        context.fill();
+        context.globalAlpha = arm.strength * 0.35;
+        context.fillStyle = colors.starWhite;
+        context.shadowBlur = 0;
+        context.beginPath();
+        context.arc(point.x - 1, point.y + 0.7, 0.7, 0, Math.PI * 2);
+        context.fill();
+      }
+      context.restore();
+    }
+  }
+  context.restore();
+
+  if (core.visible) {
+    context.save();
+    context.rotate((core.barAngleDegrees * Math.PI) / 180);
+    const barLength = radius * core.barLength;
+    const barWidth = radius * core.barWidth;
+    const barGradient = context.createLinearGradient(-barLength, 0, barLength, 0);
+    barGradient.addColorStop(0, core.colors.outerWarm);
+    barGradient.addColorStop(0.35, core.colors.midAmber);
+    barGradient.addColorStop(0.5, core.colors.innerGold);
+    barGradient.addColorStop(0.65, core.colors.midAmber);
+    barGradient.addColorStop(1, core.colors.outerWarm);
+    context.globalAlpha = Math.min(1, core.intensity / 1.25);
+    context.fillStyle = barGradient;
+    context.shadowColor = core.colors.midAmber;
+    context.shadowBlur = settings.quality === "minimum" ? 0 : 12;
+    context.beginPath();
+    context.ellipse(0, 0, barLength, barWidth, 0, 0, Math.PI * 2);
+    context.fill();
+    context.restore();
+
+    const bulgeRadius = radius * core.bulgeRadius * 1.8;
+    const bulge = context.createRadialGradient(0, 0, 0, 0, 0, bulgeRadius);
+    bulge.addColorStop(0, core.colors.centerCore);
+    bulge.addColorStop(0.3, core.colors.innerGold);
+    bulge.addColorStop(0.68, core.colors.midAmber);
+    bulge.addColorStop(1, `${core.colors.outerWarm}00`);
+    context.globalAlpha = Math.min(1, core.intensity / 1.25);
+    context.fillStyle = bulge;
+    context.beginPath();
+    context.arc(0, 0, bulgeRadius, 0, Math.PI * 2);
+    context.fill();
+  }
+
+  context.globalAlpha = 0.9;
+  context.strokeStyle = artwork.stroke;
+  context.lineWidth = artwork.strokeWidth || 1;
+  context.shadowColor = artwork.glow;
+  context.shadowBlur = settings.quality === "minimum" ? 0 : artwork.glowBlur || 8;
+  context.beginPath();
+  context.arc(0, 0, radius, 0, Math.PI * 2);
+  context.stroke();
+  context.restore();
+}
+
 function drawSkinArtwork(artwork, x, y, scale) {
   if (!artwork) return;
   context.save();
@@ -14424,6 +14606,11 @@ function drawSkinArtwork(artwork, x, y, scale) {
   context.scale(scale, scale);
   if (artwork.pulse && settings.quality !== "minimum") {
     context.globalAlpha *= 0.88 + Math.sin(game.elapsed * 3) * 0.12;
+  }
+  if (artwork.galaxy?.objectType === "barred-spiral-galaxy") {
+    drawMilkyWayShieldArtwork(artwork);
+    context.restore();
+    return;
   }
   const rotation = settings.quality === "minimum" ? 0 : (artwork.rotateSpeed || 0) * game.elapsed;
   if (rotation) context.rotate(rotation);
@@ -15839,36 +16026,68 @@ function runDebugChecks() {
   if (!passed) showToast("Uma ou mais verificações falharam; consulte o painel de depuração.");
 }
 
+async function fetchGameData(url) {
+  const maxAttempts = 3;
+  let lastError;
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    let response;
+    try {
+      response = await fetch(url, { cache: "no-store" });
+    } catch (error) {
+      lastError = error;
+    }
+
+    if (response?.ok) {
+      try {
+        return await response.json();
+      } catch (error) {
+        console.error(`Invalid game data JSON: ${url}`, error);
+        throw error;
+      }
+    }
+    if (response && !response.ok) {
+      lastError = new Error(`HTTP ${response.status}`);
+      if (response.status < 500 && response.status !== 408 && response.status !== 429) break;
+    }
+    if (attempt < maxAttempts - 1) {
+      await new Promise((resolve) => setTimeout(resolve, 350 * (attempt + 1)));
+    }
+  }
+  console.error(`Could not load game data: ${url}`, lastError);
+  throw new Error(`Game data request failed for ${url}: ${lastError?.message || "unknown error"}`);
+}
+
 async function initialize() {
   loadSettings();
   $("#scheduled-update-dialog").addEventListener("cancel", (event) => event.preventDefault());
   scheduleScheduledUpdate();
   try {
-    const [missionResponse, skinResponse, storeResponse, eventResponse, badgeResponse, promoCodeResponse, battlePassResponse, solarPassResponse, rankedResponse, rankedSkinResponse, frameResponse, clanCrestResponse] = await Promise.all([
-      fetch("data/missions.json"),
-      fetch("data/skins.json?v=115", { cache: "no-store" }),
-      fetch("data/store.json?v=115", { cache: "no-store" }),
-      fetch("data/events.json"),
-      fetch("data/badges.json"),
-      fetch("data/promo-codes.json"),
-      fetch("data/battle-pass.json"),
-      fetch("data/battle-pass-2027.json"),
-      fetch("data/ranked-leagues.json"),
-      fetch("data/ranked-skins.json"),
-      fetch("data/profile-frames.json"),
-      fetch("data/clan-crests.json")
-    ]);
-    if ([missionResponse, skinResponse, storeResponse, eventResponse, badgeResponse,
-      promoCodeResponse, battlePassResponse, solarPassResponse, rankedResponse,
-      rankedSkinResponse, frameResponse, clanCrestResponse].some((response) => !response.ok)) {
-      throw new Error(t("gameDataLoadError"));
-    }
-    [missionData, skinData, storeData, eventData, badgeData, promoCodeData, originalBattlePassData, solarSystemBattlePassData, rankedLeagueData, rankedSkinData, profileFrameData] = await Promise.all([
-      missionResponse.json(), skinResponse.json(), storeResponse.json(),
-      eventResponse.json(), badgeResponse.json(), promoCodeResponse.json(),
-      battlePassResponse.json(), solarPassResponse.json(), rankedResponse.json(), rankedSkinResponse.json(), frameResponse.json()
-    ]);
-    const clanCrestData = await clanCrestResponse.json();
+    const dataFiles = [
+      "data/missions.json",
+      "data/skins.json?v=116",
+      "data/store.json?v=116",
+      "data/events.json",
+      "data/badges.json",
+      "data/promo-codes.json",
+      "data/battle-pass.json",
+      "data/battle-pass-2027.json",
+      "data/ranked-leagues.json",
+      "data/ranked-skins.json",
+      "data/profile-frames.json",
+      "data/clan-crests.json"
+    ];
+    const [
+      missionPayload, skinPayload, storePayload, eventPayload, badgePayload,
+      promoCodePayload, battlePassPayload, solarPassPayload, rankedPayload,
+      rankedSkinPayload, framePayload, clanCrestData
+    ] = await Promise.all(dataFiles.map(fetchGameData));
+    [missionData, skinData, storeData, eventData, badgeData, promoCodeData,
+      originalBattlePassData, solarSystemBattlePassData, rankedLeagueData,
+      rankedSkinData, profileFrameData] = [
+      missionPayload, skinPayload, storePayload, eventPayload, badgePayload,
+      promoCodePayload, battlePassPayload, solarPassPayload, rankedPayload,
+      rankedSkinPayload, framePayload
+    ];
     clanCatalog = Array.isArray(clanCrestData.crests) ? clanCrestData.crests : [];
     if (!clanCatalog.length || clanCatalog.some((crest) =>
       !Number.isInteger(crest.id) || typeof crest.name !== "string" ||

@@ -1545,12 +1545,12 @@ test("background music settings apply the saved volume, mute, and menu/game filt
     assert.match(serviceWorker, /"\.\/SONS\/NaveEspacialMotor\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremeventos\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremskins\.mpeg"/);
-    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v78`/);
-    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=88"/);
-    assert.match(serviceWorker, /"\.\/css\/style\.css\?v=65"/);
+    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v83`/);
+    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=93"/);
+    assert.match(serviceWorker, /"\.\/css\/style\.css\?v=66"/);
     assert.match(serviceWorker, /"\.\/data\/clan-crests\.json"/);
-    assert.match(serviceWorker, /"\.\/data\/skins\.json\?v=115"/);
-    assert.match(serviceWorker, /"\.\/data\/store\.json\?v=115"/);
+    assert.match(serviceWorker, /"\.\/data\/skins\.json\?v=116"/);
+    assert.match(serviceWorker, /"\.\/data\/store\.json\?v=116"/);
   });
 });
 
@@ -1734,8 +1734,8 @@ test("the Uncommon Pack grants its 15 unique skins for 10,000 coins", () => {
   );
   assert.equal(new Set(packSkins.map((skin) => skin.color)).size, 15);
   assert.ok(packSkins.every((skin) => skin.rarity === "uncommon"));
-  assert.match(app, /fetch\("data\/skins\.json\?v=115", \{ cache: "no-store" \}\)/);
-  assert.match(app, /fetch\("data\/store\.json\?v=115", \{ cache: "no-store" \}\)/);
+  assert.match(app, /"data\/skins\.json\?v=116"/);
+  assert.match(app, /"data\/store\.json\?v=116"/);
   assert.match(html, /id="uncommon-pack-card"/);
   assert.match(html, /id="uncommon-pack-purchase-dialog"/);
   assert.match(style, /\.uncommon-pack-card/);
@@ -1897,8 +1897,49 @@ test("ADM unlocks all cataloged cosmetics and both admin panels can gift skins, 
   assert.match(worker, /type === "profile-frame"/);
   assert.match(worker, /type === "badge"/);
   assert.match(worker, /type === "name-color" && PUBLIC_NAME_COLORS\.has\(color\)/);
-  assert.match(worker, /"aurora_boreal", "sol_e_terra"/);
+  for (const frame of profileFrames.frames) {
+    assert.ok(worker.includes(`"${frame.id}"`), `Worker accepts cataloged profile frame ${frame.id}`);
+  }
   assert.match(worker, /fallbackCoins: 100/);
+});
+
+test("mobile game data loading retries transient failures and reports the failing resource", async () => {
+  const start = app.indexOf("async function fetchGameData(");
+  const source = app.slice(start, app.indexOf("\nasync function initialize()", start));
+  let requests = 0;
+  const context = {
+    fetch: async () => {
+      requests += 1;
+      if (requests === 1) throw new Error("temporary network failure");
+      return { ok: true, json: async () => ({ loaded: true }) };
+    },
+    setTimeout: (callback) => callback(),
+    console: { error() {} }
+  };
+  runInNewContext(`${source}\nglobalThis.fetchGameData = fetchGameData;`, context);
+
+  const data = await context.fetchGameData("data/profile-frames.json");
+  assert.deepEqual({ ...data }, { loaded: true });
+  assert.equal(requests, 2);
+});
+
+test("transient mobile authentication failures preserve the refreshable account session", async () => {
+  const start = app.indexOf("async function refreshCloudSession(");
+  const source = app.slice(start, app.indexOf("\nasync function cloudRequest(", start));
+  let cleared = false;
+  const context = {
+    cloudSession: { refreshToken: "refresh-token" },
+    API_BASE_URL: "https://accounts.example.test",
+    t: () => "Account service unavailable.",
+    fetch: async () => ({ ok: false, status: 503, json: async () => ({ error: "Try again." }) }),
+    clearCloudSession: () => { cleared = true; },
+    saveCloudSession() {}
+  };
+  runInNewContext(`${source}\nglobalThis.refreshCloudSession = refreshCloudSession;`, context);
+
+  await assert.rejects(() => context.refreshCloudSession(), /Try again\./);
+  assert.equal(cleared, false);
+  assert.equal(context.cloudSession.refreshToken, "refresh-token");
 });
 
 test("admin-gifted gold name colors display publicly only after the gift is claimed", () => {
