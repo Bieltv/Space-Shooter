@@ -14439,7 +14439,205 @@ function drawSkinArtElement(element) {
   context.restore();
 }
 
+const milkyWayTextureCache = new Map();
+
+function milkyWayRandom(seed) {
+  let value = seed >>> 0;
+  return () => {
+    let sample = (value += 0x6d2b79f5);
+    sample = Math.imul(sample ^ (sample >>> 15), sample | 1);
+    sample ^= sample + Math.imul(sample ^ (sample >>> 7), sample | 61);
+    return ((sample ^ (sample >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function milkyWayRgba(hex, alpha) {
+  const value = parseInt(hex.replace("#", ""), 16);
+  return `rgba(${(value >> 16) & 255}, ${(value >> 8) & 255}, ${value & 255}, ${alpha})`;
+}
+
+function createMilkyWayTexture(galaxy) {
+  const cacheKey = JSON.stringify(galaxy);
+  if (milkyWayTextureCache.has(cacheKey)) return milkyWayTextureCache.get(cacheKey);
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 720;
+  canvas.height = 720;
+  const ctx = canvas.getContext("2d");
+  const size = 720;
+  const cx = size / 2;
+  const cy = size / 2;
+  const maxRadius = size * 0.47;
+  const core = galaxy.galacticCore;
+  const spiral = galaxy.spiralArms;
+  const colors = spiral.colors;
+  const random = milkyWayRandom(galaxy.metadata.seed);
+  ctx.clearRect(0, 0, size, size);
+
+  const halo = ctx.createRadialGradient(cx, cy, maxRadius * 0.05, cx, cy, maxRadius);
+  halo.addColorStop(0, milkyWayRgba(colors.armIndigoHalo, 0.34));
+  halo.addColorStop(0.55, milkyWayRgba(colors.armIndigoHalo, 0.14));
+  halo.addColorStop(1, "rgba(3,5,12,0)");
+  ctx.fillStyle = halo;
+  ctx.beginPath();
+  ctx.arc(cx, cy, maxRadius, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (spiral.visible) {
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    const barEndDistance = core.barLength * maxRadius * 0.88;
+    for (const arm of spiral.arms) {
+      const startAngle = arm.startAngleDeg * Math.PI / 180;
+      const totalAngle = arm.lengthTurns * Math.PI * 2;
+      const steps = Math.floor(240 * arm.lengthTurns * spiral.densityMultiplier);
+      for (let index = 0; index <= steps; index += 1) {
+        const progress = index / steps;
+        const theta = startAngle + progress * totalAngle;
+        const radius = barEndDistance * 0.45 +
+          Math.pow(progress, 0.86) * maxRadius * 0.86;
+        if (radius > maxRadius * 0.96) continue;
+        const x = cx + Math.cos(theta) * radius;
+        const y = cy + Math.sin(theta) * radius;
+        const envelope = Math.sin(Math.min(1, progress * 1.15) * Math.PI * 0.85) *
+          (1 - progress * 0.25);
+        const armRadius = arm.width * maxRadius * (0.65 + progress * 0.65);
+        const alpha = arm.strength * envelope * 0.085;
+
+        const middle = ctx.createRadialGradient(x, y, 0, x, y, armRadius * 1.35);
+        middle.addColorStop(0, milkyWayRgba(colors.armBlueMid, alpha));
+        middle.addColorStop(0.55, milkyWayRgba(colors.armIndigoHalo, alpha * 0.55));
+        middle.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = middle;
+        ctx.beginPath();
+        ctx.arc(x, y, armRadius * 1.35, 0, Math.PI * 2);
+        ctx.fill();
+
+        const bright = ctx.createRadialGradient(x, y, 0, x, y, armRadius * 0.62);
+        bright.addColorStop(0, milkyWayRgba(colors.armBlueBright, alpha * 1.25));
+        bright.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = bright;
+        ctx.beginPath();
+        ctx.arc(x, y, armRadius * 0.62, 0, Math.PI * 2);
+        ctx.fill();
+
+        const starCount = Math.ceil(3 * spiral.densityMultiplier);
+        for (let starIndex = 0; starIndex < starCount; starIndex += 1) {
+          const spread = (random() - 0.5) * armRadius * 1.35;
+          const perpendicular = theta + Math.PI / 2;
+          const starX = x + Math.cos(perpendicular) * spread + (random() - 0.5) * 6;
+          const starY = y + Math.sin(perpendicular) * spread + (random() - 0.5) * 6;
+          const starSize = 0.4 + random() * 1.15;
+          const starAlpha = (0.18 + random() * 0.55) * arm.strength * (1 - progress * 0.35);
+          ctx.fillStyle = milkyWayRgba(colors.starWhite, starAlpha);
+          ctx.beginPath();
+          ctx.arc(starX, starY, starSize, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (random() < 0.24 * spiral.hiiNebulaDensity * arm.strength &&
+          progress > 0.12 && progress < 0.92) {
+          const offset = (random() - 0.5) * armRadius * 0.85;
+          const nebulaX = x + Math.cos(theta + Math.PI / 2) * offset;
+          const nebulaY = y + Math.sin(theta + Math.PI / 2) * offset;
+          const nebulaRadius = 3.5 + random() * 7.5;
+          const nebula = ctx.createRadialGradient(
+            nebulaX, nebulaY, 0, nebulaX, nebulaY, nebulaRadius
+          );
+          nebula.addColorStop(0, milkyWayRgba(colors.hiiPink, 0.55 * arm.strength));
+          nebula.addColorStop(0.45, milkyWayRgba(colors.hiiRed, 0.32 * arm.strength));
+          nebula.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = nebula;
+          ctx.beginPath();
+          ctx.arc(nebulaX, nebulaY, nebulaRadius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+    ctx.restore();
+
+    ctx.save();
+    ctx.globalCompositeOperation = "source-over";
+    for (const arm of spiral.arms) {
+      if (!arm.hasDustLane) continue;
+      const startAngle = arm.startAngleDeg * Math.PI / 180;
+      const totalAngle = arm.lengthTurns * Math.PI * 2;
+      const dustSteps = Math.floor(160 * arm.lengthTurns);
+      for (let index = 6; index < dustSteps; index += 1) {
+        const progress = index / dustSteps;
+        const theta = startAngle + progress * totalAngle;
+        const radius = (barEndDistance * 0.45 +
+          Math.pow(progress, 0.86) * maxRadius * 0.86) * 0.94;
+        const x = cx + Math.cos(theta) * radius;
+        const y = cy + Math.sin(theta) * radius;
+        const dustWidth = arm.width * maxRadius * 0.36;
+        const dustAlpha = spiral.dustLaneOpacity * 0.16 * arm.strength *
+          (1 - progress * 0.4);
+        const dust = ctx.createRadialGradient(x, y, 0, x, y, dustWidth);
+        dust.addColorStop(0, milkyWayRgba(colors.dustDark, dustAlpha));
+        dust.addColorStop(1, "rgba(3,5,12,0)");
+        ctx.fillStyle = dust;
+        ctx.beginPath();
+        ctx.arc(x, y, dustWidth, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  if (core.visible) {
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.translate(cx, cy);
+    ctx.rotate(core.barAngleDegrees * Math.PI / 180);
+    const barLength = core.barLength * maxRadius * 1.65;
+    const barWidth = core.barWidth * maxRadius * 1.65;
+    const barGradient = ctx.createLinearGradient(-barLength, 0, barLength, 0);
+    barGradient.addColorStop(0, core.colors.outerWarm);
+    barGradient.addColorStop(0.35, core.colors.midAmber);
+    barGradient.addColorStop(0.5, core.colors.innerGold);
+    barGradient.addColorStop(0.65, core.colors.midAmber);
+    barGradient.addColorStop(1, core.colors.outerWarm);
+    ctx.globalAlpha = Math.min(1, core.intensity / 1.25);
+    ctx.fillStyle = barGradient;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, barLength, barWidth, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    const bulgeRadius = core.bulgeRadius * maxRadius * 1.45;
+    const bulge = ctx.createRadialGradient(
+      cx, cy, 0, cx, cy, bulgeRadius * 1.4
+    );
+    bulge.addColorStop(0, core.colors.centerCore);
+    bulge.addColorStop(0.22, core.colors.innerGold);
+    bulge.addColorStop(0.5, core.colors.midAmber);
+    bulge.addColorStop(0.8, core.colors.outerWarm);
+    bulge.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.globalCompositeOperation = "lighter";
+    ctx.fillStyle = bulge;
+    ctx.beginPath();
+    ctx.arc(cx, cy, bulgeRadius * 1.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  milkyWayTextureCache.set(cacheKey, canvas);
+  return canvas;
+}
+
 function drawMilkyWayArtwork(artwork) {
+  if (artwork.mode === "full-galaxy") {
+    const galaxy = artwork.galaxy;
+    const radius = artwork.radius || 44;
+    context.save();
+    const texture = createMilkyWayTexture(galaxy);
+    const drawSize = radius * 2.18;
+    context.rotate(game.elapsed * galaxy.spiralArms.rotationSpeed);
+    context.drawImage(texture, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
+    context.restore();
+    return;
+  }
+
   const galaxy = artwork.galaxy;
   const core = galaxy.galacticCore;
   const spiral = galaxy.spiralArms;

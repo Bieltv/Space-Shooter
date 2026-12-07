@@ -1545,8 +1545,8 @@ test("background music settings apply the saved volume, mute, and menu/game filt
     assert.match(serviceWorker, /"\.\/SONS\/NaveEspacialMotor\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremeventos\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremskins\.mpeg"/);
-    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v86`/);
-    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=96"/);
+    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v87`/);
+    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=97"/);
     assert.match(serviceWorker, /"\.\/css\/style\.css\?v=66"/);
     assert.match(serviceWorker, /"\.\/data\/clan-crests\.json"/);
     assert.match(serviceWorker, /"\.\/data\/skins\.json\?v=117"/);
@@ -1714,6 +1714,9 @@ test("Via uses the full Milky Way galaxy artwork shared with the Láctea shield"
   assert.ok(lactea);
   assert.equal(via.artwork.mode, "full-galaxy");
   assert.deepEqual(via.artwork.galaxy, lactea.artwork.galaxy);
+  assert.match(app, /function createMilkyWayTexture\(galaxy\)/);
+  assert.match(app, /ctx\.globalCompositeOperation = "lighter"/);
+  assert.match(app, /context\.drawImage\(texture, -drawSize \/ 2, -drawSize \/ 2, drawSize, drawSize\)/);
   assert.match(app, /const fullGalaxy = artwork\.mode === "full-galaxy"/);
   assert.match(app, /if \(spiral\.rotationSpeed\) context\.rotate\(game\.elapsed \* spiral\.rotationSpeed\)/);
 });
