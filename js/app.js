@@ -34,7 +34,7 @@ const translations = {
   "pt-BR": {
     devModeVersionLabel: "DEV · VERSÃO 1.2",
     battlePassCollectionSetting: "Passes no perfil",
-    battlePassCollectionSettingHint: "Mostre no seu perfil o histórico dos passes. Os adquiridos aparecem em dourado e os demais em cinza.",
+    battlePassCollectionSettingHint: "Mostre no seu perfil o histórico dos passes. Os adquiridos aparecem em dourado e os demais em prata.",
     battlePassCollectionVisibility: "Exibir passes no meu perfil",
     battlePassCollectionSaved: "Preferência de exibição dos passes salva.",
     profilePasses: "Passes de batalha",
@@ -519,6 +519,27 @@ const translations = {
     starsDropBoxKicker: "CAIXA PLANETÁRIA",
     starsDropBoxHint: "Conjuntos planetários Míticos, diamantes, Neon-moedas e cargas de habilidade.",
     starsDropOdds: "Saturno tem 1,1% de chance; cada prêmio de planeta concede o conjunto completo.",
+    giantRouletteTitle: "Roleta dos Gigantes",
+    giantRouletteDates: "EVENTO PAGO · DISPONÍVEL DE 14 A 26 DE JANEIRO",
+    giantRouletteHint: "Gire por 45 diamantes. Cada prêmio Pop-Star entrega nave, escudo e tiro; também há tickets, moldura e Luck Ouro.",
+    giantRouletteOdds: "Cada conjunto Pop-Star: 0,3%; tickets: 11%; moldura: 35%; Luck Ouro: 53,1%.",
+    giantRouletteTickets: "Tickets Neon: {amount} · válidos somente nesta edição.",
+    giantRouletteTicketsLabel: "Tickets Neon",
+    giantRouletteSpinOne: "Girar x1 · {cost}",
+    giantRouletteSpinTen: "Girar x10 · {cost}",
+    giantRouletteTicketCost: "{amount} ticket(s) Neon",
+    giantRouletteConfirm: "Confirmar {quantity} giro(s) da Roleta dos Gigantes?",
+    giantRouletteSpinning: "A roleta está girando...",
+    giantRouletteBefore: "A Roleta dos Gigantes começa em 14 de janeiro de 2027.",
+    giantRouletteEnded: "Esta edição da Roleta dos Gigantes terminou.",
+    giantRouletteInsufficient: "Saldo insuficiente para este giro.",
+    giantRouletteReceivedSet: "Conjunto completo recebido.",
+    giantRouletteDuplicateSet: "Conjunto repetido convertido em {amount} diamantes.",
+    giantRouletteReceivedFrame: "Moldura Pop-Star recebida.",
+    giantRouletteDuplicateFrame: "Moldura repetida convertida em {amount} diamantes.",
+    giantRouletteReceivedTickets: "{amount} ticket(s) Neon recebido(s).",
+    giantRouletteReceivedCoins: "{amount} Neon-moedas recebidas.",
+    giantRouletteGoldLuck: "Luck Ouro",
     starsDropSpinTotal: "Girar {quantity} · {amount} diamantes",
     starsDropDates: "DISPONÍVEL DE 1º A 14 DE JANEIRO",
     starsDropUnavailable: "As Estrelas ficará disponível de 1º a 14 de janeiro.",
@@ -731,7 +752,7 @@ const translations = {
   en: {
     devModeVersionLabel: "DEV · VERSION 1.2",
     battlePassCollectionSetting: "Passes on profile",
-    battlePassCollectionSettingHint: "Show your pass history on your profile. Purchased passes appear in gold and others in gray.",
+    battlePassCollectionSettingHint: "Show your pass history on your profile. Purchased passes appear in gold and others in silver.",
     battlePassCollectionVisibility: "Show passes on my profile",
     battlePassCollectionSaved: "Pass display preference saved.",
     profilePasses: "Battle passes",
@@ -1216,6 +1237,27 @@ const translations = {
     starsDropBoxKicker: "PLANETARY LOOT BOX",
     starsDropBoxHint: "Mythic planet sets, diamonds, Neon Coins, and ability charges.",
     starsDropOdds: "Saturn has a 1.1% chance; each planet reward grants its complete set.",
+    giantRouletteTitle: "Giants' Roulette",
+    giantRouletteDates: "PAID EVENT · AVAILABLE JANUARY 14–26",
+    giantRouletteHint: "Spin for 45 diamonds. Each Pop-Star prize grants its ship, shield, and shot; tickets, a frame, and Gold Luck are also available.",
+    giantRouletteOdds: "Each Pop-Star set: 0.3%; tickets: 11%; frame: 35%; Gold Luck: 53.1%.",
+    giantRouletteTickets: "Neon Tickets: {amount} · valid only during this edition.",
+    giantRouletteTicketsLabel: "Neon Tickets",
+    giantRouletteSpinOne: "Spin x1 · {cost}",
+    giantRouletteSpinTen: "Spin x10 · {cost}",
+    giantRouletteTicketCost: "{amount} Neon Ticket(s)",
+    giantRouletteConfirm: "Confirm {quantity} Giants' Roulette spin(s)?",
+    giantRouletteSpinning: "The roulette is spinning...",
+    giantRouletteBefore: "Giants' Roulette starts January 14, 2027.",
+    giantRouletteEnded: "This Giants' Roulette edition has ended.",
+    giantRouletteInsufficient: "Not enough balance for this spin.",
+    giantRouletteReceivedSet: "Complete set received.",
+    giantRouletteDuplicateSet: "Duplicate set converted into {amount} diamonds.",
+    giantRouletteReceivedFrame: "Pop-Star frame received.",
+    giantRouletteDuplicateFrame: "Duplicate frame converted into {amount} diamonds.",
+    giantRouletteReceivedTickets: "{amount} Neon Ticket(s) received.",
+    giantRouletteReceivedCoins: "{amount} Neon Coins received.",
+    giantRouletteGoldLuck: "Gold Luck",
     starsDropSpinTotal: "Spin {quantity} · {amount} diamonds",
     starsDropDates: "AVAILABLE JANUARY 1–14",
     starsDropUnavailable: "The Stars is available from January 1 through January 14.",
@@ -1651,12 +1693,12 @@ let activeCompetitionMode = "players";
 let activeCollectionTab = "badges";
 let leaderboardRequestId = 0;
 
-function selectBattlePassCatalog(accountData = account, now = Date.now()) {
+function selectBattlePassCatalog(now = Date.now()) {
   const solarPassStart = Number.isFinite(solarSystemBattlePassData?.visibleFrom)
     ? solarSystemBattlePassData.visibleFrom
     : Date.parse(solarSystemBattlePassData?.visibleFrom);
   battlePassData = solarSystemBattlePassData &&
-    (accountData?.adminMode === true || Number.isFinite(solarPassStart) && now >= solarPassStart)
+    Number.isFinite(solarPassStart) && now >= solarPassStart
     ? solarSystemBattlePassData
     : originalBattlePassData;
 }
@@ -1666,6 +1708,10 @@ let activePublicProfile = null;
 let activeFriendGiftUid = null;
 let activeFriendResourceGiftUid = null;
 let pendingSpecialLootQuantity = 0;
+let pendingGiantRouletteQuantity = 0;
+let pendingGiantRouletteUsesTickets = false;
+let giantRouletteSpinInProgress = false;
+let giantRouletteRotation = 0;
 let pendingLuckDropQuantity = 1;
 let pendingStoreDropKind = "luckDrop";
 let pendingCoinSkinId = null;
@@ -3233,6 +3279,7 @@ function normalizeAccount(nextAccount) {
     coins: boundedInteger(nextAccount.coins, MAX_CURRENCY_BALANCE),
     clanCoinsSpent: boundedInteger(nextAccount.clanCoinsSpent, MAX_CURRENCY_BALANCE),
     diamonds: boundedInteger(nextAccount.diamonds, MAX_CURRENCY_BALANCE),
+    giantRouletteTickets: boundedInteger(nextAccount.giantRouletteTickets, Number.MAX_SAFE_INTEGER),
     bestScore: boundedInteger(nextAccount.bestScore, MAX_GAME_SCORE),
     friendPassGiftCount: Number.isSafeInteger(nextAccount.friendPassGiftCount) && nextAccount.friendPassGiftCount >= 0
       ? nextAccount.friendPassGiftCount
@@ -3790,7 +3837,7 @@ async function addNeonAccount() {
 }
 
 function updateAccount(nextAccount, { ephemeral = false } = {}) {
-  selectBattlePassCatalog(nextAccount);
+  selectBattlePassCatalog();
   const normalizedAccount = evaluateAccountBadges(
     migrateLegacyInboxRewards(normalizeAccount(nextAccount))
   );
@@ -4649,6 +4696,7 @@ function renderStore() {
   renderStartingSkillShop();
   renderSpecialLootBox();
   renderStarsDrop();
+  renderGiantRoulette();
   renderCoinSkinShop();
   renderPassPresale();
   schedulePassPresaleRerender();
@@ -5380,6 +5428,163 @@ function updateStarsDropQuantity() {
     : Date.now() < Date.parse(drop.startsAt)
       ? t("starsDropUnavailable")
       : t("starsDropEnded");
+}
+
+function giantRouletteIsActive(now = Date.now()) {
+  const roulette = storeData?.giantRoulette;
+  const startsAt = Date.parse(roulette?.startsAt);
+  const endsAt = Date.parse(roulette?.endsAt);
+  return Number.isFinite(startsAt) && Number.isFinite(endsAt) &&
+    now >= startsAt && now < endsAt;
+}
+
+function giantRoulettePayment(quantity, roulette, player, useTickets = player.giantRouletteTickets >= quantity) {
+  const usesTickets = useTickets && player.giantRouletteTickets >= quantity;
+  return {
+    usesTickets,
+    currency: usesTickets ? "tickets" : "diamonds",
+    balance: usesTickets ? player.giantRouletteTickets : player.diamonds,
+    cost: usesTickets ? quantity : roulette.priceDiamonds * quantity
+  };
+}
+
+function renderGiantRoulette() {
+  const roulette = storeData?.giantRoulette;
+  const card = $("#giant-roulette-card");
+  if (!roulette || !card || !account) return;
+  const active = giantRouletteIsActive();
+  const tickets = account.giantRouletteTickets || 0;
+  card.hidden = !active;
+  $("#giant-roulette-tickets").textContent = t("giantRouletteTickets").replace(
+    "{amount}", tickets.toLocaleString(language)
+  );
+  const lineup = roulette.rewards.filter((reward) =>
+    reward.type === "skin-set" || reward.type === "profile-frame");
+  $("#giant-roulette-lineup").replaceChildren(...lineup.map((reward) => {
+    const item = document.createElement("article");
+    const isSet = reward.type === "skin-set";
+    const skin = isSet ? findSkin(reward.skinIds[0]) : null;
+    const isOwned = isSet
+      ? reward.skinIds.every((skinId) => ownedSkins.has(skinId))
+      : account.ownedProfileFrames.includes(reward.frameId);
+    item.className = `giant-roulette-reward${isOwned ? " owned" : ""}`;
+    const visual = document.createElement("span");
+    if (skin) {
+      visual.className = skinVisualClass(skin);
+      visual.style.setProperty("--skin-color", skin.color);
+      visual.style.setProperty("--accent-color", skin.accentColor || skin.color);
+    } else {
+      const frame = profileFrameData?.frames.find((entry) => entry.id === reward.frameId);
+      visual.className = "giant-roulette-frame-visual";
+      if (frame?.dataUri) visual.style.backgroundImage = `url("${frame.dataUri}")`;
+    }
+    const name = document.createElement("strong");
+    name.textContent = localizedText(reward.name);
+    const odds = document.createElement("small");
+    odds.textContent = `${reward.odds}%`;
+    item.append(visual, name, odds);
+    return item;
+  }));
+  for (const [quantity, buttonId] of [[1, "giant-roulette-spin-one"], [10, "giant-roulette-spin-ten"]]) {
+    const button = $(`#${buttonId}`);
+    const payment = giantRoulettePayment(quantity, roulette, account);
+    const cost = payment.usesTickets
+      ? t("giantRouletteTicketCost").replace("{amount}", String(payment.cost))
+      : `${payment.cost.toLocaleString(language)} ${t("diamonds")}`;
+    button.textContent = t(quantity === 1 ? "giantRouletteSpinOne" : "giantRouletteSpinTen")
+      .replace("{cost}", cost);
+    button.disabled = !active || (!payment.usesTickets && !account.admEnabled && account.diamonds < payment.cost);
+  }
+  $("#giant-roulette-status").textContent = active
+    ? ""
+    : Date.now() < Date.parse(roulette.startsAt)
+      ? t("giantRouletteBefore")
+      : t("giantRouletteEnded");
+}
+
+function renderGiantRouletteWheel(roulette) {
+  const wheel = $("#giant-roulette-wheel");
+  const segments = giantRouletteWheelSegments(roulette);
+  const center = 200;
+  const radius = 188;
+  const totalOdds = segments.reduce((total, segment) => total + segment.odds, 0);
+  let cumulativeOdds = 0;
+  const nodes = [];
+  const svgNamespace = "http://www.w3.org/2000/svg";
+  const palette = ["#ff2b9d", "#27dfff", "#50f58a", "#8b5cf6", "#f97316", "#14b8a6", "#fbbf24"];
+
+  nodes.push(document.createElementNS(svgNamespace, "title"));
+  nodes[0].textContent = localizedText(roulette.title);
+  for (const [index, segment] of segments.entries()) {
+    const startAngle = -90 + cumulativeOdds / totalOdds * 360;
+    cumulativeOdds += segment.odds;
+    const endAngle = -90 + cumulativeOdds / totalOdds * 360;
+    const startRadians = startAngle * Math.PI / 180;
+    const endRadians = endAngle * Math.PI / 180;
+    const startX = center + radius * Math.cos(startRadians);
+    const startY = center + radius * Math.sin(startRadians);
+    const endX = center + radius * Math.cos(endRadians);
+    const endY = center + radius * Math.sin(endRadians);
+    const path = document.createElementNS(svgNamespace, "path");
+    const largeArc = endAngle - startAngle > 180 ? 1 : 0;
+    path.setAttribute("d", `M ${center} ${center} L ${startX} ${startY} A ${radius} ${radius} 0 ${largeArc} 1 ${endX} ${endY} Z`);
+    path.setAttribute("fill", palette[index % palette.length]);
+    path.setAttribute("stroke", "#140b20");
+    path.setAttribute("stroke-width", "1.5");
+    path.dataset.segmentIndex = String(index);
+    nodes.push(path);
+
+    if (segment.odds >= 3) {
+      const midpoint = (startAngle + endAngle) / 2;
+      const label = document.createElementNS(svgNamespace, "text");
+      const radialPosition = midpoint * Math.PI / 180;
+      const labelRadius = segment.odds >= 6 ? 130 : 145;
+      let text = segment.type === "skin-set"
+        ? localizedText(segment.name).replace(/^Pop-Star\s+/i, "")
+        : segment.type === "profile-frame"
+          ? localizedText(segment.name)
+          : segment.type === "ticket"
+            ? `T${segment.amount}`
+            : segment.amount.toLocaleString(language);
+      if (text.length > 12) text = `${text.slice(0, 11)}…`;
+      label.setAttribute("x", String(center + Math.cos(radialPosition) * labelRadius));
+      label.setAttribute("y", String(center + Math.sin(radialPosition) * labelRadius));
+      label.setAttribute("fill", "#ffffff");
+      label.setAttribute("font-size", "9");
+      label.setAttribute("font-weight", "700");
+      label.setAttribute("text-anchor", "middle");
+      label.setAttribute("dominant-baseline", "middle");
+      label.setAttribute("paint-order", "stroke");
+      label.setAttribute("stroke", "rgba(12, 7, 20, .9)");
+      label.setAttribute("stroke-width", "2");
+      label.textContent = text;
+      nodes.push(label);
+    }
+  }
+  wheel.replaceChildren(...nodes);
+}
+
+function spinGiantRouletteWheel(segmentIndex, roulette) {
+  const wheel = $("#giant-roulette-wheel");
+  const segments = giantRouletteWheelSegments(roulette);
+  const targetRotation = giantRouletteTargetRotation(segmentIndex, segments, giantRouletteRotation);
+  return new Promise((resolve) => {
+    let completed = false;
+    const finish = () => {
+      if (completed) return;
+      completed = true;
+      clearTimeout(timeoutId);
+      wheel.removeEventListener("transitionend", onTransitionEnd);
+      giantRouletteRotation = targetRotation;
+      resolve();
+    };
+    const onTransitionEnd = (event) => {
+      if (event.target === wheel && event.propertyName === "transform") finish();
+    };
+    const timeoutId = setTimeout(finish, 3200);
+    wheel.addEventListener("transitionend", onTransitionEnd);
+    wheel.style.transform = `rotate(${targetRotation}deg)`;
+  });
 }
 
 function updateSpecialLootQuantity() {
@@ -6404,6 +6609,7 @@ function applyProfileFrame(element, frameId) {
   if (!element || !profileFrameData) return;
   const frame = profileFrameData.frames.find((item) => item.id === frameId) || profileFrameData.frames[0];
   if (!frame) return;
+  element.classList.toggle("frame-artwork", Boolean(frame.dataUri));
   element.classList.toggle("frame-scanline", frame.detalhes.animacao === "scanline");
   element.classList.toggle("frame-corners", frame.detalhes.cantos === "cantoneiras");
   element.classList.toggle("frame-aurora", frame.fundoEfeito === "aurora");
@@ -6419,6 +6625,10 @@ function applyProfileFrame(element, frameId) {
   element.style.setProperty("--frame-glow-size", `${frame.brilho.intensidade}px`);
   element.style.setProperty("--frame-detail", frame.detalhes.corDetalhe);
   element.style.setProperty("--frame-secondary", frame.detalhes.corSecundaria);
+  element.style.backgroundImage = frame.dataUri ? `url("${frame.dataUri}")` : "";
+  element.style.backgroundPosition = frame.dataUri ? "center" : "";
+  element.style.backgroundRepeat = frame.dataUri ? "no-repeat" : "";
+  element.style.backgroundSize = frame.dataUri ? "100% 100%" : "";
 }
 
 function acquiredBattlePassSeasonIds(battlePass) {
@@ -6431,6 +6641,19 @@ function acquiredBattlePassSeasonIds(battlePass) {
     .map(([seasonId]) => seasonId);
 }
 
+function battlePassSeasonId(pass) {
+  return pass?.seasonId || pass?.id;
+}
+
+function shouldShowBattlePassInCollection(pass, purchased, now = Date.now()) {
+  const seasonId = battlePassSeasonId(pass);
+  const visibleFrom = timestamp(pass.visibleFrom);
+  if (now >= visibleFrom) return true;
+  const offer = storeData?.passPresale;
+  return Boolean(purchased && offer?.seasonId === seasonId &&
+    now >= timestamp(offer.startsAt) && now < timestamp(offer.endsAt) && now < visibleFrom);
+}
+
 function renderBattlePassCollection(element, ownedSeasonIds, visible = true) {
   if (!element) return;
   element.hidden = !visible;
@@ -6440,14 +6663,17 @@ function renderBattlePassCollection(element, ownedSeasonIds, visible = true) {
   heading.textContent = t("profilePasses");
   element.append(heading);
   const owned = new Set(ownedSeasonIds);
+  const now = Date.now();
   for (const pass of [originalBattlePassData, solarSystemBattlePassData].filter(Boolean)) {
-    const purchased = owned.has(pass.seasonId);
+    const seasonId = battlePassSeasonId(pass);
+    const purchased = owned.has(seasonId);
+    if (!shouldShowBattlePassInCollection(pass, purchased, now)) continue;
     const card = document.createElement("article");
-    card.className = `profile-pass-card${purchased ? " owned" : ""}`;
+    card.className = `profile-pass-card ${purchased ? "owned" : "silver"}`;
     const emblem = document.createElement("span");
     emblem.className = "profile-pass-emblem";
     emblem.setAttribute("aria-hidden", "true");
-    emblem.textContent = pass.seasonId === "solar-system-2027" ? "☀" : "✦";
+    emblem.textContent = seasonId === "solar-system-2027" ? "☀" : "✦";
     const name = document.createElement("strong");
     name.textContent = localizedText(pass.seasonName);
     const status = document.createElement("small");
@@ -8635,6 +8861,147 @@ function rollStarsDropReward() {
   throw new Error("As chances de As Estrelas não incluem o resultado sorteado.");
 }
 
+function giantRouletteWheelSegments(roulette) {
+  const segments = [];
+  for (const [rewardIndex, reward] of (roulette?.rewards || []).entries()) {
+    if (reward.type === "gold") {
+      for (const [goldRewardIndex, goldReward] of reward.rewards.entries()) {
+        segments.push({
+          type: "coins",
+          amount: goldReward.amount,
+          name: reward.name,
+          odds: reward.odds * goldReward.odds / 100,
+          rewardIndex,
+          goldRewardIndex
+        });
+      }
+    } else {
+      segments.push({ ...reward, rewardIndex });
+    }
+  }
+  return segments;
+}
+
+function giantRouletteTargetRotation(segmentIndex, segments, currentRotation = 0) {
+  const totalOdds = segments.reduce((total, segment) => total + segment.odds, 0);
+  const selected = segments[segmentIndex];
+  if (!selected || !Number.isFinite(totalOdds) || totalOdds <= 0 ||
+    !Number.isFinite(currentRotation)) {
+    throw new RangeError("O setor sorteado da Roleta dos Gigantes é inválido.");
+  }
+  const precedingOdds = segments
+    .slice(0, segmentIndex)
+    .reduce((total, segment) => total + segment.odds, 0);
+  const selectedMidpoint = (precedingOdds + selected.odds / 2) / totalOdds * 360;
+  const destination = ((360 - selectedMidpoint) % 360 + 360) % 360;
+  const currentPosition = ((currentRotation % 360) + 360) % 360;
+  const alignment = (destination - currentPosition + 360) % 360;
+  return currentRotation + 6 * 360 + alignment;
+}
+
+function rollGiantRouletteReward(roll, goldRoll) {
+  const roulette = storeData?.giantRoulette;
+  const wheelSegments = giantRouletteWheelSegments(roulette);
+  const randomPercent = () => crypto.getRandomValues(new Uint32Array(1))[0] / 0x100000000 * 100;
+  const rewardRoll = roll ?? randomPercent();
+  let cumulative = 0;
+  for (const [rewardIndex, reward] of (roulette?.rewards || []).entries()) {
+    cumulative += reward.odds;
+    if (rewardRoll < cumulative) {
+      if (reward.type !== "gold") {
+        return {
+          ...reward,
+          rouletteWheelIndex: wheelSegments.findIndex((segment) => segment.rewardIndex === rewardIndex),
+          source: "giant-roulette"
+        };
+      }
+      let goldCumulative = 0;
+      const amountRoll = goldRoll ?? randomPercent();
+      for (const [goldRewardIndex, goldReward] of reward.rewards.entries()) {
+        goldCumulative += goldReward.odds;
+        if (amountRoll < goldCumulative) {
+          return {
+            type: "coins",
+            amount: goldReward.amount,
+            rouletteWheelIndex: wheelSegments.findIndex((segment) =>
+              segment.rewardIndex === rewardIndex && segment.goldRewardIndex === goldRewardIndex
+            ),
+            source: "giant-roulette",
+            gold: true
+          };
+        }
+      }
+      throw new Error("As chances da Luck Ouro não incluem o resultado sorteado.");
+    }
+  }
+  throw new Error("As chances da Roleta dos Gigantes não incluem o resultado sorteado.");
+}
+
+function applyGiantRouletteReward(nextAccount, reward) {
+  const roulette = storeData.giantRoulette;
+  if (reward.type === "skin-set") {
+    const owned = new Set(nextAccount.ownedSkins);
+    const duplicate = reward.skinIds.every((skinId) => owned.has(skinId));
+    if (duplicate) {
+      return {
+        account: {
+          ...nextAccount,
+          diamonds: Math.min(
+            MAX_CURRENCY_BALANCE,
+            nextAccount.diamonds + roulette.skinSetDuplicateDiamonds
+          )
+        },
+        result: { ...reward, duplicate: true, duplicateDiamonds: roulette.skinSetDuplicateDiamonds }
+      };
+    }
+    for (const skinId of reward.skinIds) owned.add(skinId);
+    return {
+      account: { ...nextAccount, ownedSkins: [...owned] },
+      result: { ...reward, duplicate: false }
+    };
+  }
+  if (reward.type === "profile-frame") {
+    const duplicate = nextAccount.ownedProfileFrames.includes(reward.frameId);
+    if (duplicate) {
+      return {
+        account: {
+          ...nextAccount,
+          diamonds: Math.min(
+            MAX_CURRENCY_BALANCE,
+            nextAccount.diamonds + roulette.profileFrameDuplicateDiamonds
+          )
+        },
+        result: { ...reward, duplicate: true, duplicateDiamonds: roulette.profileFrameDuplicateDiamonds }
+      };
+    }
+    return {
+      account: {
+        ...nextAccount,
+        ownedProfileFrames: [...nextAccount.ownedProfileFrames, reward.frameId]
+      },
+      result: { ...reward, duplicate: false }
+    };
+  }
+  if (reward.type === "ticket") {
+    const giantRouletteTickets = nextAccount.giantRouletteTickets + reward.amount;
+    if (!Number.isSafeInteger(giantRouletteTickets)) throw new Error(t("rewardBalanceError"));
+    return {
+      account: { ...nextAccount, giantRouletteTickets },
+      result: reward
+    };
+  }
+  if (reward.type === "coins") {
+    return {
+      account: {
+        ...nextAccount,
+        coins: Math.min(MAX_CURRENCY_BALANCE, nextAccount.coins + reward.amount)
+      },
+      result: reward
+    };
+  }
+  throw new Error("Recompensa inválida na Roleta dos Gigantes.");
+}
+
 function rollStoreLuckDropReward() {
   const rewards = storeData.luckDrop.shopRewards;
   const roll = crypto.getRandomValues(new Uint32Array(1))[0] / 0x100000000 * 100;
@@ -8782,6 +9149,161 @@ function createSpecialLootResult(reward, index) {
     card.append(contents);
   }
   return card;
+}
+
+function createGiantRouletteResult(reward, index) {
+  const card = document.createElement("article");
+  card.className = "special-loot-result giant-roulette-result";
+  card.style.animationDelay = `${index * 70}ms`;
+  const visual = document.createElement("span");
+  if (reward.type === "skin-set") {
+    const skin = findSkin(reward.skinIds[0]);
+    visual.className = skinVisualClass(skin);
+    visual.style.setProperty("--skin-color", skin.color);
+    visual.style.setProperty("--accent-color", skin.accentColor || skin.color);
+  } else if (reward.type === "profile-frame") {
+    const frame = profileFrameData.frames.find((entry) => entry.id === reward.frameId);
+    visual.className = "giant-roulette-frame-visual";
+    if (frame?.dataUri) visual.style.backgroundImage = `url("${frame.dataUri}")`;
+  } else {
+    visual.className = "luck-spin-coin";
+    visual.textContent = reward.type === "ticket" ? "T" : "N";
+  }
+  const name = document.createElement("strong");
+  name.textContent = reward.type === "skin-set" || reward.type === "profile-frame"
+    ? localizedText(reward.name)
+    : reward.type === "ticket"
+      ? t("giantRouletteTicketsLabel")
+      : reward.gold
+        ? t("giantRouletteGoldLuck")
+        : t("coins");
+  const details = document.createElement("small");
+  if (reward.duplicate && reward.type === "skin-set") {
+    details.textContent = t("giantRouletteDuplicateSet")
+      .replace("{amount}", String(reward.duplicateDiamonds));
+  } else if (reward.duplicate && reward.type === "profile-frame") {
+    details.textContent = t("giantRouletteDuplicateFrame")
+      .replace("{amount}", String(reward.duplicateDiamonds));
+  } else if (reward.type === "skin-set") {
+    details.textContent = t("giantRouletteReceivedSet");
+  } else if (reward.type === "profile-frame") {
+    details.textContent = t("giantRouletteReceivedFrame");
+  } else if (reward.type === "ticket") {
+    details.textContent = t("giantRouletteReceivedTickets").replace("{amount}", String(reward.amount));
+  } else {
+    details.textContent = t("giantRouletteReceivedCoins")
+      .replace("{amount}", reward.amount.toLocaleString(language));
+  }
+  card.append(visual, name, details);
+  if (reward.type === "skin-set" && !reward.duplicate) {
+    const contents = document.createElement("small");
+    contents.textContent = reward.skinIds.map((skinId) => localizedText(findSkin(skinId).name)).join(" · ");
+    card.append(contents);
+  }
+  return card;
+}
+
+function openGiantRouletteSpin(quantity) {
+  const roulette = storeData?.giantRoulette;
+  if (!account || !roulette || ![1, 10].includes(quantity) || giantRouletteSpinInProgress) return;
+  if (!giantRouletteIsActive()) {
+    showToast(t(Date.now() < Date.parse(roulette.startsAt) ? "giantRouletteBefore" : "giantRouletteEnded"));
+    return;
+  }
+  pendingGiantRouletteQuantity = quantity;
+  const payment = giantRoulettePayment(quantity, roulette, account);
+  pendingGiantRouletteUsesTickets = payment.usesTickets;
+  $("#giant-roulette-dialog-title").textContent = localizedText(roulette.title);
+  $("#giant-roulette-confirm-copy").textContent = t("giantRouletteConfirm")
+    .replace("{quantity}", String(quantity));
+  $("#giant-roulette-balance-label").textContent = payment.usesTickets
+    ? t("giantRouletteTicketsLabel")
+    : t("diamonds");
+  $("#giant-roulette-balance").textContent = payment.balance.toLocaleString(language);
+  $("#giant-roulette-cost").textContent = payment.usesTickets
+    ? t("giantRouletteTicketCost").replace("{amount}", String(payment.cost))
+    : `${payment.cost.toLocaleString(language)} ${t("diamonds")}`;
+  $("#giant-roulette-after").textContent = payment.usesTickets
+    ? Math.max(0, payment.balance - payment.cost).toLocaleString(language)
+    : `${(account.admEnabled ? ADM_BALANCE : Math.max(0, payment.balance - payment.cost)).toLocaleString(language)} ${t("diamonds")}`;
+  $("#giant-roulette-error").textContent = "";
+  $("#giant-roulette-wheel-status").textContent = "";
+  renderGiantRouletteWheel(roulette);
+  $("#cancel-giant-roulette").disabled = false;
+  $("#confirm-giant-roulette").disabled = !payment.usesTickets &&
+    !account.admEnabled && account.diamonds < payment.cost;
+  $("#giant-roulette-confirmation").hidden = false;
+  $("#giant-roulette-reveal").hidden = true;
+  $("#giant-roulette-results").replaceChildren();
+  $("#giant-roulette-dialog").showModal();
+}
+
+async function confirmGiantRouletteSpin() {
+  const roulette = storeData?.giantRoulette;
+  const quantity = pendingGiantRouletteQuantity;
+  if (!account || !roulette || ![1, 10].includes(quantity) || giantRouletteSpinInProgress) return;
+  if (!giantRouletteIsActive()) {
+    $("#giant-roulette-dialog").close();
+    showToast(t(Date.now() < Date.parse(roulette.startsAt) ? "giantRouletteBefore" : "giantRouletteEnded"));
+    return;
+  }
+  if (pendingGiantRouletteUsesTickets && account.giantRouletteTickets < quantity) {
+    $("#giant-roulette-error").textContent = t("giantRouletteInsufficient");
+    return;
+  }
+  const payment = giantRoulettePayment(
+    quantity, roulette, account, pendingGiantRouletteUsesTickets
+  );
+  if ((payment.usesTickets && account.giantRouletteTickets < quantity) ||
+    (!payment.usesTickets && !account.admEnabled && account.diamonds < payment.cost)) {
+    $("#giant-roulette-error").textContent = t("giantRouletteInsufficient");
+    return;
+  }
+  const button = $("#confirm-giant-roulette");
+  button.disabled = true;
+  giantRouletteSpinInProgress = true;
+  $("#cancel-giant-roulette").disabled = true;
+  $("#giant-roulette-wheel-status").textContent = t("giantRouletteSpinning");
+  let results;
+  try {
+    let updated = {
+      ...account,
+      diamonds: payment.usesTickets || account.admEnabled ? account.diamonds : account.diamonds - payment.cost,
+      giantRouletteTickets: payment.usesTickets
+        ? account.giantRouletteTickets - quantity
+        : account.giantRouletteTickets
+    };
+    results = [];
+    for (let index = 0; index < quantity; index++) {
+      const applied = applyGiantRouletteReward(updated, rollGiantRouletteReward());
+      updated = applied.account;
+      results.push(applied.result);
+    }
+    if (!Number.isSafeInteger(updated.coins) || updated.coins > MAX_CURRENCY_BALANCE ||
+      !Number.isSafeInteger(updated.diamonds) || updated.diamonds > MAX_CURRENCY_BALANCE) {
+      throw new Error(t("rewardBalanceError"));
+    }
+    if (!Number.isInteger(results[results.length - 1]?.rouletteWheelIndex)) {
+      throw new Error("O prêmio sorteado não corresponde a um setor da Roleta dos Gigantes.");
+    }
+    persistAccount(updated);
+  } catch (error) {
+    giantRouletteSpinInProgress = false;
+    button.disabled = false;
+    $("#cancel-giant-roulette").disabled = false;
+    $("#giant-roulette-wheel-status").textContent = "";
+    $("#giant-roulette-error").textContent = error.message;
+    return;
+  }
+  await spinGiantRouletteWheel(results[results.length - 1].rouletteWheelIndex, roulette);
+  giantRouletteSpinInProgress = false;
+  $("#cancel-giant-roulette").disabled = false;
+  $("#giant-roulette-wheel-status").textContent = "";
+  $("#giant-roulette-results").replaceChildren(...results.map(createGiantRouletteResult));
+  $("#giant-roulette-result-copy").textContent = t("vaultResultsTitle");
+  $("#giant-roulette-confirmation").hidden = true;
+  $("#giant-roulette-reveal").hidden = false;
+  renderGiantRoulette();
 }
 
 function confirmSpecialLootSpin() {
@@ -9217,6 +9739,35 @@ function openLuckDropInfo(dropKind = "stars") {
     }
   }
   list.replaceChildren(...cards);
+  $("#luck-drop-info-dialog").showModal();
+}
+
+function openGiantRouletteInfo() {
+  const roulette = storeData?.giantRoulette;
+  if (!roulette) return;
+  const cards = [];
+  for (const reward of roulette.rewards) {
+    if (reward.type === "skin-set") {
+      cards.push(createLootOddsCard(localizedText(reward.name), reward.odds, reward.skinIds));
+    } else if (reward.type === "ticket") {
+      cards.push(createLootOddsCard(
+        t("giantRouletteTicketCost").replace("{amount}", String(reward.amount)),
+        reward.odds
+      ));
+    } else if (reward.type === "profile-frame") {
+      cards.push(createLootOddsCard(localizedText(reward.name), reward.odds));
+    } else if (reward.type === "gold") {
+      for (const goldReward of reward.rewards) {
+        const totalOdds = reward.odds * goldReward.odds / 100;
+        cards.push(createLootOddsCard(
+          `${goldReward.amount.toLocaleString(language)} ${t("coins")} · ${goldReward.odds}% da Luck Ouro`,
+          totalOdds
+        ));
+      }
+    }
+  }
+  $("#luck-drop-info-title").textContent = localizedText(roulette.title);
+  $("#luck-drop-info-list").replaceChildren(...cards);
   $("#luck-drop-info-dialog").showModal();
 }
 
@@ -9961,6 +10512,46 @@ function validateSkinData(data) {
   if (!data?.rarities || !data.categories) throw new Error("O catálogo de skins está incompleto.");
   const ids = new Set();
   const validArtworkShapes = ["none", "circle", "ellipse", "square", "polygon", "star", "hexagon"];
+  const validPopstarColors = (colors) => colors &&
+    ["primary", "secondary", "core", "glow"].every((key) =>
+      typeof colors[key] === "string" && /^#[0-9a-f]{6}$/i.test(colors[key]));
+  const validPopstarPoints = (points, minimum = 3) => Array.isArray(points) && points.length >= minimum &&
+    points.every((point) => Array.isArray(point) && point.length === 2 &&
+      point.every((coordinate) => Number.isFinite(coordinate)));
+  const validatePopstarSkin = (category, skin) => {
+    if (skin.shape === "popstar-ship") {
+      return category === "ship" && validPopstarColors(skin.popstar?.colors) &&
+        Number.isFinite(skin.popstar.fillOpacity) && skin.popstar.fillOpacity >= 0 &&
+        skin.popstar.fillOpacity <= 1 && Number.isFinite(skin.popstar.strokeWidth) &&
+        skin.popstar.strokeWidth > 0 && validPopstarPoints(skin.popstar.vertices) &&
+        validPopstarPoints(skin.popstar.innerAccent) &&
+        validPopstarPoints(skin.popstar.thrusterSockets, 1);
+    }
+    if (skin.shape === "popstar-shield") {
+      const design = skin.popstar;
+      return category === "shield" && validPopstarColors(design?.colors) &&
+        ["scalloped_heart_halo", "equalizer_octagon", "harmonic_pulse_circle"].includes(design.shape) &&
+        Number.isFinite(design.radiusMultiplier) && design.radiusMultiplier > 0 &&
+        Number.isSafeInteger(design.ringCount) && design.ringCount > 0 &&
+        Number.isFinite(design.pulseSpeed) && Number.isFinite(design.rotationSpeed) &&
+        typeof design.orbitals?.type === "string" && Number.isSafeInteger(design.orbitals.count) &&
+        design.orbitals.count > 0 && Number.isFinite(design.orbitals.size) && design.orbitals.size > 0;
+    }
+    if (skin.shape === "popstar-projectile") {
+      const design = skin.popstar;
+      return category === "shot" && validPopstarColors(design?.colors) &&
+        ["four_point_star", "prism_diamond", "music_beat_orb"].includes(design.headShape) &&
+        Number.isFinite(design.headRadius) && design.headRadius > 0 &&
+        Number.isFinite(design.trailLength) && design.trailLength > 0 &&
+        Number.isFinite(design.trailWidth) && design.trailWidth > 0 &&
+        Number.isFinite(design.waveAmplitude) && Number.isFinite(design.waveFrequency) &&
+        design.spawnParticles?.enabled === true &&
+        Number.isFinite(design.spawnParticles.rate) && design.spawnParticles.rate > 0 &&
+        Array.isArray(design.spawnParticles.colors) && design.spawnParticles.colors.length > 0 &&
+        design.spawnParticles.colors.every((color) => /^#[0-9a-f]{6}$/i.test(color));
+    }
+    return !skin.shape.startsWith("popstar-");
+  };
   const validateArtwork = (artwork) => {
     if (!artwork || typeof artwork !== "object" || Array.isArray(artwork)) return false;
     if (Array.isArray(artwork.stages)) return artwork.stages.length === 3 && artwork.stages.every(validateArtwork);
@@ -10000,13 +10591,14 @@ function validateSkinData(data) {
     }
     for (const skin of data.categories[category]) {
       const validShapes = {
-        ship: ["triangle", "triangle-wide", "diamond", "void-neon", "christmas-ornament", "white-neon", "christmas-tree", "star", "fire-orb", "ice-crystal", "frost-crystal", "void-orb", "explosive-orb", "christmas-diamond", "new-year-orb", "planet-orb", "earth-orb", "sun-orb", "moon-pair", "brown-dwarf", "saturn-orb", "uranus-orb", "neptune-orb"],
-        shield: ["circle", "double-circle", "hexagon", "petal-ring", "gold-pulse", "christmas-lights", "star-points", "eclipse", "frost-ring", "new-era-ring", "moon-orbit", "moon-pair", "solar-crown", "satellite-ring", "planet-rings", "planet-glow"],
-        shot: ["line", "line-thin", "line-wide", "double-line", "star", "candy-cane", "led", "frost-shard", "fireworks", "radio-wave", "solar-jets", "stone", "ice-stones", "diamond-shot", "asteroid"]
+        ship: ["triangle", "triangle-wide", "diamond", "void-neon", "christmas-ornament", "white-neon", "christmas-tree", "star", "fire-orb", "ice-crystal", "frost-crystal", "void-orb", "explosive-orb", "christmas-diamond", "new-year-orb", "planet-orb", "earth-orb", "sun-orb", "moon-pair", "brown-dwarf", "saturn-orb", "uranus-orb", "neptune-orb", "popstar-ship"],
+        shield: ["circle", "double-circle", "hexagon", "petal-ring", "gold-pulse", "christmas-lights", "star-points", "eclipse", "frost-ring", "new-era-ring", "moon-orbit", "moon-pair", "solar-crown", "satellite-ring", "planet-rings", "planet-glow", "popstar-shield"],
+        shot: ["line", "line-thin", "line-wide", "double-line", "star", "candy-cane", "led", "frost-shard", "fireworks", "radio-wave", "solar-jets", "stone", "ice-stones", "diamond-shot", "asteroid", "popstar-projectile"]
       };
       if (!skin.id || ids.has(skin.id) || !data.rarities[skin.rarity] || !skin.color ||
         !validShapes[category].includes(skin.shape) || !skin.name?.["pt-BR"] || !skin.name?.en ||
         !skin.description?.["pt-BR"] || !skin.description?.en ||
+        !validatePopstarSkin(category, skin) ||
         (skin.artwork !== undefined && !validateArtwork(skin.artwork)) ||
         (skin.livesBonus !== undefined && (!Number.isSafeInteger(skin.livesBonus) || skin.livesBonus < 0)) ||
         (skin.damageMultiplier !== undefined &&
@@ -10459,7 +11051,7 @@ function integrateRankedCatalog() {
   rankedCatalogIntegrated = true;
 }
 
-function validateStoreData(data, skinCatalog) {
+function validateStoreData(data, skinCatalog, frameCatalog) {
   const luckDrop = data?.luckDrop;
   const specialLootBox = data?.specialLootBox;
   const yearEndPack = data?.yearEndPack;
@@ -10559,6 +11151,52 @@ function validateStoreData(data, skinCatalog) {
       !Number.isFinite(reward.odds) || reward.odds <= 0) ||
     starsDrop.planetSets.find((set) => set.id === "saturn")?.odds !== 1.1) {
     throw new Error("As chances de As Estrelas devem totalizar 100% e incluir os conjuntos míticos.");
+  }
+  const giantRoulette = data.giantRoulette;
+  const giantRewards = Array.isArray(giantRoulette?.rewards) ? giantRoulette.rewards : [];
+  const giantTotalOdds = giantRewards.reduce((total, reward) => total + reward.odds, 0);
+  const giantGold = giantRewards.find((reward) => reward.type === "gold");
+  const giantGoldRewards = Array.isArray(giantGold?.rewards) ? giantGold.rewards : [];
+  const giantGoldOdds = giantGoldRewards.reduce((total, reward) => total + reward.odds, 0);
+  const expectedPopstarSets = [
+    ["popstar-pink", ["ship-popstar-pink", "shield-popstar-pink", "shot-popstar-pink"]],
+    ["popstar-blue", ["ship-popstar-blue", "shield-popstar-blue", "shot-popstar-blue"]],
+    ["popstar-green", ["ship-popstar-green", "shield-popstar-green", "shot-popstar-green"]]
+  ];
+  const expectedGoldRewards = [[100, 40], [300, 25], [500, 15], [2300, 10], [4000, 6], [7000, 3], [15000, 1]];
+  const rouletteStart = Date.parse(giantRoulette?.startsAt);
+  const rouletteEnd = Date.parse(giantRoulette?.endsAt);
+  if (giantRoulette?.title?.["pt-BR"] !== "Roleta dos Gigantes" ||
+    giantRoulette.priceDiamonds !== 45 ||
+    !Number.isFinite(rouletteStart) || !Number.isFinite(rouletteEnd) ||
+    new Date(rouletteStart).toISOString() !== "2027-01-14T03:00:00.000Z" ||
+    new Date(rouletteEnd).toISOString() !== "2027-01-27T03:00:00.000Z" ||
+    giantRoulette.skinSetDuplicateDiamonds !== 300 ||
+    giantRoulette.profileFrameDuplicateDiamonds !== 100 ||
+    !Array.isArray(giantRoulette.rewards) ||
+    giantRewards.length !== 8 || giantGoldRewards.length !== 7 ||
+    Math.abs(giantTotalOdds - 100) > 0.000001 ||
+    giantRewards.some((reward) => !Number.isFinite(reward.odds) || reward.odds <= 0 ||
+      !["skin-set", "ticket", "profile-frame", "gold"].includes(reward.type)) ||
+    expectedPopstarSets.some(([setId, skinIds]) => {
+      const set = giantRewards.find((reward) => reward.setId === setId);
+      return !set || set.type !== "skin-set" || set.odds !== 0.3 ||
+        JSON.stringify(set.skinIds) !== JSON.stringify(skinIds) ||
+        skinIds.some((skinId, index) =>
+          !skinCatalog.categories[["ship", "shield", "shot"][index]]
+            .some((skin) => skin.id === skinId && skin.rarity === "mythic"));
+    }) ||
+    [[1, 5], [3, 3.5], [5, 2.5]].some(([amount, odds]) =>
+      !giantRewards.some((reward) => reward.type === "ticket" &&
+        reward.amount === amount && reward.odds === odds)) ||
+    !giantRewards.some((reward) => reward.type === "profile-frame" &&
+      reward.frameId === "popstar_pack_rgb" && reward.odds === 35) ||
+    !frameCatalog?.frames.some((frame) => frame.id === "popstar_pack_rgb") ||
+    giantGold?.odds !== 53.1 ||
+    Math.abs(giantGoldOdds - 100) > 0.000001 ||
+    expectedGoldRewards.some(([amount, odds]) =>
+      !giantGoldRewards.some((reward) => reward.amount === amount && reward.odds === odds))) {
+    throw new Error("A Roleta dos Gigantes deve ter datas, prêmios e probabilidades configurados corretamente.");
   }
   const specialSkinOdds = specialLootBox?.skinIds?.length * specialLootBox?.skinOdds;
   const specialCoinOdds = Array.isArray(specialLootBox?.coinRewards)
@@ -10915,14 +11553,13 @@ function renderBattlePass() {
 
 function updateBattlePassVisibility() {
   const previousCatalog = battlePassData;
-  selectBattlePassCatalog(account);
+  selectBattlePassCatalog();
   if (account && previousCatalog !== battlePassData &&
     account.battlePass.seasonId !== battlePassData?.seasonId) {
     updateAccount(account);
     return;
   }
-  const visible = Boolean(battlePassData &&
-    (account?.adminMode || Date.now() >= battlePassData.visibleFrom));
+  const visible = Boolean(battlePassData && Date.now() >= battlePassData.visibleFrom);
   document.body.classList.toggle("solar-pass-theme", visible && battlePassData?.seasonId === "solar-system-2027");
   $$('[data-screen="battle-pass"]').forEach((button) => { button.hidden = !visible; });
   if (!visible && $("#screen-battle-pass").classList.contains("active")) showScreen("home");
@@ -14882,6 +15519,205 @@ function drawSkinArtwork(artwork, x, y, scale, artworkMode = artwork?.mode) {
   context.restore();
 }
 
+function drawPopstarShipSkin(skin) {
+  const design = skin.popstar;
+  const x = game.player.x;
+  const y = game.player.y;
+  const scale = 17;
+  const baseAlpha = context.globalAlpha;
+  context.save();
+  context.translate(x, y);
+  context.shadowColor = design.colors.glow;
+  context.shadowBlur = settings.quality === "minimum" ? 0 : 14;
+  context.fillStyle = design.colors.primary;
+  context.globalAlpha *= design.fillOpacity;
+  context.beginPath();
+  design.vertices.forEach(([pointX, pointY], index) => {
+    if (index === 0) context.moveTo(pointX * scale, pointY * scale);
+    else context.lineTo(pointX * scale, pointY * scale);
+  });
+  context.closePath();
+  context.fill();
+  context.globalAlpha = baseAlpha;
+  context.strokeStyle = design.colors.secondary;
+  context.lineWidth = design.strokeWidth;
+  context.stroke();
+  context.beginPath();
+  design.innerAccent.forEach(([pointX, pointY], index) => {
+    if (index === 0) context.moveTo(pointX * scale, pointY * scale);
+    else context.lineTo(pointX * scale, pointY * scale);
+  });
+  context.closePath();
+  context.fillStyle = design.colors.core;
+  context.fill();
+  context.strokeStyle = design.colors.secondary;
+  context.lineWidth = 1;
+  context.stroke();
+  context.fillStyle = design.colors.glow;
+  for (const [socketX, socketY] of design.thrusterSockets) {
+    context.beginPath();
+    context.ellipse(socketX * scale, socketY * scale, 2, 4, 0, 0, Math.PI * 2);
+    context.fill();
+  }
+  context.restore();
+}
+
+function tracePopstarShieldPath(radius, shape) {
+  const points = shape === "equalizer_octagon" ? 8 : 48;
+  for (let index = 0; index <= points; index++) {
+    const angle = -Math.PI / 2 + index * Math.PI * 2 / points;
+    const scallop = shape === "scalloped_heart_halo"
+      ? 1 + Math.cos(angle * 4) * 0.09
+      : shape === "harmonic_pulse_circle"
+        ? 1 + Math.sin(angle * 12) * 0.035
+        : 1;
+    const x = Math.cos(angle) * radius * scallop;
+    const y = Math.sin(angle) * radius * scallop * 0.72;
+    if (index === 0) context.moveTo(x, y);
+    else context.lineTo(x, y);
+  }
+}
+
+function drawPopstarShield(skin) {
+  const design = skin.popstar;
+  const pulse = settings.quality === "minimum"
+    ? 1
+    : 1 + Math.sin(game.elapsed * design.pulseSpeed) * 0.035;
+  const radius = 24 * design.radiusMultiplier * pulse;
+  context.save();
+  context.translate(game.player.x, game.player.y);
+  if (settings.quality !== "minimum") context.rotate(game.elapsed * design.rotationSpeed);
+  context.strokeStyle = design.colors.primary;
+  context.shadowColor = design.colors.glow;
+  context.shadowBlur = settings.quality === "minimum" ? 0 : 12;
+  context.lineWidth = 1.8;
+  for (let ring = 0; ring < design.ringCount; ring++) {
+    const ringRadius = radius - ring * 4;
+    context.beginPath();
+    if (design.shape === "harmonic_pulse_circle") {
+      context.ellipse(0, 0, ringRadius, ringRadius * 0.72, 0, 0, Math.PI * 2);
+    } else {
+      tracePopstarShieldPath(ringRadius, design.shape);
+    }
+    context.stroke();
+  }
+  if (design.orbitals.type === "equalizer_bars") {
+    context.strokeStyle = design.colors.secondary;
+    context.lineWidth = 2;
+    for (let bar = 0; bar < design.orbitals.count; bar++) {
+      const angle = bar * Math.PI * 2 / design.orbitals.count;
+      const inner = radius + 1;
+      const outer = radius + design.orbitals.size + (bar % 2) * 3;
+      context.beginPath();
+      context.moveTo(Math.cos(angle) * inner, Math.sin(angle) * inner * 0.72);
+      context.lineTo(Math.cos(angle) * outer, Math.sin(angle) * outer * 0.72);
+      context.stroke();
+    }
+  } else {
+    for (let orbital = 0; orbital < design.orbitals.count; orbital++) {
+      const angle = orbital * Math.PI * 2 / design.orbitals.count;
+      const orbitalX = Math.cos(angle) * radius;
+      const orbitalY = Math.sin(angle) * radius * 0.72;
+      context.save();
+      context.translate(orbitalX, orbitalY);
+      context.rotate(-angle);
+      context.fillStyle = orbital % 2 ? design.colors.secondary : design.colors.core;
+      context.beginPath();
+      if (design.orbitals.type === "music_notes_and_hearts" && orbital % 2 === 0) {
+        context.ellipse(0, 2, 2.5, 2, -0.5, 0, Math.PI * 2);
+        context.fill();
+        context.fillRect(1.7, -design.orbitals.size, 1.2, design.orbitals.size + 2);
+      } else {
+        for (let point = 0; point < 8; point++) {
+          const pointAngle = -Math.PI / 2 + point * Math.PI / 4;
+          const pointRadius = point % 2 === 0 ? design.orbitals.size : design.orbitals.size * 0.3;
+          const pointX = Math.cos(pointAngle) * pointRadius;
+          const pointY = Math.sin(pointAngle) * pointRadius;
+          if (point === 0) context.moveTo(pointX, pointY);
+          else context.lineTo(pointX, pointY);
+        }
+        context.closePath();
+        context.fill();
+      }
+      context.restore();
+    }
+  }
+  context.restore();
+}
+
+function drawPopstarProjectile(skin, bullet) {
+  const design = skin.popstar;
+  const colors = design.spawnParticles.colors;
+  const tailLength = Math.min(56, design.trailLength * 0.38);
+  const segmentCount = 14;
+  const baseAlpha = context.globalAlpha;
+  context.save();
+  context.lineCap = "round";
+  context.shadowColor = design.colors.glow;
+  context.shadowBlur = settings.quality === "minimum" ? 0 : 8;
+  for (const side of [-1, 1]) {
+    context.strokeStyle = side < 0 ? design.colors.primary : design.colors.secondary;
+    context.globalAlpha = baseAlpha * (side < 0 ? 0.82 : 0.7);
+    context.lineWidth = Math.max(1, design.trailWidth * 0.34);
+    context.beginPath();
+    for (let segment = 0; segment <= segmentCount; segment++) {
+      const progress = segment / segmentCount;
+      const offset = progress * tailLength;
+      const wave = Math.sin(offset * design.waveFrequency + game.elapsed * 7 + side) *
+        design.waveAmplitude * 0.45;
+      const pointX = bullet.x + side * design.trailWidth * 0.34 + wave;
+      const pointY = bullet.y + offset;
+      if (segment === 0) context.moveTo(pointX, pointY);
+      else context.lineTo(pointX, pointY);
+    }
+    context.stroke();
+  }
+  context.globalAlpha = baseAlpha;
+  context.fillStyle = design.colors.primary;
+  context.strokeStyle = design.colors.core;
+  context.lineWidth = 1.2;
+  context.beginPath();
+  if (design.headShape === "music_beat_orb") {
+    context.arc(bullet.x, bullet.y - 3, design.headRadius, 0, Math.PI * 2);
+  } else if (design.headShape === "prism_diamond") {
+    context.moveTo(bullet.x, bullet.y - design.headRadius);
+    context.lineTo(bullet.x + design.headRadius * 0.75, bullet.y - 3);
+    context.lineTo(bullet.x, bullet.y + design.headRadius - 3);
+    context.lineTo(bullet.x - design.headRadius * 0.75, bullet.y - 3);
+    context.closePath();
+  } else {
+    for (let point = 0; point < 8; point++) {
+      const angle = -Math.PI / 2 + point * Math.PI / 4;
+      const radius = point % 2 === 0 ? design.headRadius : design.headRadius * 0.32;
+      const pointX = bullet.x + Math.cos(angle) * radius;
+      const pointY = bullet.y - 3 + Math.sin(angle) * radius;
+      if (point === 0) context.moveTo(pointX, pointY);
+      else context.lineTo(pointX, pointY);
+    }
+    context.closePath();
+  }
+  context.fill();
+  context.stroke();
+  if (design.spawnParticles.enabled && settings.quality !== "minimum") {
+    const particleCount = Math.max(1, Math.round(design.spawnParticles.rate * 3));
+    for (let particle = 0; particle < particleCount; particle++) {
+      const phase = game.elapsed * 3 + particle * Math.PI * 2 / particleCount;
+      const particleY = bullet.y + 8 + (particle % 3) * 11;
+      context.fillStyle = colors[particle % colors.length];
+      context.beginPath();
+      context.arc(
+        bullet.x + Math.sin(phase) * design.waveAmplitude * 1.5,
+        particleY,
+        particle % 2 ? 1 : 1.5,
+        0,
+        Math.PI * 2
+      );
+      context.fill();
+    }
+  }
+  context.restore();
+}
+
 function drawGame() {
   context.clearRect(0, 0, canvas.width, canvas.height);
   context.fillStyle = game.eventArena?.fundoHex || "#080714";
@@ -14910,6 +15746,8 @@ function drawGame() {
   context.lineWidth = 2;
   if (shipSkin.artwork) {
     drawSkinArtwork(shipSkin.artwork, game.player.x, game.player.y, 0.72);
+  } else if (shipSkin.shape === "popstar-ship") {
+    drawPopstarShipSkin(shipSkin);
   } else if (["planet-orb", "earth-orb", "sun-orb", "brown-dwarf", "saturn-orb", "uranus-orb", "neptune-orb"].includes(shipSkin.shape)) {
     const radius = shipSkin.shape === "brown-dwarf" ? 15 : shipSkin.shape === "sun-orb" ? 12 : 13;
     if (shipSkin.shape === "sun-orb") {
@@ -15202,6 +16040,10 @@ function drawGame() {
       context.arc(bullet.x, bullet.y - 3, 3, 0, Math.PI * 2);
       context.fill();
       context.restore();
+      continue;
+    }
+    if (shotSkin.shape === "popstar-projectile") {
+      drawPopstarProjectile(shotSkin, bullet);
       continue;
     }
     if (shotSkin.shape === "radio-wave") {
@@ -15796,6 +16638,10 @@ function drawShield() {
       shieldSkin.id === "shield-lactea" ? "spiral-shield" : shieldSkin.artwork.mode);
     return;
   }
+  if (shieldSkin.shape === "popstar-shield") {
+    drawPopstarShield(shieldSkin);
+    return;
+  }
   if (shieldSkin.shape === "moon-orbit" || shieldSkin.id === "shield-mars-moons") {
     const angle = game.elapsed * 0.9;
     const marsMoons = shieldSkin.id === "shield-mars-moons";
@@ -16320,8 +17166,8 @@ async function initialize() {
   try {
     const dataFiles = [
       "data/missions.json",
-      "data/skins.json?v=117",
-      "data/store.json?v=116",
+      "data/skins.json?v=118",
+      "data/store.json?v=117",
       "data/events.json",
       "data/badges.json",
       "data/promo-codes.json",
@@ -16353,7 +17199,7 @@ async function initialize() {
     battlePassData = originalBattlePassData;
     validateMissionData(missionData);
     validateSkinData(skinData);
-    validateStoreData(storeData, skinData);
+    validateStoreData(storeData, skinData, profileFrameData);
     validateEventData(eventData);
     validateBadgeData(badgeData);
     validatePromoCodeData(promoCodeData, skinData);
@@ -16361,7 +17207,7 @@ async function initialize() {
     validateBattlePassData(solarSystemBattlePassData);
     validateRankedData(rankedLeagueData, profileFrameData);
     integrateRankedCatalog();
-    selectBattlePassCatalog(account);
+    selectBattlePassCatalog();
     populateAdminGiftCatalogs();
     updateAdminGiftFields();
     renderMissions();
@@ -17409,6 +18255,29 @@ $("#close-player-profile").addEventListener("click", () => {
   $("#admin-player-actions").hidden = true;
 });
 $("#confirm-special-loot").addEventListener("click", confirmSpecialLootSpin);
+$("#giant-roulette-info").addEventListener("click", openGiantRouletteInfo);
+$("#giant-roulette-spin-one").addEventListener("click", () => openGiantRouletteSpin(1));
+$("#giant-roulette-spin-ten").addEventListener("click", () => openGiantRouletteSpin(10));
+$("#confirm-giant-roulette").addEventListener("click", () => void confirmGiantRouletteSpin());
+$("#cancel-giant-roulette").addEventListener("click", () => {
+  if (giantRouletteSpinInProgress) return;
+  pendingGiantRouletteQuantity = 0;
+  pendingGiantRouletteUsesTickets = false;
+  $("#giant-roulette-dialog").close();
+});
+$("#close-giant-roulette").addEventListener("click", () => {
+  pendingGiantRouletteQuantity = 0;
+  pendingGiantRouletteUsesTickets = false;
+  $("#giant-roulette-dialog").close();
+});
+$("#giant-roulette-dialog").addEventListener("cancel", (event) => {
+  if (giantRouletteSpinInProgress) {
+    event.preventDefault();
+    return;
+  }
+  pendingGiantRouletteQuantity = 0;
+  pendingGiantRouletteUsesTickets = false;
+});
 $("#cancel-special-loot").addEventListener("click", () => {
   if (!specialLootSpinInProgress) {
     pendingSpecialLootQuantity = 0;

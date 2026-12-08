@@ -533,8 +533,14 @@
         "color": "#32d1a0",
         "shape": "triangle",
         "coinShop": true,
-        "name": { "pt-BR": "Menta", "en": "Mint" },
-        "description": { "pt-BR": "Uma nave simples em verde menta.", "en": "A simple mint-green ship." }
+        "name": {
+          "pt-BR": "Menta",
+          "en": "Mint"
+        },
+        "description": {
+          "pt-BR": "Uma nave simples em verde menta.",
+          "en": "A simple mint-green ship."
+        }
       },
       {
         "id": "ship-rose",
@@ -542,8 +548,14 @@
         "color": "#ef6a8c",
         "shape": "triangle-wide",
         "coinShop": true,
-        "name": { "pt-BR": "Rosa Solar", "en": "Solar Rose" },
-        "description": { "pt-BR": "Uma nave simples em rosa intenso.", "en": "A simple vivid-pink ship." }
+        "name": {
+          "pt-BR": "Rosa Solar",
+          "en": "Solar Rose"
+        },
+        "description": {
+          "pt-BR": "Uma nave simples em rosa intenso.",
+          "en": "A simple vivid-pink ship."
+        }
       },
       {
         "id": "ship-violet",
@@ -551,8 +563,14 @@
         "color": "#8b5cf6",
         "shape": "diamond",
         "coinShop": true,
-        "name": { "pt-BR": "Violeta", "en": "Violet" },
-        "description": { "pt-BR": "Uma nave simples em violeta.", "en": "A simple violet ship." }
+        "name": {
+          "pt-BR": "Violeta",
+          "en": "Violet"
+        },
+        "description": {
+          "pt-BR": "Uma nave simples em violeta.",
+          "en": "A simple violet ship."
+        }
       },
       {
         "id": "ship-crimson",
@@ -560,8 +578,14 @@
         "color": "#e8415b",
         "shape": "triangle",
         "coinShop": true,
-        "name": { "pt-BR": "Carmesim", "en": "Crimson" },
-        "description": { "pt-BR": "Uma nave simples em carmesim.", "en": "A simple crimson ship." }
+        "name": {
+          "pt-BR": "Carmesim",
+          "en": "Crimson"
+        },
+        "description": {
+          "pt-BR": "Uma nave simples em carmesim.",
+          "en": "A simple crimson ship."
+        }
       },
       {
         "id": "ship-orchid",
@@ -569,8 +593,14 @@
         "color": "#cf5ae8",
         "shape": "triangle-wide",
         "coinShop": true,
-        "name": { "pt-BR": "Orquídea", "en": "Orchid" },
-        "description": { "pt-BR": "Uma nave simples em orquídea.", "en": "A simple orchid ship." }
+        "name": {
+          "pt-BR": "Orquídea",
+          "en": "Orchid"
+        },
+        "description": {
+          "pt-BR": "Uma nave simples em orquídea.",
+          "en": "A simple orchid ship."
+        }
       },
       {
         "id": "ship-mercury",
@@ -579,17 +609,56 @@
         "accentColor": "#f0d9b8",
         "shape": "planet-orb",
         "artwork": {
-          "shape": "circle", "size": 21, "fill": "#78716c", "stroke": "#d6d3d1",
-          "strokeWidth": 2, "glow": "#a8a29e", "clipLayers": true,
+          "shape": "circle",
+          "size": 21,
+          "fill": "#78716c",
+          "stroke": "#d6d3d1",
+          "strokeWidth": 2,
+          "glow": "#a8a29e",
+          "clipLayers": true,
           "layers": [
-            { "shape": "circle", "size": 6, "offsetX": -7, "offsetY": -5, "fill": "#57534e", "stroke": "#a8a29e", "strokeWidth": 1 },
-            { "shape": "circle", "size": 4.5, "offsetX": 8, "offsetY": 4, "fill": "#44403c", "stroke": "#a8a29e", "strokeWidth": 0.8 },
-            { "shape": "circle", "size": 3.2, "offsetX": -3, "offsetY": 9, "fill": "#57534e" },
-            { "shape": "circle", "size": 2.5, "offsetX": 5, "offsetY": -10, "fill": "#44403c" }
+            {
+              "shape": "circle",
+              "size": 6,
+              "offsetX": -7,
+              "offsetY": -5,
+              "fill": "#57534e",
+              "stroke": "#a8a29e",
+              "strokeWidth": 1
+            },
+            {
+              "shape": "circle",
+              "size": 4.5,
+              "offsetX": 8,
+              "offsetY": 4,
+              "fill": "#44403c",
+              "stroke": "#a8a29e",
+              "strokeWidth": 0.8
+            },
+            {
+              "shape": "circle",
+              "size": 3.2,
+              "offsetX": -3,
+              "offsetY": 9,
+              "fill": "#57534e"
+            },
+            {
+              "shape": "circle",
+              "size": 2.5,
+              "offsetX": 5,
+              "offsetY": -10,
+              "fill": "#44403c"
+            }
           ]
         },
-        "name": { "pt-BR": "Mercúrio", "en": "Mercury" },
-        "description": { "pt-BR": "Um planeta rochoso compacto do Passe O Sol.", "en": "A compact rocky planet from The Sun Pass." }
+        "name": {
+          "pt-BR": "Mercúrio",
+          "en": "Mercury"
+        },
+        "description": {
+          "pt-BR": "Um planeta rochoso compacto do Passe O Sol.",
+          "en": "A compact rocky planet from The Sun Pass."
+        }
       },
       {
         "id": "ship-earth",
@@ -598,17 +667,103 @@
         "accentColor": "#59d58c",
         "shape": "earth-orb",
         "artwork": {
-          "shape": "circle", "size": 28, "fill": "#0369a1", "stroke": "#38bdf8",
-          "strokeWidth": 2.5, "glow": "#38bdf8", "clipLayers": true,
+          "shape": "circle",
+          "size": 28,
+          "fill": "#0369a1",
+          "stroke": "#38bdf8",
+          "strokeWidth": 2.5,
+          "glow": "#38bdf8",
+          "clipLayers": true,
           "layers": [
-            { "shape": "polygon", "points": [[-14,-14],[-4,-18],[2,-8],[-6,0],[-16,-4]], "fill": "#22c55e" },
-            { "shape": "polygon", "points": [[-8,3],[0,5],[-3,19],[-11,14]], "fill": "#16a34a" },
-            { "shape": "polygon", "points": [[8,-12],[19,-7],[17,10],[8,6]], "fill": "#22c55e" },
-            { "shape": "ellipse", "radiusX": 16, "radiusY": 3.5, "offsetX": -2, "offsetY": -8, "rotation": -15, "fill": "rgba(255,255,255,0.45)" }
+            {
+              "shape": "polygon",
+              "points": [
+                [
+                  -14,
+                  -14
+                ],
+                [
+                  -4,
+                  -18
+                ],
+                [
+                  2,
+                  -8
+                ],
+                [
+                  -6,
+                  0
+                ],
+                [
+                  -16,
+                  -4
+                ]
+              ],
+              "fill": "#22c55e"
+            },
+            {
+              "shape": "polygon",
+              "points": [
+                [
+                  -8,
+                  3
+                ],
+                [
+                  0,
+                  5
+                ],
+                [
+                  -3,
+                  19
+                ],
+                [
+                  -11,
+                  14
+                ]
+              ],
+              "fill": "#16a34a"
+            },
+            {
+              "shape": "polygon",
+              "points": [
+                [
+                  8,
+                  -12
+                ],
+                [
+                  19,
+                  -7
+                ],
+                [
+                  17,
+                  10
+                ],
+                [
+                  8,
+                  6
+                ]
+              ],
+              "fill": "#22c55e"
+            },
+            {
+              "shape": "ellipse",
+              "radiusX": 16,
+              "radiusY": 3.5,
+              "offsetX": -2,
+              "offsetY": -8,
+              "rotation": -15,
+              "fill": "rgba(255,255,255,0.45)"
+            }
           ]
         },
-        "name": { "pt-BR": "Terra", "en": "Earth" },
-        "description": { "pt-BR": "A Terra com oceanos, continentes e nuvens.", "en": "Earth with oceans, continents, and clouds." }
+        "name": {
+          "pt-BR": "Terra",
+          "en": "Earth"
+        },
+        "description": {
+          "pt-BR": "A Terra com oceanos, continentes e nuvens.",
+          "en": "Earth with oceans, continents, and clouds."
+        }
       },
       {
         "id": "ship-sun",
@@ -617,18 +772,56 @@
         "accentColor": "#fff27b",
         "shape": "sun-orb",
         "artwork": {
-          "shape": "circle", "size": 34, "fill": "#f97316", "stroke": "#fef08a",
-          "strokeWidth": 2.5, "glow": "#f59e0b", "glowBlur": 24, "clipLayers": true,
+          "shape": "circle",
+          "size": 34,
+          "fill": "#f97316",
+          "stroke": "#fef08a",
+          "strokeWidth": 2.5,
+          "glow": "#f59e0b",
+          "glowBlur": 24,
+          "clipLayers": true,
           "layers": [
-            { "shape": "circle", "size": 27, "fill": "#facc15" },
-            { "shape": "circle", "size": 18, "fill": "rgba(254,249,195,0.75)" },
-            { "shape": "circle", "size": 3.5, "offsetX": -12, "offsetY": -8, "fill": "#9a3412" },
-            { "shape": "circle", "size": 2.5, "offsetX": 14, "offsetY": 9, "fill": "#9a3412" },
-            { "shape": "circle", "size": 2, "offsetX": 9, "offsetY": 13, "fill": "#7c2d12" }
+            {
+              "shape": "circle",
+              "size": 27,
+              "fill": "#facc15"
+            },
+            {
+              "shape": "circle",
+              "size": 18,
+              "fill": "rgba(254,249,195,0.75)"
+            },
+            {
+              "shape": "circle",
+              "size": 3.5,
+              "offsetX": -12,
+              "offsetY": -8,
+              "fill": "#9a3412"
+            },
+            {
+              "shape": "circle",
+              "size": 2.5,
+              "offsetX": 14,
+              "offsetY": 9,
+              "fill": "#9a3412"
+            },
+            {
+              "shape": "circle",
+              "size": 2,
+              "offsetX": 9,
+              "offsetY": 13,
+              "fill": "#7c2d12"
+            }
           ]
         },
-        "name": { "pt-BR": "Sol", "en": "Sun" },
-        "description": { "pt-BR": "O Sol em sua forma comum, com uma coroa de plasma.", "en": "The Sun in its common form, surrounded by a plasma corona." }
+        "name": {
+          "pt-BR": "Sol",
+          "en": "Sun"
+        },
+        "description": {
+          "pt-BR": "O Sol em sua forma comum, com uma coroa de plasma.",
+          "en": "The Sun in its common form, surrounded by a plasma corona."
+        }
       },
       {
         "id": "ship-sun-white",
@@ -637,15 +830,35 @@
         "accentColor": "#8be9ff",
         "shape": "sun-orb",
         "artwork": {
-          "shape": "circle", "size": 38, "fill": "#e0f2fe", "stroke": "#ffffff",
-          "strokeWidth": 3, "glow": "#ffffff", "glowBlur": 28, "clipLayers": true,
+          "shape": "circle",
+          "size": 38,
+          "fill": "#e0f2fe",
+          "stroke": "#ffffff",
+          "strokeWidth": 3,
+          "glow": "#ffffff",
+          "glowBlur": 28,
+          "clipLayers": true,
           "layers": [
-            { "shape": "circle", "size": 30, "fill": "#f8fafc" },
-            { "shape": "circle", "size": 20, "fill": "#ffffff" }
+            {
+              "shape": "circle",
+              "size": 30,
+              "fill": "#f8fafc"
+            },
+            {
+              "shape": "circle",
+              "size": 20,
+              "fill": "#ffffff"
+            }
           ]
         },
-        "name": { "pt-BR": "Sol Superbranco", "en": "Superwhite Sun" },
-        "description": { "pt-BR": "Estágio superbranco da evolução do Sol.", "en": "The superwhite stage in the Sun's evolution." }
+        "name": {
+          "pt-BR": "Sol Superbranco",
+          "en": "Superwhite Sun"
+        },
+        "description": {
+          "pt-BR": "Estágio superbranco da evolução do Sol.",
+          "en": "The superwhite stage in the Sun's evolution."
+        }
       },
       {
         "id": "ship-sun-red-giant",
@@ -654,17 +867,49 @@
         "accentColor": "#ffb24d",
         "shape": "sun-orb",
         "artwork": {
-          "shape": "circle", "size": 42, "fill": "#b91c1c", "stroke": "#f87171",
-          "strokeWidth": 3, "glow": "#ef4444", "glowBlur": 26, "clipLayers": true,
+          "shape": "circle",
+          "size": 42,
+          "fill": "#b91c1c",
+          "stroke": "#f87171",
+          "strokeWidth": 3,
+          "glow": "#ef4444",
+          "glowBlur": 26,
+          "clipLayers": true,
           "layers": [
-            { "shape": "circle", "size": 32, "fill": "#dc2626" },
-            { "shape": "circle", "size": 20, "fill": "rgba(254,202,202,0.55)" },
-            { "shape": "circle", "size": 5, "offsetX": -14, "offsetY": -10, "fill": "#7f1d1d" },
-            { "shape": "circle", "size": 4, "offsetX": 16, "offsetY": 11, "fill": "#7f1d1d" }
+            {
+              "shape": "circle",
+              "size": 32,
+              "fill": "#dc2626"
+            },
+            {
+              "shape": "circle",
+              "size": 20,
+              "fill": "rgba(254,202,202,0.55)"
+            },
+            {
+              "shape": "circle",
+              "size": 5,
+              "offsetX": -14,
+              "offsetY": -10,
+              "fill": "#7f1d1d"
+            },
+            {
+              "shape": "circle",
+              "size": 4,
+              "offsetX": 16,
+              "offsetY": 11,
+              "fill": "#7f1d1d"
+            }
           ]
         },
-        "name": { "pt-BR": "Gigante Vermelha", "en": "Red Giant" },
-        "description": { "pt-BR": "Estágio expansivo e avermelhado do Sol.", "en": "The Sun's expanded red-giant stage." }
+        "name": {
+          "pt-BR": "Gigante Vermelha",
+          "en": "Red Giant"
+        },
+        "description": {
+          "pt-BR": "Estágio expansivo e avermelhado do Sol.",
+          "en": "The Sun's expanded red-giant stage."
+        }
       },
       {
         "id": "ship-mars-moons",
@@ -673,17 +918,82 @@
         "accentColor": "#fb923c",
         "shape": "planet-orb",
         "artwork": {
-          "shape": "circle", "size": 27, "fill": "#c2410c", "stroke": "#fb923c",
-          "strokeWidth": 2.5, "glow": "#ea580c", "clipLayers": true,
+          "shape": "circle",
+          "size": 27,
+          "fill": "#c2410c",
+          "stroke": "#fb923c",
+          "strokeWidth": 2.5,
+          "glow": "#ea580c",
+          "clipLayers": true,
           "layers": [
-            { "shape": "ellipse", "radiusX": 11, "radiusY": 4, "offsetY": -22, "fill": "rgba(255,255,255,0.85)" },
-            { "shape": "polygon", "points": [[-16,-6],[-4,-10],[5,-2],[-8,5]], "fill": "#7c2d12" },
-            { "shape": "polygon", "points": [[4,6],[18,3],[14,15],[2,14]], "fill": "#9a3412" },
-            { "shape": "circle", "size": 4.5, "offsetX": -10, "offsetY": 11, "fill": "#7c2d12" }
+            {
+              "shape": "ellipse",
+              "radiusX": 11,
+              "radiusY": 4,
+              "offsetY": -22,
+              "fill": "rgba(255,255,255,0.85)"
+            },
+            {
+              "shape": "polygon",
+              "points": [
+                [
+                  -16,
+                  -6
+                ],
+                [
+                  -4,
+                  -10
+                ],
+                [
+                  5,
+                  -2
+                ],
+                [
+                  -8,
+                  5
+                ]
+              ],
+              "fill": "#7c2d12"
+            },
+            {
+              "shape": "polygon",
+              "points": [
+                [
+                  4,
+                  6
+                ],
+                [
+                  18,
+                  3
+                ],
+                [
+                  14,
+                  15
+                ],
+                [
+                  2,
+                  14
+                ]
+              ],
+              "fill": "#9a3412"
+            },
+            {
+              "shape": "circle",
+              "size": 4.5,
+              "offsetX": -10,
+              "offsetY": 11,
+              "fill": "#7c2d12"
+            }
           ]
         },
-        "name": { "pt-BR": "Marte", "en": "Mars" },
-        "description": { "pt-BR": "Marte rochoso com crateras e cicatrizes de impacto.", "en": "Rocky Mars with craters and impact scars." }
+        "name": {
+          "pt-BR": "Marte",
+          "en": "Mars"
+        },
+        "description": {
+          "pt-BR": "Marte rochoso com crateras e cicatrizes de impacto.",
+          "en": "Rocky Mars with craters and impact scars."
+        }
       },
       {
         "id": "ship-jupiter",
@@ -692,18 +1002,67 @@
         "accentColor": "#f0d2a4",
         "shape": "planet-orb",
         "artwork": {
-          "shape": "circle", "size": 32, "fill": "#d97706", "stroke": "#fde68a",
-          "strokeWidth": 2, "glow": "#f59e0b", "clipLayers": true,
+          "shape": "circle",
+          "size": 32,
+          "fill": "#d97706",
+          "stroke": "#fde68a",
+          "strokeWidth": 2,
+          "glow": "#f59e0b",
+          "clipLayers": true,
           "layers": [
-            { "shape": "ellipse", "radiusX": 27, "radiusY": 4, "offsetY": -14, "rotation": -12, "fill": "rgba(146,64,14,0.55)" },
-            { "shape": "ellipse", "radiusX": 31, "radiusY": 4.5, "offsetY": -4, "rotation": -12, "fill": "rgba(254,243,199,0.45)" },
-            { "shape": "ellipse", "radiusX": 30, "radiusY": 5, "offsetY": 6, "rotation": -12, "fill": "rgba(180,83,9,0.6)" },
-            { "shape": "ellipse", "radiusX": 25, "radiusY": 3.5, "offsetY": 16, "rotation": -12, "fill": "rgba(120,53,15,0.5)" },
-            { "shape": "ellipse", "radiusX": 7, "radiusY": 4.5, "offsetX": 10, "offsetY": 10, "rotation": -12, "fill": "#dc2626", "stroke": "#fca5a5", "strokeWidth": 1 }
+            {
+              "shape": "ellipse",
+              "radiusX": 27,
+              "radiusY": 4,
+              "offsetY": -14,
+              "rotation": -12,
+              "fill": "rgba(146,64,14,0.55)"
+            },
+            {
+              "shape": "ellipse",
+              "radiusX": 31,
+              "radiusY": 4.5,
+              "offsetY": -4,
+              "rotation": -12,
+              "fill": "rgba(254,243,199,0.45)"
+            },
+            {
+              "shape": "ellipse",
+              "radiusX": 30,
+              "radiusY": 5,
+              "offsetY": 6,
+              "rotation": -12,
+              "fill": "rgba(180,83,9,0.6)"
+            },
+            {
+              "shape": "ellipse",
+              "radiusX": 25,
+              "radiusY": 3.5,
+              "offsetY": 16,
+              "rotation": -12,
+              "fill": "rgba(120,53,15,0.5)"
+            },
+            {
+              "shape": "ellipse",
+              "radiusX": 7,
+              "radiusY": 4.5,
+              "offsetX": 10,
+              "offsetY": 10,
+              "rotation": -12,
+              "fill": "#dc2626",
+              "stroke": "#fca5a5",
+              "strokeWidth": 1
+            }
           ]
         },
-        "name": { "pt-BR": "Júpiter", "en": "Jupiter" },
-        "description": { "pt-BR": "Júpiter, recompensa da fase 2 de A Joia do Sistema.", "en": "Jupiter, phase 2 reward in Jewel of the System." }
+        "name": {
+          "pt-BR": "Júpiter",
+          "en": "Jupiter"
+        },
+        "description": {
+          "pt-BR": "Júpiter, recompensa da fase 2 de A Joia do Sistema.",
+          "en": "Jupiter, phase 2 reward in Jewel of the System."
+        }
       },
       {
         "id": "ship-jupiter-brown-dwarf",
@@ -711,8 +1070,14 @@
         "color": "#a85d43",
         "accentColor": "#f0b879",
         "shape": "brown-dwarf",
-        "name": { "pt-BR": "Júpiter Anã Marrom", "en": "Brown Dwarf Jupiter" },
-        "description": { "pt-BR": "Uma forma única de Júpiter concedida ao concluir a fase 4.", "en": "A unique form of Jupiter awarded for completing phase 4." }
+        "name": {
+          "pt-BR": "Júpiter Anã Marrom",
+          "en": "Brown Dwarf Jupiter"
+        },
+        "description": {
+          "pt-BR": "Uma forma única de Júpiter concedida ao concluir a fase 4.",
+          "en": "A unique form of Jupiter awarded for completing phase 4."
+        }
       },
       {
         "id": "ship-saturn",
@@ -721,15 +1086,40 @@
         "accentColor": "#fff0bc",
         "shape": "saturn-orb",
         "artwork": {
-          "shape": "circle", "size": 28, "fill": "#eab308", "stroke": "#fef08a",
-          "strokeWidth": 2, "glow": "#f59e0b", "clipLayers": true,
+          "shape": "circle",
+          "size": 28,
+          "fill": "#eab308",
+          "stroke": "#fef08a",
+          "strokeWidth": 2,
+          "glow": "#f59e0b",
+          "clipLayers": true,
           "layers": [
-            { "shape": "ellipse", "radiusX": 25, "radiusY": 5, "offsetY": -10, "rotation": -20, "fill": "rgba(180,83,9,0.45)" },
-            { "shape": "ellipse", "radiusX": 27, "radiusY": 6, "offsetY": 4, "rotation": -20, "fill": "rgba(146,64,14,0.5)" }
+            {
+              "shape": "ellipse",
+              "radiusX": 25,
+              "radiusY": 5,
+              "offsetY": -10,
+              "rotation": -20,
+              "fill": "rgba(180,83,9,0.45)"
+            },
+            {
+              "shape": "ellipse",
+              "radiusX": 27,
+              "radiusY": 6,
+              "offsetY": 4,
+              "rotation": -20,
+              "fill": "rgba(146,64,14,0.5)"
+            }
           ]
         },
-        "name": { "pt-BR": "Saturno", "en": "Saturn" },
-        "description": { "pt-BR": "Saturno mítico com faixas atmosféricas realistas.", "en": "Mythic Saturn with realistic atmospheric bands." }
+        "name": {
+          "pt-BR": "Saturno",
+          "en": "Saturn"
+        },
+        "description": {
+          "pt-BR": "Saturno mítico com faixas atmosféricas realistas.",
+          "en": "Mythic Saturn with realistic atmospheric bands."
+        }
       },
       {
         "id": "ship-uranus",
@@ -738,15 +1128,40 @@
         "accentColor": "#d6ffff",
         "shape": "uranus-orb",
         "artwork": {
-          "shape": "circle", "size": 26, "fill": "#22d3ee", "stroke": "#cffafe",
-          "strokeWidth": 2, "glow": "#06b6d4", "clipLayers": true,
+          "shape": "circle",
+          "size": 26,
+          "fill": "#22d3ee",
+          "stroke": "#cffafe",
+          "strokeWidth": 2,
+          "glow": "#06b6d4",
+          "clipLayers": true,
           "layers": [
-            { "shape": "ellipse", "radiusX": 23, "radiusY": 4, "offsetX": -6, "rotation": 84, "fill": "rgba(14,116,144,0.35)" },
-            { "shape": "ellipse", "radiusX": 24, "radiusY": 4.5, "offsetX": 6, "rotation": 84, "fill": "rgba(207,250,254,0.25)" }
+            {
+              "shape": "ellipse",
+              "radiusX": 23,
+              "radiusY": 4,
+              "offsetX": -6,
+              "rotation": 84,
+              "fill": "rgba(14,116,144,0.35)"
+            },
+            {
+              "shape": "ellipse",
+              "radiusX": 24,
+              "radiusY": 4.5,
+              "offsetX": 6,
+              "rotation": 84,
+              "fill": "rgba(207,250,254,0.25)"
+            }
           ]
         },
-        "name": { "pt-BR": "Urano", "en": "Uranus" },
-        "description": { "pt-BR": "Urano mítico com atmosfera azul-clara e faixas sutis.", "en": "Mythic Uranus with a pale-blue atmosphere and subtle bands." }
+        "name": {
+          "pt-BR": "Urano",
+          "en": "Uranus"
+        },
+        "description": {
+          "pt-BR": "Urano mítico com atmosfera azul-clara e faixas sutis.",
+          "en": "Mythic Uranus with a pale-blue atmosphere and subtle bands."
+        }
       },
       {
         "id": "ship-neptune",
@@ -755,17 +1170,60 @@
         "accentColor": "#9cc5ff",
         "shape": "neptune-orb",
         "artwork": {
-          "shape": "circle", "size": 27, "fill": "#1d4ed8", "stroke": "#60a5fa",
-          "strokeWidth": 2, "glow": "#2563eb", "clipLayers": true,
+          "shape": "circle",
+          "size": 27,
+          "fill": "#1d4ed8",
+          "stroke": "#60a5fa",
+          "strokeWidth": 2,
+          "glow": "#2563eb",
+          "clipLayers": true,
           "layers": [
-            { "shape": "ellipse", "radiusX": 24, "radiusY": 4, "offsetY": -10, "rotation": -24, "fill": "rgba(30,58,138,0.55)" },
-            { "shape": "ellipse", "radiusX": 25, "radiusY": 4.5, "offsetY": 8, "rotation": -24, "fill": "rgba(30,64,175,0.5)" },
-            { "shape": "ellipse", "radiusX": 6.5, "radiusY": 4, "offsetX": -8, "offsetY": 4, "rotation": -24, "fill": "#172554", "stroke": "#3b82f6", "strokeWidth": 0.8 },
-            { "shape": "ellipse", "radiusX": 11, "radiusY": 1.8, "offsetX": 6, "offsetY": -5, "rotation": -24, "fill": "rgba(219,234,254,0.65)" }
+            {
+              "shape": "ellipse",
+              "radiusX": 24,
+              "radiusY": 4,
+              "offsetY": -10,
+              "rotation": -24,
+              "fill": "rgba(30,58,138,0.55)"
+            },
+            {
+              "shape": "ellipse",
+              "radiusX": 25,
+              "radiusY": 4.5,
+              "offsetY": 8,
+              "rotation": -24,
+              "fill": "rgba(30,64,175,0.5)"
+            },
+            {
+              "shape": "ellipse",
+              "radiusX": 6.5,
+              "radiusY": 4,
+              "offsetX": -8,
+              "offsetY": 4,
+              "rotation": -24,
+              "fill": "#172554",
+              "stroke": "#3b82f6",
+              "strokeWidth": 0.8
+            },
+            {
+              "shape": "ellipse",
+              "radiusX": 11,
+              "radiusY": 1.8,
+              "offsetX": 6,
+              "offsetY": -5,
+              "rotation": -24,
+              "fill": "rgba(219,234,254,0.65)"
+            }
           ]
         },
-        "name": { "pt-BR": "Netuno", "en": "Neptune" },
-        "description": { "pt-BR": "Planeta mítico com rotação rara e disparos de diamante.", "en": "Mythic planet with a rare rotation and diamond shots." }
+        "name": {
+          "pt-BR": "Netuno",
+          "en": "Neptune"
+        },
+        "description": {
+          "pt-BR": "Planeta mítico com rotação rara e disparos de diamante.",
+          "en": "Mythic planet with a rare rotation and diamond shots."
+        }
       },
       {
         "id": "ship-venus",
@@ -774,16 +1232,48 @@
         "accentColor": "#ffe6a4",
         "shape": "planet-orb",
         "artwork": {
-          "shape": "circle", "size": 27, "fill": "#eab308", "stroke": "#fef08a",
-          "strokeWidth": 2, "glow": "#facc15", "clipLayers": true,
+          "shape": "circle",
+          "size": 27,
+          "fill": "#eab308",
+          "stroke": "#fef08a",
+          "strokeWidth": 2,
+          "glow": "#facc15",
+          "clipLayers": true,
           "layers": [
-            { "shape": "ellipse", "radiusX": 24, "radiusY": 5, "offsetY": -11, "rotation": -16, "fill": "rgba(254,249,195,0.45)" },
-            { "shape": "ellipse", "radiusX": 25, "radiusY": 6, "offsetY": 2, "rotation": -16, "fill": "rgba(202,138,4,0.42)" },
-            { "shape": "ellipse", "radiusX": 21, "radiusY": 4, "offsetY": 13, "rotation": -16, "fill": "rgba(254,240,138,0.35)" }
+            {
+              "shape": "ellipse",
+              "radiusX": 24,
+              "radiusY": 5,
+              "offsetY": -11,
+              "rotation": -16,
+              "fill": "rgba(254,249,195,0.45)"
+            },
+            {
+              "shape": "ellipse",
+              "radiusX": 25,
+              "radiusY": 6,
+              "offsetY": 2,
+              "rotation": -16,
+              "fill": "rgba(202,138,4,0.42)"
+            },
+            {
+              "shape": "ellipse",
+              "radiusX": 21,
+              "radiusY": 4,
+              "offsetY": 13,
+              "rotation": -16,
+              "fill": "rgba(254,240,138,0.35)"
+            }
           ]
         },
-        "name": { "pt-BR": "Vênus", "en": "Venus" },
-        "description": { "pt-BR": "Planeta mítico envolto em brilho e asteroides.", "en": "Mythic planet surrounded by a glow and asteroids." }
+        "name": {
+          "pt-BR": "Vênus",
+          "en": "Venus"
+        },
+        "description": {
+          "pt-BR": "Planeta mítico envolto em brilho e asteroides.",
+          "en": "Mythic planet surrounded by a glow and asteroids."
+        }
       },
       {
         "id": "ship-black-hole",
@@ -792,50 +1282,90 @@
         "accentColor": "#09090b",
         "shape": "planet-orb",
         "artwork": {
-          "shape": "circle", "size": 26, "fill": "#000000", "stroke": "#09090b", "strokeWidth": 2
+          "shape": "circle",
+          "size": 26,
+          "fill": "#000000",
+          "stroke": "#09090b",
+          "strokeWidth": 2
         },
-        "name": { "pt-BR": "Buraco Negro", "en": "Black Hole" },
-        "description": { "pt-BR": "Um horizonte de eventos negro envolto em um disco de acreção.", "en": "A black event horizon surrounded by an accretion disk." }
+        "name": {
+          "pt-BR": "Buraco Negro",
+          "en": "Black Hole"
+        },
+        "description": {
+          "pt-BR": "Um horizonte de eventos negro envolto em um disco de acreção.",
+          "en": "A black event horizon surrounded by an accretion disk."
+        }
       },
       {
         "id": "ship-uncommon-ember",
         "rarity": "uncommon",
         "color": "#ff6b35",
         "shape": "triangle-wide",
-        "name": { "pt-BR": "Brasa", "en": "Ember" },
-        "description": { "pt-BR": "Uma nave incomum que deixa um rastro cor de brasa.", "en": "An uncommon ship that leaves an ember-colored trail." }
+        "name": {
+          "pt-BR": "Brasa",
+          "en": "Ember"
+        },
+        "description": {
+          "pt-BR": "Uma nave incomum que deixa um rastro cor de brasa.",
+          "en": "An uncommon ship that leaves an ember-colored trail."
+        }
       },
       {
         "id": "ship-uncommon-amethyst",
         "rarity": "uncommon",
         "color": "#b14aed",
         "shape": "diamond",
-        "name": { "pt-BR": "Ametista", "en": "Amethyst" },
-        "description": { "pt-BR": "Uma nave facetada em violeta luminoso.", "en": "A faceted ship in luminous violet." }
+        "name": {
+          "pt-BR": "Ametista",
+          "en": "Amethyst"
+        },
+        "description": {
+          "pt-BR": "Uma nave facetada em violeta luminoso.",
+          "en": "A faceted ship in luminous violet."
+        }
       },
       {
         "id": "ship-uncommon-cobalt",
         "rarity": "uncommon",
         "color": "#3a86ff",
         "shape": "star",
-        "name": { "pt-BR": "Cobalto", "en": "Cobalt" },
-        "description": { "pt-BR": "Uma silhueta estelar em azul cobalto.", "en": "A star-shaped silhouette in cobalt blue." }
+        "name": {
+          "pt-BR": "Cobalto",
+          "en": "Cobalt"
+        },
+        "description": {
+          "pt-BR": "Uma silhueta estelar em azul cobalto.",
+          "en": "A star-shaped silhouette in cobalt blue."
+        }
       },
       {
         "id": "ship-uncommon-lime",
         "rarity": "uncommon",
         "color": "#c7f464",
         "shape": "triangle",
-        "name": { "pt-BR": "Lima", "en": "Lime" },
-        "description": { "pt-BR": "Uma nave ágil em verde-lima.", "en": "A nimble ship in lime green." }
+        "name": {
+          "pt-BR": "Lima",
+          "en": "Lime"
+        },
+        "description": {
+          "pt-BR": "Uma nave ágil em verde-lima.",
+          "en": "A nimble ship in lime green."
+        }
       },
       {
         "id": "ship-uncommon-fuchsia",
         "rarity": "uncommon",
         "color": "#f72585",
         "shape": "triangle-wide",
-        "name": { "pt-BR": "Fúcsia", "en": "Fuchsia" },
-        "description": { "pt-BR": "Uma nave incomum de brilho rosa intenso.", "en": "An uncommon ship with a vivid pink glow." }
+        "name": {
+          "pt-BR": "Fúcsia",
+          "en": "Fuchsia"
+        },
+        "description": {
+          "pt-BR": "Uma nave incomum de brilho rosa intenso.",
+          "en": "An uncommon ship with a vivid pink glow."
+        }
       },
       {
         "id": "ship-red-diamond",
@@ -843,8 +1373,14 @@
         "color": "#ff3158",
         "accentColor": "#ff9aaa",
         "shape": "diamond",
-        "name": { "pt-BR": "Diamante Rubro", "en": "Red Diamond" },
-        "description": { "pt-BR": "Um losango avermelhado com brilho de diamante.", "en": "A reddish diamond with a brilliant glow." }
+        "name": {
+          "pt-BR": "Diamante Rubro",
+          "en": "Red Diamond"
+        },
+        "description": {
+          "pt-BR": "Um losango avermelhado com brilho de diamante.",
+          "en": "A reddish diamond with a brilliant glow."
+        }
       },
       {
         "id": "ship-tempest",
@@ -852,8 +1388,14 @@
         "color": "#00d9ff",
         "accentColor": "#c8fbff",
         "shape": "triangle-wide",
-        "name": { "pt-BR": "Nave Tempest", "en": "Tempest Ship" },
-        "description": { "pt-BR": "Uma nave azul-neon brilhante do conjunto Tempest.", "en": "A brilliant neon-blue ship from the Tempest set." }
+        "name": {
+          "pt-BR": "Nave Tempest",
+          "en": "Tempest Ship"
+        },
+        "description": {
+          "pt-BR": "Uma nave azul-neon brilhante do conjunto Tempest.",
+          "en": "A brilliant neon-blue ship from the Tempest set."
+        }
       },
       {
         "id": "ship-via",
@@ -962,8 +1504,306 @@
             }
           }
         },
-        "name": { "pt-BR": "Via", "en": "Via" },
-        "description": { "pt-BR": "Uma galáxia Via Láctea barrada completa, com braços espirais azuis em rotação e núcleo dourado.", "en": "A full barred Milky Way galaxy with rotating blue spiral arms and a golden core." }
+        "name": {
+          "pt-BR": "Via",
+          "en": "Via"
+        },
+        "description": {
+          "pt-BR": "Uma galáxia Via Láctea barrada completa, com braços espirais azuis em rotação e núcleo dourado.",
+          "en": "A full barred Milky Way galaxy with rotating blue spiral arms and a golden core."
+        }
+      },
+      {
+        "id": "ship-popstar-pink",
+        "rarity": "mythic",
+        "color": "#FF1E8A",
+        "accentColor": "#FF85C8",
+        "shape": "popstar-ship",
+        "name": {
+          "pt-BR": "Pop-Star Rosa ? Nave",
+          "en": "Pop-Star Pink ? Ship"
+        },
+        "description": {
+          "pt-BR": "Diva Heartbeat: parte do conjunto Pop-Star da Roleta dos Gigantes.",
+          "en": "Diva Heartbeat: part of the Pop-Star set from Giants' Roulette."
+        },
+        "popstar": {
+          "colors": {
+            "primary": "#FF1E8A",
+            "secondary": "#FF85C8",
+            "core": "#FFFFFF",
+            "glow": "#FF007F"
+          },
+          "baseShape": "heart_wing_delta",
+          "strokeWidth": 2.5,
+          "fillOpacity": 0.16,
+          "vertices": [
+            [
+              0,
+              -1
+            ],
+            [
+              0.32,
+              -0.35
+            ],
+            [
+              0.95,
+              -0.45
+            ],
+            [
+              0.72,
+              0.25
+            ],
+            [
+              0.42,
+              0.85
+            ],
+            [
+              0,
+              0.52
+            ],
+            [
+              -0.42,
+              0.85
+            ],
+            [
+              -0.72,
+              0.25
+            ],
+            [
+              -0.95,
+              -0.45
+            ],
+            [
+              -0.32,
+              -0.35
+            ]
+          ],
+          "innerAccent": [
+            [
+              0,
+              -0.55
+            ],
+            [
+              0.25,
+              0.1
+            ],
+            [
+              0,
+              0.3
+            ],
+            [
+              -0.25,
+              0.1
+            ]
+          ],
+          "thrusterSockets": [
+            [
+              -0.35,
+              0.78
+            ],
+            [
+              0.35,
+              0.78
+            ]
+          ]
+        }
+      },
+      {
+        "id": "ship-popstar-blue",
+        "rarity": "mythic",
+        "color": "#00E5FF",
+        "accentColor": "#3B82F6",
+        "shape": "popstar-ship",
+        "name": {
+          "pt-BR": "Pop-Star Azul ? Nave",
+          "en": "Pop-Star Blue ? Ship"
+        },
+        "description": {
+          "pt-BR": "Cyber Idol: parte do conjunto Pop-Star da Roleta dos Gigantes.",
+          "en": "Cyber Idol: part of the Pop-Star set from Giants' Roulette."
+        },
+        "popstar": {
+          "colors": {
+            "primary": "#00E5FF",
+            "secondary": "#3B82F6",
+            "core": "#FFFFFF",
+            "glow": "#00B8FF"
+          },
+          "baseShape": "prism_star_diamond",
+          "strokeWidth": 2.5,
+          "fillOpacity": 0.16,
+          "vertices": [
+            [
+              0,
+              -1
+            ],
+            [
+              0.45,
+              -0.2
+            ],
+            [
+              1,
+              0.05
+            ],
+            [
+              0.52,
+              0.32
+            ],
+            [
+              0.65,
+              0.82
+            ],
+            [
+              0,
+              0.58
+            ],
+            [
+              -0.65,
+              0.82
+            ],
+            [
+              -0.52,
+              0.32
+            ],
+            [
+              -1,
+              0.05
+            ],
+            [
+              -0.45,
+              -0.2
+            ]
+          ],
+          "innerAccent": [
+            [
+              0,
+              -0.62
+            ],
+            [
+              0.32,
+              0.05
+            ],
+            [
+              0,
+              0.35
+            ],
+            [
+              -0.32,
+              0.05
+            ]
+          ],
+          "thrusterSockets": [
+            [
+              -0.42,
+              0.72
+            ],
+            [
+              0,
+              0.62
+            ],
+            [
+              0.42,
+              0.72
+            ]
+          ]
+        }
+      },
+      {
+        "id": "ship-popstar-green",
+        "rarity": "mythic",
+        "color": "#00FF88",
+        "accentColor": "#A3FF12",
+        "shape": "popstar-ship",
+        "name": {
+          "pt-BR": "Pop-Star Verde ? Nave",
+          "en": "Pop-Star Green ? Ship"
+        },
+        "description": {
+          "pt-BR": "Neon Beat: parte do conjunto Pop-Star da Roleta dos Gigantes.",
+          "en": "Neon Beat: part of the Pop-Star set from Giants' Roulette."
+        },
+        "popstar": {
+          "colors": {
+            "primary": "#00FF88",
+            "secondary": "#A3FF12",
+            "core": "#FFFFFF",
+            "glow": "#00E676"
+          },
+          "baseShape": "synth_twin_blade",
+          "strokeWidth": 2.5,
+          "fillOpacity": 0.16,
+          "vertices": [
+            [
+              0,
+              -0.95
+            ],
+            [
+              0.24,
+              -0.35
+            ],
+            [
+              0.58,
+              -0.78
+            ],
+            [
+              0.88,
+              0.15
+            ],
+            [
+              0.38,
+              0.88
+            ],
+            [
+              0,
+              0.45
+            ],
+            [
+              -0.38,
+              0.88
+            ],
+            [
+              -0.88,
+              0.15
+            ],
+            [
+              -0.58,
+              -0.78
+            ],
+            [
+              -0.24,
+              -0.35
+            ]
+          ],
+          "innerAccent": [
+            [
+              0,
+              -0.45
+            ],
+            [
+              0.22,
+              0
+            ],
+            [
+              0,
+              0.28
+            ],
+            [
+              -0.22,
+              0
+            ]
+          ],
+          "thrusterSockets": [
+            [
+              -0.35,
+              0.82
+            ],
+            [
+              0.35,
+              0.82
+            ]
+          ]
+        }
       }
     ],
     "shield": [
@@ -1336,8 +2176,14 @@
         "color": "#00c9a7",
         "shape": "circle",
         "coinShop": true,
-        "name": { "pt-BR": "Aqua", "en": "Aqua" },
-        "description": { "pt-BR": "Um escudo simples em verde-água.", "en": "A simple aqua shield." }
+        "name": {
+          "pt-BR": "Aqua",
+          "en": "Aqua"
+        },
+        "description": {
+          "pt-BR": "Um escudo simples em verde-água.",
+          "en": "A simple aqua shield."
+        }
       },
       {
         "id": "shield-rose",
@@ -1345,8 +2191,14 @@
         "color": "#ff78b7",
         "shape": "double-circle",
         "coinShop": true,
-        "name": { "pt-BR": "Rosa", "en": "Rose" },
-        "description": { "pt-BR": "Um escudo simples em rosa.", "en": "A simple rose-pink shield." }
+        "name": {
+          "pt-BR": "Rosa",
+          "en": "Rose"
+        },
+        "description": {
+          "pt-BR": "Um escudo simples em rosa.",
+          "en": "A simple rose-pink shield."
+        }
       },
       {
         "id": "shield-amethyst",
@@ -1354,8 +2206,14 @@
         "color": "#9b59b6",
         "shape": "hexagon",
         "coinShop": true,
-        "name": { "pt-BR": "Ametista", "en": "Amethyst" },
-        "description": { "pt-BR": "Um escudo simples em ametista.", "en": "A simple amethyst shield." }
+        "name": {
+          "pt-BR": "Ametista",
+          "en": "Amethyst"
+        },
+        "description": {
+          "pt-BR": "Um escudo simples em ametista.",
+          "en": "A simple amethyst shield."
+        }
       },
       {
         "id": "shield-ruby",
@@ -1363,8 +2221,14 @@
         "color": "#e74c3c",
         "shape": "circle",
         "coinShop": true,
-        "name": { "pt-BR": "Rubi", "en": "Ruby" },
-        "description": { "pt-BR": "Um escudo simples em vermelho-rubi.", "en": "A simple ruby-red shield." }
+        "name": {
+          "pt-BR": "Rubi",
+          "en": "Ruby"
+        },
+        "description": {
+          "pt-BR": "Um escudo simples em vermelho-rubi.",
+          "en": "A simple ruby-red shield."
+        }
       },
       {
         "id": "shield-lime",
@@ -1372,8 +2236,14 @@
         "color": "#a3d900",
         "shape": "double-circle",
         "coinShop": true,
-        "name": { "pt-BR": "Lima", "en": "Lime" },
-        "description": { "pt-BR": "Um escudo simples em verde-lima.", "en": "A simple lime-green shield." }
+        "name": {
+          "pt-BR": "Lima",
+          "en": "Lime"
+        },
+        "description": {
+          "pt-BR": "Um escudo simples em verde-lima.",
+          "en": "A simple lime-green shield."
+        }
       },
       {
         "id": "shield-earth-moon",
@@ -1382,16 +2252,49 @@
         "accentColor": "#8be9ff",
         "shape": "moon-orbit",
         "artwork": {
-          "shape": "circle", "radius": 64, "stroke": "rgba(148,163,184,0.35)",
-          "strokeWidth": 1.5, "dash": [6, 6], "rotateSpeed": 1.8,
+          "shape": "circle",
+          "radius": 64,
+          "stroke": "rgba(148,163,184,0.35)",
+          "strokeWidth": 1.5,
+          "dash": [
+            6,
+            6
+          ],
+          "rotateSpeed": 1.8,
           "layers": [
-            { "shape": "circle", "size": 9, "offsetY": -64, "fill": "#cbd5e1", "stroke": "#f8fafc", "strokeWidth": 1.5, "glow": "#e2e8f0" },
-            { "shape": "circle", "size": 5, "offsetX": -2.5, "offsetY": -66, "fill": "#94a3b8" },
-            { "shape": "circle", "size": 3.6, "offsetX": 3, "offsetY": -62, "fill": "#94a3b8" }
+            {
+              "shape": "circle",
+              "size": 9,
+              "offsetY": -64,
+              "fill": "#cbd5e1",
+              "stroke": "#f8fafc",
+              "strokeWidth": 1.5,
+              "glow": "#e2e8f0"
+            },
+            {
+              "shape": "circle",
+              "size": 5,
+              "offsetX": -2.5,
+              "offsetY": -66,
+              "fill": "#94a3b8"
+            },
+            {
+              "shape": "circle",
+              "size": 3.6,
+              "offsetX": 3,
+              "offsetY": -62,
+              "fill": "#94a3b8"
+            }
           ]
         },
-        "name": { "pt-BR": "Lua em Órbita", "en": "Moon in Orbit" },
-        "description": { "pt-BR": "A Lua percorre uma órbita oval ao redor da Terra.", "en": "The Moon follows an oval orbit around Earth." }
+        "name": {
+          "pt-BR": "Lua em Órbita",
+          "en": "Moon in Orbit"
+        },
+        "description": {
+          "pt-BR": "A Lua percorre uma órbita oval ao redor da Terra.",
+          "en": "The Moon follows an oval orbit around Earth."
+        }
       },
       {
         "id": "shield-mars-moons",
@@ -1399,8 +2302,14 @@
         "color": "#bc684f",
         "accentColor": "#e6c6a9",
         "shape": "moon-pair",
-        "name": { "pt-BR": "Fobos e Deimos", "en": "Phobos and Deimos" },
-        "description": { "pt-BR": "As duas luas de Marte orbitam em lados opostos.", "en": "Mars's two moons orbit on opposite sides." }
+        "name": {
+          "pt-BR": "Fobos e Deimos",
+          "en": "Phobos and Deimos"
+        },
+        "description": {
+          "pt-BR": "As duas luas de Marte orbitam em lados opostos.",
+          "en": "Mars's two moons orbit on opposite sides."
+        }
       },
       {
         "id": "shield-sun-crown",
@@ -1411,36 +2320,108 @@
         "artwork": {
           "stages": [
             {
-              "shape": "star", "spikes": 16, "radius": 56, "fill": "rgba(253,224,71,0.14)",
-              "stroke": "rgba(251,146,60,0.7)", "strokeWidth": 2, "glow": "#facc15", "glowBlur": 28,
-              "rotateSpeed": 0.6, "pulse": true,
+              "shape": "star",
+              "spikes": 16,
+              "radius": 56,
+              "fill": "rgba(253,224,71,0.14)",
+              "stroke": "rgba(251,146,60,0.7)",
+              "strokeWidth": 2,
+              "glow": "#facc15",
+              "glowBlur": 28,
+              "rotateSpeed": 0.6,
+              "pulse": true,
               "layers": [
-                { "shape": "star", "spikes": 12, "size": 48, "rotation": 15, "fill": "rgba(254,240,138,0.12)", "stroke": "rgba(254,240,138,0.48)", "strokeWidth": 1.5, "glow": "#fde047" },
-                { "shape": "circle", "size": 39, "stroke": "rgba(254,249,195,0.85)", "strokeWidth": 3, "glow": "#fef08a" }
+                {
+                  "shape": "star",
+                  "spikes": 12,
+                  "size": 48,
+                  "rotation": 15,
+                  "fill": "rgba(254,240,138,0.12)",
+                  "stroke": "rgba(254,240,138,0.48)",
+                  "strokeWidth": 1.5,
+                  "glow": "#fde047"
+                },
+                {
+                  "shape": "circle",
+                  "size": 39,
+                  "stroke": "rgba(254,249,195,0.85)",
+                  "strokeWidth": 3,
+                  "glow": "#fef08a"
+                }
               ]
             },
             {
-              "shape": "star", "spikes": 16, "radius": 64, "fill": "rgba(255,255,255,0.14)",
-              "stroke": "rgba(248,250,252,0.8)", "strokeWidth": 2, "glow": "#ffffff", "glowBlur": 30,
-              "rotateSpeed": 0.7, "pulse": true,
+              "shape": "star",
+              "spikes": 16,
+              "radius": 64,
+              "fill": "rgba(255,255,255,0.14)",
+              "stroke": "rgba(248,250,252,0.8)",
+              "strokeWidth": 2,
+              "glow": "#ffffff",
+              "glowBlur": 30,
+              "rotateSpeed": 0.7,
+              "pulse": true,
               "layers": [
-                { "shape": "star", "spikes": 12, "size": 55, "rotation": 15, "fill": "rgba(224,242,254,0.12)", "stroke": "rgba(255,255,255,0.55)", "strokeWidth": 1.5, "glow": "#e0f2fe" },
-                { "shape": "circle", "size": 44, "stroke": "rgba(255,255,255,0.9)", "strokeWidth": 3, "glow": "#ffffff" }
+                {
+                  "shape": "star",
+                  "spikes": 12,
+                  "size": 55,
+                  "rotation": 15,
+                  "fill": "rgba(224,242,254,0.12)",
+                  "stroke": "rgba(255,255,255,0.55)",
+                  "strokeWidth": 1.5,
+                  "glow": "#e0f2fe"
+                },
+                {
+                  "shape": "circle",
+                  "size": 44,
+                  "stroke": "rgba(255,255,255,0.9)",
+                  "strokeWidth": 3,
+                  "glow": "#ffffff"
+                }
               ]
             },
             {
-              "shape": "star", "spikes": 16, "radius": 70, "fill": "rgba(239,68,68,0.16)",
-              "stroke": "rgba(248,113,113,0.78)", "strokeWidth": 2.2, "glow": "#ef4444", "glowBlur": 30,
-              "rotateSpeed": 0.5, "pulse": true,
+              "shape": "star",
+              "spikes": 16,
+              "radius": 70,
+              "fill": "rgba(239,68,68,0.16)",
+              "stroke": "rgba(248,113,113,0.78)",
+              "strokeWidth": 2.2,
+              "glow": "#ef4444",
+              "glowBlur": 30,
+              "rotateSpeed": 0.5,
+              "pulse": true,
               "layers": [
-                { "shape": "star", "spikes": 12, "size": 60, "rotation": 15, "fill": "rgba(220,38,38,0.14)", "stroke": "rgba(252,165,165,0.5)", "strokeWidth": 1.5, "glow": "#dc2626" },
-                { "shape": "circle", "size": 48, "stroke": "rgba(254,202,202,0.8)", "strokeWidth": 3, "glow": "#ef4444" }
+                {
+                  "shape": "star",
+                  "spikes": 12,
+                  "size": 60,
+                  "rotation": 15,
+                  "fill": "rgba(220,38,38,0.14)",
+                  "stroke": "rgba(252,165,165,0.5)",
+                  "strokeWidth": 1.5,
+                  "glow": "#dc2626"
+                },
+                {
+                  "shape": "circle",
+                  "size": 48,
+                  "stroke": "rgba(254,202,202,0.8)",
+                  "strokeWidth": 3,
+                  "glow": "#ef4444"
+                }
               ]
             }
           ]
         },
-        "name": { "pt-BR": "Coroa Solar", "en": "Solar Crown" },
-        "description": { "pt-BR": "Uma coroa solar envolve a nave do Sol.", "en": "A solar crown surrounds the Sun ship." }
+        "name": {
+          "pt-BR": "Coroa Solar",
+          "en": "Solar Crown"
+        },
+        "description": {
+          "pt-BR": "Uma coroa solar envolve a nave do Sol.",
+          "en": "A solar crown surrounds the Sun ship."
+        }
       },
       {
         "id": "shield-satellites",
@@ -1449,28 +2430,244 @@
         "accentColor": "#ecf6ff",
         "shape": "satellite-ring",
         "artwork": {
-          "shape": "hexagon", "radius": 62, "fill": "rgba(34,211,238,0.06)",
-          "stroke": "#22d3ee", "strokeWidth": 1.6, "dash": [6, 4], "rotateSpeed": 1.1, "pulse": true,
+          "shape": "hexagon",
+          "radius": 62,
+          "fill": "rgba(34,211,238,0.06)",
+          "stroke": "#22d3ee",
+          "strokeWidth": 1.6,
+          "dash": [
+            6,
+            4
+          ],
+          "rotateSpeed": 1.1,
+          "pulse": true,
           "backLayers": [
-            { "shape": "circle", "size": 62, "stroke": "rgba(56,189,248,0.22)", "strokeWidth": 1 }
+            {
+              "shape": "circle",
+              "size": 62,
+              "stroke": "rgba(56,189,248,0.22)",
+              "strokeWidth": 1
+            }
           ],
           "layers": [
-            { "shape": "polygon", "offsetY": -62, "points": [[-11,-2],[11,-2],[11,2],[-11,2]], "fill": "#38bdf8", "stroke": "#ffffff", "strokeWidth": 1, "glow": "#22d3ee" },
-            { "shape": "square", "size": 4.5, "offsetY": -62, "fill": "#f8fafc" },
-            { "shape": "polygon", "offsetX": 54, "offsetY": -31, "rotation": 60, "points": [[-11,-2],[11,-2],[11,2],[-11,2]], "fill": "#38bdf8", "stroke": "#ffffff", "strokeWidth": 1, "glow": "#22d3ee" },
-            { "shape": "square", "size": 4.5, "offsetX": 54, "offsetY": -31, "rotation": 60, "fill": "#f8fafc" },
-            { "shape": "polygon", "offsetX": 54, "offsetY": 31, "rotation": 120, "points": [[-11,-2],[11,-2],[11,2],[-11,2]], "fill": "#38bdf8", "stroke": "#ffffff", "strokeWidth": 1, "glow": "#22d3ee" },
-            { "shape": "square", "size": 4.5, "offsetX": 54, "offsetY": 31, "rotation": 120, "fill": "#f8fafc" },
-            { "shape": "polygon", "offsetY": 62, "points": [[-11,-2],[11,-2],[11,2],[-11,2]], "fill": "#38bdf8", "stroke": "#ffffff", "strokeWidth": 1, "glow": "#22d3ee" },
-            { "shape": "square", "size": 4.5, "offsetY": 62, "fill": "#f8fafc" },
-            { "shape": "polygon", "offsetX": -54, "offsetY": 31, "rotation": -120, "points": [[-11,-2],[11,-2],[11,2],[-11,2]], "fill": "#38bdf8", "stroke": "#ffffff", "strokeWidth": 1, "glow": "#22d3ee" },
-            { "shape": "square", "size": 4.5, "offsetX": -54, "offsetY": 31, "rotation": -120, "fill": "#f8fafc" },
-            { "shape": "polygon", "offsetX": -54, "offsetY": -31, "rotation": -60, "points": [[-11,-2],[11,-2],[11,2],[-11,2]], "fill": "#38bdf8", "stroke": "#ffffff", "strokeWidth": 1, "glow": "#22d3ee" },
-            { "shape": "square", "size": 4.5, "offsetX": -54, "offsetY": -31, "rotation": -60, "fill": "#f8fafc" }
+            {
+              "shape": "polygon",
+              "offsetY": -62,
+              "points": [
+                [
+                  -11,
+                  -2
+                ],
+                [
+                  11,
+                  -2
+                ],
+                [
+                  11,
+                  2
+                ],
+                [
+                  -11,
+                  2
+                ]
+              ],
+              "fill": "#38bdf8",
+              "stroke": "#ffffff",
+              "strokeWidth": 1,
+              "glow": "#22d3ee"
+            },
+            {
+              "shape": "square",
+              "size": 4.5,
+              "offsetY": -62,
+              "fill": "#f8fafc"
+            },
+            {
+              "shape": "polygon",
+              "offsetX": 54,
+              "offsetY": -31,
+              "rotation": 60,
+              "points": [
+                [
+                  -11,
+                  -2
+                ],
+                [
+                  11,
+                  -2
+                ],
+                [
+                  11,
+                  2
+                ],
+                [
+                  -11,
+                  2
+                ]
+              ],
+              "fill": "#38bdf8",
+              "stroke": "#ffffff",
+              "strokeWidth": 1,
+              "glow": "#22d3ee"
+            },
+            {
+              "shape": "square",
+              "size": 4.5,
+              "offsetX": 54,
+              "offsetY": -31,
+              "rotation": 60,
+              "fill": "#f8fafc"
+            },
+            {
+              "shape": "polygon",
+              "offsetX": 54,
+              "offsetY": 31,
+              "rotation": 120,
+              "points": [
+                [
+                  -11,
+                  -2
+                ],
+                [
+                  11,
+                  -2
+                ],
+                [
+                  11,
+                  2
+                ],
+                [
+                  -11,
+                  2
+                ]
+              ],
+              "fill": "#38bdf8",
+              "stroke": "#ffffff",
+              "strokeWidth": 1,
+              "glow": "#22d3ee"
+            },
+            {
+              "shape": "square",
+              "size": 4.5,
+              "offsetX": 54,
+              "offsetY": 31,
+              "rotation": 120,
+              "fill": "#f8fafc"
+            },
+            {
+              "shape": "polygon",
+              "offsetY": 62,
+              "points": [
+                [
+                  -11,
+                  -2
+                ],
+                [
+                  11,
+                  -2
+                ],
+                [
+                  11,
+                  2
+                ],
+                [
+                  -11,
+                  2
+                ]
+              ],
+              "fill": "#38bdf8",
+              "stroke": "#ffffff",
+              "strokeWidth": 1,
+              "glow": "#22d3ee"
+            },
+            {
+              "shape": "square",
+              "size": 4.5,
+              "offsetY": 62,
+              "fill": "#f8fafc"
+            },
+            {
+              "shape": "polygon",
+              "offsetX": -54,
+              "offsetY": 31,
+              "rotation": -120,
+              "points": [
+                [
+                  -11,
+                  -2
+                ],
+                [
+                  11,
+                  -2
+                ],
+                [
+                  11,
+                  2
+                ],
+                [
+                  -11,
+                  2
+                ]
+              ],
+              "fill": "#38bdf8",
+              "stroke": "#ffffff",
+              "strokeWidth": 1,
+              "glow": "#22d3ee"
+            },
+            {
+              "shape": "square",
+              "size": 4.5,
+              "offsetX": -54,
+              "offsetY": 31,
+              "rotation": -120,
+              "fill": "#f8fafc"
+            },
+            {
+              "shape": "polygon",
+              "offsetX": -54,
+              "offsetY": -31,
+              "rotation": -60,
+              "points": [
+                [
+                  -11,
+                  -2
+                ],
+                [
+                  11,
+                  -2
+                ],
+                [
+                  11,
+                  2
+                ],
+                [
+                  -11,
+                  2
+                ]
+              ],
+              "fill": "#38bdf8",
+              "stroke": "#ffffff",
+              "strokeWidth": 1,
+              "glow": "#22d3ee"
+            },
+            {
+              "shape": "square",
+              "size": 4.5,
+              "offsetX": -54,
+              "offsetY": -31,
+              "rotation": -60,
+              "fill": "#f8fafc"
+            }
           ]
         },
-        "name": { "pt-BR": "Enxame de Satélites", "en": "Satellite Swarm" },
-        "description": { "pt-BR": "Um conjunto de satélites em órbita, disponível na trilha gratuita.", "en": "A set of orbiting satellites on the free track." }
+        "name": {
+          "pt-BR": "Enxame de Satélites",
+          "en": "Satellite Swarm"
+        },
+        "description": {
+          "pt-BR": "Um conjunto de satélites em órbita, disponível na trilha gratuita.",
+          "en": "A set of orbiting satellites on the free track."
+        }
       },
       {
         "id": "shield-jupiter-ring",
@@ -1479,17 +2676,77 @@
         "accentColor": "#f6e1bb",
         "shape": "planet-rings",
         "artwork": {
-          "shape": "none", "pulse": true,
+          "shape": "none",
+          "pulse": true,
           "backLayers": [
-            { "shape": "ellipse", "radiusX": 72, "radiusY": 16, "rotation": -12, "stroke": "rgba(253,230,138,0.16)", "strokeWidth": 6, "glow": "#fde68a" },
-            { "shape": "ellipse", "radiusX": 58, "radiusY": 13, "rotation": -12, "stroke": "rgba(217,119,6,0.2)", "strokeWidth": 3 }
+            {
+              "shape": "ellipse",
+              "radiusX": 72,
+              "radiusY": 16,
+              "rotation": -12,
+              "stroke": "rgba(253,230,138,0.16)",
+              "strokeWidth": 6,
+              "glow": "#fde68a"
+            },
+            {
+              "shape": "ellipse",
+              "radiusX": 58,
+              "radiusY": 13,
+              "rotation": -12,
+              "stroke": "rgba(217,119,6,0.2)",
+              "strokeWidth": 3
+            }
           ],
           "layers": [
-            { "shape": "polygon", "rotation": -12, "points": [[-72,0],[-52,11],[0,16],[52,11],[72,0],[50,8],[0,12],[-50,8]], "fill": "rgba(253,230,138,0.18)" }
+            {
+              "shape": "polygon",
+              "rotation": -12,
+              "points": [
+                [
+                  -72,
+                  0
+                ],
+                [
+                  -52,
+                  11
+                ],
+                [
+                  0,
+                  16
+                ],
+                [
+                  52,
+                  11
+                ],
+                [
+                  72,
+                  0
+                ],
+                [
+                  50,
+                  8
+                ],
+                [
+                  0,
+                  12
+                ],
+                [
+                  -50,
+                  8
+                ]
+              ],
+              "fill": "rgba(253,230,138,0.18)"
+            }
           ]
         },
-        "name": { "pt-BR": "Anel Rarefeito", "en": "Faint Ring" },
-        "description": { "pt-BR": "O anel rarefeito do conjunto Júpiter.", "en": "The faint ring from the Jupiter set." }
+        "name": {
+          "pt-BR": "Anel Rarefeito",
+          "en": "Faint Ring"
+        },
+        "description": {
+          "pt-BR": "O anel rarefeito do conjunto Júpiter.",
+          "en": "The faint ring from the Jupiter set."
+        }
       },
       {
         "id": "shield-saturn-rings",
@@ -1498,17 +2755,80 @@
         "accentColor": "#fff4d3",
         "shape": "planet-rings",
         "artwork": {
-          "shape": "none", "pulse": true,
+          "shape": "none",
+          "pulse": true,
           "backLayers": [
-            { "shape": "ellipse", "radiusX": 66, "radiusY": 18, "rotation": -20, "stroke": "rgba(253,224,71,0.35)", "strokeWidth": 12, "glow": "#fde047" },
-            { "shape": "ellipse", "radiusX": 54, "radiusY": 14, "rotation": -20, "stroke": "rgba(217,119,6,0.65)", "strokeWidth": 6 }
+            {
+              "shape": "ellipse",
+              "radiusX": 66,
+              "radiusY": 18,
+              "rotation": -20,
+              "stroke": "rgba(253,224,71,0.35)",
+              "strokeWidth": 12,
+              "glow": "#fde047"
+            },
+            {
+              "shape": "ellipse",
+              "radiusX": 54,
+              "radiusY": 14,
+              "rotation": -20,
+              "stroke": "rgba(217,119,6,0.65)",
+              "strokeWidth": 6
+            }
           ],
           "layers": [
-            { "shape": "polygon", "rotation": -20, "points": [[-66,0],[-50,12],[0,18],[50,12],[66,0],[46,7],[0,11],[-46,7]], "fill": "rgba(253,224,71,0.72)", "stroke": "#fef9c3", "strokeWidth": 1, "glow": "#fde047" }
+            {
+              "shape": "polygon",
+              "rotation": -20,
+              "points": [
+                [
+                  -66,
+                  0
+                ],
+                [
+                  -50,
+                  12
+                ],
+                [
+                  0,
+                  18
+                ],
+                [
+                  50,
+                  12
+                ],
+                [
+                  66,
+                  0
+                ],
+                [
+                  46,
+                  7
+                ],
+                [
+                  0,
+                  11
+                ],
+                [
+                  -46,
+                  7
+                ]
+              ],
+              "fill": "rgba(253,224,71,0.72)",
+              "stroke": "#fef9c3",
+              "strokeWidth": 1,
+              "glow": "#fde047"
+            }
           ]
         },
-        "name": { "pt-BR": "Anéis de Saturno", "en": "Saturn's Rings" },
-        "description": { "pt-BR": "Anéis míticos de Saturno em rotação.", "en": "Saturn's mythic rotating rings." }
+        "name": {
+          "pt-BR": "Anéis de Saturno",
+          "en": "Saturn's Rings"
+        },
+        "description": {
+          "pt-BR": "Anéis míticos de Saturno em rotação.",
+          "en": "Saturn's mythic rotating rings."
+        }
       },
       {
         "id": "shield-uranus-ring",
@@ -1517,18 +2837,59 @@
         "accentColor": "#e4ffff",
         "shape": "planet-rings",
         "artwork": {
-          "shape": "none", "pulse": true,
+          "shape": "none",
+          "pulse": true,
           "backLayers": [
-            { "shape": "ellipse", "radiusX": 62, "radiusY": 14, "rotation": 84, "stroke": "rgba(207,250,254,0.24)", "strokeWidth": 1.6, "glow": "#67e8f9" },
-            { "shape": "ellipse", "radiusX": 52, "radiusY": 11, "rotation": 84, "stroke": "rgba(103,232,249,0.16)", "strokeWidth": 1.2 }
+            {
+              "shape": "ellipse",
+              "radiusX": 62,
+              "radiusY": 14,
+              "rotation": 84,
+              "stroke": "rgba(207,250,254,0.24)",
+              "strokeWidth": 1.6,
+              "glow": "#67e8f9"
+            },
+            {
+              "shape": "ellipse",
+              "radiusX": 52,
+              "radiusY": 11,
+              "rotation": 84,
+              "stroke": "rgba(103,232,249,0.16)",
+              "strokeWidth": 1.2
+            }
           ],
           "layers": [
-            { "shape": "ellipse", "radiusX": 62, "radiusY": 14, "startAngle": 0, "endAngle": 180, "rotation": 84, "stroke": "rgba(207,250,254,0.32)", "strokeWidth": 1.6, "glow": "#67e8f9" },
-            { "shape": "ellipse", "radiusX": 52, "radiusY": 11, "startAngle": 0, "endAngle": 180, "rotation": 84, "stroke": "rgba(103,232,249,0.22)", "strokeWidth": 1.2 }
+            {
+              "shape": "ellipse",
+              "radiusX": 62,
+              "radiusY": 14,
+              "startAngle": 0,
+              "endAngle": 180,
+              "rotation": 84,
+              "stroke": "rgba(207,250,254,0.32)",
+              "strokeWidth": 1.6,
+              "glow": "#67e8f9"
+            },
+            {
+              "shape": "ellipse",
+              "radiusX": 52,
+              "radiusY": 11,
+              "startAngle": 0,
+              "endAngle": 180,
+              "rotation": 84,
+              "stroke": "rgba(103,232,249,0.22)",
+              "strokeWidth": 1.2
+            }
           ]
         },
-        "name": { "pt-BR": "Anel Inclinado de Urano", "en": "Uranus's Tilted Ring" },
-        "description": { "pt-BR": "Um anel mítico inclinado junto com Urano.", "en": "A mythic ring tilted alongside Uranus." }
+        "name": {
+          "pt-BR": "Anel Inclinado de Urano",
+          "en": "Uranus's Tilted Ring"
+        },
+        "description": {
+          "pt-BR": "Um anel mítico inclinado junto com Urano.",
+          "en": "A mythic ring tilted alongside Uranus."
+        }
       },
       {
         "id": "shield-venus-glow",
@@ -1537,12 +2898,23 @@
         "accentColor": "#fff4c2",
         "shape": "planet-glow",
         "artwork": {
-          "shape": "circle", "radius": 32, "fill": "rgba(254,240,138,0.16)",
-          "stroke": "rgba(254,249,195,0.75)", "strokeWidth": 3.5,
-          "glow": "#fef08a", "glowBlur": 24, "pulse": true
+          "shape": "circle",
+          "radius": 32,
+          "fill": "rgba(254,240,138,0.16)",
+          "stroke": "rgba(254,249,195,0.75)",
+          "strokeWidth": 3.5,
+          "glow": "#fef08a",
+          "glowBlur": 24,
+          "pulse": true
         },
-        "name": { "pt-BR": "Brilho de Vênus", "en": "Venus Glow" },
-        "description": { "pt-BR": "Um halo mítico e luminoso inspirado em Vênus.", "en": "A luminous mythic halo inspired by Venus." }
+        "name": {
+          "pt-BR": "Brilho de Vênus",
+          "en": "Venus Glow"
+        },
+        "description": {
+          "pt-BR": "Um halo mítico e luminoso inspirado em Vênus.",
+          "en": "A luminous mythic halo inspired by Venus."
+        }
       },
       {
         "id": "shield-neptune-rings",
@@ -1551,18 +2923,59 @@
         "accentColor": "#93c5fd",
         "shape": "planet-rings",
         "artwork": {
-          "shape": "none", "pulse": true,
+          "shape": "none",
+          "pulse": true,
           "backLayers": [
-            { "shape": "ellipse", "radiusX": 64, "radiusY": 15, "rotation": -24, "stroke": "rgba(96,165,250,0.22)", "strokeWidth": 2, "glow": "#3b82f6" },
-            { "shape": "ellipse", "radiusX": 52, "radiusY": 12, "rotation": -24, "stroke": "rgba(147,197,253,0.14)", "strokeWidth": 1.4 }
+            {
+              "shape": "ellipse",
+              "radiusX": 64,
+              "radiusY": 15,
+              "rotation": -24,
+              "stroke": "rgba(96,165,250,0.22)",
+              "strokeWidth": 2,
+              "glow": "#3b82f6"
+            },
+            {
+              "shape": "ellipse",
+              "radiusX": 52,
+              "radiusY": 12,
+              "rotation": -24,
+              "stroke": "rgba(147,197,253,0.14)",
+              "strokeWidth": 1.4
+            }
           ],
           "layers": [
-            { "shape": "ellipse", "radiusX": 64, "radiusY": 15, "startAngle": 0, "endAngle": 180, "rotation": -24, "stroke": "rgba(96,165,250,0.3)", "strokeWidth": 2, "glow": "#3b82f6" },
-            { "shape": "ellipse", "radiusX": 52, "radiusY": 12, "startAngle": 0, "endAngle": 180, "rotation": -24, "stroke": "rgba(147,197,253,0.2)", "strokeWidth": 1.4 }
+            {
+              "shape": "ellipse",
+              "radiusX": 64,
+              "radiusY": 15,
+              "startAngle": 0,
+              "endAngle": 180,
+              "rotation": -24,
+              "stroke": "rgba(96,165,250,0.3)",
+              "strokeWidth": 2,
+              "glow": "#3b82f6"
+            },
+            {
+              "shape": "ellipse",
+              "radiusX": 52,
+              "radiusY": 12,
+              "startAngle": 0,
+              "endAngle": 180,
+              "rotation": -24,
+              "stroke": "rgba(147,197,253,0.2)",
+              "strokeWidth": 1.4
+            }
           ]
         },
-        "name": { "pt-BR": "Anéis de Netuno", "en": "Neptune's Rings" },
-        "description": { "pt-BR": "Anéis sutis de Netuno orbitam o escudo, separados da nave.", "en": "Neptune's faint rings orbit the shield separately from the ship." }
+        "name": {
+          "pt-BR": "Anéis de Netuno",
+          "en": "Neptune's Rings"
+        },
+        "description": {
+          "pt-BR": "Anéis sutis de Netuno orbitam o escudo, separados da nave.",
+          "en": "Neptune's faint rings orbit the shield separately from the ship."
+        }
       },
       {
         "id": "shield-mercury-exosphere",
@@ -1571,12 +2984,26 @@
         "accentColor": "#a8a29e",
         "shape": "planet-glow",
         "artwork": {
-          "shape": "circle", "radius": 32, "fill": "rgba(214,211,209,0.08)",
-          "stroke": "rgba(214,211,209,0.45)", "strokeWidth": 1.5,
-          "dash": [10, 5], "rotateSpeed": 0.9, "pulse": true
+          "shape": "circle",
+          "radius": 32,
+          "fill": "rgba(214,211,209,0.08)",
+          "stroke": "rgba(214,211,209,0.45)",
+          "strokeWidth": 1.5,
+          "dash": [
+            10,
+            5
+          ],
+          "rotateSpeed": 0.9,
+          "pulse": true
         },
-        "name": { "pt-BR": "Exosfera de Mercúrio", "en": "Mercury's Exosphere" },
-        "description": { "pt-BR": "Um campo atmosférico tracejado ao redor de Mercúrio.", "en": "A dashed atmospheric field around Mercury." }
+        "name": {
+          "pt-BR": "Exosfera de Mercúrio",
+          "en": "Mercury's Exosphere"
+        },
+        "description": {
+          "pt-BR": "Um campo atmosférico tracejado ao redor de Mercúrio.",
+          "en": "A dashed atmospheric field around Mercury."
+        }
       },
       {
         "id": "shield-kuiper-belt",
@@ -1585,23 +3012,217 @@
         "accentColor": "#38bdf8",
         "shape": "planet-rings",
         "artwork": {
-          "shape": "circle", "radius": 62, "stroke": "rgba(148,163,184,0.22)",
-          "strokeWidth": 14, "dash": [3, 9], "rotateSpeed": 0.65,
+          "shape": "circle",
+          "radius": 62,
+          "stroke": "rgba(148,163,184,0.22)",
+          "strokeWidth": 14,
+          "dash": [
+            3,
+            9
+          ],
+          "rotateSpeed": 0.65,
           "layers": [
-            { "shape": "polygon", "offsetY": -62, "points": [[-5,-4],[4,-5],[6,2],[0,5],[-6,1]], "fill": "#cbd5e1", "stroke": "#f8fafc", "strokeWidth": 1, "glow": "#7dd3fc" },
-            { "shape": "polygon", "offsetX": 46, "offsetY": -40, "points": [[-4,-3],[5,-2],[3,4],[-3,3]], "fill": "#94a3b8", "stroke": "#e2e8f0", "strokeWidth": 1 },
-            { "shape": "circle", "size": 3.5, "offsetX": 66, "offsetY": 8, "fill": "#bae6fd", "glow": "#38bdf8" },
-            { "shape": "polygon", "offsetX": 42, "offsetY": 48, "points": [[-5,-2],[3,-5],[6,2],[-1,5]], "fill": "#cbd5e1", "stroke": "#f1f5f9", "strokeWidth": 1 },
-            { "shape": "polygon", "offsetX": -6, "offsetY": 64, "points": [[-6,-3],[4,-4],[5,3],[-4,4]], "fill": "#94a3b8", "stroke": "#e2e8f0", "strokeWidth": 1, "glow": "#7dd3fc" },
-            { "shape": "circle", "size": 4, "offsetX": -48, "offsetY": 42, "fill": "#e0f2fe", "glow": "#38bdf8" },
-            { "shape": "polygon", "offsetX": -63, "offsetY": -4, "points": [[-4,-5],[5,-2],[3,5],[-5,2]], "fill": "#cbd5e1", "stroke": "#f8fafc", "strokeWidth": 1 },
-            { "shape": "polygon", "offsetX": -42, "offsetY": -46, "points": [[-3,-4],[4,-3],[5,3],[-2,4]], "fill": "#94a3b8", "stroke": "#bae6fd", "strokeWidth": 1 },
-            { "shape": "circle", "size": 2.5, "offsetX": 22, "offsetY": -54, "fill": "#f8fafc" },
-            { "shape": "circle", "size": 2.8, "offsetX": -26, "offsetY": 52, "fill": "#bae6fd" }
+            {
+              "shape": "polygon",
+              "offsetY": -62,
+              "points": [
+                [
+                  -5,
+                  -4
+                ],
+                [
+                  4,
+                  -5
+                ],
+                [
+                  6,
+                  2
+                ],
+                [
+                  0,
+                  5
+                ],
+                [
+                  -6,
+                  1
+                ]
+              ],
+              "fill": "#cbd5e1",
+              "stroke": "#f8fafc",
+              "strokeWidth": 1,
+              "glow": "#7dd3fc"
+            },
+            {
+              "shape": "polygon",
+              "offsetX": 46,
+              "offsetY": -40,
+              "points": [
+                [
+                  -4,
+                  -3
+                ],
+                [
+                  5,
+                  -2
+                ],
+                [
+                  3,
+                  4
+                ],
+                [
+                  -3,
+                  3
+                ]
+              ],
+              "fill": "#94a3b8",
+              "stroke": "#e2e8f0",
+              "strokeWidth": 1
+            },
+            {
+              "shape": "circle",
+              "size": 3.5,
+              "offsetX": 66,
+              "offsetY": 8,
+              "fill": "#bae6fd",
+              "glow": "#38bdf8"
+            },
+            {
+              "shape": "polygon",
+              "offsetX": 42,
+              "offsetY": 48,
+              "points": [
+                [
+                  -5,
+                  -2
+                ],
+                [
+                  3,
+                  -5
+                ],
+                [
+                  6,
+                  2
+                ],
+                [
+                  -1,
+                  5
+                ]
+              ],
+              "fill": "#cbd5e1",
+              "stroke": "#f1f5f9",
+              "strokeWidth": 1
+            },
+            {
+              "shape": "polygon",
+              "offsetX": -6,
+              "offsetY": 64,
+              "points": [
+                [
+                  -6,
+                  -3
+                ],
+                [
+                  4,
+                  -4
+                ],
+                [
+                  5,
+                  3
+                ],
+                [
+                  -4,
+                  4
+                ]
+              ],
+              "fill": "#94a3b8",
+              "stroke": "#e2e8f0",
+              "strokeWidth": 1,
+              "glow": "#7dd3fc"
+            },
+            {
+              "shape": "circle",
+              "size": 4,
+              "offsetX": -48,
+              "offsetY": 42,
+              "fill": "#e0f2fe",
+              "glow": "#38bdf8"
+            },
+            {
+              "shape": "polygon",
+              "offsetX": -63,
+              "offsetY": -4,
+              "points": [
+                [
+                  -4,
+                  -5
+                ],
+                [
+                  5,
+                  -2
+                ],
+                [
+                  3,
+                  5
+                ],
+                [
+                  -5,
+                  2
+                ]
+              ],
+              "fill": "#cbd5e1",
+              "stroke": "#f8fafc",
+              "strokeWidth": 1
+            },
+            {
+              "shape": "polygon",
+              "offsetX": -42,
+              "offsetY": -46,
+              "points": [
+                [
+                  -3,
+                  -4
+                ],
+                [
+                  4,
+                  -3
+                ],
+                [
+                  5,
+                  3
+                ],
+                [
+                  -2,
+                  4
+                ]
+              ],
+              "fill": "#94a3b8",
+              "stroke": "#bae6fd",
+              "strokeWidth": 1
+            },
+            {
+              "shape": "circle",
+              "size": 2.5,
+              "offsetX": 22,
+              "offsetY": -54,
+              "fill": "#f8fafc"
+            },
+            {
+              "shape": "circle",
+              "size": 2.8,
+              "offsetX": -26,
+              "offsetY": 52,
+              "fill": "#bae6fd"
+            }
           ]
         },
-        "name": { "pt-BR": "Cinturão de Kuiper", "en": "Kuiper Belt" },
-        "description": { "pt-BR": "Um escudo orbital de asteroides e cometas.", "en": "An orbital shield made of asteroids and comets." }
+        "name": {
+          "pt-BR": "Cinturão de Kuiper",
+          "en": "Kuiper Belt"
+        },
+        "description": {
+          "pt-BR": "Um escudo orbital de asteroides e cometas.",
+          "en": "An orbital shield made of asteroids and comets."
+        }
       },
       {
         "id": "shield-black-hole",
@@ -1610,61 +3231,188 @@
         "accentColor": "#fef08a",
         "shape": "planet-rings",
         "artwork": {
-          "shape": "none", "pulse": true,
+          "shape": "none",
+          "pulse": true,
           "backLayers": [
-            { "shape": "circle", "size": 35, "rotation": -18, "stroke": "rgba(251,146,60,0.8)", "strokeWidth": 7, "glow": "#f97316", "glowBlur": 22 },
-            { "shape": "circle", "size": 31, "rotation": -18, "stroke": "rgba(254,240,138,0.9)", "strokeWidth": 3, "glow": "#fef08a" },
-            { "shape": "ellipse", "radiusX": 76, "radiusY": 18, "rotation": -18, "stroke": "rgba(234,88,12,0.65)", "strokeWidth": 11, "glow": "#f97316", "glowBlur": 22 },
-            { "shape": "ellipse", "radiusX": 60, "radiusY": 14, "rotation": -18, "stroke": "rgba(254,249,195,0.85)", "strokeWidth": 4, "glow": "#fde047" }
+            {
+              "shape": "circle",
+              "size": 35,
+              "rotation": -18,
+              "stroke": "rgba(251,146,60,0.8)",
+              "strokeWidth": 7,
+              "glow": "#f97316",
+              "glowBlur": 22
+            },
+            {
+              "shape": "circle",
+              "size": 31,
+              "rotation": -18,
+              "stroke": "rgba(254,240,138,0.9)",
+              "strokeWidth": 3,
+              "glow": "#fef08a"
+            },
+            {
+              "shape": "ellipse",
+              "radiusX": 76,
+              "radiusY": 18,
+              "rotation": -18,
+              "stroke": "rgba(234,88,12,0.65)",
+              "strokeWidth": 11,
+              "glow": "#f97316",
+              "glowBlur": 22
+            },
+            {
+              "shape": "ellipse",
+              "radiusX": 60,
+              "radiusY": 14,
+              "rotation": -18,
+              "stroke": "rgba(254,249,195,0.85)",
+              "strokeWidth": 4,
+              "glow": "#fde047"
+            }
           ],
           "layers": [
-            { "shape": "circle", "size": 27.5, "stroke": "rgba(254,240,138,0.9)", "strokeWidth": 1.8, "glow": "#facc15" },
-            { "shape": "polygon", "rotation": -18, "points": [[-76,0],[-56,12],[0,18],[56,12],[76,0],[52,8],[0,12],[-52,8]], "fill": "rgba(251,146,60,0.85)", "stroke": "#fef9c3", "strokeWidth": 1.2, "glow": "#fb923c", "glowBlur": 20 },
-            { "shape": "ellipse", "radiusX": 46, "radiusY": 11, "startAngle": 0, "endAngle": 180, "rotation": -18, "stroke": "rgba(255,255,255,0.9)", "strokeWidth": 2.5, "glow": "#fef08a" }
+            {
+              "shape": "circle",
+              "size": 27.5,
+              "stroke": "rgba(254,240,138,0.9)",
+              "strokeWidth": 1.8,
+              "glow": "#facc15"
+            },
+            {
+              "shape": "polygon",
+              "rotation": -18,
+              "points": [
+                [
+                  -76,
+                  0
+                ],
+                [
+                  -56,
+                  12
+                ],
+                [
+                  0,
+                  18
+                ],
+                [
+                  56,
+                  12
+                ],
+                [
+                  76,
+                  0
+                ],
+                [
+                  52,
+                  8
+                ],
+                [
+                  0,
+                  12
+                ],
+                [
+                  -52,
+                  8
+                ]
+              ],
+              "fill": "rgba(251,146,60,0.85)",
+              "stroke": "#fef9c3",
+              "strokeWidth": 1.2,
+              "glow": "#fb923c",
+              "glowBlur": 20
+            },
+            {
+              "shape": "ellipse",
+              "radiusX": 46,
+              "radiusY": 11,
+              "startAngle": 0,
+              "endAngle": 180,
+              "rotation": -18,
+              "stroke": "rgba(255,255,255,0.9)",
+              "strokeWidth": 2.5,
+              "glow": "#fef08a"
+            }
           ]
         },
-        "name": { "pt-BR": "Disco de Acreção", "en": "Accretion Disk" },
-        "description": { "pt-BR": "Um disco de acreção incandescente envolve o buraco negro.", "en": "A blazing accretion disk surrounds the black hole." }
+        "name": {
+          "pt-BR": "Disco de Acreção",
+          "en": "Accretion Disk"
+        },
+        "description": {
+          "pt-BR": "Um disco de acreção incandescente envolve o buraco negro.",
+          "en": "A blazing accretion disk surrounds the black hole."
+        }
       },
       {
         "id": "shield-uncommon-turquoise",
         "rarity": "uncommon",
         "color": "#2ec4b6",
         "shape": "hexagon",
-        "name": { "pt-BR": "Turquesa", "en": "Turquoise" },
-        "description": { "pt-BR": "Uma barreira hexagonal em tons de turquesa.", "en": "A hexagonal barrier in turquoise tones." }
+        "name": {
+          "pt-BR": "Turquesa",
+          "en": "Turquoise"
+        },
+        "description": {
+          "pt-BR": "Uma barreira hexagonal em tons de turquesa.",
+          "en": "A hexagonal barrier in turquoise tones."
+        }
       },
       {
         "id": "shield-uncommon-solar",
         "rarity": "uncommon",
         "color": "#ffbe0b",
         "shape": "double-circle",
-        "name": { "pt-BR": "Solar", "en": "Solar" },
-        "description": { "pt-BR": "Dois anéis dourados protegem a nave.", "en": "Two golden rings protect the ship." }
+        "name": {
+          "pt-BR": "Solar",
+          "en": "Solar"
+        },
+        "description": {
+          "pt-BR": "Dois anéis dourados protegem a nave.",
+          "en": "Two golden rings protect the ship."
+        }
       },
       {
         "id": "shield-uncommon-indigo",
         "rarity": "uncommon",
         "color": "#5a4fcf",
         "shape": "petal-ring",
-        "name": { "pt-BR": "Índigo", "en": "Indigo" },
-        "description": { "pt-BR": "Um anel índigo de pétalas energéticas.", "en": "An indigo ring of energized petals." }
+        "name": {
+          "pt-BR": "Índigo",
+          "en": "Indigo"
+        },
+        "description": {
+          "pt-BR": "Um anel índigo de pétalas energéticas.",
+          "en": "An indigo ring of energized petals."
+        }
       },
       {
         "id": "shield-uncommon-silver",
         "rarity": "uncommon",
         "color": "#e6e8e6",
         "shape": "circle",
-        "name": { "pt-BR": "Prata Lunar", "en": "Moon Silver" },
-        "description": { "pt-BR": "Um escudo prateado com brilho lunar.", "en": "A silver shield with a lunar glow." }
+        "name": {
+          "pt-BR": "Prata Lunar",
+          "en": "Moon Silver"
+        },
+        "description": {
+          "pt-BR": "Um escudo prateado com brilho lunar.",
+          "en": "A silver shield with a lunar glow."
+        }
       },
       {
         "id": "shield-uncommon-coral",
         "rarity": "uncommon",
         "color": "#ef476f",
         "shape": "double-circle",
-        "name": { "pt-BR": "Coral", "en": "Coral" },
-        "description": { "pt-BR": "Anéis corais formam uma defesa vibrante.", "en": "Coral rings form a vivid defense." }
+        "name": {
+          "pt-BR": "Coral",
+          "en": "Coral"
+        },
+        "description": {
+          "pt-BR": "Anéis corais formam uma defesa vibrante.",
+          "en": "Coral rings form a vivid defense."
+        }
       },
       {
         "id": "shield-hot-gold",
@@ -1672,8 +3420,14 @@
         "color": "#ffcc33",
         "accentColor": "#fff5ad",
         "shape": "gold-pulse",
-        "name": { "pt-BR": "Escudo Quente Dourado", "en": "Golden Hot Shield" },
-        "description": { "pt-BR": "Um escudo dourado pulsante, aquecido por energia solar.", "en": "A pulsing golden shield warmed by solar energy." }
+        "name": {
+          "pt-BR": "Escudo Quente Dourado",
+          "en": "Golden Hot Shield"
+        },
+        "description": {
+          "pt-BR": "Um escudo dourado pulsante, aquecido por energia solar.",
+          "en": "A pulsing golden shield warmed by solar energy."
+        }
       },
       {
         "id": "shield-tempest",
@@ -1681,8 +3435,14 @@
         "color": "#00d9ff",
         "accentColor": "#c8fbff",
         "shape": "gold-pulse",
-        "name": { "pt-BR": "Escudo Tempest", "en": "Tempest Shield" },
-        "description": { "pt-BR": "Um escudo azul-neon brilhante do conjunto Tempest.", "en": "A brilliant neon-blue shield from the Tempest set." }
+        "name": {
+          "pt-BR": "Escudo Tempest",
+          "en": "Tempest Shield"
+        },
+        "description": {
+          "pt-BR": "Um escudo azul-neon brilhante do conjunto Tempest.",
+          "en": "A brilliant neon-blue shield from the Tempest set."
+        }
       },
       {
         "id": "shield-lactea",
@@ -1792,8 +3552,113 @@
             }
           }
         },
-        "name": { "pt-BR": "Láctea", "en": "Láctea" },
-        "description": { "pt-BR": "Braços espirais luminosos da Via Láctea usados como escudo, com alcance maior que o raio normal.", "en": "The Milky Way's luminous spiral arms form a shield with a radius larger than the normal shield." }
+        "name": {
+          "pt-BR": "Láctea",
+          "en": "Láctea"
+        },
+        "description": {
+          "pt-BR": "Braços espirais luminosos da Via Láctea usados como escudo, com alcance maior que o raio normal.",
+          "en": "The Milky Way's luminous spiral arms form a shield with a radius larger than the normal shield."
+        }
+      },
+      {
+        "id": "shield-popstar-pink",
+        "rarity": "mythic",
+        "color": "#FF1E8A",
+        "accentColor": "#FF85C8",
+        "shape": "popstar-shield",
+        "name": {
+          "pt-BR": "Pop-Star Rosa ? Escudo",
+          "en": "Pop-Star Pink ? Shield"
+        },
+        "description": {
+          "pt-BR": "Diva Heartbeat: parte do conjunto Pop-Star da Roleta dos Gigantes.",
+          "en": "Diva Heartbeat: part of the Pop-Star set from Giants' Roulette."
+        },
+        "popstar": {
+          "colors": {
+            "primary": "#FF1E8A",
+            "secondary": "#FF85C8",
+            "core": "#FFFFFF",
+            "glow": "#FF007F"
+          },
+          "shape": "scalloped_heart_halo",
+          "radiusMultiplier": 1.55,
+          "ringCount": 2,
+          "pulseSpeed": 3.2,
+          "rotationSpeed": 0.8,
+          "orbitals": {
+            "type": "music_notes_and_hearts",
+            "count": 4,
+            "size": 6
+          }
+        }
+      },
+      {
+        "id": "shield-popstar-blue",
+        "rarity": "mythic",
+        "color": "#00E5FF",
+        "accentColor": "#3B82F6",
+        "shape": "popstar-shield",
+        "name": {
+          "pt-BR": "Pop-Star Azul ? Escudo",
+          "en": "Pop-Star Blue ? Shield"
+        },
+        "description": {
+          "pt-BR": "Cyber Idol: parte do conjunto Pop-Star da Roleta dos Gigantes.",
+          "en": "Cyber Idol: part of the Pop-Star set from Giants' Roulette."
+        },
+        "popstar": {
+          "colors": {
+            "primary": "#00E5FF",
+            "secondary": "#3B82F6",
+            "core": "#FFFFFF",
+            "glow": "#00B8FF"
+          },
+          "shape": "equalizer_octagon",
+          "radiusMultiplier": 1.55,
+          "ringCount": 2,
+          "pulseSpeed": 4.5,
+          "rotationSpeed": -1.1,
+          "orbitals": {
+            "type": "equalizer_bars",
+            "count": 8,
+            "size": 7
+          }
+        }
+      },
+      {
+        "id": "shield-popstar-green",
+        "rarity": "mythic",
+        "color": "#00FF88",
+        "accentColor": "#A3FF12",
+        "shape": "popstar-shield",
+        "name": {
+          "pt-BR": "Pop-Star Verde ? Escudo",
+          "en": "Pop-Star Green ? Shield"
+        },
+        "description": {
+          "pt-BR": "Neon Beat: parte do conjunto Pop-Star da Roleta dos Gigantes.",
+          "en": "Neon Beat: part of the Pop-Star set from Giants' Roulette."
+        },
+        "popstar": {
+          "colors": {
+            "primary": "#00FF88",
+            "secondary": "#A3FF12",
+            "core": "#FFFFFF",
+            "glow": "#00E676"
+          },
+          "shape": "harmonic_pulse_circle",
+          "radiusMultiplier": 1.55,
+          "ringCount": 3,
+          "pulseSpeed": 5,
+          "rotationSpeed": 1.4,
+          "orbitals": {
+            "type": "four_point_sparkles",
+            "count": 6,
+            "size": 5.5
+          }
+        }
       }
     ],
     "shot": [
@@ -2039,8 +3904,14 @@
         "color": "#28c6d8",
         "shape": "line",
         "coinShop": true,
-        "name": { "pt-BR": "Aqua", "en": "Aqua" },
-        "description": { "pt-BR": "Um disparo simples em verde-água.", "en": "A simple aqua shot." }
+        "name": {
+          "pt-BR": "Aqua",
+          "en": "Aqua"
+        },
+        "description": {
+          "pt-BR": "Um disparo simples em verde-água.",
+          "en": "A simple aqua shot."
+        }
       },
       {
         "id": "shot-rose",
@@ -2048,8 +3919,14 @@
         "color": "#ff5c8a",
         "shape": "line-thin",
         "coinShop": true,
-        "name": { "pt-BR": "Rosa", "en": "Rose" },
-        "description": { "pt-BR": "Um disparo simples em rosa.", "en": "A simple rose-pink shot." }
+        "name": {
+          "pt-BR": "Rosa",
+          "en": "Rose"
+        },
+        "description": {
+          "pt-BR": "Um disparo simples em rosa.",
+          "en": "A simple rose-pink shot."
+        }
       },
       {
         "id": "shot-violet",
@@ -2057,8 +3934,14 @@
         "color": "#7c6cff",
         "shape": "line-wide",
         "coinShop": true,
-        "name": { "pt-BR": "Violeta", "en": "Violet" },
-        "description": { "pt-BR": "Um disparo simples em violeta.", "en": "A simple violet shot." }
+        "name": {
+          "pt-BR": "Violeta",
+          "en": "Violet"
+        },
+        "description": {
+          "pt-BR": "Um disparo simples em violeta.",
+          "en": "A simple violet shot."
+        }
       },
       {
         "id": "shot-scarlet",
@@ -2066,8 +3949,14 @@
         "color": "#ff3f3f",
         "shape": "double-line",
         "coinShop": true,
-        "name": { "pt-BR": "Escarlate", "en": "Scarlet" },
-        "description": { "pt-BR": "Um disparo simples em escarlate.", "en": "A simple scarlet shot." }
+        "name": {
+          "pt-BR": "Escarlate",
+          "en": "Scarlet"
+        },
+        "description": {
+          "pt-BR": "Um disparo simples em escarlate.",
+          "en": "A simple scarlet shot."
+        }
       },
       {
         "id": "shot-amber",
@@ -2075,8 +3964,14 @@
         "color": "#ff9f1c",
         "shape": "line-wide",
         "coinShop": true,
-        "name": { "pt-BR": "Âmbar", "en": "Amber" },
-        "description": { "pt-BR": "Um disparo simples em âmbar.", "en": "A simple amber shot." }
+        "name": {
+          "pt-BR": "Âmbar",
+          "en": "Amber"
+        },
+        "description": {
+          "pt-BR": "Um disparo simples em âmbar.",
+          "en": "A simple amber shot."
+        }
       },
       {
         "id": "shot-earth-radio",
@@ -2085,9 +3980,18 @@
         "accentColor": "#c7f5ff",
         "shape": "radio-wave",
         "damageMultiplier": 0.65,
-        "attributes": { "pt-BR": "-35% de dano", "en": "-35% damage" },
-        "name": { "pt-BR": "Ondas de Rádio", "en": "Radio Waves" },
-        "description": { "pt-BR": "Uma onda de rádio que se expande e causa menos dano.", "en": "An expanding radio wave that deals less damage." }
+        "attributes": {
+          "pt-BR": "-35% de dano",
+          "en": "-35% damage"
+        },
+        "name": {
+          "pt-BR": "Ondas de Rádio",
+          "en": "Radio Waves"
+        },
+        "description": {
+          "pt-BR": "Uma onda de rádio que se expande e causa menos dano.",
+          "en": "An expanding radio wave that deals less damage."
+        }
       },
       {
         "id": "shot-sun-jets",
@@ -2095,8 +3999,14 @@
         "color": "#ffbe42",
         "accentColor": "#fff1a1",
         "shape": "solar-jets",
-        "name": { "pt-BR": "Jatos Solares", "en": "Solar Jets" },
-        "description": { "pt-BR": "Jatos de plasma lançados pela coroa solar.", "en": "Plasma jets released by the solar crown." }
+        "name": {
+          "pt-BR": "Jatos Solares",
+          "en": "Solar Jets"
+        },
+        "description": {
+          "pt-BR": "Jatos de plasma lançados pela coroa solar.",
+          "en": "Plasma jets released by the solar crown."
+        }
       },
       {
         "id": "shot-jupiter-stone",
@@ -2104,8 +4014,14 @@
         "color": "#b77a51",
         "accentColor": "#f2c99a",
         "shape": "stone",
-        "name": { "pt-BR": "Projéteis de Pedra", "en": "Stone Projectiles" },
-        "description": { "pt-BR": "Projéteis de pedra do conjunto Júpiter.", "en": "Stone projectiles from the Jupiter set." }
+        "name": {
+          "pt-BR": "Projéteis de Pedra",
+          "en": "Stone Projectiles"
+        },
+        "description": {
+          "pt-BR": "Projéteis de pedra do conjunto Júpiter.",
+          "en": "Stone projectiles from the Jupiter set."
+        }
       },
       {
         "id": "shot-saturn-ice",
@@ -2113,8 +4029,14 @@
         "color": "#c8f2ff",
         "accentColor": "#ffffff",
         "shape": "ice-stones",
-        "name": { "pt-BR": "Pedras de Gelo", "en": "Ice Stones" },
-        "description": { "pt-BR": "Pedras de gelo do conjunto mítico de Saturno.", "en": "Ice stones from the mythic Saturn set." }
+        "name": {
+          "pt-BR": "Pedras de Gelo",
+          "en": "Ice Stones"
+        },
+        "description": {
+          "pt-BR": "Pedras de gelo do conjunto mítico de Saturno.",
+          "en": "Ice stones from the mythic Saturn set."
+        }
       },
       {
         "id": "shot-uranus-rock",
@@ -2122,8 +4044,14 @@
         "color": "#8ee9e9",
         "accentColor": "#edffff",
         "shape": "stone",
-        "name": { "pt-BR": "Fragmentos de Urano", "en": "Uranus Fragments" },
-        "description": { "pt-BR": "Fragmentos rochosos do conjunto mítico de Urano.", "en": "Rock fragments from the mythic Uranus set." }
+        "name": {
+          "pt-BR": "Fragmentos de Urano",
+          "en": "Uranus Fragments"
+        },
+        "description": {
+          "pt-BR": "Fragmentos rochosos do conjunto mítico de Urano.",
+          "en": "Rock fragments from the mythic Uranus set."
+        }
       },
       {
         "id": "shot-neptune-diamond",
@@ -2131,8 +4059,14 @@
         "color": "#8fc6ff",
         "accentColor": "#f4fbff",
         "shape": "diamond-shot",
-        "name": { "pt-BR": "Diamantes de Netuno", "en": "Neptune Diamonds" },
-        "description": { "pt-BR": "Projéteis de diamante do conjunto mítico de Netuno.", "en": "Diamond projectiles from the mythic Neptune set." }
+        "name": {
+          "pt-BR": "Diamantes de Netuno",
+          "en": "Neptune Diamonds"
+        },
+        "description": {
+          "pt-BR": "Projéteis de diamante do conjunto mítico de Netuno.",
+          "en": "Diamond projectiles from the mythic Neptune set."
+        }
       },
       {
         "id": "shot-venus-asteroids",
@@ -2140,48 +4074,84 @@
         "color": "#e9a95e",
         "accentColor": "#ffe8b8",
         "shape": "asteroid",
-        "name": { "pt-BR": "Asteroides de Vênus", "en": "Venus Asteroids" },
-        "description": { "pt-BR": "Asteroides em chamas do conjunto mítico de Vênus.", "en": "Flaming asteroids from the mythic Venus set." }
+        "name": {
+          "pt-BR": "Asteroides de Vênus",
+          "en": "Venus Asteroids"
+        },
+        "description": {
+          "pt-BR": "Asteroides em chamas do conjunto mítico de Vênus.",
+          "en": "Flaming asteroids from the mythic Venus set."
+        }
       },
       {
         "id": "shot-uncommon-lavender",
         "rarity": "uncommon",
         "color": "#9b5de5",
         "shape": "star",
-        "name": { "pt-BR": "Centelha Lilás", "en": "Lilac Spark" },
-        "description": { "pt-BR": "Disparos incomuns em forma de estrela lilás.", "en": "Uncommon shots shaped like lilac stars." }
+        "name": {
+          "pt-BR": "Centelha Lilás",
+          "en": "Lilac Spark"
+        },
+        "description": {
+          "pt-BR": "Disparos incomuns em forma de estrela lilás.",
+          "en": "Uncommon shots shaped like lilac stars."
+        }
       },
       {
         "id": "shot-uncommon-mint",
         "rarity": "uncommon",
         "color": "#80ed99",
         "shape": "double-line",
-        "name": { "pt-BR": "Pulso Menta", "en": "Mint Pulse" },
-        "description": { "pt-BR": "Um disparo duplo em verde-menta.", "en": "A double shot in mint green." }
+        "name": {
+          "pt-BR": "Pulso Menta",
+          "en": "Mint Pulse"
+        },
+        "description": {
+          "pt-BR": "Um disparo duplo em verde-menta.",
+          "en": "A double shot in mint green."
+        }
       },
       {
         "id": "shot-uncommon-copper",
         "rarity": "uncommon",
         "color": "#bc6c25",
         "shape": "line-wide",
-        "name": { "pt-BR": "Cobre", "en": "Copper" },
-        "description": { "pt-BR": "Um projétil largo em tom de cobre.", "en": "A wide projectile in a copper tone." }
+        "name": {
+          "pt-BR": "Cobre",
+          "en": "Copper"
+        },
+        "description": {
+          "pt-BR": "Um projétil largo em tom de cobre.",
+          "en": "A wide projectile in a copper tone."
+        }
       },
       {
         "id": "shot-uncommon-sky",
         "rarity": "uncommon",
         "color": "#00bbf9",
         "shape": "line-thin",
-        "name": { "pt-BR": "Raio Celeste", "en": "Sky Bolt" },
-        "description": { "pt-BR": "Um raio veloz em azul celeste.", "en": "A fast bolt in sky blue." }
+        "name": {
+          "pt-BR": "Raio Celeste",
+          "en": "Sky Bolt"
+        },
+        "description": {
+          "pt-BR": "Um raio veloz em azul celeste.",
+          "en": "A fast bolt in sky blue."
+        }
       },
       {
         "id": "shot-uncommon-ivory",
         "rarity": "uncommon",
         "color": "#f1faee",
         "shape": "led",
-        "name": { "pt-BR": "Luz Marfim", "en": "Ivory Light" },
-        "description": { "pt-BR": "Um disparo luminoso em marfim.", "en": "A luminous shot in ivory." }
+        "name": {
+          "pt-BR": "Luz Marfim",
+          "en": "Ivory Light"
+        },
+        "description": {
+          "pt-BR": "Um disparo luminoso em marfim.",
+          "en": "A luminous shot in ivory."
+        }
       },
       {
         "id": "shot-diffuse",
@@ -2189,8 +4159,14 @@
         "color": "#ff69c7",
         "accentColor": "#ffd0f0",
         "shape": "radio-wave",
-        "name": { "pt-BR": "Tiro Difuso", "en": "Diffuse Shot" },
-        "description": { "pt-BR": "Ondas de energia rosa se espalham ao redor do disparo.", "en": "Pink energy waves diffuse around each shot." }
+        "name": {
+          "pt-BR": "Tiro Difuso",
+          "en": "Diffuse Shot"
+        },
+        "description": {
+          "pt-BR": "Ondas de energia rosa se espalham ao redor do disparo.",
+          "en": "Pink energy waves diffuse around each shot."
+        }
       },
       {
         "id": "shot-tempest",
@@ -2198,8 +4174,134 @@
         "color": "#00d9ff",
         "accentColor": "#c8fbff",
         "shape": "radio-wave",
-        "name": { "pt-BR": "Tiro Tempest", "en": "Tempest Shot" },
-        "description": { "pt-BR": "Um disparo azul-neon brilhante do conjunto Tempest.", "en": "A brilliant neon-blue shot from the Tempest set." }
+        "name": {
+          "pt-BR": "Tiro Tempest",
+          "en": "Tempest Shot"
+        },
+        "description": {
+          "pt-BR": "Um disparo azul-neon brilhante do conjunto Tempest.",
+          "en": "A brilliant neon-blue shot from the Tempest set."
+        }
+      },
+      {
+        "id": "shot-popstar-pink",
+        "rarity": "mythic",
+        "color": "#FF1E8A",
+        "accentColor": "#FF85C8",
+        "shape": "popstar-projectile",
+        "name": {
+          "pt-BR": "Pop-Star Rosa ? Tiro",
+          "en": "Pop-Star Pink ? Shot"
+        },
+        "description": {
+          "pt-BR": "Diva Heartbeat: parte do conjunto Pop-Star da Roleta dos Gigantes.",
+          "en": "Diva Heartbeat: part of the Pop-Star set from Giants' Roulette."
+        },
+        "popstar": {
+          "colors": {
+            "primary": "#FF1E8A",
+            "secondary": "#FF85C8",
+            "core": "#FFFFFF",
+            "glow": "#FF007F"
+          },
+          "headShape": "four_point_star",
+          "headRadius": 6.5,
+          "trailStyle": "dual_sine_ribbon",
+          "trailLength": 145,
+          "trailWidth": 7,
+          "waveAmplitude": 5.5,
+          "waveFrequency": 0.08,
+          "spawnParticles": {
+            "enabled": true,
+            "shape": "sparkle_star",
+            "rate": 0.65,
+            "colors": [
+              "#FF1E8A",
+              "#FF85C8",
+              "#FFFFFF"
+            ]
+          }
+        }
+      },
+      {
+        "id": "shot-popstar-blue",
+        "rarity": "mythic",
+        "color": "#00E5FF",
+        "accentColor": "#3B82F6",
+        "shape": "popstar-projectile",
+        "name": {
+          "pt-BR": "Pop-Star Azul ? Tiro",
+          "en": "Pop-Star Blue ? Shot"
+        },
+        "description": {
+          "pt-BR": "Cyber Idol: parte do conjunto Pop-Star da Roleta dos Gigantes.",
+          "en": "Cyber Idol: part of the Pop-Star set from Giants' Roulette."
+        },
+        "popstar": {
+          "colors": {
+            "primary": "#00E5FF",
+            "secondary": "#3B82F6",
+            "core": "#FFFFFF",
+            "glow": "#00B8FF"
+          },
+          "headShape": "prism_diamond",
+          "headRadius": 6,
+          "trailStyle": "electric_audio_wave",
+          "trailLength": 155,
+          "trailWidth": 6.5,
+          "waveAmplitude": 6.5,
+          "waveFrequency": 0.14,
+          "spawnParticles": {
+            "enabled": true,
+            "shape": "diamond_pixel",
+            "rate": 0.6,
+            "colors": [
+              "#00E5FF",
+              "#3B82F6",
+              "#FFFFFF"
+            ]
+          }
+        }
+      },
+      {
+        "id": "shot-popstar-green",
+        "rarity": "mythic",
+        "color": "#00FF88",
+        "accentColor": "#A3FF12",
+        "shape": "popstar-projectile",
+        "name": {
+          "pt-BR": "Pop-Star Verde ? Tiro",
+          "en": "Pop-Star Green ? Shot"
+        },
+        "description": {
+          "pt-BR": "Neon Beat: parte do conjunto Pop-Star da Roleta dos Gigantes.",
+          "en": "Neon Beat: part of the Pop-Star set from Giants' Roulette."
+        },
+        "popstar": {
+          "colors": {
+            "primary": "#00FF88",
+            "secondary": "#A3FF12",
+            "core": "#FFFFFF",
+            "glow": "#00E676"
+          },
+          "headShape": "music_beat_orb",
+          "headRadius": 5.8,
+          "trailStyle": "rhythmic_dash_ribbon",
+          "trailLength": 140,
+          "trailWidth": 6,
+          "waveAmplitude": 3.5,
+          "waveFrequency": 0.1,
+          "spawnParticles": {
+            "enabled": true,
+            "shape": "music_note",
+            "rate": 0.55,
+            "colors": [
+              "#00FF88",
+              "#A3FF12",
+              "#FFFFFF"
+            ]
+          }
+        }
       }
     ]
   }

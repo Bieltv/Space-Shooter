@@ -166,6 +166,59 @@
       { "type": "charges", "amount": 7, "odds": 0.2 }
     ]
   },
+  "giantRoulette": {
+    "title": { "pt-BR": "Roleta dos Gigantes", "en": "Giants' Roulette" },
+    "startsAt": "2027-01-14T00:00:00-03:00",
+    "endsAt": "2027-01-27T00:00:00-03:00",
+    "priceDiamonds": 45,
+    "skinSetDuplicateDiamonds": 300,
+    "profileFrameDuplicateDiamonds": 100,
+    "rewards": [
+      {
+        "type": "skin-set",
+        "setId": "popstar-pink",
+        "name": { "pt-BR": "Pop-Star Rosa", "en": "Pop-Star Pink" },
+        "skinIds": ["ship-popstar-pink", "shield-popstar-pink", "shot-popstar-pink"],
+        "odds": 0.3
+      },
+      {
+        "type": "skin-set",
+        "setId": "popstar-blue",
+        "name": { "pt-BR": "Pop-Star Azul", "en": "Pop-Star Blue" },
+        "skinIds": ["ship-popstar-blue", "shield-popstar-blue", "shot-popstar-blue"],
+        "odds": 0.3
+      },
+      {
+        "type": "skin-set",
+        "setId": "popstar-green",
+        "name": { "pt-BR": "Pop-Star Verde", "en": "Pop-Star Green" },
+        "skinIds": ["ship-popstar-green", "shield-popstar-green", "shot-popstar-green"],
+        "odds": 0.3
+      },
+      { "type": "ticket", "amount": 1, "odds": 5 },
+      { "type": "ticket", "amount": 3, "odds": 3.5 },
+      { "type": "ticket", "amount": 5, "odds": 2.5 },
+      {
+        "type": "profile-frame",
+        "frameId": "popstar_pack_rgb",
+        "name": { "pt-BR": "Moldura Pop-Star", "en": "Pop-Star Frame" },
+        "odds": 35
+      },
+      {
+        "type": "gold",
+        "odds": 53.1,
+        "rewards": [
+          { "amount": 100, "odds": 40 },
+          { "amount": 300, "odds": 25 },
+          { "amount": 500, "odds": 15 },
+          { "amount": 2300, "odds": 10 },
+          { "amount": 4000, "odds": 6 },
+          { "amount": 7000, "odds": 3 },
+          { "amount": 15000, "odds": 1 }
+        ]
+      }
+    ]
+  },
   "specialLootBox": {
     "title": {
       "pt-BR": "Inicial Box Especial!",

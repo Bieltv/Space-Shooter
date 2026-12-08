@@ -422,6 +422,98 @@ test("the 40-level Neon Pass preserves existing rewards and adds timed trials, c
   );
 });
 
+test("pass profile emblems use the correct season and only reveal Solar at presale or launch", () => {
+  const selectionSource = app.slice(
+    app.indexOf("function selectBattlePassCatalog("),
+    app.indexOf("let profileRequestId")
+  );
+  const selectionContext = {
+    originalBattlePassData: battlePass,
+    solarSystemBattlePassData: solarPass,
+    battlePassData: null
+  };
+  runInNewContext(
+    `${selectionSource}\nglobalThis.selectPassCatalog = selectBattlePassCatalog;`,
+    selectionContext
+  );
+  selectionContext.selectPassCatalog(Date.parse("2026-12-30T12:00:00-03:00"));
+  assert.equal(selectionContext.battlePassData.id, "neon-pass-2026");
+  selectionContext.selectPassCatalog(Date.parse("2027-01-01T00:00:00-03:00"));
+  assert.equal(selectionContext.battlePassData.seasonId, "solar-system-2027");
+
+  const passSource = app.slice(
+    app.indexOf("function battlePassSeasonId("),
+    app.indexOf("function renderLeagueSummary(")
+  );
+  const clock = { now: 0 };
+  const context = {
+    originalBattlePassData: battlePass,
+    solarSystemBattlePassData: solarPass,
+    storeData: store,
+    Date: {
+      now: () => clock.now,
+      parse: Date.parse
+    },
+    timestamp(value) {
+      return Number.isFinite(value) ? value : Date.parse(value);
+    },
+    t(key) {
+      return key;
+    },
+    localizedText(value) {
+      return value["pt-BR"];
+    },
+    document: {
+      createElement() {
+        return {
+          className: "",
+          children: [],
+          setAttribute() {},
+          append(...children) {
+            this.children.push(...children);
+          }
+        };
+      }
+    }
+  };
+  runInNewContext(`${passSource}\nglobalThis.renderPasses = renderBattlePassCollection;`, context);
+
+  const renderAt = (date, ownedSeasonIds) => {
+    clock.now = Date.parse(date);
+    const element = {
+      hidden: false,
+      children: [],
+      replaceChildren(...children) {
+        this.children = children;
+      },
+      append(...children) {
+        this.children.push(...children);
+      }
+    };
+    context.renderPasses(element, ownedSeasonIds);
+    return JSON.parse(JSON.stringify(element.children
+      .filter((child) => child.className.startsWith("profile-pass-card"))
+      .map((card) => card.className)));
+  };
+
+  assert.deepEqual(
+    renderAt("2026-12-30T12:00:00-03:00", ["neon-pass-2026"]),
+    ["profile-pass-card owned"]
+  );
+  assert.deepEqual(
+    renderAt("2026-12-31T12:00:00-03:00", ["neon-pass-2026"]),
+    ["profile-pass-card owned"]
+  );
+  assert.deepEqual(
+    renderAt("2026-12-31T12:00:00-03:00", ["neon-pass-2026", "solar-system-2027"]),
+    ["profile-pass-card owned", "profile-pass-card owned"]
+  );
+  assert.deepEqual(
+    renderAt("2027-01-01T00:00:00-03:00", ["neon-pass-2026"]),
+    ["profile-pass-card owned", "profile-pass-card silver"]
+  );
+});
+
 test("temporary skins expire, while name-color purchases charge the wallet only once", () => {
   const skinAccessSource = app.slice(
     app.indexOf("function hasSkinAccess("),
@@ -1545,12 +1637,12 @@ test("background music settings apply the saved volume, mute, and menu/game filt
     assert.match(serviceWorker, /"\.\/SONS\/NaveEspacialMotor\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremeventos\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremskins\.mpeg"/);
-    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v88`/);
-    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=98"/);
-    assert.match(serviceWorker, /"\.\/css\/style\.css\?v=66"/);
+    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v90`/);
+    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=100"/);
+    assert.match(serviceWorker, /"\.\/css\/style\.css\?v=67"/);
     assert.match(serviceWorker, /"\.\/data\/clan-crests\.json"/);
-    assert.match(serviceWorker, /"\.\/data\/skins\.json\?v=117"/);
-    assert.match(serviceWorker, /"\.\/data\/store\.json\?v=116"/);
+    assert.match(serviceWorker, /"\.\/data\/skins\.json\?v=118"/);
+    assert.match(serviceWorker, /"\.\/data\/store\.json\?v=117"/);
   });
 });
 
@@ -1740,7 +1832,179 @@ test("the store validator accepts the presale, coin-skin catalog, and updated bo
     timestamp: (value) => typeof value === "number" ? value : Date.parse(value)
   };
   runInNewContext(`${validationSource}\nglobalThis.validateStoreData = validateStoreData;`, validationContext);
-  validationContext.validateStoreData(JSON.parse(JSON.stringify(store)), skins);
+  validationContext.validateStoreData(JSON.parse(JSON.stringify(store)), skins, profileFrames);
+  const invalidStore = JSON.parse(JSON.stringify(store));
+  invalidStore.giantRoulette.rewards[0].odds = 0.4;
+  assert.throws(
+    () => validationContext.validateStoreData(invalidStore, skins, profileFrames),
+    /Roleta dos Gigantes/
+  );
+});
+
+test("Giants' Roulette has exact odds, a complete Pop-Star set, and persistent frame artwork", () => {
+  const roulette = store.giantRoulette;
+  assert.equal(roulette.priceDiamonds, 45);
+  assert.equal(roulette.startsAt, "2027-01-14T00:00:00-03:00");
+  assert.equal(roulette.endsAt, "2027-01-27T00:00:00-03:00");
+  assert.equal(roulette.rewards.reduce((total, reward) => total + reward.odds, 0), 100);
+  const gold = roulette.rewards.find((reward) => reward.type === "gold");
+  assert.equal(gold.odds, 53.1);
+  assert.equal(gold.rewards.reduce((total, reward) => total + reward.odds, 0), 100);
+  assert.deepEqual(
+    roulette.rewards.filter((reward) => reward.type === "skin-set").map((reward) => reward.odds),
+    [0.3, 0.3, 0.3]
+  );
+  assert.deepEqual(
+    roulette.rewards.filter((reward) => reward.type === "ticket").map(({ amount, odds }) => [amount, odds]),
+    [[1, 5], [3, 3.5], [5, 2.5]]
+  );
+  assert.equal(roulette.rewards.find((reward) => reward.type === "profile-frame").odds, 35);
+  assert.equal(profileFrames.frames.find((frame) => frame.id === "popstar_pack_rgb")?.dataUri.startsWith("data:image/svg+xml;"), true);
+  assert.equal(profileFrames.frames.find((frame) => frame.id === "sol_e_terra")?.svgInline.startsWith("<svg"), true);
+  for (const reward of roulette.rewards.filter((entry) => entry.type === "skin-set")) {
+    assert.deepEqual(reward.skinIds.map((id) =>
+      ["ship", "shield", "shot"].find((category) => skins.categories[category].some((skin) => skin.id === id))),
+    ["ship", "shield", "shot"]);
+    assert.ok(reward.skinIds.every((id) =>
+      skins.categories.ship.concat(skins.categories.shield, skins.categories.shot)
+        .some((skin) => skin.id === id && skin.rarity === "mythic" && skin.popstar)));
+  }
+  assert.match(worker, /state\.giantRouletteTickets = boundedInteger\(state\.giantRouletteTickets, Number\.MAX_SAFE_INTEGER\)/);
+  assert.match(worker, /"popstar_pack_rgb"\]\.includes\(id\)/);
+  assert.match(app, /element\.style\.backgroundImage = frame\.dataUri/);
+  assert.match(app, /giantRouletteTickets: boundedInteger\(nextAccount\.giantRouletteTickets, Number\.MAX_SAFE_INTEGER\)/);
+});
+
+test("Giants' Roulette selects all configured odds and converts complete duplicates", () => {
+  const start = app.indexOf("function giantRouletteWheelSegments(");
+  const end = app.indexOf("\nfunction rollStoreLuckDropReward", start);
+  const context = {
+    storeData: store,
+    MAX_CURRENCY_BALANCE: 10_000_000_000,
+    t: (key) => key
+  };
+  runInNewContext(
+    `${app.slice(start, end)}\nglobalThis.giantRouletteWheelSegments = giantRouletteWheelSegments; globalThis.giantRouletteTargetRotation = giantRouletteTargetRotation; globalThis.rollGiantRouletteReward = rollGiantRouletteReward; globalThis.applyGiantRouletteReward = applyGiantRouletteReward;`,
+    context
+  );
+  const roll = context.rollGiantRouletteReward;
+  const wheelSegments = context.giantRouletteWheelSegments(store.giantRoulette);
+  assert.equal(wheelSegments.length, 14);
+  assert.ok(Math.abs(wheelSegments.reduce((total, segment) => total + segment.odds, 0) - 100) < 1e-10);
+  assert.deepEqual(Array.from(wheelSegments.slice(0, 3), (segment) => segment.odds), [0.3, 0.3, 0.3]);
+  assert.deepEqual(
+    Array.from(wheelSegments.slice(-7), (segment) => Number(segment.odds.toFixed(3))),
+    [21.24, 13.275, 7.965, 5.31, 3.186, 1.593, 0.531]
+  );
+  const pink = roll(0);
+  const blue = roll(0.3);
+  const green = roll(0.6);
+  const oneTicket = roll(0.9);
+  const threeTickets = roll(5.9);
+  const fiveTickets = roll(9.4);
+  const frameReward = roll(11.9);
+  const goldRewards = [0, 40, 65, 80, 90, 96, 99].map((goldRoll) => roll(46.9, goldRoll));
+  const smallestGold = goldRewards[goldRewards.length - 1];
+  assert.equal(pink.setId, "popstar-pink");
+  assert.equal(blue.setId, "popstar-blue");
+  assert.equal(green.setId, "popstar-green");
+  assert.equal(oneTicket.amount, 1);
+  assert.equal(threeTickets.amount, 3);
+  assert.equal(fiveTickets.amount, 5);
+  assert.equal(frameReward.frameId, "popstar_pack_rgb");
+  assert.deepEqual(goldRewards.map((reward) => reward.amount), [100, 300, 500, 2300, 4000, 7000, 15000]);
+  assert.deepEqual(
+    goldRewards.map((reward) => reward.rouletteWheelIndex),
+    [7, 8, 9, 10, 11, 12, 13]
+  );
+  assert.equal(smallestGold.amount, 15000);
+  assert.deepEqual(
+    [pink, blue, green, oneTicket, threeTickets, fiveTickets, frameReward, smallestGold]
+      .map((reward) => reward.rouletteWheelIndex),
+    [0, 1, 2, 3, 4, 5, 6, 13]
+  );
+  const selectedRotation = context.giantRouletteTargetRotation(
+    smallestGold.rouletteWheelIndex, wheelSegments
+  );
+  let oddsBeforeSelected = 0;
+  for (const segment of wheelSegments.slice(0, smallestGold.rouletteWheelIndex)) {
+    oddsBeforeSelected += segment.odds;
+  }
+  const selectedMidpoint = (oddsBeforeSelected + wheelSegments[13].odds / 2) / 100 * 360;
+  const expectedPointerAlignment = (360 - selectedMidpoint + 360) % 360;
+  assert.ok(selectedRotation >= 2160);
+  assert.ok(Math.abs(((selectedRotation - 2160) % 360) - expectedPointerAlignment) < 1e-8);
+  assert.match(style, /\.giant-roulette-wheel\s*\{[^}]*transition:\s*transform 3s/);
+  assert.match(html, /class="giant-roulette-pointer"/);
+
+  const base = { coins: 0, diamonds: 0, giantRouletteTickets: 0, ownedSkins: [], ownedProfileFrames: [] };
+  const firstSet = context.applyGiantRouletteReward(base, roll(0));
+  assert.equal(firstSet.account.ownedSkins.length, 3);
+  assert.equal(firstSet.result.duplicate, false);
+  const duplicateSet = context.applyGiantRouletteReward(firstSet.account, roll(0));
+  assert.equal(duplicateSet.account.diamonds, 300);
+  assert.equal(duplicateSet.result.duplicate, true);
+  const ticket = context.applyGiantRouletteReward(base, { type: "ticket", amount: 5 });
+  assert.equal(ticket.account.giantRouletteTickets, 5);
+  const frame = context.applyGiantRouletteReward(base, { type: "profile-frame", frameId: "popstar_pack_rgb" });
+  assert.ok(frame.account.ownedProfileFrames.includes("popstar_pack_rgb"));
+  const duplicateFrame = context.applyGiantRouletteReward(frame.account, { type: "profile-frame", frameId: "popstar_pack_rgb" });
+  assert.equal(duplicateFrame.account.diamonds, 100);
+  const partialSet = context.applyGiantRouletteReward(
+    { ...base, ownedSkins: ["ship-popstar-pink"] },
+    roll(0)
+  );
+  assert.equal(partialSet.account.ownedSkins.length, 3);
+  assert.equal(partialSet.account.diamonds, 0);
+  const maxBalance = context.applyGiantRouletteReward(
+    { ...base, coins: 10_000_000_000, diamonds: 10_000_000_000 },
+    { type: "coins", amount: 15000 }
+  );
+  assert.equal(maxBalance.account.coins, 10_000_000_000);
+  const maxDiamondDuplicate = context.applyGiantRouletteReward(
+    { ...base, diamonds: 10_000_000_000, ownedSkins: firstSet.account.ownedSkins },
+    roll(0)
+  );
+  assert.equal(maxDiamondDuplicate.account.diamonds, 10_000_000_000);
+});
+
+test("Giants' Roulette uses tickets only when sufficient and is bounded to its event dates", () => {
+  const paymentStart = app.indexOf("function giantRoulettePayment(");
+  const paymentEnd = app.indexOf("\nfunction renderGiantRoulette", paymentStart);
+  const paymentContext = {};
+  runInNewContext(
+    `${app.slice(paymentStart, paymentEnd)}\nglobalThis.giantRoulettePayment = giantRoulettePayment;`,
+    paymentContext
+  );
+  const roulette = store.giantRoulette;
+  const player = { giantRouletteTickets: 1, diamonds: 500 };
+  const oneTicketPayment = paymentContext.giantRoulettePayment(1, roulette, player);
+  assert.equal(oneTicketPayment.usesTickets, true);
+  assert.equal(oneTicketPayment.currency, "tickets");
+  assert.equal(oneTicketPayment.balance, 1);
+  assert.equal(oneTicketPayment.cost, 1);
+  const tenSpinPayment = paymentContext.giantRoulettePayment(10, roulette, player);
+  assert.equal(tenSpinPayment.usesTickets, false);
+  assert.equal(tenSpinPayment.currency, "diamonds");
+  assert.equal(tenSpinPayment.balance, 500);
+  assert.equal(tenSpinPayment.cost, 450);
+  assert.equal(paymentContext.giantRoulettePayment(10, roulette, {
+    giantRouletteTickets: 10, diamonds: 0
+  }).usesTickets, true);
+
+  const activeStart = app.indexOf("function giantRouletteIsActive(");
+  const activeEnd = app.indexOf("\nfunction giantRoulettePayment", activeStart);
+  const activeContext = { storeData: store };
+  runInNewContext(
+    `${app.slice(activeStart, activeEnd)}\nglobalThis.giantRouletteIsActive = giantRouletteIsActive;`,
+    activeContext
+  );
+  const start = Date.parse(roulette.startsAt);
+  const end = Date.parse(roulette.endsAt);
+  assert.equal(activeContext.giantRouletteIsActive(start - 1), false);
+  assert.equal(activeContext.giantRouletteIsActive(start), true);
+  assert.equal(activeContext.giantRouletteIsActive(end - 1), true);
+  assert.equal(activeContext.giantRouletteIsActive(end), false);
 });
 
 test("the Uncommon Pack grants its 15 unique skins for 10,000 coins", () => {
@@ -1755,8 +2019,8 @@ test("the Uncommon Pack grants its 15 unique skins for 10,000 coins", () => {
   );
   assert.equal(new Set(packSkins.map((skin) => skin.color)).size, 15);
   assert.ok(packSkins.every((skin) => skin.rarity === "uncommon"));
-  assert.match(app, /"data\/skins\.json\?v=117"/);
-  assert.match(app, /"data\/store\.json\?v=116"/);
+  assert.match(app, /"data\/skins\.json\?v=118"/);
+  assert.match(app, /"data\/store\.json\?v=117"/);
   assert.match(html, /id="uncommon-pack-card"/);
   assert.match(html, /id="uncommon-pack-purchase-dialog"/);
   assert.match(style, /\.uncommon-pack-card/);

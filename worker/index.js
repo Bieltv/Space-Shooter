@@ -242,6 +242,7 @@ function sanitizeGameState(value) {
   state.favoriteSkins = sanitizeFavoriteSkins(state.favoriteSkins);
   state.coins = boundedInteger(state.coins, MAX_CURRENCY_BALANCE);
   state.diamonds = boundedInteger(state.diamonds, MAX_CURRENCY_BALANCE);
+  state.giantRouletteTickets = boundedInteger(state.giantRouletteTickets, Number.MAX_SAFE_INTEGER);
   state.clanCoinsSpent = boundedInteger(state.clanCoinsSpent, MAX_CURRENCY_BALANCE);
   state.bestScore = boundedInteger(state.bestScore, MAX_GAME_SCORE);
   const ranked = state.rankedLeague && typeof state.rankedLeague === "object" &&
@@ -298,7 +299,7 @@ function sanitizeGameState(value) {
     "solar_earth_banner",
     ...(Array.isArray(state.ownedProfileFrames)
       ? state.ownedProfileFrames.filter((id) =>
-        ["default_cyan", "cyber_matrix", "aurora_boreal", "sol_e_terra", "solar_earth_banner"].includes(id))
+        ["default_cyan", "cyber_matrix", "aurora_boreal", "sol_e_terra", "solar_earth_banner", "popstar_pack_rgb"].includes(id))
       : [])
   ])];
   state.equippedProfileFrame = state.ownedProfileFrames.includes(state.equippedProfileFrame)

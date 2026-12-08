@@ -14,11 +14,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=66">
+  <link rel="stylesheet" href="css/style.css?v=67">
   <script defer src="js/config.js"></script>
   <script defer src="js/weekly-competition.js"></script>
   <script defer src="js/neon-league.js"></script>
-  <script defer src="js/app.js?v=98"></script>
+  <script defer src="js/app.js?v=100"></script>
 </head>
 
 <body>
@@ -970,6 +970,25 @@
               <button class="neon-button gold-button" id="buy-stars-drop" type="button" data-i18n="spinOne">Girar · 100 diamantes</button>
             </div>
           </article>
+          <article class="store-feature giant-roulette-card" id="giant-roulette-card" hidden>
+            <div>
+              <span class="banner-kicker" data-i18n="giantRouletteDates">EVENTO PAGO · 14 A 26 DE JANEIRO</span>
+              <h3 data-i18n="giantRouletteTitle">Roleta dos Gigantes</h3>
+              <p data-i18n="giantRouletteHint">Gire por 45 diamantes. Cada giro pode entregar um conjunto Pop-Star completo, tickets, a moldura Pop-Star ou Luck Ouro.</p>
+              <p class="luck-drop-odds" data-i18n="giantRouletteOdds">Cada conjunto Pop-Star tem 0,3%; tickets somam 11%; moldura 35%; Luck Ouro 53,1%.</p>
+              <p class="giant-roulette-tickets" id="giant-roulette-tickets" aria-live="polite"></p>
+            </div>
+            <div class="giant-roulette-lineup" id="giant-roulette-lineup" aria-label="Prêmios da Roleta dos Gigantes"></div>
+            <button class="small-button" type="button" id="giant-roulette-info"
+              data-i18n="dropInfo">Informações</button>
+            <p class="stars-drop-status" id="giant-roulette-status" aria-live="polite"></p>
+            <div class="giant-roulette-actions">
+              <button class="neon-button gold-button" id="giant-roulette-spin-one" type="button"
+                data-i18n="giantRouletteSpinOne">Girar x1 · 45 diamantes</button>
+              <button class="neon-button pink" id="giant-roulette-spin-ten" type="button"
+                data-i18n="giantRouletteSpinTen">Girar x10 · 450 diamantes</button>
+            </div>
+          </article>
           <article class="special-box-card" id="special-box-card" hidden>
             <div class="special-box-heading">
               <span class="banner-kicker" data-i18n="specialBoxKicker">CAIXA DE NATAL · 8 A 24 DE DEZEMBRO</span>
@@ -1537,6 +1556,40 @@
         <div class="special-loot-results" id="special-loot-results"></div>
         <p class="inline-status" id="special-loot-result-copy" role="status" aria-live="polite"></p>
         <button type="button" class="neon-button muted" id="close-special-loot" data-i18n="close">Fechar</button>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog class="game-dialog" id="giant-roulette-dialog" aria-labelledby="giant-roulette-dialog-title">
+    <div class="dialog-panel special-loot-dialog-panel">
+      <p class="eyebrow" data-i18n="giantRouletteTitle">Roleta dos Gigantes</p>
+      <h2 id="giant-roulette-dialog-title"></h2>
+      <section id="giant-roulette-confirmation">
+        <p class="section-copy" id="giant-roulette-confirm-copy"></p>
+        <div class="giant-roulette-wheel-shell" role="group" aria-label="Roleta animada de prêmios">
+          <span class="giant-roulette-pointer" aria-hidden="true"></span>
+          <svg id="giant-roulette-wheel" class="giant-roulette-wheel" viewBox="0 0 400 400"
+            role="img" aria-label="Setores proporcionais às chances de cada prêmio"></svg>
+          <span class="giant-roulette-wheel-hub" aria-hidden="true">NEON</span>
+        </div>
+        <p class="giant-roulette-wheel-status" id="giant-roulette-wheel-status"
+          role="status" aria-live="polite"></p>
+        <div class="purchase-breakdown">
+          <p><span id="giant-roulette-balance-label" data-i18n="yourBalance">Seu saldo</span><strong id="giant-roulette-balance">0</strong></p>
+          <p><span data-i18n="packageCost">Custo</span><strong id="giant-roulette-cost">0</strong></p>
+          <p class="purchase-remaining"><span data-i18n="balanceAfter">Saldo após o giro</span><strong id="giant-roulette-after">0</strong></p>
+        </div>
+        <p id="giant-roulette-error" class="dialog-error" role="status"></p>
+        <div class="dialog-actions">
+          <button type="button" class="neon-button muted" id="cancel-giant-roulette" data-i18n="cancel">Cancelar</button>
+          <button type="button" class="neon-button gold-button" id="confirm-giant-roulette"
+            data-i18n="spinNow">Girar agora</button>
+        </div>
+      </section>
+      <section id="giant-roulette-reveal" hidden>
+        <div class="special-loot-results" id="giant-roulette-results"></div>
+        <p class="inline-status" id="giant-roulette-result-copy" role="status" aria-live="polite"></p>
+        <button type="button" class="neon-button muted" id="close-giant-roulette" data-i18n="close">Fechar</button>
       </section>
     </div>
   </dialog>

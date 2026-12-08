@@ -31,13 +31,14 @@ GitHub Actions pode atrasar o início de uma agenda em alguns minutos. Para uma 
 - `SITES/`: páginas estáticas embutidas no jogo para solicitar acesso ADM e administrar solicitações na conta mestre.
 - `firestore.indexes.json`: índice Firestore usado pelo ranking compartilhado.
 - `data/missions.json`: conjuntos de missões em português brasileiro e inglês.
-- `data/skins.json`: catálogo visual, raridades e futuras skins de eventos.
+- `data/skins.json`: catálogo visual, raridades, skins de eventos e geometrias Pop-Star.
+- `data/profile-frames.json`: molduras do perfil, incluindo a arte SVG de Sol & Terra e Pop-Star.
 - `data/events.json`: eventos ativos, agendados e futuros exibidos na tela de Eventos, incluindo fases e metas.
 - `data/clan-crests.json`: catálogo dos 30 brasões predefinidos, separados em estandartes, medalhões, formas geométricas, símbolos arcanos e coroas/insígnias aladas.
 - `data/battle-pass.json` e `data/battle-pass-2027.json`: níveis, fichas e recompensas das temporadas do Passe.
 - `data/badges.json`: catálogo traduzido de emblemas, raridades e descrições.
 - `data/promo-codes.json`: códigos promocionais, prazos opcionais e recompensas.
-- `data/store.json`: Pacote Inicial, Pacote Incomum, Luck Drop comum, caixa As Estrelas, Luck Drops de missão, Login NEON, Caixa Especial, chances/recompensas e pacotes de diamantes.
+- `data/store.json`: Pacote Inicial, Pacote Incomum, Luck Drops, caixas de evento, Roleta dos Gigantes, chances/recompensas e pacotes de diamantes.
 - `manifest.webmanifest`, `sw.js` e `icons/`: instalação PWA, suporte offline e ícones do aplicativo.
 
 ## Contas e dados
@@ -72,6 +73,7 @@ GitHub Actions pode atrasar o início de uma agenda em alguns minutos. Para uma 
 - O Pacote Fim de Ano custa 1.000 diamantes virtuais e fica disponível de 1º de dezembro de 2026 a 1º de janeiro de 2027. Inclui uma esfera azul neon com “2027” dourado, o escudo circular Nova Era/New Era e disparos de fogos com partículas ajustadas à qualidade gráfica.
 - O **Cofre** guarda Luck Drops de missão, Passe e ranking semanal, além da Caixa Especial e do Pacote Inicial. As Estrelas são abertas diretamente após a compra e não vão para o Cofre. Os drops do ranking mostram `Luck semanal [número]` e cada caixa semanal recebe sua própria raridade. No Cofre, selecione um item para ver prévias visuais e a quantidade empilhada. Drops antigos de loja, missão e Passe continuam válidos e são migrados ao carregar a conta.
 - A Luck Drop comum custa 1.000 Neon-moedas e aceita de 1 a 50 giros. Ela entrega o Conjunto Luz Azul (1,4%), moedas ou cargas de habilidades iniciais; não sorteia skins de eventos, Passe, loja de diamantes ou outras coleções. As Estrelas fica separada na aba **Loot Boxes**, também custa 1.000 moedas e mantém seus prêmios: Saturno (1,1%), Urano (2,5%), Netuno (4,4%), Vênus (7,3%), diamantes (43%), moedas e cargas aleatórias. Cada prêmio planetário concede seu conjunto completo; as informações mostram as chances e prévias.
+- A **Roleta dos Gigantes** fica na aba **Loot Boxes** de 14 a 26 de janeiro de 2027. Cada giro custa 45 diamantes; o jogador pode girar uma ou dez vezes e usar tickets Neon obtidos na própria roleta. A roda visual usa setores proporcionais às chances e gira por três segundos antes de revelar o prêmio (no x10, termina no décimo prêmio e então revela os dez resultados). Há três conjuntos Pop-Star completos (nave, escudo e tiro; 0,3% cada), a moldura Pop-Star (35%), tickets (11% no total) e Luck Ouro (53,1%). Conjuntos repetidos viram 300 diamantes, moldura repetida vira 100; tickets que sobrarem permanecem guardados para outra edição, mas não podem ser usados fora do evento.
 - A loja também vende skins básicas por Neon-moedas, separadas por nave, escudo e tiro. Os preços partem de 1.000, 750 e 500 moedas por categoria, com acréscimos configurados por raridade. As cores adicionadas não repetem as cores simples já existentes e não incluem itens de evento ou Passe.
 - A tela de diamantes troca Money-Void por pacotes de 100, 500, 1.000, 2.500 ou 4.500 diamantes e vende a nave Rosa Neon (750), o Escudo Grafite (450) e o tiro LED (500). O saldo Money-Void aparece apenas na loja de diamantes e nas telas de Eventos.
 - A temporada **Natal Neon** do Passe do Néon tem 40 níveis, trilhas Prata (grátis) e Ouro (450 diamantes virtuais), abre em 1º de dezembro de 2026 e termina em 1º de janeiro de 2027. A aba do Passe mostra a contagem regressiva até o fim da temporada. A partir da abertura, uma ficha aparece a cada 15 segundos de partida e precisa ser coletada; os níveis 1–7 exigem 5 fichas, 8–16 exigem 10, 17–26 exigem 20 e 27–40 exigem 25. O progresso e as recompensas são salvos na conta e sincronizados quando conectada.
