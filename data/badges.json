@@ -214,6 +214,17 @@
         "pt-BR": "Concedido por concluir as três fases do evento natalino do Yeti em 2026.",
         "en": "Awarded for completing all three phases of the 2026 Christmas Yeti event."
       }
+    },
+    {
+      "id": "last-warrior",
+      "rarity": "legendary",
+      "symbol": "✦",
+      "secret": true,
+      "name": { "pt-BR": "Último Guerreiro", "en": "Last Warrior" },
+      "description": {
+        "pt-BR": "Concedido por sobreviver às 11 fases do evento Por Um Triz.",
+        "en": "Awarded for surviving all 11 phases of the By a Hair event."
+      }
     }
   ]
 }

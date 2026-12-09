@@ -445,6 +445,111 @@
           "scoreTargets": [1050000, 1100000]
         }
       ]
+    },
+    {
+      "id": "pontuacao-neon-2027",
+      "title": {
+        "pt-BR": "Corrida até 850 mil",
+        "en": "Race to 850K"
+      },
+      "description": {
+        "pt-BR": "Some pontuação entre partidas de 5 a 16 de janeiro. Alcance cinco metas cumulativas e ganhe até 24 Neon Tickets.",
+        "en": "Accumulate score across runs from January 5 to 16. Reach five cumulative goals and earn up to 24 Neon Tickets."
+      },
+      "startsAt": "2027-01-05T00:00:00-03:00",
+      "endsAt": "2027-01-16T23:59:59-03:00",
+      "scheduledDaysBefore": 7,
+      "gameMode": "standard",
+      "milestoneRewards": [],
+      "phases": [
+        {
+          "number": 1,
+          "startsAt": "2027-01-05T00:00:00-03:00",
+          "endsAt": "2027-01-06T23:59:59-03:00",
+          "scoreTargets": [100000],
+          "ticketReward": 2
+        },
+        {
+          "number": 2,
+          "startsAt": "2027-01-07T00:00:00-03:00",
+          "endsAt": "2027-01-09T23:59:59-03:00",
+          "scoreTargets": [250000],
+          "ticketReward": 2
+        },
+        {
+          "number": 3,
+          "startsAt": "2027-01-10T00:00:00-03:00",
+          "endsAt": "2027-01-12T23:59:59-03:00",
+          "scoreTargets": [425000],
+          "ticketReward": 4
+        },
+        {
+          "number": 4,
+          "startsAt": "2027-01-13T00:00:00-03:00",
+          "endsAt": "2027-01-14T23:59:59-03:00",
+          "scoreTargets": [625000],
+          "ticketReward": 4
+        },
+        {
+          "number": 5,
+          "startsAt": "2027-01-15T00:00:00-03:00",
+          "endsAt": "2027-01-16T23:59:59-03:00",
+          "scoreTargets": [850000],
+          "ticketReward": 12
+        }
+      ]
+    },
+    {
+      "id": "por-um-triz-2027",
+      "title": {
+        "pt-BR": "Por Um Triz",
+        "en": "By a Hair"
+      },
+      "description": {
+        "pt-BR": "Sobreviva a 11 fases de hordas infinitas sem chefes. Cada fase tem duas partes cronometradas e uma escolha de power-up entre elas. Conclua tudo para desbloquear o emblema lendário Último Guerreiro e a habilidade Meu Último Suspiro.",
+        "en": "Survive 11 phases of endless hordes with no bosses. Each phase has two timed segments and a power-up choice between them. Complete the event to unlock the legendary Last Warrior badge and the My Last Breath skill."
+      },
+      "startsAt": "2027-01-17T00:00:00-03:00",
+      "endsAt": "2027-01-31T23:59:59-03:00",
+      "scheduledDaysBefore": 7,
+      "gameMode": "close-call",
+      "icon": "✦",
+      "phases": [
+        { "number": 1, "segmentSeconds": 60 },
+        { "number": 2, "segmentSeconds": 66 },
+        { "number": 3, "segmentSeconds": 72 },
+        { "number": 4, "segmentSeconds": 78 },
+        { "number": 5, "segmentSeconds": 84 },
+        { "number": 6, "segmentSeconds": 90 },
+        { "number": 7, "segmentSeconds": 96 },
+        { "number": 8, "segmentSeconds": 102 },
+        { "number": 9, "segmentSeconds": 108 },
+        { "number": 10, "segmentSeconds": 114 },
+        { "number": 11, "segmentSeconds": 120 }
+      ],
+      "closeCall": {
+        "baseSegmentSeconds": 60,
+        "segmentSecondsPerPhase": 6,
+        "maximumSegmentSeconds": 120,
+        "choiceSeconds": 15,
+        "maximumEnemySpeed": 800,
+        "aggroDistancePx": 20,
+        "shieldHitPoints": 5,
+        "spawnIntervalSeconds": 0.35,
+        "retryCooldownMs": 14400000,
+        "retryCostDiamonds": 100,
+        "restorePowerUpCostDiamonds": 200,
+        "powerUps": [
+          "triple",
+          "shield",
+          "regeneration",
+          "temporal-distortion",
+          "titanic"
+        ]
+      },
+      "completionReward": {
+        "badgeId": "last-warrior"
+      }
     }
   ]
 }

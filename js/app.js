@@ -444,6 +444,38 @@ const translations = {
     eventYetiPhaseLost: "Fase não concluída; tente novamente.",
     eventGameOverCopy: "Pontuação acumulada do evento: {score}",
     eventNotAvailable: "Este evento não está disponível para jogar agora.",
+    eventTicketReward: "Recompensa: {amount} Neon Tickets",
+    closeCallProgress: "Fases concluídas: {completed}/{total}",
+    closeCallSegment: "Fase {phase} · Parte {segment}/2",
+    closeCallTimeLeft: "Tempo restante: {seconds}s",
+    closeCallIntro: "Uma vida. Horda infinita a 500 px/s. Inimigos comuns perseguem você apenas de perto; kamikazes perseguem sempre.",
+    closeCallChoiceTitle: "Escolha um power-up para a próxima parte",
+    closeCallChoiceTimer: "Escolha em até {seconds}s",
+    closeCallChoiceUsed: "Já usado nesta tentativa",
+    closeCallRestorePowerUp: "Restaurar por uma escolha · {amount} diamantes",
+    closeCallPowerUpSelected: "{name} ativado para esta parte.",
+    closeCallPowerUpDamageReduction: "Redução de dano",
+    closeCallRetryWait: "Nova tentativa em {time}, ou pague {amount} diamantes para voltar ao início da fase.",
+    closeCallRetryReady: "Você pode tentar novamente do início desta fase.",
+    closeCallRetryPay: "Tentar agora · {amount} diamantes",
+    closeCallRetryPaid: "Nova tentativa liberada. Recomeçando a fase.",
+    closeCallRetryInsufficient: "Você precisa de {amount} diamantes para tentar agora.",
+    closeCallCompleted: "Evento concluído · habilidade Meu Último Suspiro desbloqueada.",
+    closeCallFinalReward: "Recompensa final: emblema lendário Último Guerreiro + habilidade Meu Último Suspiro",
+    closeCallPhaseStart: "Fase {phase} iniciada. Sobreviva às duas partes.",
+    closeCallNoPowerUps: "Todas as escolhas foram usadas. A próxima parte começará sem power-up.",
+    lastBreathTitle: "Meu Último Suspiro",
+    lastBreathDescription: "Ao perder todas as vidas, sobreviva por mais 30 segundos: uma barra branca desaparece a cada 10 segundos. Power-ups somem e não podem ser coletados.",
+    lastBreathActive: "MEU ÚLTIMO SUSPIRO",
+    shipSkillsTitle: "Habilidades",
+    shipSkillCategoryShip: "Habilidades de nave",
+    shipSkillCategoryShield: "Habilidades de escudo",
+    shipSkillCategoryShot: "Habilidades de tiro",
+    shipSkillUnlockHint: "Conclua Por Um Triz para desbloquear Meu Último Suspiro.",
+    shipSkillSelectShip: "Escolha uma nave épica, lendária ou mítica para configurar.",
+    shipSkillEquip: "Equipar nesta nave",
+    shipSkillEquipped: "Habilidade equipada nesta nave",
+    shipSkillUnavailable: "Esta habilidade ainda não foi desbloqueada.",
     gameProgressRanking: "RANKING CASUAL",
     gameProgressLoading: "Carregando ranking...",
     gameProgressTarget: "pontos para ultrapassar {name}",
@@ -1194,6 +1226,38 @@ const translations = {
     eventYetiPhaseLost: "Phase not completed; try again.",
     eventGameOverCopy: "Cumulative event score: {score}",
     eventNotAvailable: "This event is not available to play right now.",
+    eventTicketReward: "Reward: {amount} Neon Tickets",
+    closeCallProgress: "Phases completed: {completed}/{total}",
+    closeCallSegment: "Phase {phase} · Part {segment}/2",
+    closeCallTimeLeft: "Time left: {seconds}s",
+    closeCallIntro: "One life. Endless horde at 500 px/s. Common enemies only chase when close; kamikazes always pursue.",
+    closeCallChoiceTitle: "Choose a power-up for the next part",
+    closeCallChoiceTimer: "Choose within {seconds}s",
+    closeCallChoiceUsed: "Already used in this attempt",
+    closeCallRestorePowerUp: "Restore for one choice · {amount} diamonds",
+    closeCallPowerUpSelected: "{name} activated for this part.",
+    closeCallPowerUpDamageReduction: "Damage reduction",
+    closeCallRetryWait: "Retry in {time}, or pay {amount} diamonds to restart this phase.",
+    closeCallRetryReady: "You can retry from the beginning of this phase.",
+    closeCallRetryPay: "Retry now · {amount} diamonds",
+    closeCallRetryPaid: "Retry unlocked. Restarting the phase.",
+    closeCallRetryInsufficient: "You need {amount} diamonds to retry now.",
+    closeCallCompleted: "Event complete · My Last Breath skill unlocked.",
+    closeCallFinalReward: "Final reward: Last Warrior legendary badge + My Last Breath skill",
+    closeCallPhaseStart: "Phase {phase} started. Survive both parts.",
+    closeCallNoPowerUps: "All choices have been used. The next part will start without a power-up.",
+    lastBreathTitle: "My Last Breath",
+    lastBreathDescription: "When all lives are lost, survive for 30 more seconds: one white bar disappears every 10 seconds. Power-ups vanish and cannot be collected.",
+    lastBreathActive: "MY LAST BREATH",
+    shipSkillsTitle: "Skills",
+    shipSkillCategoryShip: "Ship skills",
+    shipSkillCategoryShield: "Shield skills",
+    shipSkillCategoryShot: "Shot skills",
+    shipSkillUnlockHint: "Complete By a Hair to unlock My Last Breath.",
+    shipSkillSelectShip: "Choose an epic, legendary, or mythic ship to configure.",
+    shipSkillEquip: "Equip on this ship",
+    shipSkillEquipped: "Skill equipped on this ship",
+    shipSkillUnavailable: "This skill has not been unlocked yet.",
     gameProgressRanking: "CASUAL LEADERBOARD",
     gameProgressLoading: "Loading leaderboard...",
     gameProgressTarget: "points to pass {name}",
@@ -1558,6 +1622,22 @@ const ADM_BALANCE = MAX_CURRENCY_BALANCE;
 const BOSS_INTERVAL_SECONDS = 70;
 const FROST_TOKEN_EVENT_ID = "corrida-tokens-geada-2026";
 const YETI_EVENT_ID = "natal-yeti-2026";
+const SCORE_EVENT_ID = "pontuacao-neon-2027";
+const CLOSE_CALL_EVENT_ID = "por-um-triz-2027";
+const LAST_BREATH_SKILL_ID = "last-breath";
+const CLOSE_CALL_POWER_UPS = ["triple", "shield", "regeneration", "temporal-distortion", "titanic"];
+const CLOSE_CALL_POWER_UP_NAMES = {
+  triple: "tripleShot",
+  shield: "abilityShield",
+  regeneration: "powerupRegeneration",
+  "temporal-distortion": "powerupTemporalDistortion",
+  titanic: "closeCallPowerUpDamageReduction"
+};
+const CLOSE_CALL_RETRY_COOLDOWN_MS = 4 * 60 * 60 * 1000;
+const CLOSE_CALL_RETRY_COST_DIAMONDS = 100;
+const CLOSE_CALL_RESTORE_COST_DIAMONDS = 200;
+const CLOSE_CALL_SHIELD_HP = 5;
+const CLOSE_CALL_AGGRO_DISTANCE = 20;
 const YETI_HORDE_SPAWN_INTERVAL_SECONDS = 0.6;
 const BOSS_MAX_HEALTH = 150;
 const GUARDIAN_MAX_HEALTH = 10;
@@ -1609,7 +1689,7 @@ const BOSS_ATTACK_RATE_MULTIPLIER = 0.8;
 const BOSS_PROJECTILE_SPEED_MULTIPLIER = 1.25;
 const MAX_SHIELD_HP = 90;
 const SHIELD_PICKUP_HP = 15;
-const MAX_ENEMY_SPEED = 500;
+const MAX_ENEMY_SPEED = 800;
 const TEMPORAL_DISTORTION_SCALE = 0.5;
 const TITANIC_DURATION_SECONDS = 25;
 const KAMIKAZE_SPAWN_CHANCE = 0.12;
@@ -1741,6 +1821,8 @@ let coins = 0;
 let diamonds = 0;
 let moneyVoid = 0;
 let activeSkinCategory = "ship";
+let activeShipSkillCategory = "ship";
+let selectedShipSkillSkin = "";
 let skinSortOrder = "asc";
 let activeCoinSkinCategory = "ship";
 let selectedBadgeId = null;
@@ -3123,7 +3205,7 @@ function normalizeAccount(nextAccount) {
     ? Object.fromEntries(Object.entries(nextAccount.eventPhaseProgress)
       .filter(([eventId, phase]) => /^[a-z0-9_-]{1,80}$/i.test(eventId) &&
         Number.isSafeInteger(phase) && phase >= 0)
-      .map(([eventId, phase]) => [eventId, boundedInteger(phase, 3)]))
+      .map(([eventId, phase]) => [eventId, boundedInteger(phase, 11)]))
     : {};
   const savedDailyScoreChallenge = nextAccount.dailyScoreChallenge &&
     typeof nextAccount.dailyScoreChallenge === "object"
@@ -3234,6 +3316,15 @@ function normalizeAccount(nextAccount) {
       ? skinId
       : defaultSkins[category]];
   }));
+  const eligibleShipSkillIds = new Set((skinData?.categories?.ship || [])
+    .filter((skin) => ["epic", "legendary", "mythic"].includes(skin.rarity) &&
+      ownedSkinSet.has(skin.id))
+    .map((skin) => skin.id));
+  const savedShipSkills = nextAccount.shipSkills && typeof nextAccount.shipSkills === "object" &&
+    !Array.isArray(nextAccount.shipSkills) ? nextAccount.shipSkills : {};
+  const shipSkills = Object.fromEntries(Object.entries(savedShipSkills)
+    .filter(([skinId, skillId]) => eligibleShipSkillIds.has(skinId) &&
+      skillId === LAST_BREATH_SKILL_ID));
   const ownedNameColors = new Set([
     ...DEFAULT_NAME_COLORS,
     ...(Array.isArray(nextAccount.ownedNameColors)
@@ -3371,6 +3462,9 @@ function normalizeAccount(nextAccount) {
     moneyVoid: Number.isSafeInteger(nextAccount.moneyVoid) && nextAccount.moneyVoid >= 0 ? nextAccount.moneyVoid : 0,
     eventProgress,
     eventPhaseProgress,
+    closeCallRetryAt: Number.isSafeInteger(nextAccount.closeCallRetryAt) &&
+      nextAccount.closeCallRetryAt > 0 ? nextAccount.closeCallRetryAt : 0,
+    shipSkills,
     dailyScoreChallenge,
     creatorOfficial: nextAccount.creatorOfficial === true,
     frostTokenRace: {
@@ -3594,6 +3688,108 @@ function renderUpgrades() {
     card.append(title, currentValue, levelLabel, button);
     return card;
   }));
+  renderShipSkills();
+}
+
+function eligibleShipSkillSkins() {
+  return (skinData?.categories?.ship || []).filter((skin) =>
+    ["epic", "legendary", "mythic"].includes(skin.rarity));
+}
+
+function hasLastBreathEquipped(shipId = selectedSkins.ship) {
+  return Boolean(account?.badges?.["last-warrior"] &&
+    account.shipSkills?.[shipId] === LAST_BREATH_SKILL_ID);
+}
+
+function renderShipSkills() {
+  const section = $("#ship-skill-panel");
+  if (!section || !account || !skinData) return;
+  const categoryTabs = $$("[data-ship-skill-category]", section);
+  categoryTabs.forEach((tab) => {
+    const selected = tab.dataset.shipSkillCategory === activeShipSkillCategory;
+    tab.setAttribute("aria-selected", String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+  });
+  const list = $("#ship-skill-list");
+  const unlocked = Boolean(account.badges?.["last-warrior"]);
+  const ships = eligibleShipSkillSkins().filter((skin) =>
+    account.ownedSkins.includes(skin.id));
+  if (!selectedShipSkillSkin || !ships.some((skin) => skin.id === selectedShipSkillSkin)) {
+    selectedShipSkillSkin = ships.some((skin) => skin.id === account.equippedSkins.ship)
+      ? account.equippedSkins.ship
+      : ships[0]?.id || "";
+  }
+  $("#ship-skill-status").textContent = unlocked
+    ? selectedShipSkillSkin && account.shipSkills?.[selectedShipSkillSkin] === LAST_BREATH_SKILL_ID
+      ? t("shipSkillEquipped")
+      : t("lastBreathDescription")
+    : t("shipSkillUnlockHint");
+  if (activeShipSkillCategory !== "ship") {
+    list.replaceChildren();
+    const empty = document.createElement("p");
+    empty.className = "section-copy";
+    empty.textContent = t("shipSkillSelectShip");
+    list.append(empty);
+    return;
+  }
+  if (!ships.length) {
+    list.replaceChildren();
+    const empty = document.createElement("p");
+    empty.className = "section-copy";
+    empty.textContent = t("shipSkillSelectShip");
+    list.append(empty);
+    return;
+  }
+  list.replaceChildren(...ships.map((skin) => {
+    const card = document.createElement("article");
+    card.className = "ship-skill-option";
+    card.classList.toggle("selected", skin.id === selectedShipSkillSkin);
+    const heading = document.createElement("strong");
+    heading.textContent = localizedText(skin.name);
+    const rarity = document.createElement("small");
+    rarity.textContent = `${t("rarity")}: ${localizedText(skinData.rarities[skin.rarity])}`;
+    const select = document.createElement("button");
+    select.className = "small-button";
+    select.type = "button";
+    select.dataset.selectShipSkillSkin = skin.id;
+    select.textContent = skin.id === selectedShipSkillSkin ? t("equipped") : t("equip");
+    card.append(heading, rarity, select);
+    if (skin.id === selectedShipSkillSkin) {
+      const equip = document.createElement("button");
+      equip.className = "neon-button cyan";
+      equip.type = "button";
+      equip.dataset.equipShipSkill = skin.id;
+      equip.disabled = !unlocked || account.shipSkills?.[skin.id] === LAST_BREATH_SKILL_ID;
+      equip.textContent = account.shipSkills?.[skin.id] === LAST_BREATH_SKILL_ID
+        ? t("shipSkillEquipped")
+        : unlocked ? t("shipSkillEquip") : t("shipSkillUnavailable");
+      card.append(equip);
+    }
+    return card;
+  }));
+}
+
+function equipLastBreath(shipId) {
+  const skin = eligibleShipSkillSkins().find((entry) => entry.id === shipId);
+  if (!account || !account.badges?.["last-warrior"]) {
+    showToast(t("shipSkillUnavailable"));
+    return;
+  }
+  if (!skin || !account.ownedSkins.includes(shipId)) {
+    showToast(t("shipSkillSelectShip"));
+    return;
+  }
+  try {
+    persistAccount({
+      ...account,
+      shipSkills: { ...account.shipSkills, [shipId]: LAST_BREATH_SKILL_ID }
+    });
+    selectedShipSkillSkin = shipId;
+    renderUpgrades();
+    renderSkins();
+  } catch (error) {
+    showToast(error.message);
+  }
 }
 
 function purchaseUpgrade(type) {
@@ -4116,8 +4312,21 @@ function renderScore(animate = true) {
 }
 
 function renderLives() {
-  $("#lives-value").textContent = String(game.lives);
-  $("#life-bars").setAttribute("aria-label", `${game.lives} ${t("lives").toLowerCase()}`);
+  const lifeValue = game.lastBreathActive
+    ? Math.max(0, Math.ceil(game.lastBreathRemaining / 10))
+    : game.lives;
+  $("#lives-value").textContent = String(lifeValue);
+  $("#life-bars").setAttribute("aria-label", `${lifeValue} ${t("lives").toLowerCase()}`);
+  if (game.lastBreathActive) {
+    $("#life-bars").dataset.lifeCount = "3";
+    $("#life-bars").replaceChildren(...Array.from({ length: 3 }, (_, index) => {
+      const segment = document.createElement("i");
+      segment.className = `life-segment last-breath-segment${index < lifeValue ? " active" : ""}`;
+      segment.dataset.life = String(index + 1);
+      return segment;
+    }));
+    return;
+  }
   const maximumLives = maximumPlayerLives();
   $("#life-bars").dataset.lifeCount = String(maximumLives);
   $("#life-bars").replaceChildren(...Array.from({ length: maximumLives }, (_, index) => {
@@ -4228,7 +4437,30 @@ function renderGameProgressCard() {
   if (game.eventId) {
     const event = eventData?.events.find((entry) => entry.id === game.eventId);
     if (!event) return;
-    const targets = event.phases.flatMap((phase, index) =>
+    if (event.gameMode === "close-call") {
+      icon.textContent = event.icon || "✦";
+      if (isEventCompleted(event)) {
+        label.textContent = localizedText(event.title);
+        value.textContent = t("gameProgressEventComplete");
+        copy.textContent = "";
+      } else {
+        label.textContent = t("closeCallSegment")
+          .replace("{phase}", String(game.eventPhaseNumber))
+          .replace("{segment}", String(game.closeCall?.segment || 1));
+        const remaining = game.closeCall?.phaseState === "choice"
+          ? game.closeCall.choiceRemaining
+          : game.closeCall?.segmentRemaining;
+        value.textContent = `${Math.max(0, Math.ceil(remaining || 0))}s`;
+        copy.textContent = game.lastBreathActive
+          ? t("lastBreathActive")
+          : t("closeCallProgress")
+            .replace("{completed}", String(account?.eventPhaseProgress?.[event.id] || 0))
+            .replace("{total}", String(event.phases.length));
+      }
+      card.hidden = false;
+      return;
+    }
+    const targets = (event.phases || []).flatMap((phase, index) =>
       (phase.scoreTargets || [])
         .filter(Number.isSafeInteger)
         .map((target) => ({ phase: phase.number || index + 1, target }))
@@ -4770,11 +5002,35 @@ function finishBoss() {
   updateSpecialAbilityStatus();
 }
 
+function handlePlayerDeath() {
+  if (hasLastBreathEquipped() && !game.lastBreathUsed) {
+    game.lives = 0;
+    game.lastBreathUsed = true;
+    game.lastBreathActive = true;
+    game.lastBreathRemaining = 30;
+    game.powerUps = [];
+    $("#last-breath-overlay").hidden = false;
+    $("#last-breath-overlay").style.opacity = "0.7";
+    renderLives();
+    updatePowerupStatus();
+    renderCloseCallHud();
+    return;
+  }
+  if (game.eventId === CLOSE_CALL_EVENT_ID) {
+    game.closeCallFailed = true;
+    game.powerUps = [];
+    showGameOverlay("over");
+    return;
+  }
+  showReviveOffer();
+}
+
 function restoreShield(amount) {
   game.shieldHp = Math.min(MAX_SHIELD_HP, Math.max(0, game.shieldHp) + amount);
 }
 
 function damagePlayer(damage = 1, { shieldDamage = 1 } = {}) {
+  if (game.lastBreathActive) return;
   if (game.iceFrozenUntil > game.elapsed) return;
   if (game.invulnerableUntil > game.elapsed) return;
   if (game.damageCooldown > 0) return;
@@ -4790,10 +5046,16 @@ function damagePlayer(damage = 1, { shieldDamage = 1 } = {}) {
   }
   if (damage > 0) {
     game.lives = Math.max(0, game.lives - damage);
+    if (game.lives <= 0 && game.eventId === CLOSE_CALL_EVENT_ID &&
+      game.closeCallRegenerationUntil > game.elapsed &&
+      game.closeCallRegenerationReadyAt <= game.elapsed) {
+      game.lives = 1;
+      game.closeCallRegenerationReadyAt = game.elapsed + 10;
+    }
     renderLives();
     if (game.lives <= 0) {
       playEventAudio(eventAudio.explosion);
-      showReviveOffer();
+      handlePlayerDeath();
     }
   }
   burst(game.player.x, game.player.y);
@@ -5868,7 +6130,7 @@ function updateEventBadge() {
 
 function isEventCompleted(event, accountData = account) {
   if (!event || !accountData || !event.phases?.length) return false;
-  if (event.gameMode === "yeti-arena") {
+  if (["yeti-arena", "close-call"].includes(event.gameMode)) {
     return (accountData.eventPhaseProgress?.[event.id] || 0) >= event.phases.length;
   }
   const finalTarget = event.phases.at(-1)?.scoreTargets?.at(-1);
@@ -6106,6 +6368,75 @@ function updateEventCountdown() {
   const isActive = activeEventCountdown.startsAt === null || activeEventCountdown.startsAt <= now;
   const targetAt = isActive ? activeEventCountdown.endsAt : activeEventCountdown.startsAt;
   $("#event-countdown").textContent = `${t(isActive ? "eventEndsIn" : "eventStartsIn")} ${formatDuration(Math.max(0, targetAt - now))}`;
+  if ($("#play-event-button").dataset.eventId === CLOSE_CALL_EVENT_ID) {
+    const event = eventData?.events.find((entry) => entry.id === CLOSE_CALL_EVENT_ID);
+    const completed = isEventCompleted(event);
+    const retryAt = account?.closeCallRetryAt || 0;
+    const waiting = retryAt > now;
+    $("#play-event-button").disabled = completed || waiting;
+    $("#close-call-event-retry").hidden = !isActive || completed || !waiting;
+    $("#close-call-event-retry").textContent = t("closeCallRetryPay")
+      .replace("{amount}", CLOSE_CALL_RETRY_COST_DIAMONDS.toLocaleString(language));
+    $("#event-retry-status").hidden = !isActive || completed || !waiting;
+    $("#event-retry-status").textContent = waiting
+      ? t("closeCallRetryWait")
+        .replace("{time}", formatDuration(retryAt - now))
+        .replace("{amount}", CLOSE_CALL_RETRY_COST_DIAMONDS.toLocaleString(language))
+      : "";
+  }
+}
+
+function renderCloseCallRetryStatus() {
+  const panel = $("#close-call-retry-panel");
+  if (!panel) return;
+  const isFailedCloseCall = game.eventId === CLOSE_CALL_EVENT_ID &&
+    game.overlayMode === "over" && game.lives <= 0 &&
+    !isEventCompleted(eventData?.events.find((entry) => entry.id === CLOSE_CALL_EVENT_ID));
+  panel.hidden = !isFailedCloseCall;
+  if (!isFailedCloseCall) return;
+  const retryAt = account?.closeCallRetryAt || 0;
+  const remaining = Math.max(0, retryAt - Date.now());
+  $("#close-call-retry-status").textContent = remaining > 0
+    ? t("closeCallRetryWait")
+      .replace("{time}", formatDuration(remaining))
+      .replace("{amount}", CLOSE_CALL_RETRY_COST_DIAMONDS.toLocaleString(language))
+    : t("closeCallRetryReady");
+  const button = $("#close-call-retry-button");
+  button.hidden = remaining <= 0;
+  button.disabled = !account?.admEnabled &&
+    (account?.diamonds || 0) < CLOSE_CALL_RETRY_COST_DIAMONDS;
+  button.textContent = t("closeCallRetryPay")
+    .replace("{amount}", CLOSE_CALL_RETRY_COST_DIAMONDS.toLocaleString(language));
+  $("#restart-button").hidden = remaining > 0;
+}
+
+function purchaseCloseCallRetry() {
+  const event = eventData?.events.find((entry) => entry.id === CLOSE_CALL_EVENT_ID);
+  if (!account || !event || isEventCompleted(event)) return;
+  const retryAt = account.closeCallRetryAt || 0;
+  if (retryAt <= Date.now()) {
+    void startGame(CLOSE_CALL_EVENT_ID);
+    return;
+  }
+  if (!account.admEnabled && account.diamonds < CLOSE_CALL_RETRY_COST_DIAMONDS) {
+    showToast(t("closeCallRetryInsufficient")
+      .replace("{amount}", CLOSE_CALL_RETRY_COST_DIAMONDS.toLocaleString(language)));
+    return;
+  }
+  try {
+    persistAccount({
+      ...account,
+      diamonds: account.admEnabled
+        ? account.diamonds
+        : account.diamonds - CLOSE_CALL_RETRY_COST_DIAMONDS,
+      closeCallRetryAt: 0
+    });
+  } catch (error) {
+    showToast(error.message);
+    return;
+  }
+  showToast(t("closeCallRetryPaid"));
+  void startGame(CLOSE_CALL_EVENT_ID);
 }
 
 function saoPauloDateKey(now = Date.now()) {
@@ -8575,6 +8906,9 @@ function renderEventDetails(event) {
   const yetiCompleted = event.gameMode === "yeti-arena" && completedYetiPhases >= phases.length;
   const list = $("#event-phase-list");
   const hasShop = Boolean(event.shop);
+  $("#play-event-button").disabled = false;
+  $("#close-call-event-retry").hidden = true;
+  $("#event-retry-status").hidden = true;
   $("#event-tabs").hidden = !hasShop;
   $("#event-details-tab").setAttribute("aria-selected", "true");
   $("#event-shop-tab").setAttribute("aria-selected", "false");
@@ -8641,6 +8975,46 @@ function renderEventDetails(event) {
     return;
   }
 
+  if (event.gameMode === "close-call") {
+    const completed = boundedInteger(account?.eventPhaseProgress?.[event.id], phases.length);
+    const retryAt = account?.closeCallRetryAt || 0;
+    $("#event-score-summary").textContent = t("closeCallProgress")
+      .replace("{completed}", String(completed))
+      .replace("{total}", String(phases.length));
+    $("#event-boss-reward").hidden = false;
+    $("#event-boss-reward").textContent = t(completed >= phases.length
+      ? "closeCallCompleted" : "closeCallFinalReward");
+    $("#play-event-button").disabled = completed >= phases.length || retryAt > Date.now();
+    $("#close-call-event-retry").hidden = !isActive || completed >= phases.length ||
+      retryAt <= Date.now();
+    $("#close-call-event-retry").textContent = t("closeCallRetryPay")
+      .replace("{amount}", CLOSE_CALL_RETRY_COST_DIAMONDS.toLocaleString(language));
+    $("#close-call-event-retry").dataset.eventId = event.id;
+    $("#event-retry-status").hidden = retryAt <= Date.now() ||
+      completed >= phases.length || !isActive;
+    $("#event-retry-status").textContent = retryAt > Date.now()
+      ? t("closeCallRetryWait")
+        .replace("{time}", formatDuration(retryAt - Date.now()))
+        .replace("{amount}", CLOSE_CALL_RETRY_COST_DIAMONDS.toLocaleString(language))
+      : "";
+    list.replaceChildren(...phases.map((phase, index) => {
+      const card = document.createElement("article");
+      card.className = "event-phase-card";
+      card.classList.toggle("event-phase-completed", index < completed);
+      card.classList.toggle("event-phase-current", index === completed && completed < phases.length);
+      const heading = document.createElement("h3");
+      heading.textContent = t("eventPhase").replace("{number}", String(phase.number));
+      const duration = document.createElement("p");
+      duration.textContent = `${phase.segmentSeconds}s × 2`;
+      const status = document.createElement("small");
+      status.textContent = t(index < completed ? "eventYetiPhaseStatusComplete"
+        : index === completed ? "eventYetiPhaseStatusCurrent" : "eventYetiPhaseStatusLocked");
+      card.append(heading, duration, status);
+      return card;
+    }));
+    return;
+  }
+
   const score = account?.eventProgress?.[event.id] || 0;
   $("#event-score-summary").textContent = t("eventScoreSummary")
     .replace("{score}", score.toLocaleString(language));
@@ -8690,6 +9064,13 @@ function renderEventDetails(event) {
           card.append(rewardLabel);
         }
       }
+    }
+    if (phase.ticketReward) {
+      const rewardLabel = document.createElement("p");
+      rewardLabel.className = "event-phase-reward";
+      rewardLabel.textContent = t("eventTicketReward")
+        .replace("{amount}", phase.ticketReward.toLocaleString(language));
+      card.append(rewardLabel);
     }
     return card;
   }));
@@ -8814,22 +9195,39 @@ function completeYetiEventPhase(nextAccount, event, phaseNumber, earnedAt = Date
 
 function applyEventMilestoneRewards(nextAccount, eventId, score) {
   const event = eventData?.events.find((entry) => entry.id === eventId);
-  if (!event?.milestoneRewards?.length) return nextAccount;
+  if (!event) return nextAccount;
   const maximumScore = event.phases?.at(-1)?.scoreTargets?.at(-1);
   const savedScore = Number.isSafeInteger(maximumScore) ? Math.min(score, maximumScore) : score;
   const ownedSkins = new Set(nextAccount.ownedSkins);
   let updatedAccount = nextAccount;
-  event.milestoneRewards.forEach((reward) => {
+  for (const reward of event.milestoneRewards || []) {
     const rewardPhase = event.phases?.find((phase) =>
       phase.scoreTargets.includes(reward.atScore));
     const phaseStartsAt = rewardPhase ? timestamp(rewardPhase.startsAt) : 0;
-    if (savedScore < reward.atScore || !account?.adminMode && phaseStartsAt > Date.now()) return;
+    if (savedScore < reward.atScore || !account?.adminMode && phaseStartsAt > Date.now()) continue;
     if (reward.skinId) ownedSkins.add(reward.skinId);
     if (reward.badgeId) updatedAccount = recordBadge(updatedAccount, reward.badgeId);
-  });
+  }
+  const completedPhases = boundedInteger(
+    updatedAccount.eventPhaseProgress?.[eventId],
+    event.phases?.length || 0
+  );
+  let phaseProgress = completedPhases;
+  let ticketBalance = updatedAccount.giantRouletteTickets || 0;
+  for (const phase of event.phases || []) {
+    if (phase.number <= phaseProgress || !phase.ticketReward ||
+      savedScore < phase.scoreTargets.at(-1) ||
+      !account?.adminMode && timestamp(phase.startsAt) > Date.now()) continue;
+    ticketBalance = Math.min(Number.MAX_SAFE_INTEGER, ticketBalance + phase.ticketReward);
+    phaseProgress = phase.number;
+  }
   return {
     ...updatedAccount,
     eventProgress: { ...updatedAccount.eventProgress, [eventId]: savedScore },
+    eventPhaseProgress: phaseProgress > completedPhases
+      ? { ...updatedAccount.eventPhaseProgress, [eventId]: phaseProgress }
+      : updatedAccount.eventPhaseProgress,
+    giantRouletteTickets: ticketBalance,
     ownedSkins: [...ownedSkins]
   };
 }
@@ -11298,7 +11696,7 @@ function validateEventData(data) {
     event.startsAt = startsAt;
     event.endsAt = endsAt;
     if (event.gameMode !== undefined &&
-      !["standard", "christmas", "frost-tokens", "yeti-arena"].includes(event.gameMode)) {
+      !["standard", "christmas", "frost-tokens", "yeti-arena", "close-call"].includes(event.gameMode)) {
       throw new Error(`Modo de jogo inválido no evento ${event.id}.`);
     }
     if (event.gameMode === "christmas") {
@@ -11308,8 +11706,9 @@ function validateEventData(data) {
         throw new Error(`Configuração de fases inválida no evento ${event.id}.`);
       }
     } else if (event.gameMode === "standard" &&
-      (!Array.isArray(event.phases) || ![3, 4, 6].includes(event.phases.length) ||
-        !Array.isArray(event.milestoneRewards) || !event.milestoneRewards.length)) {
+      (!Array.isArray(event.phases) || ![3, 4, 5, 6].includes(event.phases.length) ||
+        !Array.isArray(event.milestoneRewards) ||
+        (!event.milestoneRewards.length && !event.phases.some((phase) => phase.ticketReward)))) {
       throw new Error(`Configuração de fases inválida no evento ${event.id}.`);
     } else if (event.gameMode === "frost-tokens") {
       const shop = event.shop;
@@ -11357,6 +11756,26 @@ function validateEventData(data) {
           phase.kamikazesPerEnragedVolley !== index + 3)) {
         throw new Error(`Configuração do evento do Yeti inválida: ${event.id}.`);
       }
+    } else if (event.gameMode === "close-call") {
+      const mode = event.closeCall;
+      const rewardBadge = badgeData?.badges.find((badge) => badge.id === event.completionReward?.badgeId);
+      if (event.id !== CLOSE_CALL_EVENT_ID || event.phases?.length !== 11 ||
+        event.milestoneRewards || mode?.baseSegmentSeconds !== 60 ||
+        mode.segmentSecondsPerPhase !== 6 || mode.maximumSegmentSeconds !== 120 ||
+        mode.choiceSeconds !== 15 || mode.maximumEnemySpeed !== MAX_ENEMY_SPEED ||
+        mode.aggroDistancePx !== CLOSE_CALL_AGGRO_DISTANCE ||
+        mode.shieldHitPoints !== CLOSE_CALL_SHIELD_HP ||
+        mode.spawnIntervalSeconds !== 0.35 ||
+        mode.retryCooldownMs !== CLOSE_CALL_RETRY_COOLDOWN_MS ||
+        mode.retryCostDiamonds !== CLOSE_CALL_RETRY_COST_DIAMONDS ||
+        mode.restorePowerUpCostDiamonds !== CLOSE_CALL_RESTORE_COST_DIAMONDS ||
+        JSON.stringify(mode.powerUps) !== JSON.stringify(CLOSE_CALL_POWER_UPS) ||
+        event.completionReward?.badgeId !== "last-warrior" ||
+        rewardBadge?.rarity !== "legendary" || !rewardBadge.secret ||
+        event.phases.some((phase, index) => phase.number !== index + 1 ||
+          phase.segmentSeconds !== Math.min(120, 60 + index * 6))) {
+        throw new Error(`Configuração do evento Por Um Triz inválida: ${event.id}.`);
+      }
     }
     if (["christmas", "standard"].includes(event.gameMode)) {
       const rewardIds = new Set();
@@ -11395,14 +11814,28 @@ function validateEventData(data) {
           reward.atScore !== event.phases.at(-1).scoreTargets.at(-1))) {
         throw new Error(`As recompensas do evento ${event.id} devem ser liberadas na meta final.`);
       }
+        if (event.phases.some((phase) =>
+          phase.ticketReward !== undefined &&
+          (!Number.isSafeInteger(phase.ticketReward) || phase.ticketReward <= 0 ||
+            !Number.isSafeInteger(phase.scoreTargets?.at(-1))))) {
+          throw new Error(`Recompensa de tickets inválida no evento ${event.id}.`);
+        }
+        if (event.phases.some((phase) => phase.ticketReward !== undefined) &&
+          (event.id !== SCORE_EVENT_ID || event.phases.length !== 5 ||
+            event.phases.some((phase, index) =>
+              phase.ticketReward !== [2, 2, 4, 4, 12][index] ||
+              phase.scoreTargets.at(-1) !== [100000, 250000, 425000, 625000, 850000][index]) ||
+            event.milestoneRewards.length)) {
+          throw new Error(`Configuração de recompensas do evento de pontuação inválida: ${event.id}.`);
+        }
     }
     ids.add(event.id);
   }
 }
 
 function validateBadgeData(data) {
-  if (!Array.isArray(data?.badges) || data.badges.length !== 24) {
-    throw new Error("O catálogo deve conter os vinte e quatro emblemas configurados.");
+  if (!Array.isArray(data?.badges) || data.badges.length !== 25) {
+    throw new Error("O catálogo deve conter os vinte e cinco emblemas configurados.");
   }
   const ids = new Set();
   for (const badge of data.badges) {
@@ -12388,7 +12821,11 @@ function renderSkins() {
               ? renderLightsModeCardControls()
             : ""
       : "";
-    return `<article class="skin-card-group skin-card-favorite-group">${card}${favoriteButton}${stageControls}</article>`;
+    const skillControl = activeSkinCategory === "ship" &&
+      ["epic", "legendary", "mythic"].includes(skin.rarity)
+      ? `<button class="skin-skill-configure" type="button" data-configure-ship-skill="${escapeHtml(skin.id)}" aria-label="${escapeHtml(t("shipSkillsTitle"))}" title="${escapeHtml(t("shipSkillsTitle"))}">+</button>`
+      : "";
+    return `<article class="skin-card-group skin-card-favorite-group">${card}${favoriteButton}${skillControl}${stageControls}</article>`;
   }).join("") + activeEvents.map((event) => {
     const skin = event.skin;
     const rarity = skinData.rarities[skin.rarity];
@@ -13680,6 +14117,9 @@ const game = {
   reviveCost: 1, reviveOfferEndsAt: 0, reviveInvulnerabilityUntil: 0,
   eventId: null, eventArena: null, eventPhaseNumber: 0, yetiRunWon: false, yetiReplayNoRewards: false,
   yetiDifficultyIndex: 0, yetiEnemiesDefeated: 0, yetiSpawnElapsed: 0, christmasBellElapsed: 0,
+  closeCall: null, closeCallWon: false, closeCallFailed: false, closeCallIntroRemaining: 0,
+  closeCallRegenerationUntil: 0, closeCallRegenerationReadyAt: 0,
+  lastBreathActive: false, lastBreathUsed: false, lastBreathRemaining: 0,
   invulnerableUntil: 0, initialShieldUntil: 0, extraLivesUntil: 0, passTokenElapsed: 0, diamondTokenElapsed: 0, passTokensCollected: 0,
   runStartingCoins: 0, runStartingPassLevel: 1, runStartingBestScore: 0, runSummary: null,
   trainingMode: false, trainingTargets: [], trainingHits: 0,
@@ -13697,6 +14137,7 @@ function configureEventArena(event) {
   if (!stage) return;
   const arena = event?.gameMode === "yeti-arena" ? event.arena : null;
   stage.classList.toggle("yeti-arena-active", Boolean(arena));
+  stage.classList.toggle("close-call-arena-active", event?.gameMode === "close-call");
   for (const property of ["--arena-bg", "--arena-border", "--arena-secondary", "--arena-ship"]) {
     stage.style.removeProperty(property);
   }
@@ -13739,8 +14180,187 @@ function renderYetiEventHud() {
     .replace("{target}", phase.hordes[difficulty].toLocaleString(language));
 }
 
+function closeCallEvent() {
+  return eventData?.events.find((entry) => entry.id === CLOSE_CALL_EVENT_ID) || null;
+}
+
+function renderCloseCallChoices() {
+  const closeCall = game.closeCall;
+  const list = $("#close-call-choice-list");
+  if (!closeCall || !list) return;
+  const event = closeCallEvent();
+  const options = event?.closeCall?.powerUps || CLOSE_CALL_POWER_UPS;
+  list.replaceChildren(...options.map((type) => {
+    const used = closeCall.usedPowerUps.includes(type);
+    const restored = closeCall.restoredPowerUps.includes(type);
+    const button = document.createElement("button");
+    button.className = `small-button${used && !restored ? " close-call-used-powerup" : ""}`;
+    button.type = "button";
+    if (used && !restored) {
+      button.dataset.closeCallRestore = type;
+      button.disabled = !account?.admEnabled &&
+        (account?.diamonds || 0) < CLOSE_CALL_RESTORE_COST_DIAMONDS;
+      button.textContent = t("closeCallRestorePowerUp")
+        .replace("{amount}", CLOSE_CALL_RESTORE_COST_DIAMONDS.toLocaleString(language));
+      button.title = t(CLOSE_CALL_POWER_UP_NAMES[type]);
+    } else {
+      button.dataset.closeCallPowerUp = type;
+      button.textContent = t(CLOSE_CALL_POWER_UP_NAMES[type]);
+    }
+    return button;
+  }));
+}
+
+function renderCloseCallHud() {
+  const active = game.eventId === CLOSE_CALL_EVENT_ID && game.closeCall;
+  const hud = $("#close-call-stage-hud");
+  const choice = $("#close-call-choice");
+  const overlay = $("#last-breath-overlay");
+  hud.hidden = !active;
+  choice.hidden = !active || game.closeCall.phaseState !== "choice";
+  overlay.hidden = !game.lastBreathActive;
+  if (game.lastBreathActive) {
+    overlay.style.opacity = String(0.25 + 0.45 * (game.lastBreathRemaining / 30));
+  }
+  if (!active) return;
+  const phase = closeCallEvent()?.phases[game.eventPhaseNumber - 1];
+  if (!phase) return;
+  const isChoosing = game.closeCall.phaseState === "choice";
+  const seconds = isChoosing
+    ? Math.max(0, Math.ceil(game.closeCall.choiceRemaining))
+    : Math.max(0, Math.ceil(game.closeCall.segmentRemaining));
+  $("#close-call-stage-title").textContent = t("closeCallSegment")
+    .replace("{phase}", String(game.eventPhaseNumber))
+    .replace("{segment}", String(game.closeCall.segment));
+  $("#close-call-stage-time").textContent = isChoosing
+    ? t("closeCallChoiceTimer").replace("{seconds}", String(seconds))
+    : t("closeCallTimeLeft").replace("{seconds}", String(seconds));
+  const progress = $("#close-call-stage-progress");
+  progress.max = phase.segmentSeconds;
+  progress.value = isChoosing ? 0 : game.closeCall.segmentRemaining;
+  $("#close-call-stage-hint").textContent = game.closeCallIntroRemaining > 0
+    ? t("closeCallIntro")
+    : game.lastBreathActive ? t("lastBreathActive") : "";
+  $("#close-call-choice-timer").textContent = t("closeCallChoiceTimer")
+    .replace("{seconds}", String(Math.max(0, Math.ceil(game.closeCall.choiceRemaining))));
+  if (isChoosing && game.closeCall.hudSecond !== seconds) renderCloseCallChoices();
+  game.closeCall.hudSecond = seconds;
+  renderGameProgressCard();
+}
+
+function startCloseCallSegment(segment) {
+  const phase = closeCallEvent()?.phases[game.eventPhaseNumber - 1];
+  if (!phase) return;
+  game.closeCall.phaseState = "segment";
+  game.closeCall.segment = segment;
+  game.closeCall.segmentRemaining = phase.segmentSeconds;
+  game.closeCall.choiceRemaining = 0;
+  game.closeCall.hudSecond = -1;
+  $("#close-call-choice").hidden = true;
+  renderCloseCallHud();
+}
+
+function beginCloseCallChoice() {
+  game.closeCall.phaseState = "choice";
+  game.closeCall.segment = 2;
+  game.closeCall.choiceRemaining = closeCallEvent().closeCall.choiceSeconds;
+  game.closeCall.hudSecond = -1;
+  game.bullets = [];
+  $("#close-call-choice").hidden = false;
+  renderCloseCallChoices();
+  renderCloseCallHud();
+}
+
+function chooseCloseCallPowerUp(type) {
+  const closeCall = game.closeCall;
+  if (!closeCall || closeCall.phaseState !== "choice" ||
+    !CLOSE_CALL_POWER_UPS.includes(type)) return;
+  const used = closeCall.usedPowerUps.includes(type);
+  const restored = closeCall.restoredPowerUps.includes(type);
+  if (used && !restored) return;
+  if (restored) {
+    closeCall.restoredPowerUps = closeCall.restoredPowerUps.filter((entry) => entry !== type);
+  } else {
+    closeCall.usedPowerUps.push(type);
+  }
+  const phaseSeconds = closeCallEvent().phases[game.eventPhaseNumber - 1].segmentSeconds;
+  const duration = type === "triple" ? Math.min(60, phaseSeconds) : phaseSeconds;
+  if (type === "triple") game.tripleShotUntil = game.elapsed + duration;
+  if (type === "shield") game.shieldHp = Math.max(game.shieldHp, CLOSE_CALL_SHIELD_HP);
+  if (type === "regeneration") {
+    game.closeCallRegenerationUntil = game.elapsed + duration;
+    game.closeCallRegenerationReadyAt = game.elapsed;
+  }
+  if (type === "temporal-distortion") game.temporalDistortionUntil = game.elapsed + duration;
+  if (type === "titanic") game.titanicUntil = game.elapsed + duration;
+  showToast(t("closeCallPowerUpSelected").replace("{name}", t(CLOSE_CALL_POWER_UP_NAMES[type])));
+  updatePowerupStatus();
+  startCloseCallSegment(2);
+}
+
+function restoreCloseCallPowerUp(type) {
+  const closeCall = game.closeCall;
+  if (!account || !closeCall || closeCall.phaseState !== "choice" ||
+    !CLOSE_CALL_POWER_UPS.includes(type) ||
+    !closeCall.usedPowerUps.includes(type) ||
+    closeCall.restoredPowerUps.includes(type)) return;
+  if (!account.admEnabled && account.diamonds < CLOSE_CALL_RESTORE_COST_DIAMONDS) {
+    showToast(t("closeCallRetryInsufficient")
+      .replace("{amount}", CLOSE_CALL_RESTORE_COST_DIAMONDS.toLocaleString(language)));
+    return;
+  }
+  try {
+    persistAccount({
+      ...account,
+      diamonds: account.admEnabled
+        ? account.diamonds
+        : account.diamonds - CLOSE_CALL_RESTORE_COST_DIAMONDS
+    });
+  } catch (error) {
+    showToast(error.message);
+    return;
+  }
+  closeCall.restoredPowerUps.push(type);
+  renderCloseCallChoices();
+}
+
+function updateCloseCall(delta) {
+  if (game.eventId !== CLOSE_CALL_EVENT_ID || !game.closeCall) return false;
+  game.closeCallIntroRemaining = Math.max(0, game.closeCallIntroRemaining - delta);
+  if (game.closeCall.phaseState === "choice") {
+    game.closeCall.choiceRemaining = Math.max(0, game.closeCall.choiceRemaining - delta);
+    if (game.closeCall.choiceRemaining <= 0) {
+      showToast(t("closeCallNoPowerUps"));
+      startCloseCallSegment(2);
+    } else if (Math.ceil(game.closeCall.choiceRemaining) !== game.closeCall.hudSecond) {
+      renderCloseCallHud();
+    }
+    return true;
+  }
+  game.closeCall.segmentRemaining = Math.max(0, game.closeCall.segmentRemaining - delta);
+  if (Math.ceil(game.closeCall.segmentRemaining) !== game.closeCall.hudSecond) renderCloseCallHud();
+  if (game.closeCall.segmentRemaining > 0) return false;
+  if (game.closeCall.segment === 1) {
+    beginCloseCallChoice();
+    return true;
+  }
+  game.tripleShotUntil = game.elapsed;
+  game.temporalDistortionUntil = game.elapsed;
+  game.titanicUntil = game.elapsed;
+  game.closeCallRegenerationUntil = 0;
+  game.shieldHp = 0;
+  if (game.eventPhaseNumber >= closeCallEvent().phases.length) {
+    game.closeCallWon = true;
+    showGameOverlay("over");
+    return true;
+  }
+  game.eventPhaseNumber += 1;
+  startCloseCallSegment(1);
+  return false;
+}
+
 function isPlayableEvent(event) {
-  return Boolean(event && ["standard", "christmas", "frost-tokens", "yeti-arena"].includes(event.gameMode) &&
+  return Boolean(event && ["standard", "christmas", "frost-tokens", "yeti-arena", "close-call"].includes(event.gameMode) &&
     (account?.adminMode || event.startsAt <= Date.now()) && event.endsAt > Date.now() &&
     (event.gameMode === "frost-tokens" || event.phases?.length));
 }
@@ -13799,6 +14419,18 @@ function openStartingSkills(eventId = null) {
   if (eventId && !isPlayableEvent(selectedEvent)) {
     showToast(t("eventNotAvailable"));
     return;
+  }
+  if (selectedEvent?.gameMode === "close-call") {
+    if (isEventCompleted(selectedEvent)) {
+      showToast(t("closeCallCompleted"));
+      return;
+    }
+    if (!account.adminMode && account.closeCallRetryAt > Date.now()) {
+      showToast(t("closeCallRetryWait")
+        .replace("{time}", formatDuration(account.closeCallRetryAt - Date.now()))
+        .replace("{amount}", CLOSE_CALL_RETRY_COST_DIAMONDS.toLocaleString(language)));
+      return;
+    }
   }
   if (!hasSeenTutorial()) {
     openTutorial(() => openStartingSkills(eventId));
@@ -13868,12 +14500,24 @@ async function startGame(eventId = null, startingAbilityId = null) {
     requireAuthentication();
     return;
   }
-  if (!startTrainingRun && !isDevelopmentVersion() && !await advanceWeeklyCompetition()) return;
   const selectedEvent = eventId ? eventData.events.find((event) => event.id === eventId) : null;
   if (eventId && !isPlayableEvent(selectedEvent)) {
     showToast(t("eventNotAvailable"));
     return;
   }
+  if (selectedEvent?.gameMode === "close-call") {
+    if (isEventCompleted(selectedEvent)) {
+      showToast(t("closeCallCompleted"));
+      return;
+    }
+    if (!account.adminMode && account.closeCallRetryAt > Date.now()) {
+      showToast(t("closeCallRetryWait")
+        .replace("{time}", formatDuration(account.closeCallRetryAt - Date.now()))
+        .replace("{amount}", CLOSE_CALL_RETRY_COST_DIAMONDS.toLocaleString(language)));
+      return;
+    }
+  }
+  if (!startTrainingRun && !isDevelopmentVersion() && !await advanceWeeklyCompetition()) return;
   const startingAbility = startingAbilityId
     ? STARTING_ABILITIES.find((ability) => ability.id === startingAbilityId)
     : null;
@@ -13929,17 +14573,40 @@ async function startGame(eventId = null, startingAbilityId = null) {
   const completedYetiPhases = selectedEvent?.gameMode === "yeti-arena"
     ? account.eventPhaseProgress?.[selectedEvent.id] || 0
     : 0;
+  const completedCloseCallPhases = selectedEvent?.gameMode === "close-call"
+    ? boundedInteger(account.eventPhaseProgress?.[selectedEvent.id], selectedEvent.phases.length)
+    : 0;
   game.yetiReplayNoRewards = Boolean(selectedEvent?.gameMode === "yeti-arena" &&
     completedYetiPhases >= selectedEvent.phases.length);
   game.eventPhaseNumber = selectedEvent?.gameMode === "yeti-arena"
     ? game.yetiReplayNoRewards ? 1 : completedYetiPhases + 1
-    : 0;
+    : selectedEvent?.gameMode === "close-call" ? completedCloseCallPhases + 1 : 0;
+  game.closeCall = selectedEvent?.gameMode === "close-call"
+    ? {
+      phaseState: "segment",
+      segment: 1,
+      segmentRemaining: selectedEvent.phases[completedCloseCallPhases].segmentSeconds,
+      choiceRemaining: 0,
+      usedPowerUps: [],
+      restoredPowerUps: [],
+      hudSecond: -1
+    }
+    : null;
+  game.closeCallIntroRemaining = selectedEvent?.gameMode === "close-call" ? 10 : 0;
+  game.closeCallWon = false;
+  game.closeCallFailed = false;
+  game.closeCallRegenerationUntil = 0;
+  game.closeCallRegenerationReadyAt = 0;
+  game.lastBreathActive = false;
+  game.lastBreathUsed = false;
+  game.lastBreathRemaining = 0;
   game.yetiRunWon = false;
   game.yetiDifficultyIndex = 0;
   game.yetiEnemiesDefeated = 0;
   game.yetiSpawnElapsed = 0;
   game.christmasBellElapsed = 0;
-  game.score = game.eventId && selectedEvent?.gameMode !== "yeti-arena"
+  game.score = game.eventId &&
+    !["yeti-arena", "close-call"].includes(selectedEvent?.gameMode)
     ? Math.min(account.eventProgress[game.eventId] || 0, MAX_GAME_SCORE, eventScoreLimit(selectedEvent))
     : 0;
   game.runStartingScore = game.score;
@@ -13973,7 +14640,9 @@ async function startGame(eventId = null, startingAbilityId = null) {
     specialAbility?.id === "ice" ? 4 : 0;
   game.lives = startTrainingRun
     ? 999
-    : hullLives + shipLivesBonus - specialLifePenalty + (startingAbility?.id === "extra-lives" ? 2 : 0);
+    : selectedEvent?.gameMode === "close-call"
+      ? 1
+      : hullLives + shipLivesBonus - specialLifePenalty + (startingAbility?.id === "extra-lives" ? 2 : 0);
   game.kills = 0;
   game.missionSeconds = 0;
   game.nextBossAt = BOSS_INTERVAL_SECONDS;
@@ -14017,6 +14686,7 @@ async function startGame(eventId = null, startingAbilityId = null) {
   game.particles = [];
   configureEventArena(selectedEvent);
   renderYetiEventHud();
+  renderCloseCallHud();
   $("#boss-hud").hidden = true;
   $("#boss-alert").hidden = true;
   clearTimeout(bossAlertTimeout);
@@ -14078,7 +14748,6 @@ function updatePowerupStatus() {
       .replace("{ability}", t("abilityX100"))
       .replace("{seconds}", String(Math.ceil(x100Remaining))));
   }
-  $("#powerup-status").textContent = status.join(" · ");
   const reviveRemaining = Math.max(0, game.reviveInvulnerabilityUntil - game.elapsed);
   const reviveStatus = $("#revive-status");
   reviveStatus.hidden = reviveRemaining <= 0;
@@ -14086,6 +14755,10 @@ function updatePowerupStatus() {
     reviveStatus.textContent = t("reviveInvulnerability")
       .replace("{seconds}", String(Math.ceil(reviveRemaining)));
   }
+  if (game.lastBreathActive) {
+    status.push(`${t("lastBreathActive")} · ${Math.ceil(game.lastBreathRemaining)}s`);
+  }
+  $("#powerup-status").textContent = status.join(" · ");
   renderCombo();
 }
 
@@ -14174,6 +14847,7 @@ function showGameOverlay(mode) {
     ? t("pausedCopy")
     : "";
   $("#revive-offer").hidden = true;
+  $("#close-call-retry-panel").hidden = true;
   $("#modifier-offer").hidden = true;
   $("#overlay-actions").hidden = false;
   game.modifierOfferActive = false;
@@ -14192,6 +14866,7 @@ function showGameOverlay(mode) {
   if (mode === "over") {
     renderRunSummary(game.runSummary);
     $("#game-menu-button").textContent = t(pendingMissionVaultNavigation ? "openVault" : "mainMenu");
+    renderCloseCallRetryStatus();
   }
   game.running = false;
   stopShipMotorAudio();
@@ -14236,7 +14911,9 @@ function finishRun() {
   const eventWasCompleted = isEventCompleted(event, account);
   const standardRules = !event || event.gameMode !== "christmas";
   const yetiEvent = event?.gameMode === "yeti-arena";
+  const closeCallEventRun = event?.gameMode === "close-call";
   const earnedScore = game.eventId ? Math.max(0, score - game.runStartingScore) : score;
+  const ticketsBeforeRun = account.giantRouletteTickets || 0;
   const runProgress = { ...game.runMissionProgress };
   let updatedAccount = account;
   let rankedTrophyChange = 0;
@@ -14263,6 +14940,30 @@ function finishRun() {
           [event.id]: Math.min(MAX_GAME_SCORE, (updatedAccount.eventProgress?.[event.id] || 0) + earnedScore)
         }
       };
+    } else if (closeCallEventRun) {
+      if (game.closeCallWon) {
+        updatedAccount = {
+          ...updatedAccount,
+          eventPhaseProgress: {
+            ...updatedAccount.eventPhaseProgress,
+            [event.id]: event.phases.length
+          },
+          closeCallRetryAt: 0
+        };
+        updatedAccount = recordBadge(updatedAccount, event.completionReward.badgeId);
+      } else if (game.closeCallFailed) {
+        updatedAccount = {
+          ...updatedAccount,
+          eventPhaseProgress: {
+            ...updatedAccount.eventPhaseProgress,
+            [event.id]: Math.max(
+              boundedInteger(updatedAccount.eventPhaseProgress?.[event.id], event.phases.length),
+              Math.max(0, game.eventPhaseNumber - 1)
+            )
+          },
+          closeCallRetryAt: Date.now() + event.closeCall.retryCooldownMs
+        };
+      }
     } else {
       updatedAccount = game.eventId
         ? applyEventMilestoneRewards(account, game.eventId, score)
@@ -14308,6 +15009,14 @@ function finishRun() {
     if (yetiPhaseCompleted) {
       showToast(t("eventYetiPhaseCompleted").replace("{phase}", String(game.eventPhaseNumber)));
     }
+    const earnedTickets = account.giantRouletteTickets - ticketsBeforeRun;
+    if (earnedTickets > 0) {
+      showToast(t("eventTicketReward").replace(
+        "{amount}",
+        earnedTickets.toLocaleString(language)
+      ));
+    }
+    if (closeCallEventRun && game.closeCallWon) showToast(t("closeCallCompleted"));
     if (yetiFinalRewardGranted) {
       showToast(t("eventYetiRewardGranted").replace(
         "{amount}",
@@ -14357,13 +15066,13 @@ function finishRun() {
       points: earnedScore,
       total: eventTotal,
       phasesCompleted: finalAccount.eventPhaseProgress?.[event.id] || 0,
-      phaseCount: yetiEvent ? event.phases.length : 0,
+      phaseCount: yetiEvent || closeCallEventRun ? event.phases.length : 0,
       phaseNumber: eventPhase?.number || 0,
       phaseTotal: event.phases.length,
       phaseTargetsCompleted: eventPhase?.scoreTargets?.filter((target) => target <= eventTotal).length || 0,
       phaseTargetCount: eventPhase?.scoreTargets?.length || 0,
-      phaseWon: yetiEvent && game.yetiRunWon,
-      finalRewardGranted: yetiEvent && yetiFinalRewardGranted,
+      phaseWon: yetiEvent ? game.yetiRunWon : closeCallEventRun && game.closeCallWon,
+      finalRewardGranted: yetiEvent ? yetiFinalRewardGranted : closeCallEventRun && game.closeCallWon,
       diamondsGranted: yetiDiamondsGranted,
       replayNoRewards: yetiEvent && game.yetiReplayNoRewards,
       milestonesCompleted: eventTargets.filter((target) =>
@@ -14829,7 +15538,7 @@ function updateArenaEvents(delta) {
     if (Math.hypot(game.player.x - meteor.x, game.player.y - meteor.y) <= meteor.radius + 12) {
       game.meteors.splice(index, 1);
       damagePlayer(4, { shieldDamage: 3 });
-      if (game.lives <= 0) return;
+      if (game.lives <= 0 && !game.lastBreathActive) return;
     }
   }
 }
@@ -14872,6 +15581,25 @@ function collectDiamondToken(powerUp) {
 }
 
 function updateGame(delta) {
+  if (game.lastBreathActive) {
+    const previousLifeCount = Math.ceil(game.lastBreathRemaining / 10);
+    game.lastBreathRemaining = Math.max(0, game.lastBreathRemaining - delta);
+    game.powerUps = [];
+    if (Math.ceil(game.lastBreathRemaining / 10) !== previousLifeCount ||
+      game.lastBreathRemaining <= 0) {
+      renderLives();
+      updatePowerupStatus();
+      renderCloseCallHud();
+    }
+    if (game.lastBreathRemaining <= 0) {
+      game.lastBreathActive = false;
+      renderLives();
+      renderCloseCallHud();
+      handlePlayerDeath();
+      return;
+    }
+  }
+  if (game.eventId === CLOSE_CALL_EVENT_ID && updateCloseCall(delta)) return;
   const enemyDelta = game.temporalDistortionUntil > game.elapsed
     ? delta * TEMPORAL_DISTORTION_SCALE
     : delta;
@@ -14892,7 +15620,7 @@ function updateGame(delta) {
     : null;
   const yetiEvent = game.eventId === YETI_EVENT_ID;
   updateArenaEvents(delta);
-  if (game.lives <= 0) return;
+  if (game.lives <= 0 && !game.lastBreathActive) return;
   if (yetiEvent) {
     game.christmasBellElapsed += delta;
     if (game.christmasBellElapsed >= 20) {
@@ -14900,7 +15628,8 @@ function updateGame(delta) {
       if (game.eventArena?.som?.melodiaNatal) playEventAudio(eventAudio.bells);
     }
   }
-  if (!game.trainingMode && (frostTokenEvent || canCollectPassTokens())) {
+  if (!game.trainingMode && game.eventId !== CLOSE_CALL_EVENT_ID &&
+    (frostTokenEvent || canCollectPassTokens())) {
     game.passTokenElapsed += delta;
     const tokenInterval = frostTokenEvent?.tokenIntervalSeconds || battlePassData.tokenIntervalSeconds;
     if (game.passTokenElapsed >= tokenInterval) {
@@ -14914,9 +15643,10 @@ function updateGame(delta) {
       });
     }
   }
-  scheduleDiamondTokenDrop(delta);
+  if (game.eventId !== CLOSE_CALL_EVENT_ID) scheduleDiamondTokenDrop(delta);
   if (!game.trainingMode) {
-    if (!yetiEvent && !game.boss && game.elapsed >= game.nextBossAt) {
+    if (!yetiEvent && game.eventId !== CLOSE_CALL_EVENT_ID &&
+      !game.boss && game.elapsed >= game.nextBossAt) {
       spawnBoss();
       if (game.modifierOfferActive) return;
     }
@@ -14961,6 +15691,21 @@ function updateGame(delta) {
     if (yetiEvent) {
       updateYetiHorde(delta);
       if (game.modifierOfferActive) return;
+    } else if (game.eventId === CLOSE_CALL_EVENT_ID) {
+      const interval = closeCallEvent().closeCall.spawnIntervalSeconds;
+      game.spawnElapsed += delta;
+      if (game.spawnElapsed >= interval) {
+        game.spawnElapsed %= interval;
+        const kamikaze = Math.random() < KAMIKAZE_SPAWN_CHANCE;
+        game.enemies.push({
+          x: 18 + Math.random() * (canvas.width - 36),
+          y: -18,
+          speed: closeCallEvent().closeCall.maximumEnemySpeed,
+          health: kamikaze ? 2 : 1,
+          type: kamikaze ? "kamikaze" : "standard",
+          state: "approaching"
+        });
+      }
     } else {
       game.spawnElapsed += delta;
       const enemyRushSpawnElapsed = game.activeArenaEvent?.type === "enemy-rush" ? 0.3 : 0;
@@ -15027,6 +15772,11 @@ function updateGame(delta) {
         enemy.speed = speed;
         updateKamikaze(enemy, enemyDelta);
         enemy.speed = originalSpeed;
+      } else if (game.eventId === CLOSE_CALL_EVENT_ID &&
+        Math.hypot(game.player.x - enemy.x, game.player.y - enemy.y) <= CLOSE_CALL_AGGRO_DISTANCE) {
+        const distance = Math.hypot(game.player.x - enemy.x, game.player.y - enemy.y) || 1;
+        enemy.x += (game.player.x - enemy.x) / distance * speed * enemyDelta;
+        enemy.y += (game.player.y - enemy.y) / distance * speed * enemyDelta;
       } else enemy.y += speed * enemyDelta;
     });
   }
@@ -15093,12 +15843,17 @@ function updateGame(delta) {
           stageMissionMetric("score", scoreForEnemyKill());
         }
         burst(enemy.x, enemy.y);
+      if (game.eventId !== CLOSE_CALL_EVENT_ID) {
         const shieldDropChance = Math.min(0.5,
           SHIELD_DROP_CHANCE * (1 + modifierStacks("shield-finder") + modifierStacks("extra-loot")));
         const tripleDropChance = Math.min(0.5,
           TRIPLE_SHOT_DROP_CHANCE * (1 + modifierStacks("extra-loot") * 0.5));
-        if (Math.random() < shieldDropChance) game.powerUps.push({ x: enemy.x, y: enemy.y, type: "shield", speed: 80 });
-        if (Math.random() < tripleDropChance) game.powerUps.push({ x: enemy.x, y: enemy.y, type: "triple", speed: 80 });
+        if (Math.random() < shieldDropChance) {
+          game.powerUps.push({ x: enemy.x, y: enemy.y, type: "shield", speed: 80 });
+        }
+        if (Math.random() < tripleDropChance) {
+          game.powerUps.push({ x: enemy.x, y: enemy.y, type: "triple", speed: 80 });
+        }
         const lootMultiplier = 1 + modifierStacks("extra-loot") * 0.5;
         for (const [type, dropChance] of [
           ["regeneration", REGENERATION_DROP_CHANCE],
@@ -15112,11 +15867,12 @@ function updateGame(delta) {
       }
     }
   }
+  }
 
   for (const guardian of game.boss?.guards || []) {
     if (Math.abs(guardian.x - game.player.x) < 20 && Math.abs(guardian.y - game.player.y) < 21) {
       damagePlayer(3, { shieldDamage: 2 });
-      if (game.lives <= 0) return;
+      if (game.lives <= 0 && !game.lastBreathActive) return;
     }
   }
   for (let enemyIndex = game.enemies.length - 1; enemyIndex >= 0; enemyIndex--) {
@@ -15124,7 +15880,7 @@ function updateGame(delta) {
     if (enemy.type === "kamikaze") {
       if (enemy.state === "exploding") {
         detonateKamikaze(enemy);
-        if (game.lives <= 0) return;
+        if (game.lives <= 0 && !game.lastBreathActive) return;
         if (enemy.explosionRemaining <= 0) game.enemies.splice(enemyIndex, 1);
       } else if (enemy.y > canvas.height + 20) {
         game.enemies.splice(enemyIndex, 1);
@@ -15137,7 +15893,7 @@ function updateGame(delta) {
         damagePlayer(enemy.eventWaveEnemy ? 4 : 1, {
           shieldDamage: enemy.eventWaveEnemy ? 3 : 1
         });
-        if (game.lives <= 0) return;
+        if (game.lives <= 0 && !game.lastBreathActive) return;
       }
     }
   }
@@ -15148,9 +15904,10 @@ function updateGame(delta) {
       damagePlayer(bullet.damage || 1, {
         shieldDamage: bullet.shieldDamage || 1
       });
-      if (game.lives <= 0) return;
+      if (game.lives <= 0 && !game.lastBreathActive) return;
     }
   }
+  if (game.lastBreathActive) game.powerUps = [];
   for (let index = game.powerUps.length - 1; index >= 0; index--) {
     const powerUp = game.powerUps[index];
     if (powerUp.y > canvas.height + 15) {
@@ -17634,6 +18391,13 @@ function runDebugChecks() {
     ["Escudo Láctea ultrapassa o raio normal",
       skinData?.categories?.shield.find((skin) => skin.id === "shield-lactea")?.artwork?.radius * 0.46 > 25],
     ["Dados de eventos válidos", Array.isArray(eventData?.events)],
+    ["Eventos de janeiro e recompensa de Último Guerreiro válidos",
+      eventData?.events.some((event) => event.id === SCORE_EVENT_ID &&
+        event.phases?.length === 5 && event.phases.at(-1).scoreTargets.at(-1) === 850000) &&
+      eventData?.events.some((event) => event.id === CLOSE_CALL_EVENT_ID &&
+        event.gameMode === "close-call" && event.phases?.length === 11) &&
+      badgeData?.badges.some((badge) => badge.id === "last-warrior" &&
+        badge.rarity === "legendary" && badge.secret)],
     ["Evento de Natal tem quatro fases e chefe de 5.000 pontos",
       Boolean(eventData?.events.some((event) =>
         event.id === "natal-2026" && event.phases?.length === 4 && event.bossScoreBonus === 5000 &&
@@ -17664,8 +18428,8 @@ function runDebugChecks() {
           skinCategories.some((category) => skinData.categories[category].some((skin) =>
             skin.id === reward.skinId && skin.rarity === "epic")))))],
     ["Catálogo de emblemas válido",
-      (badgeData?.badges.length === 24 ||
-        ((rankedFeaturesEnabled() || rankedCatalogIntegrated) && badgeData?.badges.length === 27)) &&
+      (badgeData?.badges.length === 25 ||
+        ((rankedFeaturesEnabled() || rankedCatalogIntegrated) && badgeData?.badges.length === 28)) &&
       badgeData.badges.some((badge) => badge.id === "player-beta" && badge.rarity === "legendary")],
     ["Códigos promocionais válidos", Array.isArray(promoCodeData?.codes)],
     ["Idioma suportado", Object.hasOwn(translations, language)],
@@ -17923,6 +18687,7 @@ async function initialize() {
     }, 60 * 1000);
     setInterval(renderEvents, 60000);
     setInterval(updateEventCountdown, 1000);
+    setInterval(renderCloseCallRetryStatus, 1000);
     setInterval(updateLoginEventCountdown, 1000);
     setInterval(renderStore, 60000);
     setInterval(updateBattlePassVisibility, 60000);
@@ -18409,6 +19174,39 @@ document.addEventListener("click", (event) => {
     navToggle.setAttribute("aria-expanded", "false");
     navToggle.setAttribute("aria-label", t("menuOpen"));
     navToggle.querySelector("span").textContent = "☰";
+  }
+  if (target.dataset.configureShipSkill) {
+    selectedShipSkillSkin = target.dataset.configureShipSkill;
+    activeShipSkillCategory = "ship";
+    showScreen("evolution");
+    renderUpgrades();
+    return;
+  }
+  if (target.dataset.shipSkillCategory) {
+    activeShipSkillCategory = target.dataset.shipSkillCategory;
+    renderShipSkills();
+    return;
+  }
+  if (target.dataset.selectShipSkillSkin) {
+    selectedShipSkillSkin = target.dataset.selectShipSkillSkin;
+    renderShipSkills();
+    return;
+  }
+  if (target.dataset.equipShipSkill) {
+    equipLastBreath(target.dataset.equipShipSkill);
+    return;
+  }
+  if (target.dataset.closeCallPowerUp) {
+    chooseCloseCallPowerUp(target.dataset.closeCallPowerUp);
+    return;
+  }
+  if (target.dataset.closeCallRestore) {
+    restoreCloseCallPowerUp(target.dataset.closeCallRestore);
+    return;
+  }
+  if (target.id === "close-call-event-retry" || target.id === "close-call-retry-button") {
+    purchaseCloseCallRetry();
+    return;
   }
   if (target.dataset.screen === "events") {
     playEventAudio(eventAudio.events);

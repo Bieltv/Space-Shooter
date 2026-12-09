@@ -507,6 +507,23 @@
         <h2 id="evolution-title" data-i18n="evolution">Evolução</h2>
         <p class="section-copy" data-i18n="evolutionsHint">Melhore sua nave até o nível 10 usando moedas.</p>
         <div class="evolution-list" id="evolution-list"></div>
+        <section class="ship-skill-panel" id="ship-skill-panel" aria-labelledby="ship-skills-title">
+          <h3 id="ship-skills-title" data-i18n="shipSkillsTitle">Habilidades</h3>
+          <div class="ship-skill-tabs" role="tablist" aria-label="Categorias de habilidades">
+            <button type="button" role="tab" aria-selected="true" data-ship-skill-category="ship"
+              data-i18n="shipSkillCategoryShip">Habilidades de nave</button>
+            <button type="button" role="tab" aria-selected="false" data-ship-skill-category="shield"
+              data-i18n="shipSkillCategoryShield">Habilidades de escudo</button>
+            <button type="button" role="tab" aria-selected="false" data-ship-skill-category="shot"
+              data-i18n="shipSkillCategoryShot">Habilidades de tiro</button>
+          </div>
+          <p class="section-copy" id="ship-skill-status"></p>
+          <article class="ship-skill-description">
+            <strong data-i18n="lastBreathTitle">Meu Último Suspiro</strong>
+            <p data-i18n="lastBreathDescription"></p>
+          </article>
+          <div class="ship-skill-list" id="ship-skill-list" role="tabpanel"></div>
+        </section>
         <button class="neon-button back-button" data-screen="home" data-i18n="back">Voltar</button>
       </div>
     </section>
@@ -830,8 +847,10 @@
             </div>
             <p class="event-score-summary" id="event-score-summary"></p>
             <p class="event-boss-reward" id="event-boss-reward"></p>
+            <p class="event-retry-status" id="event-retry-status" role="status" aria-live="polite" hidden></p>
             <div class="event-phase-list" id="event-phase-list"></div>
           </section>
+          <button class="neon-button gold-button" id="close-call-event-retry" type="button" hidden></button>
           <button class="neon-button pink" id="play-event-button" type="button" data-i18n="playEvent" hidden>Jogar
             evento</button>
         </section>
@@ -1257,10 +1276,26 @@
             <strong id="yeti-event-stage-title"></strong>
             <span id="yeti-event-stage-count"></span>
           </div>
+          <div class="close-call-stage-hud" id="close-call-stage-hud" aria-live="polite" hidden>
+            <strong id="close-call-stage-title"></strong>
+            <span id="close-call-stage-time"></span>
+            <progress id="close-call-stage-progress" max="60" value="60"></progress>
+            <small id="close-call-stage-hint"></small>
+          </div>
+          <div class="close-call-choice" id="close-call-choice" hidden>
+            <strong data-i18n="closeCallChoiceTitle">Escolha um power-up para a próxima parte</strong>
+            <small id="close-call-choice-timer"></small>
+            <div class="close-call-choice-list" id="close-call-choice-list"></div>
+          </div>
+          <div class="last-breath-overlay" id="last-breath-overlay" aria-hidden="true" hidden></div>
           <div class="game-overlay" id="game-overlay" hidden>
             <h2 id="game-overlay-title"></h2>
             <p id="game-overlay-copy"></p>
             <section class="run-summary" id="run-summary" aria-live="polite" hidden></section>
+            <section class="close-call-retry-panel" id="close-call-retry-panel" hidden>
+              <p id="close-call-retry-status" role="status" aria-live="polite"></p>
+              <button class="neon-button gold-button" id="close-call-retry-button" type="button"></button>
+            </section>
             <section class="pause-missions" id="pause-missions-wrap" hidden>
               <h3 data-i18n="activeMissions">Missões em andamento</h3>
               <article class="daily-score-challenge pause-daily-score-challenge" id="pause-daily-score-challenge">

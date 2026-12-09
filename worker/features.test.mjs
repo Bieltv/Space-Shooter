@@ -254,16 +254,23 @@ test("public profiles hide ranked rank and history until the owner opts in", () 
   };
   let publicPasses = context.publicProfile(profile);
   assert.equal(publicPasses.battlePassCollectionVisible, true);
-  assert.deepEqual([...publicPasses.ownedBattlePassSeasons].sort(), ["neon-2026", "solar-system-2027"]);
+  assert.deepEqual([...publicPasses.ownedBattlePassSeasons].sort(), ["neon-pass-2026", "solar-system-2027"]);
   profile.state.battlePassCollectionVisible = false;
   publicPasses = context.publicProfile(profile);
   assert.equal(publicPasses.battlePassCollectionVisible, false);
   assert.equal(publicPasses.ownedBattlePassSeasons.length, 0);
 
   profile.state.battlePassCollectionVisible = true;
-  profile.state.battlePass = { premium: true };
+  profile.state.battlePass = { premium: false, seasonProgress: {} };
+  profile.badges = { "pre-pass-2026": 1 };
   publicPasses = context.publicProfile(profile);
   assert.deepEqual([...publicPasses.ownedBattlePassSeasons], ["neon-pass-2026"]);
+
+  profile.badges = {};
+  profile.state.battlePass = { premium: false, seasonProgress: {} };
+  profile.state.passPresalePurchases = ["solar-system-2027"];
+  publicPasses = context.publicProfile(profile);
+  assert.deepEqual([...publicPasses.ownedBattlePassSeasons], ["solar-system-2027"]);
 });
 
 test("ranked weekly missions reward once per week and reset with the ranked week", () => {
@@ -723,7 +730,7 @@ test("the December events and Neon Pass are scheduled for the requested dates", 
   assert.equal(yeti.yeti.health, 400);
   assert.equal(yeti.yeti.enragedLaserIntervalMs, 300);
   assert.equal(yeti.completionReward.diamonds, 1000);
-  assert.equal(badges.badges.length, 24);
+  assert.equal(badges.badges.length, 25);
   assert.equal(badges.badges.find((badge) => badge.id === yeti.completionReward.badgeId).rarity, "legendary");
   assert.equal(Date.parse(battlePass.visibleFrom), Date.parse("2026-12-01T00:00:00-03:00"));
   assert.ok(Date.parse(battlePass.visibleFrom) <= Date.parse("2026-12-01T00:00:00-03:00"));
@@ -1277,6 +1284,15 @@ test("the Solar System event has four cumulative phases and grants its badge at 
     badgeData: badges,
     skinData: skins,
     YETI_EVENT_ID: "natal-yeti-2026",
+    SCORE_EVENT_ID: "pontuacao-neon-2027",
+    CLOSE_CALL_EVENT_ID: "por-um-triz-2027",
+    MAX_ENEMY_SPEED: 800,
+    CLOSE_CALL_AGGRO_DISTANCE: 20,
+    CLOSE_CALL_SHIELD_HP: 5,
+    CLOSE_CALL_RETRY_COOLDOWN_MS: 4 * 60 * 60 * 1000,
+    CLOSE_CALL_RETRY_COST_DIAMONDS: 100,
+    CLOSE_CALL_RESTORE_COST_DIAMONDS: 200,
+    CLOSE_CALL_POWER_UPS: ["triple", "shield", "regeneration", "temporal-distortion", "titanic"],
     KAMIKAZE_FUSE_SECONDS: 1.2,
     skinCategories: ["ship", "shield", "shot"],
     findSkin(skinId) {
@@ -1313,6 +1329,9 @@ test("the Solar System event has four cumulative phases and grants its badge at 
     eventData: catalog,
     account: { adminMode: true },
     timestamp: (value) => typeof value === "number" ? value : Date.parse(value),
+    boundedInteger(value, maximum) {
+      return Number.isSafeInteger(value) && value >= 0 ? Math.min(value, maximum) : 0;
+    },
     recordBadge(next, badgeId) {
       return { ...next, badges: { ...next.badges, [badgeId]: 1 } };
     }
@@ -1336,6 +1355,15 @@ test("the Yeti event validates its custom mode and unlocks each phase only after
     badgeData: badges,
     skinData: skins,
     YETI_EVENT_ID: "natal-yeti-2026",
+    SCORE_EVENT_ID: "pontuacao-neon-2027",
+    CLOSE_CALL_EVENT_ID: "por-um-triz-2027",
+    MAX_ENEMY_SPEED: 800,
+    CLOSE_CALL_AGGRO_DISTANCE: 20,
+    CLOSE_CALL_SHIELD_HP: 5,
+    CLOSE_CALL_RETRY_COOLDOWN_MS: 4 * 60 * 60 * 1000,
+    CLOSE_CALL_RETRY_COST_DIAMONDS: 100,
+    CLOSE_CALL_RESTORE_COST_DIAMONDS: 200,
+    CLOSE_CALL_POWER_UPS: ["triple", "shield", "regeneration", "temporal-distortion", "titanic"],
     KAMIKAZE_FUSE_SECONDS: 1.2,
     skinCategories: ["ship", "shield", "shot"],
     findSkin(skinId) {
@@ -1398,6 +1426,105 @@ test("the Yeti event validates its custom mode and unlocks each phase only after
   assert.match(app, /if \(summary\.event\.finalRewardGranted\)/);
   assert.match(app, /if \(summary\.event\.replayNoRewards\)/);
   assert.match(app, /eventYetiCompletedNoRewards/);
+});
+
+test("January events validate their schedules and grant score-event tickets only once", () => {
+  const validationSource = app.slice(
+    app.indexOf("function validateEventData("),
+    app.indexOf("function validateBadgeData(")
+  );
+  const context = {
+    badgeData: badges,
+    skinData: skins,
+    YETI_EVENT_ID: "natal-yeti-2026",
+    SCORE_EVENT_ID: "pontuacao-neon-2027",
+    CLOSE_CALL_EVENT_ID: "por-um-triz-2027",
+    MAX_ENEMY_SPEED: 800,
+    CLOSE_CALL_AGGRO_DISTANCE: 20,
+    CLOSE_CALL_SHIELD_HP: 5,
+    CLOSE_CALL_RETRY_COOLDOWN_MS: 4 * 60 * 60 * 1000,
+    CLOSE_CALL_RETRY_COST_DIAMONDS: 100,
+    CLOSE_CALL_RESTORE_COST_DIAMONDS: 200,
+    CLOSE_CALL_POWER_UPS: ["triple", "shield", "regeneration", "temporal-distortion", "titanic"],
+    KAMIKAZE_FUSE_SECONDS: 1.2,
+    skinCategories: ["ship", "shield", "shot"],
+    findSkin(skinId) {
+      return Object.values(skins.categories).flat().find((skin) => skin.id === skinId);
+    }
+  };
+  runInNewContext(`${validationSource}\nglobalThis.validateEventData = validateEventData;`, context);
+  const catalog = JSON.parse(JSON.stringify(events));
+  context.validateEventData(catalog);
+
+  const scoreEvent = catalog.events.find((event) => event.id === "pontuacao-neon-2027");
+  assert.equal(scoreEvent.startsAt, Date.parse("2027-01-05T00:00:00-03:00"));
+  assert.equal(scoreEvent.endsAt, Date.parse("2027-01-16T23:59:59-03:00"));
+  assert.deepEqual(scoreEvent.phases.map((phase) =>
+    [phase.scoreTargets.at(-1), phase.ticketReward]), [
+    [100000, 2], [250000, 2], [425000, 4], [625000, 4], [850000, 12]
+  ]);
+  const closeCall = catalog.events.find((event) => event.id === "por-um-triz-2027");
+  assert.equal(closeCall.gameMode, "close-call");
+  assert.equal(closeCall.phases.length, 11);
+  assert.deepEqual(closeCall.phases.map((phase) => phase.segmentSeconds),
+    [60, 66, 72, 78, 84, 90, 96, 102, 108, 114, 120]);
+  assert.equal(closeCall.closeCall.choiceSeconds, 15);
+  assert.equal(closeCall.closeCall.maximumEnemySpeed, 800);
+  assert.equal(closeCall.closeCall.aggroDistancePx, 20);
+  assert.equal(closeCall.closeCall.shieldHitPoints, 5);
+
+  const rewardSource = app.slice(
+    app.indexOf("function applyEventMilestoneRewards("),
+    app.indexOf("\nfunction renderInbox(")
+  );
+  const rewardContext = {
+    eventData: catalog,
+    account: { adminMode: true },
+    timestamp: (value) => typeof value === "number" ? value : Date.parse(value),
+    boundedInteger(value, maximum) {
+      return Number.isSafeInteger(value) && value >= 0 ? Math.min(value, maximum) : 0;
+    },
+    recordBadge: (nextAccount) => nextAccount
+  };
+  runInNewContext(
+    `${rewardSource}\nglobalThis.applyEventMilestoneRewards = applyEventMilestoneRewards;`,
+    rewardContext
+  );
+  const initial = {
+    ownedSkins: [],
+    badges: {},
+    eventProgress: {},
+    eventPhaseProgress: {},
+    giantRouletteTickets: 0
+  };
+  const completed = rewardContext.applyEventMilestoneRewards(initial, scoreEvent.id, 850000);
+  assert.equal(completed.giantRouletteTickets, 24);
+  assert.equal(completed.eventPhaseProgress[scoreEvent.id], 5);
+  const repeated = rewardContext.applyEventMilestoneRewards(completed, scoreEvent.id, 850000);
+  assert.equal(repeated.giantRouletteTickets, 24);
+});
+
+test("Frost Token Rush can render game progress without score phases", () => {
+  const elements = {
+    "game-progress-card": { hidden: false },
+    "game-progress-icon": {},
+    "game-progress-label": {},
+    "game-progress-value": {},
+    "game-progress-copy": {}
+  };
+  const context = {
+    game: { trainingMode: false, finalized: false, eventId: "corrida-tokens-geada-2026", score: 0 },
+    eventData: { events: [{ id: "corrida-tokens-geada-2026", gameMode: "frost-tokens" }] },
+    rankedRunActive: false,
+    $: (selector) => elements[selector.slice(1)]
+  };
+  const source = app.slice(
+    app.indexOf("function renderGameProgressCard()"),
+    app.indexOf("\nasync function loadGameProgressLeaderboard()")
+  );
+  runInNewContext(`${source}\nglobalThis.renderGameProgressCard = renderGameProgressCard;`, context);
+  assert.doesNotThrow(() => context.renderGameProgressCard());
+  assert.equal(elements["game-progress-card"].hidden, true);
 });
 
 test("Solar Crown stages stay locked until the matching Sun stage is purchased", () => {
@@ -1942,7 +2069,7 @@ test("Giants' Roulette has exact odds, a complete Pop-Star set, and persistent f
   }
   assert.match(worker, /state\.giantRouletteTickets = boundedInteger\(state\.giantRouletteTickets, Number\.MAX_SAFE_INTEGER\)/);
   assert.match(worker, /"popstar_pack_rgb"\]\.includes\(id\)/);
-  assert.match(app, /element\.style\.backgroundImage = frame\.dataUri/);
+  assert.match(app, /element\.style\.backgroundImage = artworkUri \? `url\("\$\{artworkUri\}"\)` : ""/);
   assert.match(app, /giantRouletteTickets: boundedInteger\(nextAccount\.giantRouletteTickets, Number\.MAX_SAFE_INTEGER\)/);
 });
 
@@ -2236,7 +2363,7 @@ test("ADM unlocks all cataloged cosmetics and both admin panels can gift skins, 
   assert.match(app, /normalized\.diamonds = ADM_BALANCE/);
   assert.match(app, /normalized\.ownedSkins = \[\.\.\.new Set\(\[\s*\.\.\.normalized\.ownedSkins,\s*\.\.\.\(skinData \? skinCategories\.flatMap\(\(category\) => skinData\.categories\[category\]\.map\(\(skin\) => skin\.id\)\)/);
   assert.match(app, /normalized\.ownedProfileFrames = \[\.\.\.new Set/);
-  assert.match(app, /profileFrameData\.frames\.forEach\(\(frame\) => ownedProfileFrames\.add\(frame\.id\)\)/);
+  assert.match(app, /profileFrameData\.frames\s+\.filter\(\(frame\) => !isVersion12ProfileFrame\(frame\.id\) \|\| isVersion12BannerAvailable\(\)\)\s+\.forEach\(\(frame\) => ownedProfileFrames\.add\(frame\.id\)\)/);
   assert.match(app, /normalized\.badges = \{/);
   assert.match(html, /<option value="skin" data-i18n="skinGift">/);
   assert.match(html, /<option value="profile-frame" data-i18n="profileFrameGift">/);
@@ -3167,6 +3294,10 @@ test("the bar under the ship shows shield HP and gray initial protection", () =>
   assert.equal(fills[1].color, "#a4a9b5");
 });
 
+test("last breath restores arena colors before showing the death flow", () => {
+  assert.match(app, /game\.lastBreathActive = false;\s+renderLives\(\);\s+renderCloseCallHud\(\);\s+handlePlayerDeath\(\);/);
+});
+
 test("currency and game scores are capped at ten billion", () => {
   const maximum = 10_000_000_000;
   const boundedSource = app.slice(
@@ -3182,13 +3313,14 @@ test("currency and game scores are capped at ten billion", () => {
 
   const scoreSource = app.slice(
     app.indexOf("function eventScoreLimit("),
-    app.indexOf("function spawnBoss(")
+    app.indexOf("\nfunction renderGameProgressCard(")
   );
   const scoreContext = {
     MAX_GAME_SCORE: maximum,
     game: { score: maximum - 50, eventId: null },
     eventData: { events: [] },
-    renderScore() {}
+    renderScore() {},
+    renderGameProgressCard() {}
   };
   runInNewContext(`${scoreSource}\nglobalThis.awardScore = awardScore;`, scoreContext);
   scoreContext.awardScore(100);
@@ -3225,6 +3357,8 @@ test("ADM collection unlock is repeatable and gated to ADM accounts", () => {
       shot: [{ id: "shot-one" }]
     } },
     profileFrameData: { frames: [{ id: "frame-one" }] },
+    isVersion12ProfileFrame: (frameId) => frameId === "sol_e_terra",
+    isVersion12BannerAvailable: () => false,
     badgeData: { badges: [{ id: "badge-one" }, { id: "badge-two" }] },
     NAME_COLORS: { gray: {}, gold: {} },
     persistAccount(nextAccount) {
@@ -3308,7 +3442,7 @@ test("first play offers a guided tutorial and settings omit the duplicate evolut
 
 test("animated skins expose controls only when selected and accounts can switch locally", () => {
   assert.match(app, /skin\.id === "ship-christmas-tree"/);
-  assert.match(app, /return `<article class="skin-card-group skin-card-favorite-group">\$\{card\}\$\{favoriteButton\}\$\{stageControls\}<\/article>`;/);
+  assert.match(app, /return `<article class="skin-card-group skin-card-favorite-group">\$\{card\}\$\{favoriteButton\}\$\{skillControl\}\$\{stageControls\}<\/article>`;/);
   assert.match(app, /const stageControls = selected && owned\s+\?/);
   assert.match(app, /skin\.id === "shield-christmas-lights"\s+\? renderLightsModeCardControls\(\)/);
   assert.match(app, /selectedShield === "shield-golden-star"/);
