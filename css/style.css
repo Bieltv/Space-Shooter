@@ -7047,14 +7047,19 @@ body[data-quality="minimum"] .welcome-banner {
 
   .game-screen {
     gap: 0;
+    height: 100svh;
+    min-height: 100svh;
+    justify-content: flex-start;
     padding: 72px 10px 16px;
   }
 
   .game-play-area {
     width: min(100%, calc(70svh * 9 / 16));
-    max-height: calc(100svh - 214px);
+    min-height: 0;
+    flex: 1 1 auto;
     flex-direction: column;
     align-items: stretch;
+    justify-content: flex-start;
     gap: 8px;
   }
 
@@ -7140,8 +7145,11 @@ body[data-quality="minimum"] .welcome-banner {
   }
 
   .game-stage {
-    height: min(70svh, calc(84svh - 222px));
+    height: 70svh;
+    max-height: 70svh;
     max-width: calc(100vw - 24px);
+    min-height: 0;
+    flex: 1 1 70svh;
     align-self: center;
   }
 
