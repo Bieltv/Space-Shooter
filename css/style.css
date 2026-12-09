@@ -2617,6 +2617,63 @@ select,
   padding: 78px 16px 18px;
 }
 
+.game-play-area {
+  display: flex;
+  width: max-content;
+  max-width: 100%;
+  align-items: center;
+  justify-content: center;
+  flex-direction: row-reverse;
+  gap: clamp(14px, 2vw, 24px);
+}
+
+.game-progress-card {
+  display: grid;
+  width: min(220px, 26vw);
+  min-height: 104px;
+  align-content: center;
+  gap: 9px;
+  padding: 14px;
+  border: 1px solid rgba(49, 234, 255, .48);
+  background: linear-gradient(145deg, rgba(14, 17, 39, .96), rgba(8, 7, 20, .94));
+  box-shadow: 0 0 22px rgba(49, 234, 255, .12);
+  text-align: left;
+}
+
+.game-progress-card[hidden] {
+  display: none;
+}
+
+.game-progress-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--cyan);
+  font-size: 7px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.game-progress-icon {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.game-progress-value {
+  color: var(--text);
+  font-size: clamp(14px, 1.8vw, 20px);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.game-progress-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 6px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
 .game-hud {
   display: grid;
   width: min(100%, calc(78svh * 9 / 16));
@@ -2791,6 +2848,10 @@ body.development-mode .topbar {
   border: 1px solid rgba(49, 234, 255, .45);
   background: radial-gradient(ellipse at center, #10102b, #080714 75%);
   box-shadow: 0 0 36px rgba(49, 234, 255, .2), 0 0 100px rgba(49, 234, 255, .06);
+}
+
+.game-stage {
+  flex: 0 0 auto;
 }
 
 .game-stage.yeti-arena-active {
@@ -3956,6 +4017,16 @@ body[data-quality="minimum"] .rarity-legendary {
   background-size: 100% 100%;
   background-position: center;
   background-repeat: no-repeat;
+}
+
+.profile-summary.frame-artwork,
+.player-profile-frame.frame-artwork {
+  border: 0;
+}
+
+.profile-summary.frame-artwork::after,
+.player-profile-frame.frame-artwork::after {
+  border: 0;
 }
 
 .profile-summary {
@@ -6977,6 +7048,35 @@ body[data-quality="minimum"] .welcome-banner {
   .game-screen {
     gap: 0;
     padding: 72px 10px 16px;
+  }
+
+  .game-play-area {
+    width: min(100%, calc(70svh * 9 / 16));
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .game-progress-card {
+    width: 100%;
+    min-height: 0;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 5px 8px;
+    padding: 8px 10px;
+  }
+
+  .game-progress-heading {
+    grid-row: span 2;
+    align-self: center;
+    font-size: 6px;
+  }
+
+  .game-progress-value {
+    font-size: 12px;
+  }
+
+  .game-progress-card p {
+    font-size: 5px;
   }
 
   .game-hud {

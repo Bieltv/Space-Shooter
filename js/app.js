@@ -2,9 +2,10 @@ const GAME_PATCH_RELEASE_AT = Date.parse("2026-12-01T00:00:00-03:00");
 const SCHEDULED_UPDATE_START_AT = Date.parse("2026-11-30T23:00:00-03:00");
 const SCHEDULED_UPDATE_END_AT = Date.parse("2026-12-01T02:00:00-03:00");
 const GAME_VERSION_BEFORE_PATCH = "1.0.15";
-const GAME_VERSION_AFTER_PATCH = "1.1.7.4";
+const GAME_VERSION_AFTER_PATCH = "1.1.7.5";
 const RANKED_RELEASE_VERSION = "1.2";
 const DEVELOPMENT_VERSION = "1.2";
+const VERSION_12_PROFILE_FRAME_IDS = new Set(["sol_e_terra", "solar_earth_banner"]);
 const SAO_PAULO_TIME_ZONE = "America/Sao_Paulo";
 const SAO_PAULO_DATE_FORMATTER = new Intl.DateTimeFormat("en-US", {
   timeZone: SAO_PAULO_TIME_ZONE,
@@ -45,8 +46,9 @@ const translations = {
     passPresaleTempestCopy: "Conjunto Tempest azul-neon, Passe Ouro e 15 níveis do Passe O Sol.",
     passPresaleTempestReward: "Inclui o conjunto Tempest completo e 300 diamantes de volta.",
     passPresaleTempestBuy: "Comprar pré-venda Tempest",
-    releaseNotesKicker1174: "ATUALIZAÇÃO 1.1.7.4",
-    releaseNotesCombat1174: "Chefes, inimigos, eventos e power-ups rebalanceados; escudo limitado a 90 HP e novos modificadores e poderes.",
+    releaseNotesKicker1175: "ATUALIZAÇÃO 1.1.7.5",
+    releaseNotesCombat1175: "Inimigos podem alcançar 500 px/s; card com progresso do ranking casual e das fases de evento.",
+    releaseNotesFrames1175: "Texturas de Sol & Terra e Andrômeda atualizadas; banners continuam reservados para a versão 1.2.",
     debug: "Depuração", menuOpen: "Abrir menu", menuClose: "Fechar menu",
     tagline: "UM SHOOTER DE OUTRA GALÁXIA", subtitle: "O vazio está chamando. Você vai responder?",
     play: "Jogar", trainingMode: "Treinamento", trainingHint: "Treine com sua nave e suas skins. Você não perde vida nem progresso.", trainingShield: "Testar escudo", trainingTripleShot: "Testar tiro triplo", trainingExit: "Sair do treinamento", trainingHits: "Alvos atingidos: {count}", credits: "Créditos", creditsKicker: "EQUIPE DO JOGO", creditsIdeas: "Diretora de ideias", creditsProgrammers: "Programadores principais", creditsArt: "Design gráfico", creditsDirector: "Diretor geral",
@@ -253,7 +255,7 @@ const translations = {
     missionPopups: "Avisos de missão", missionPopupsHint: "Exibe um aviso quando uma missão for concluída.", enabled: "Ativado",
     coins: "Neon-moedas", diamonds: "Diamantes", moneyVoid: "Money-Void", walletBalance: "CARTEIRA", score: "Pontos", lives: "Vidas", pause: "Pausar", resume: "Continuar",
     inbox: "Caixa de entrada", events: "Eventos", eventsHint: "Confira os eventos ativos e os próximos eventos.",
-    releaseNotes: "Novidades", releaseNotesKicker: "ATUALIZAÇÃO 1.1.7.4",
+    releaseNotes: "Novidades", releaseNotesKicker: "ATUALIZAÇÃO 1.1.7.5",
     releaseNotesTitle: "Novidades da atualização", releaseNotesAdded: "Novo conteúdo",
     releaseNotesFixed: "Correções e melhorias",
     releaseNotesLoginEvent: "Evento Login NEON com 15 recompensas e emblema Nova Era.",
@@ -419,6 +421,14 @@ const translations = {
     eventYetiPhaseLost: "Fase não concluída; tente novamente.",
     eventGameOverCopy: "Pontuação acumulada do evento: {score}",
     eventNotAvailable: "Este evento não está disponível para jogar agora.",
+    gameProgressRanking: "RANKING CASUAL",
+    gameProgressLoading: "Carregando ranking...",
+    gameProgressTarget: "pontos para ultrapassar {name}",
+    gameProgressTopOne: "TOP 1",
+    gameProgressEventPhase: "Fase {phase}",
+    gameProgressEventRemaining: "pontos até a próxima meta",
+    gameProgressEventComplete: "EVENTO CONCLUÍDO",
+    gameProgressUnavailable: "Ranking indisponível: {message}",
     eventBossDefeated: "Chefe natalino derrotado! +5.000 pontos",
     eventProgressSaved: "Partida encerrada. O progresso do evento foi salvo.",
     eventDetailsTab: "Evento", eventShopTab: "Loja geada",
@@ -763,8 +773,9 @@ const translations = {
     passPresaleTempestCopy: "Neon-blue Tempest set, Gold Pass, and 15 levels of The Sun Pass.",
     passPresaleTempestReward: "Includes the complete Tempest set and 300 diamonds back.",
     passPresaleTempestBuy: "Buy Tempest presale",
-    releaseNotesKicker1174: "UPDATE 1.1.7.4",
-    releaseNotesCombat1174: "Bosses, enemies, events, and power-ups rebalanced; shield capped at 90 HP with new modifiers and powers.",
+    releaseNotesKicker1175: "UPDATE 1.1.7.5",
+    releaseNotesCombat1175: "Enemies can reach 500 px/s; a card tracks progress toward casual leaderboard ranks and event phases.",
+    releaseNotesFrames1175: "Sun & Earth and Andromeda textures updated; their banners remain reserved for version 1.2.",
     debug: "Debug", menuOpen: "Open menu", menuClose: "Close menu",
     tagline: "A SHOOTER FROM ANOTHER GALAXY", subtitle: "The void is calling. Will you answer?",
     play: "Play", trainingMode: "Training", trainingHint: "Practice with your ship and skins. You cannot lose lives or progress.", trainingShield: "Test shield", trainingTripleShot: "Test triple shot", trainingExit: "Exit training", trainingHits: "Targets hit: {count}", credits: "Credits", creditsKicker: "GAME TEAM", creditsIdeas: "Ideas director", creditsProgrammers: "Lead programmers", creditsArt: "Graphic design", creditsDirector: "Game director",
@@ -971,7 +982,7 @@ const translations = {
     missionPopups: "Mission notifications", missionPopupsHint: "Show a message when a mission is completed.", enabled: "Enabled",
     coins: "Neon Coins", diamonds: "Diamonds", moneyVoid: "Money-Void", walletBalance: "WALLET", score: "Score", lives: "Lives", pause: "Pause", resume: "Resume",
     inbox: "Inbox", events: "Events", eventsHint: "Browse active and upcoming events.",
-    releaseNotes: "What's New", releaseNotesKicker: "UPDATE 1.1.7.4",
+    releaseNotes: "What's New", releaseNotesKicker: "UPDATE 1.1.7.5",
     releaseNotesTitle: "Update highlights", releaseNotesAdded: "New content",
     releaseNotesFixed: "Fixes and improvements",
     releaseNotesLoginEvent: "NEON Login event with 15 rewards and the New Era badge.",
@@ -1137,6 +1148,14 @@ const translations = {
     eventYetiPhaseLost: "Phase not completed; try again.",
     eventGameOverCopy: "Cumulative event score: {score}",
     eventNotAvailable: "This event is not available to play right now.",
+    gameProgressRanking: "CASUAL LEADERBOARD",
+    gameProgressLoading: "Loading leaderboard...",
+    gameProgressTarget: "points to pass {name}",
+    gameProgressTopOne: "TOP 1",
+    gameProgressEventPhase: "Phase {phase}",
+    gameProgressEventRemaining: "points to the next goal",
+    gameProgressEventComplete: "EVENT COMPLETE",
+    gameProgressUnavailable: "Leaderboard unavailable: {message}",
     eventBossDefeated: "Christmas boss defeated! +5,000 points",
     eventProgressSaved: "Run ended. Event progress was saved.",
     eventDetailsTab: "Event", eventShopTab: "Frost shop",
@@ -1544,7 +1563,7 @@ const BOSS_ATTACK_RATE_MULTIPLIER = 0.8;
 const BOSS_PROJECTILE_SPEED_MULTIPLIER = 1.25;
 const MAX_SHIELD_HP = 90;
 const SHIELD_PICKUP_HP = 15;
-const MAX_ENEMY_SPEED = 150;
+const MAX_ENEMY_SPEED = 500;
 const TEMPORAL_DISTORTION_SCALE = 0.5;
 const TITANIC_DURATION_SECONDS = 25;
 const KAMIKAZE_SPAWN_CHANCE = 0.12;
@@ -2002,6 +2021,14 @@ function rankedFeaturesEnabled() {
     GAME_VERSION_AFTER_PATCH === RANKED_RELEASE_VERSION ||
     account?.rankedModeUnlocked === true ||
     isDevelopmentVersion();
+}
+
+function isVersion12BannerAvailable() {
+  return versionIsAtLeast(GAME_VERSION_AFTER_PATCH, "1.2") || isDevelopmentVersion();
+}
+
+function isVersion12ProfileFrame(frameId) {
+  return VERSION_12_PROFILE_FRAME_IDS.has(frameId);
 }
 
 function clanFeaturesEnabled() {
@@ -4005,6 +4032,9 @@ function coinsForScore(score) {
 }
 
 let scoreAnimationId = 0;
+let gameProgressLeaderboardEntries = null;
+let gameProgressLeaderboardError = "";
+let gameProgressLeaderboardRequestId = 0;
 
 function renderScore(animate = true) {
   const scoreElement = $("#score-value");
@@ -4130,6 +4160,100 @@ function awardScore(points) {
     : null;
   game.score = Math.min(game.score + points, MAX_GAME_SCORE, eventScoreLimit(event));
   renderScore();
+  renderGameProgressCard();
+}
+
+function renderGameProgressCard() {
+  const card = $("#game-progress-card");
+  if (!card) return;
+  card.hidden = true;
+  if (game.trainingMode || game.finalized || rankedRunActive) return;
+
+  const icon = $("#game-progress-icon");
+  const label = $("#game-progress-label");
+  const value = $("#game-progress-value");
+  const copy = $("#game-progress-copy");
+
+  if (game.eventId) {
+    const event = eventData?.events.find((entry) => entry.id === game.eventId);
+    if (!event) return;
+    const targets = event.phases.flatMap((phase, index) =>
+      (phase.scoreTargets || [])
+        .filter(Number.isSafeInteger)
+        .map((target) => ({ phase: phase.number || index + 1, target }))
+    ).sort((left, right) => left.target - right.target);
+    if (!targets.length) return;
+    const finalTarget = targets[targets.length - 1].target;
+    icon.textContent = event.id.includes("natal") ? "❄" : "✦";
+    label.textContent = localizedText(event.title);
+    if (game.score >= finalTarget) {
+      value.textContent = t("gameProgressEventComplete");
+      copy.textContent = "";
+    } else {
+      const nextTarget = targets.find((entry) => game.score < entry.target);
+      if (!nextTarget) return;
+      label.textContent = `${icon.textContent} ${t("gameProgressEventPhase").replace(
+        "{phase}",
+        String(nextTarget.phase)
+      )}`;
+      value.textContent = (nextTarget.target - game.score).toLocaleString(language);
+      copy.textContent = t("gameProgressEventRemaining");
+    }
+    card.hidden = false;
+    return;
+  }
+
+  icon.textContent = "👤";
+  label.textContent = t("gameProgressRanking");
+  if (gameProgressLeaderboardError) {
+    value.textContent = t("gameProgressUnavailable").replace("{message}", gameProgressLeaderboardError);
+    copy.textContent = "";
+  } else if (!gameProgressLeaderboardEntries) {
+    value.textContent = "…";
+    copy.textContent = t("gameProgressLoading");
+  } else {
+    const nextPlayer = gameProgressLeaderboardEntries
+      .filter((entry) => Number.isSafeInteger(entry.bestScore) &&
+        entry.bestScore > game.score &&
+        entry.username !== account?.username &&
+        (!account?.cloudUid || entry.uid !== account.cloudUid))
+      .sort((left, right) => left.bestScore - right.bestScore)[0];
+    if (nextPlayer) {
+      value.textContent = (nextPlayer.bestScore - game.score).toLocaleString(language);
+      copy.textContent = t("gameProgressTarget").replace("{name}", nextPlayer.username);
+    } else {
+      value.textContent = t("gameProgressTopOne");
+      copy.textContent = "";
+    }
+  }
+  card.hidden = false;
+}
+
+async function loadGameProgressLeaderboard() {
+  const requestId = ++gameProgressLeaderboardRequestId;
+  gameProgressLeaderboardEntries = null;
+  gameProgressLeaderboardError = "";
+  renderGameProgressCard();
+  try {
+    let entries;
+    if (activeCompetitionMode === "ai") {
+      refreshAiCompetition();
+      entries = getAiLeaderboardEntries();
+    } else {
+      const scope = activeLeaderboardScope;
+      const url = `/api/leaderboard?mode=weekly&week=${encodeURIComponent(account.weeklyCompetition.weekId)}${
+        scope === "state" ? `&scope=state&region=${encodeURIComponent(account.region || "")}` : ""
+      }`;
+      const response = await cloudRequest(url, { auth: false });
+      entries = Array.isArray(response.players) ? response.players : [];
+    }
+    if (requestId !== gameProgressLeaderboardRequestId) return;
+    gameProgressLeaderboardEntries = entries;
+  } catch (error) {
+    if (requestId !== gameProgressLeaderboardRequestId) return;
+    gameProgressLeaderboardError = error instanceof Error ? error.message : String(error);
+  }
+  renderGameProgressCard();
 }
 
 function updateModifierOfferTimer() {
@@ -5763,6 +5887,20 @@ function drawEventGalaxy(canvas, galaxy) {
         ctx.beginPath();
         ctx.arc(x, y, 1 + (1 - progress) * 2, 0, Math.PI * 2);
         ctx.fill();
+        const hiiDensity = Math.max(0, arms.hiiNebulaDensity || 0);
+        const nebulaEvery = Math.max(4, Math.round(14 / Math.max(0.1, hiiDensity)));
+        if (index % nebulaEvery === 0) {
+          const nebulaRadius = 3 + random() * 4;
+          const nebula = ctx.createRadialGradient(x, y, 0, x, y, nebulaRadius);
+          nebula.addColorStop(0, `${arms.colors.hiiMagenta}b3`);
+          nebula.addColorStop(0.45, `${arms.colors.hiiCrimson}66`);
+          nebula.addColorStop(1, "transparent");
+          ctx.globalAlpha = 0.3 + random() * 0.25;
+          ctx.fillStyle = nebula;
+          ctx.beginPath();
+          ctx.arc(x, y, nebulaRadius, 0, Math.PI * 2);
+          ctx.fill();
+        }
         if (index % 9 === 0) {
           ctx.globalAlpha = 0.6;
           ctx.fillStyle = index % 18 === 0 ? arms.colors.hiiMagenta : arms.colors.starWhite;
@@ -5771,6 +5909,17 @@ function drawEventGalaxy(canvas, galaxy) {
           ctx.fill();
         }
       }
+    }
+    if (arms.dustLaneOpacity > 0) {
+      ctx.globalCompositeOperation = "multiply";
+      ctx.globalAlpha = Math.min(0.36, arms.dustLaneOpacity * 0.3);
+      ctx.strokeStyle = arms.colors.dustAmberDark;
+      ctx.lineWidth = Math.max(2, radius * 0.07);
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-radius * 0.9, radius * 0.08);
+      ctx.bezierCurveTo(-radius * 0.4, -radius * 0.12, radius * 0.12, radius * 0.14, radius * 0.9, -radius * 0.04);
+      ctx.stroke();
     }
     ctx.globalCompositeOperation = "source-over";
 
@@ -5833,7 +5982,8 @@ function renderEvents() {
     const endsAt = timestamp(event.endsAt);
     const locked = !account?.adminMode && event.startsAt > now && event.scheduledDaysBefore > 0;
     const completed = isEventCompleted(event);
-    const hasGalaxyCard = event.id === "solar-neon-2027" && event.cardGalaxy;
+    const hasGalaxyCard = event.id === "solar-neon-2027" && event.cardGalaxy &&
+      isVersion12BannerAvailable();
     const card = document.createElement("article");
     card.className = `event-list-card${hasGalaxyCard ? " solar-neon-event-card" : ""}`;
     card.classList.toggle("event-locked", locked);
@@ -6605,11 +6755,34 @@ function grantRankedDivisionRewards(nextAccount, progress) {
   };
 }
 
+function profileFrameArtworkUri(frame) {
+  if (frame.id !== "sol_e_terra" || typeof frame.svgInline !== "string") return frame.dataUri;
+  const svg = frame.svgInline
+    .replace(
+      /<g>\s*<!-- Brilho atmosférico azul da Terra -->/,
+      '<g transform="translate(28 0)"> <!-- Brilho atmosférico azul da Terra -->'
+    )
+    .replace(
+      '<g class="nebula-spin">',
+      '<g class="nebula-spin" transform="translate(-28 0)">'
+    )
+    .replace(
+      'fill="none" stroke="#fb923c" stroke-width="2"',
+      'fill="none" stroke="none" stroke-width="0"'
+    );
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
+
 function applyProfileFrame(element, frameId) {
   if (!element || !profileFrameData) return;
-  const frame = profileFrameData.frames.find((item) => item.id === frameId) || profileFrameData.frames[0];
+  const requestedFrame = profileFrameData.frames.find((item) => item.id === frameId);
+  const frame = requestedFrame &&
+    (!isVersion12ProfileFrame(requestedFrame.id) || isVersion12BannerAvailable())
+    ? requestedFrame
+    : profileFrameData.frames[0];
   if (!frame) return;
-  element.classList.toggle("frame-artwork", Boolean(frame.dataUri));
+  const artworkUri = profileFrameArtworkUri(frame);
+  element.classList.toggle("frame-artwork", Boolean(artworkUri));
   element.classList.toggle("frame-scanline", frame.detalhes.animacao === "scanline");
   element.classList.toggle("frame-corners", frame.detalhes.cantos === "cantoneiras");
   element.classList.toggle("frame-aurora", frame.fundoEfeito === "aurora");
@@ -6625,10 +6798,10 @@ function applyProfileFrame(element, frameId) {
   element.style.setProperty("--frame-glow-size", `${frame.brilho.intensidade}px`);
   element.style.setProperty("--frame-detail", frame.detalhes.corDetalhe);
   element.style.setProperty("--frame-secondary", frame.detalhes.corSecundaria);
-  element.style.backgroundImage = frame.dataUri ? `url("${frame.dataUri}")` : "";
-  element.style.backgroundPosition = frame.dataUri ? "center" : "";
-  element.style.backgroundRepeat = frame.dataUri ? "no-repeat" : "";
-  element.style.backgroundSize = frame.dataUri ? "100% 100%" : "";
+  element.style.backgroundImage = artworkUri ? `url("${artworkUri}")` : "";
+  element.style.backgroundPosition = artworkUri ? "center" : "";
+  element.style.backgroundRepeat = artworkUri ? "no-repeat" : "";
+  element.style.backgroundSize = artworkUri ? "100% 100%" : "";
 }
 
 function acquiredBattlePassSeasonIds(battlePass) {
@@ -6793,7 +6966,8 @@ function renderOwnProfile() {
   const frameOptions = $("#profile-frame-options");
   if (frameOptions && profileFrameData && account) {
     frameOptions.replaceChildren(...profileFrameData.frames
-      .filter((frame) => account.ownedProfileFrames.includes(frame.id))
+      .filter((frame) => account.ownedProfileFrames.includes(frame.id) &&
+        (!isVersion12ProfileFrame(frame.id) || isVersion12BannerAvailable()))
       .map((frame) => {
         const button = document.createElement("button");
         button.type = "button";
@@ -6855,7 +7029,9 @@ function unlockAdmCollection() {
   skinCategories.flatMap((category) => skinData.categories[category])
     .forEach((skin) => ownedSkins.add(skin.id));
   const ownedProfileFrames = new Set(account.ownedProfileFrames);
-  profileFrameData.frames.forEach((frame) => ownedProfileFrames.add(frame.id));
+  profileFrameData.frames
+    .filter((frame) => !isVersion12ProfileFrame(frame.id) || isVersion12BannerAvailable())
+    .forEach((frame) => ownedProfileFrames.add(frame.id));
   const badges = { ...account.badges };
   badgeData.badges.forEach((badge) => {
     if (!badges[badge.id]) badges[badge.id] = unlockedAt;
@@ -13478,6 +13654,13 @@ async function startGame(eventId = null, startingAbilityId = null) {
   $("#boss-hud").hidden = true;
   $("#boss-alert").hidden = true;
   clearTimeout(bossAlertTimeout);
+  gameProgressLeaderboardRequestId += 1;
+  gameProgressLeaderboardEntries = null;
+  gameProgressLeaderboardError = "";
+  renderGameProgressCard();
+  if (!game.eventId && !game.trainingMode && !rankedRunActive) {
+    void loadGameProgressLeaderboard();
+  }
   renderScore(false);
   renderLives();
   updatePowerupStatus();
@@ -13668,6 +13851,7 @@ function togglePause() {
 function finishRun() {
   if (game.finalized) return;
   game.finalized = true;
+  renderGameProgressCard();
   const isRankedRun = rankedRunActive && rankedFeaturesEnabled();
   rankedRunActive = false;
   if (game.trainingMode) {

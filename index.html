@@ -14,11 +14,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=67">
+  <link rel="stylesheet" href="css/style.css?v=69">
   <script defer src="js/config.js"></script>
   <script defer src="js/weekly-competition.js"></script>
   <script defer src="js/neon-league.js"></script>
-  <script defer src="js/app.js?v=100"></script>
+  <script defer src="js/app.js?v=102"></script>
 </head>
 
 <body>
@@ -291,7 +291,7 @@
       <div class="panel">
         <p class="eyebrow" data-i18n="menuLabel">MENU</p>
         <h2 id="settings-title" data-i18n="settings">Configurações</h2>
-        <p class="settings-version"><span data-i18n="gameVersion">Versão do jogo</span> <strong id="game-version">1.1.7.4</strong></p>
+        <p class="settings-version"><span data-i18n="gameVersion">Versão do jogo</span> <strong id="game-version">1.1.7.5</strong></p>
         <div class="setting-row">
           <div>
             <h3 data-i18n="graphics">Gráficos</h3>
@@ -1214,73 +1214,83 @@
         </div>
         <button class="small-button" id="pause-button" type="button" data-i18n="pause">Pausar</button>
       </div>
-      <div class="game-stage">
-        <canvas id="game-canvas" width="360" height="640" aria-label="Jogo vertical de nave espacial"></canvas>
-        <button class="special-ability-button" id="special-ability-button" type="button"
-          aria-label="Habilidade especial" hidden>
-          <span id="special-ability-icon" aria-hidden="true">🔥</span><small>H</small>
-        </button>
-        <div class="boss-alert" id="boss-alert" role="status" aria-live="polite" hidden></div>
-        <div class="arena-event-hud" id="arena-event-hud" role="status" aria-live="polite" hidden>
-          <strong id="arena-event-label"></strong><span id="arena-event-time"></span>
-        </div>
-        <div class="revive-status" id="revive-status" aria-live="polite" hidden></div>
-        <div class="boss-hud" id="boss-hud" hidden>
-          <span id="boss-hud-label">VIDA DO CHEFE</span>
-          <div class="boss-health-track"><i id="boss-health-fill"></i></div>
-          <span id="boss-guardian-count"></span>
-        </div>
-        <div class="event-stage-hud" id="yeti-event-stage" aria-live="polite" hidden>
-          <strong id="yeti-event-stage-title"></strong>
-          <span id="yeti-event-stage-count"></span>
-        </div>
-        <div class="game-overlay" id="game-overlay" hidden>
-          <h2 id="game-overlay-title"></h2>
-          <p id="game-overlay-copy"></p>
-          <section class="run-summary" id="run-summary" aria-live="polite" hidden></section>
-          <section class="pause-missions" id="pause-missions-wrap" hidden>
-            <h3 data-i18n="activeMissions">Missões em andamento</h3>
-            <article class="daily-score-challenge pause-daily-score-challenge" id="pause-daily-score-challenge">
-              <div class="daily-score-heading">
-                <span class="daily-score-icon" aria-hidden="true">✦</span>
-                <div>
-                  <p class="eyebrow" data-i18n="dailyChallengeKicker">DESAFIO DIÁRIO</p>
-                  <h3 data-i18n="dailyScoreTitle">Corrida dos 90 mil</h3>
+      <div class="game-play-area">
+        <aside class="game-progress-card" id="game-progress-card" aria-label="Progresso da partida" hidden>
+          <div class="game-progress-heading">
+            <span class="game-progress-icon" id="game-progress-icon" aria-hidden="true"></span>
+            <strong id="game-progress-label"></strong>
+          </div>
+          <strong class="game-progress-value" id="game-progress-value"></strong>
+          <p id="game-progress-copy"></p>
+        </aside>
+        <div class="game-stage">
+          <canvas id="game-canvas" width="360" height="640" aria-label="Jogo vertical de nave espacial"></canvas>
+          <button class="special-ability-button" id="special-ability-button" type="button"
+            aria-label="Habilidade especial" hidden>
+            <span id="special-ability-icon" aria-hidden="true">🔥</span><small>H</small>
+          </button>
+          <div class="boss-alert" id="boss-alert" role="status" aria-live="polite" hidden></div>
+          <div class="arena-event-hud" id="arena-event-hud" role="status" aria-live="polite" hidden>
+            <strong id="arena-event-label"></strong><span id="arena-event-time"></span>
+          </div>
+          <div class="revive-status" id="revive-status" aria-live="polite" hidden></div>
+          <div class="boss-hud" id="boss-hud" hidden>
+            <span id="boss-hud-label">VIDA DO CHEFE</span>
+            <div class="boss-health-track"><i id="boss-health-fill"></i></div>
+            <span id="boss-guardian-count"></span>
+          </div>
+          <div class="event-stage-hud" id="yeti-event-stage" aria-live="polite" hidden>
+            <strong id="yeti-event-stage-title"></strong>
+            <span id="yeti-event-stage-count"></span>
+          </div>
+          <div class="game-overlay" id="game-overlay" hidden>
+            <h2 id="game-overlay-title"></h2>
+            <p id="game-overlay-copy"></p>
+            <section class="run-summary" id="run-summary" aria-live="polite" hidden></section>
+            <section class="pause-missions" id="pause-missions-wrap" hidden>
+              <h3 data-i18n="activeMissions">Missões em andamento</h3>
+              <article class="daily-score-challenge pause-daily-score-challenge" id="pause-daily-score-challenge">
+                <div class="daily-score-heading">
+                  <span class="daily-score-icon" aria-hidden="true">✦</span>
+                  <div>
+                    <p class="eyebrow" data-i18n="dailyChallengeKicker">DESAFIO DIÁRIO</p>
+                    <h3 data-i18n="dailyScoreTitle">Corrida dos 90 mil</h3>
+                  </div>
                 </div>
+                <p data-i18n="dailyScoreHint">Some 90.000 pontos em partidas hoje para receber 4.500 Neon-moedas.</p>
+                <div class="daily-score-progress-copy">
+                  <span id="pause-daily-score-progress">0 / 90.000</span>
+                  <strong id="pause-daily-score-reward" data-i18n="dailyScoreReward">Recompensa: 4.500 moedas</strong>
+                </div>
+                <progress id="pause-daily-score-progress-bar" max="90000" value="0" aria-label="0 / 90.000"></progress>
+                <p class="daily-score-reset" id="pause-daily-score-reset"></p>
+              </article>
+              <div class="pause-mission-list" id="pause-mission-list"></div>
+            </section>
+            <section class="modifier-offer" id="modifier-offer" aria-live="polite" hidden>
+              <p class="modifier-offer-timer" id="modifier-offer-timer"></p>
+              <div class="modifier-offer-options" id="modifier-offer-options"></div>
+            </section>
+            <section class="revive-offer" id="revive-offer" hidden>
+              <strong id="revive-countdown"></strong>
+              <div class="revive-offer-actions">
+                <button class="neon-button gold-button" id="revive-pay-button" type="button"></button>
+                <button class="neon-button muted" id="revive-cancel-button" type="button" data-i18n="reviveCancel">
+                  Cancelar e ver resultados
+                </button>
               </div>
-              <p data-i18n="dailyScoreHint">Some 90.000 pontos em partidas hoje para receber 4.500 Neon-moedas.</p>
-              <div class="daily-score-progress-copy">
-                <span id="pause-daily-score-progress">0 / 90.000</span>
-                <strong id="pause-daily-score-reward" data-i18n="dailyScoreReward">Recompensa: 4.500 moedas</strong>
-              </div>
-              <progress id="pause-daily-score-progress-bar" max="90000" value="0" aria-label="0 / 90.000"></progress>
-              <p class="daily-score-reset" id="pause-daily-score-reset"></p>
-            </article>
-            <div class="pause-mission-list" id="pause-mission-list"></div>
-          </section>
-          <section class="modifier-offer" id="modifier-offer" aria-live="polite" hidden>
-            <p class="modifier-offer-timer" id="modifier-offer-timer"></p>
-            <div class="modifier-offer-options" id="modifier-offer-options"></div>
-          </section>
-          <section class="revive-offer" id="revive-offer" hidden>
-            <strong id="revive-countdown"></strong>
-            <div class="revive-offer-actions">
-              <button class="neon-button gold-button" id="revive-pay-button" type="button"></button>
-              <button class="neon-button muted" id="revive-cancel-button" type="button" data-i18n="reviveCancel">
-                Cancelar e ver resultados
-              </button>
             </div>
-          </section>
-          <div class="overlay-actions" id="overlay-actions">
-            <button class="neon-button cyan" id="resume-button" type="button" data-i18n="resume">Continuar</button>
-            <button class="neon-button cyan" id="pause-settings-button" type="button" data-i18n="pauseSettings"
-              hidden>Configurações</button>
-            <button class="neon-button pink" id="restart-button" type="button" data-i18n="restart">Jogar
-              novamente</button>
-            <button class="neon-button pink" id="give-up-button" type="button" data-i18n="giveUp">Desistir e voltar ao
-              menu</button>
-            <button class="neon-button muted" id="game-menu-button" type="button" data-i18n="mainMenu">Menu
-              principal</button>
+            <div class="overlay-actions" id="overlay-actions">
+              <button class="neon-button cyan" id="resume-button" type="button" data-i18n="resume">Continuar</button>
+              <button class="neon-button cyan" id="pause-settings-button" type="button" data-i18n="pauseSettings"
+                hidden>Configurações</button>
+              <button class="neon-button pink" id="restart-button" type="button" data-i18n="restart">Jogar
+                novamente</button>
+              <button class="neon-button pink" id="give-up-button" type="button" data-i18n="giveUp">Desistir e voltar ao
+                menu</button>
+              <button class="neon-button muted" id="game-menu-button" type="button" data-i18n="mainMenu">Menu
+                principal</button>
+            </div>
           </div>
         </div>
       </div>
@@ -1764,7 +1774,7 @@
 
   <dialog class="game-dialog" id="release-notes-dialog" aria-labelledby="release-notes-title">
     <div class="dialog-panel release-notes-panel">
-      <p class="eyebrow" data-i18n="releaseNotesKicker1174">ATUALIZAÇÃO 1.1.7.4</p>
+      <p class="eyebrow" data-i18n="releaseNotesKicker1175">ATUALIZAÇÃO 1.1.7.5</p>
       <h2 id="release-notes-title" data-i18n="releaseNotesTitle">Novidades da atualização</h2>
       <section>
         <h3 data-i18n="releaseNotesAdded">Novo conteúdo</h3>
@@ -1774,7 +1784,8 @@
           <li data-i18n="releaseNotesPass">Passe do Néon, eventos de dezembro e oferta de pré-venda.</li>
           <li data-i18n="releaseNotesShop">Skins básicas por Neon-moedas e compras de caixas em lote.</li>
           <li data-i18n="releaseNotesBosses">Três novos chefes alternam com o chefe hexagonal em partidas casuais, ranqueadas e eventos.</li>
-          <li data-i18n="releaseNotesCombat1174">Chefes, inimigos, eventos e power-ups rebalanceados; escudo limitado a 90 HP e novos modificadores e poderes.</li>
+          <li data-i18n="releaseNotesCombat1175">Inimigos podem alcançar 500 px/s; card com progresso do ranking casual e das fases de evento.</li>
+          <li data-i18n="releaseNotesFrames1175">Texturas de Sol &amp; Terra e Andrômeda atualizadas; banners continuam reservados para a versão 1.2.</li>
           <li data-i18n="releaseNotesKamikaze">Bolas kamikazes avisam antes de explodir; desvie do raio de explosão para preservar vidas.</li>
           <li data-i18n="releaseNotesDiamondToken">Em partidas casuais e ranqueadas, uma ficha pode cair a cada cinco segundos; colete-a para ganhar 10 diamantes.</li>
           <li data-i18n="releaseNotesSkins">Favorite até 12 skins por categoria, organize por raridade e mantenha Vazio Neon fora da lista de desbloqueáveis.</li>
