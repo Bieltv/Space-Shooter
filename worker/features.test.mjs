@@ -212,7 +212,7 @@ test("player-facing errors and help no longer expose internal file paths", () =>
 
 test("public profiles hide ranked rank and history until the owner opts in", () => {
   const publicProfileSource = worker.slice(
-    worker.indexOf("function publicProfile("),
+    worker.indexOf("function ownedBattlePassSeasonIds("),
     worker.indexOf("\nfunction adminRoleForProfile(")
   );
   const context = {
@@ -259,6 +259,11 @@ test("public profiles hide ranked rank and history until the owner opts in", () 
   publicPasses = context.publicProfile(profile);
   assert.equal(publicPasses.battlePassCollectionVisible, false);
   assert.equal(publicPasses.ownedBattlePassSeasons.length, 0);
+
+  profile.state.battlePassCollectionVisible = true;
+  profile.state.battlePass = { premium: true };
+  publicPasses = context.publicProfile(profile);
+  assert.deepEqual([...publicPasses.ownedBattlePassSeasons], ["neon-pass-2026"]);
 });
 
 test("ranked weekly missions reward once per week and reset with the ranked week", () => {
@@ -1637,12 +1642,12 @@ test("background music settings apply the saved volume, mute, and menu/game filt
     assert.match(serviceWorker, /"\.\/SONS\/NaveEspacialMotor\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremeventos\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremskins\.mpeg"/);
-    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v90`/);
-    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=100"/);
-    assert.match(serviceWorker, /"\.\/css\/style\.css\?v=67"/);
+    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v96`/);
+    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=103"/);
+    assert.match(serviceWorker, /"\.\/css\/style\.css\?v=73"/);
     assert.match(serviceWorker, /"\.\/data\/clan-crests\.json"/);
-    assert.match(serviceWorker, /"\.\/data\/skins\.json\?v=118"/);
-    assert.match(serviceWorker, /"\.\/data\/store\.json\?v=117"/);
+    assert.match(serviceWorker, /"\.\/data\/skins\.json\?v=119"/);
+    assert.match(serviceWorker, /"\.\/data\/store\.json\?v=118"/);
   });
 });
 
@@ -1841,6 +1846,72 @@ test("the store validator accepts the presale, coin-skin catalog, and updated bo
   );
 });
 
+test("December diamond offers schedule the Christmas gift and render safely without an account", () => {
+  const schedulerSource = app.slice(
+    app.indexOf("function scheduleDiamondOfferRerender("),
+    app.indexOf("\nfunction findDiamondStoreOffer(")
+  );
+  const now = Date.parse("2026-12-24T12:00:00-03:00");
+  let scheduledDelay;
+  const schedulerContext = {
+    diamondOfferTimeout: null,
+    timestamp: (value) => typeof value === "number" ? value : Date.parse(value),
+    clearTimeout() {},
+    setTimeout(callback, delay) {
+      scheduledDelay = delay;
+      return 1;
+    },
+    $: () => null,
+    renderDiamondPackages() {}
+  };
+  runInNewContext(
+    `${schedulerSource}\nglobalThis.scheduleDiamondOfferRerender = scheduleDiamondOfferRerender;`,
+    schedulerContext
+  );
+  schedulerContext.scheduleDiamondOfferRerender(store.decemberDiamondOffers, now);
+  assert.equal(
+    scheduledDelay,
+    Date.parse(store.decemberDiamondOffers.christmasGift.startsAt) - now + 50
+  );
+
+  const rendererSource = app.slice(
+    app.indexOf("function renderDiamondStoreOfferCard("),
+    app.indexOf("\nfunction isDecemberOfferActive(")
+  );
+  const rendererContext = {
+    document: {
+      createElement: () => ({
+        children: [],
+        dataset: {},
+        style: { setProperty() {} },
+        append(...children) { this.children.push(...children); },
+        setAttribute() {}
+      })
+    },
+    account: null,
+    battlePassData: { levels: Array(40) },
+    language: "en",
+    MAX_CURRENCY_BALANCE: 10_000_000_000,
+    t: (key) => key,
+    findSkin: (id) => ({ id, color: "#ff762e", name: { en: id } }),
+    skinVisualClass: () => "skin-visual",
+    localizedText: (value) => value.en
+  };
+  runInNewContext(
+    `${rendererSource}\nglobalThis.renderDiamondStoreOfferCard = renderDiamondStoreOfferCard;`,
+    rendererContext
+  );
+  const card = rendererContext.renderDiamondStoreOfferCard({
+    id: "december-season-pack",
+    kind: "season-pack",
+    priceDiamonds: 500,
+    coins: 15_000,
+    passLevels: 5,
+    skinId: "ship-betelgeuse"
+  });
+  assert.equal(card.children.at(-1).disabled, true);
+});
+
 test("Giants' Roulette has exact odds, a complete Pop-Star set, and persistent frame artwork", () => {
   const roulette = store.giantRoulette;
   assert.equal(roulette.priceDiamonds, 45);
@@ -2019,8 +2090,8 @@ test("the Uncommon Pack grants its 15 unique skins for 10,000 coins", () => {
   );
   assert.equal(new Set(packSkins.map((skin) => skin.color)).size, 15);
   assert.ok(packSkins.every((skin) => skin.rarity === "uncommon"));
-  assert.match(app, /"data\/skins\.json\?v=118"/);
-  assert.match(app, /"data\/store\.json\?v=117"/);
+  assert.match(app, /"data\/skins\.json\?v=119"/);
+  assert.match(app, /"data\/store\.json\?v=118"/);
   assert.match(html, /id="uncommon-pack-card"/);
   assert.match(html, /id="uncommon-pack-purchase-dialog"/);
   assert.match(style, /\.uncommon-pack-card/);
@@ -2354,8 +2425,8 @@ test("the holiday inbox card updates from its announcement to the 1.1 release", 
   assert.equal(released[1].title.en, "New diamond token");
   assert.equal(released[1].read, false);
   assert.equal(context.updatePatchAnnouncement(released, Date.parse("2026-12-03T00:00:00-03:00")).length, 2);
-  assert.match(app, /const GAME_VERSION_AFTER_PATCH = "1\.1\.7\.4"/);
-  assert.match(html, /id="game-version">1\.1\.7\.4/);
+  assert.match(app, /const GAME_VERSION_AFTER_PATCH = "1\.1\.7\.5"/);
+  assert.match(html, /id="game-version">1\.1\.7\.5/);
   assert.match(app, /version\.textContent = released \? GAME_VERSION_AFTER_PATCH : GAME_VERSION_BEFORE_PATCH/);
   assert.match(app, /christmas-update-message/);
   assert.match(html, /data-i18n="releaseNotesDiamondToken"/);

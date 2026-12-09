@@ -2498,6 +2498,68 @@ select,
   mask: radial-gradient(circle, transparent 0 39%, #000 42%);
 }
 
+.skin-visual.leaf-wreath {
+  border: 2px solid var(--accent-color);
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 8deg,
+    #1b7c3d 0deg 7deg,
+    var(--skin-color) 7deg 14deg,
+    #a7f36b 14deg 17deg,
+    transparent 17deg 30deg
+  );
+  mask: radial-gradient(circle, transparent 0 42%, #000 46% 88%, transparent 92%);
+}
+
+.skin-visual.leaf-cluster::before,
+.skin-visual.leaf-cluster::after {
+  position: absolute;
+  width: 14px;
+  height: 23px;
+  border: 1px solid var(--accent-color);
+  border-radius: 100% 0 100% 0;
+  background: var(--skin-color);
+  content: "";
+  transform: rotate(-35deg);
+}
+
+.skin-visual.leaf-cluster::before {
+  top: 2px;
+  left: 15px;
+  box-shadow: -8px 13px 0 -1px var(--skin-color), 8px 13px 0 -1px var(--skin-color);
+}
+
+.skin-visual.leaf-cluster::after {
+  top: 14px;
+  left: 16px;
+  width: 2px;
+  height: 29px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--accent-color);
+  transform: rotate(0);
+}
+
+.skin-visual.skin-ship-betelgeuse {
+  border: 2px solid var(--accent-color);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff1a8, #ff9a32 42%, var(--skin-color) 72%, #9a2c15);
+  box-shadow: 0 0 14px var(--skin-color), inset 0 0 9px var(--accent-color);
+  animation: betelgeuse-pulse 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes betelgeuse-pulse {
+  from {
+    filter: drop-shadow(0 0 4px var(--skin-color)) brightness(.9);
+    transform: scale(.92);
+  }
+
+  to {
+    filter: drop-shadow(0 0 14px var(--accent-color)) brightness(1.2);
+    transform: scale(1.08);
+  }
+}
+
 .skin-card-action {
   grid-column: 1 / -1;
   color: var(--rarity-color);
@@ -3580,6 +3642,41 @@ body[data-quality="minimum"] .rarity-legendary {
   padding: 14px;
   border: 1px solid rgba(191, 114, 255, .35);
   background: rgba(8, 7, 20, .5);
+}
+
+.diamond-coin-shop,
+.diamond-limited-offers,
+.diamond-skin-shop {
+  margin: 18px 0;
+}
+
+.diamond-limited-offers > .banner-kicker {
+  color: #ffe6a5;
+  font-size: 7px;
+}
+
+.diamond-store-offer > div:not(.diamond-offer-skin-preview) {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.diamond-store-offer .diamond-offer-pass-progress {
+  display: block;
+  margin-top: 6px;
+  color: var(--cyan);
+  font-size: 6px;
+  line-height: 1.8;
+}
+
+.diamond-offer-skin-preview {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
+}
+
+.diamond-offer-skin-preview .skin-visual {
+  flex: 0 0 48px;
 }
 
 .diamond-package strong {

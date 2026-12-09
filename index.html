@@ -14,11 +14,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=72">
+  <link rel="stylesheet" href="css/style.css?v=73">
   <script defer src="js/config.js"></script>
   <script defer src="js/weekly-competition.js"></script>
   <script defer src="js/neon-league.js"></script>
-  <script defer src="js/app.js?v=102"></script>
+  <script defer src="js/app.js?v=103"></script>
 </head>
 
 <body>
@@ -1026,6 +1026,20 @@
               id="diamond-screen-money-void">0</span> <span data-i18n="moneyVoid">Money-Void</span> · <span
               id="diamond-screen-value">0</span> <span data-i18n="diamonds">Diamantes</span></strong></div>
         <div class="diamond-package-list" id="diamond-package-list"></div>
+        <section class="diamond-coin-shop" aria-labelledby="diamond-coin-shop-title">
+          <h3 class="store-section-title" id="diamond-coin-shop-title" data-i18n="diamondCoinExchange">
+            Comprar moedas com diamantes
+          </h3>
+          <div class="diamond-package-list" id="diamond-coin-package-list"></div>
+        </section>
+        <section class="diamond-limited-offers" id="diamond-limited-offers" aria-labelledby="diamond-limited-offers-title"
+          hidden>
+          <p class="banner-kicker" data-i18n="decemberOffersDates">OFERTAS DE NATAL · 10 A 25 DE DEZEMBRO</p>
+          <h3 class="store-section-title" id="diamond-limited-offers-title" data-i18n="decemberOffersTitle">
+            Ofertas de dezembro
+          </h3>
+          <div class="diamond-package-list" id="diamond-limited-offer-list"></div>
+        </section>
         <section class="diamond-skin-shop" aria-labelledby="diamond-skin-shop-title">
           <h3 class="store-section-title" id="diamond-skin-shop-title" data-i18n="diamondSkins">Skins por diamantes</h3>
           <div class="diamond-package-list" id="diamond-skin-list"></div>
@@ -1640,6 +1654,28 @@
         <button type="button" class="neon-button muted" id="cancel-diamond-purchase"
           data-i18n="cancel">Cancelar</button>
         <button type="button" class="neon-button gold-button" id="confirm-diamond-purchase"
+          data-i18n="buy">Comprar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="game-dialog" id="diamond-offer-purchase-dialog" aria-labelledby="diamond-offer-purchase-title">
+    <div class="dialog-panel">
+      <p class="eyebrow" data-i18n="purchaseConfirmation">CONFIRMAR COMPRA</p>
+      <h2 id="diamond-offer-purchase-title" data-i18n="diamondOfferPurchaseTitle">Confirmar oferta</h2>
+      <p class="section-copy" id="diamond-offer-purchase-copy"></p>
+      <p class="inline-status" id="diamond-offer-pass-progress"></p>
+      <div class="purchase-breakdown">
+        <p><span data-i18n="yourBalance">Seu saldo</span><strong id="diamond-offer-purchase-balance">0</strong></p>
+        <p><span data-i18n="packageCost">Custo</span><strong id="diamond-offer-purchase-cost">0</strong></p>
+        <p class="purchase-remaining"><span data-i18n="balanceAfter">Saldo após comprar</span><strong
+            id="diamond-offer-purchase-after">0</strong></p>
+      </div>
+      <p id="diamond-offer-purchase-error" class="dialog-error" role="status"></p>
+      <div class="dialog-actions">
+        <button type="button" class="neon-button muted" id="cancel-diamond-offer-purchase"
+          data-i18n="cancel">Cancelar</button>
+        <button type="button" class="neon-button gold-button" id="confirm-diamond-offer-purchase"
           data-i18n="buy">Comprar</button>
       </div>
     </div>

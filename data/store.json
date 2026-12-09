@@ -269,6 +269,35 @@
     { "id": "graphite-shield", "category": "shield", "skinId": "shield-gray-dark", "priceDiamonds": 450 },
     { "id": "led-shot", "category": "shot", "skinId": "shot-led", "priceDiamonds": 500 }
   ],
+  "diamondCoinPackages": [
+    { "id": "coins-1000", "coins": 1000, "priceDiamonds": 50 },
+    { "id": "coins-5000", "coins": 5000, "priceDiamonds": 500 },
+    { "id": "coins-10000", "coins": 10000, "priceDiamonds": 1000 },
+    { "id": "coins-100000", "coins": 100000, "priceDiamonds": 5000 }
+  ],
+  "decemberDiamondOffers": {
+    "startsAt": "2026-12-10T00:00:00-03:00",
+    "endsAt": "2026-12-26T00:00:00-03:00",
+    "season": {
+      "id": "december-season-pack",
+      "priceDiamonds": 500,
+      "coins": 15000,
+      "passLevels": 5,
+      "skinId": "ship-betelgeuse"
+    },
+    "gold": {
+      "id": "december-gold-pack",
+      "priceDiamonds": 1700,
+      "coins": 50000
+    },
+    "christmasGift": {
+      "id": "christmas-gift-2026",
+      "startsAt": "2026-12-25T00:00:00-03:00",
+      "endsAt": "2026-12-26T00:00:00-03:00",
+      "coins": 5000,
+      "skinIds": ["shield-christmas-leaf-wreath", "shot-christmas-leaves"]
+    }
+  },
   "coinSkinBasePrices": {
     "ship": 1000,
     "shield": 750,

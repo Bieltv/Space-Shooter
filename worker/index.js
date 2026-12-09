@@ -375,16 +375,22 @@ function publicNameColor(profile) {
   return owned.includes(color) ? color : "gray";
 }
 
-function publicProfile(profile) {
-  const state = profile.state && typeof profile.state === "object" ? profile.state : {};
+function ownedBattlePassSeasonIds(state) {
   const battlePass = state.battlePass && typeof state.battlePass === "object" ? state.battlePass : {};
   const seasonProgress = battlePass.seasonProgress && typeof battlePass.seasonProgress === "object"
     ? battlePass.seasonProgress
     : {};
-  const ownedBattlePassSeasons = Object.entries({
+  const seasonId = typeof battlePass.seasonId === "string" && battlePass.seasonId
+    ? battlePass.seasonId
+    : "neon-pass-2026";
+  return Object.entries({
     ...seasonProgress,
-    ...(battlePass.seasonId ? { [battlePass.seasonId]: battlePass } : {})
+    [seasonId]: battlePass
   }).filter(([, progress]) => progress?.premium === true).map(([seasonId]) => seasonId);
+}
+
+function publicProfile(profile) {
+  const state = profile.state && typeof profile.state === "object" ? profile.state : {};
   const battlePassCollectionVisible = state.battlePassCollectionVisible !== false;
   return {
     uid: profile.uid,
@@ -429,7 +435,7 @@ function publicProfile(profile) {
     equippedProfileFrame: state.ownedProfileFrames?.includes(state.equippedProfileFrame)
       ? state.equippedProfileFrame : "default_cyan",
     battlePassCollectionVisible,
-    ownedBattlePassSeasons: battlePassCollectionVisible ? ownedBattlePassSeasons : [],
+    ownedBattlePassSeasons: battlePassCollectionVisible ? ownedBattlePassSeasonIds(state) : [],
     region: typeof profile.region === "string" ? profile.region : "",
     createdAt: profile.createdAt
   };
@@ -1189,10 +1195,6 @@ async function setPlayerCreator(env, accessToken, uid, enabled) {
 
 function adminPublicTarget(profile) {
   const state = profile.state && typeof profile.state === "object" ? profile.state : {};
-  const battlePass = state.battlePass && typeof state.battlePass === "object" ? state.battlePass : {};
-  const seasonProgress = battlePass.seasonProgress && typeof battlePass.seasonProgress === "object"
-    ? battlePass.seasonProgress
-    : {};
   const battlePassCollectionVisible = state.battlePassCollectionVisible !== false;
   return {
     uid: profile.uid,
@@ -1208,12 +1210,7 @@ function adminPublicTarget(profile) {
     equippedProfileFrame: state.ownedProfileFrames?.includes(state.equippedProfileFrame)
       ? state.equippedProfileFrame : "default_cyan",
     battlePassCollectionVisible,
-    ownedBattlePassSeasons: battlePassCollectionVisible
-      ? Object.entries({
-        ...seasonProgress,
-        ...(battlePass.seasonId ? { [battlePass.seasonId]: battlePass } : {})
-      }).filter(([, progress]) => progress?.premium === true).map(([seasonId]) => seasonId)
-      : [],
+    ownedBattlePassSeasons: battlePassCollectionVisible ? ownedBattlePassSeasonIds(state) : [],
     region: typeof profile.region === "string" ? profile.region : ""
   };
 }

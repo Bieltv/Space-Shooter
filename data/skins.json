@@ -139,6 +139,21 @@
         }
       },
       {
+        "id": "ship-betelgeuse",
+        "rarity": "epic",
+        "color": "#ff762e",
+        "accentColor": "#ffd166",
+        "shape": "fire-orb",
+        "name": {
+          "pt-BR": "Betelgeuse",
+          "en": "Betelgeuse"
+        },
+        "description": {
+          "pt-BR": "Uma estrela laranja que pulsa com energia.",
+          "en": "An orange star pulsing with energy."
+        }
+      },
+      {
         "id": "ship-special-ice",
         "rarity": "mythic",
         "color": "#a7edff",
@@ -1889,6 +1904,21 @@
         "description": {
           "pt-BR": "Pétalas verdes duplicadas ao redor de um círculo protetor.",
           "en": "Green petals repeated around a protective circle."
+        }
+      },
+      {
+        "id": "shield-christmas-leaf-wreath",
+        "rarity": "epic",
+        "color": "#2fbf62",
+        "accentColor": "#a7f36b",
+        "shape": "leaf-wreath",
+        "name": {
+          "pt-BR": "Guirlanda de Folhas",
+          "en": "Christmas Leaf Wreath"
+        },
+        "description": {
+          "pt-BR": "Folhas verdes formam uma guirlanda circular em volta da nave.",
+          "en": "Green leaves form a circular wreath around the ship."
         }
       },
       {
@@ -3744,6 +3774,21 @@
         "description": {
           "pt-BR": "Disparos em forma de estrelas douradas.",
           "en": "Golden star-shaped shots."
+        }
+      },
+      {
+        "id": "shot-christmas-leaves",
+        "rarity": "epic",
+        "color": "#42c96b",
+        "accentColor": "#ff536b",
+        "shape": "leaf-cluster",
+        "name": {
+          "pt-BR": "Rajada de Folhas",
+          "en": "Christmas Leaf Burst"
+        },
+        "description": {
+          "pt-BR": "Cada disparo duplo lança um pequeno conjunto de folhas natalinas.",
+          "en": "Each double shot launches a small cluster of Christmas leaves."
         }
       },
       {

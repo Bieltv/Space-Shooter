@@ -332,6 +332,29 @@ const translations = {
     diamondSkins: "Skins exclusivas", diamondSkinBuy: "Comprar por {amount} diamantes",
     diamondSkinOwned: "Adquirida", diamondSkinInsufficient: "Você não tem diamantes suficientes para esta skin.",
     diamondSkinPurchased: "Skin comprada e adicionada à sua coleção.",
+    diamondCoinExchange: "Comprar moedas com diamantes",
+    diamondCoinsAmount: "{amount} Neon-moedas",
+    diamondCoinsBuy: "Trocar por {amount} diamantes",
+    decemberOffersTitle: "Ofertas de dezembro",
+    decemberOffersDates: "OFERTAS DE NATAL · 10 A 25 DE DEZEMBRO",
+    decemberSeasonTitle: "Pacote de Temporada",
+    decemberSeasonDescription: "15.000 Neon-moedas, mais 5 níveis no Passe atual e a nave Betelgeuse.",
+    decemberGoldTitle: "Pacote Ouro",
+    decemberGoldDescription: "Receba 50.000 Neon-moedas.",
+    decemberGiftTitle: "Presente de Natal",
+    decemberGiftDescription: "5.000 Neon-moedas, um escudo de guirlanda de folhas e disparos de folhas natalinas.",
+    decemberOfferBuy: "Adquirir por {amount} diamantes",
+    decemberGiftClaim: "Resgatar presente grátis",
+    decemberOfferConfirm: "Confirmar oferta",
+    decemberOfferInsufficient: "Diamantes insuficientes para esta oferta.",
+    decemberOfferAlreadyPurchased: "Você já adquiriu este pacote.",
+    decemberOfferUnavailable: "Esta oferta não está disponível agora.",
+    decemberGiftClaimed: "O presente de Natal já foi resgatado nesta conta.",
+    decemberOfferPurchased: "Pacote adquirido e recompensas adicionadas à conta.",
+    decemberGiftReceived: "Presente de Natal resgatado! Moedas e skins adicionadas à conta.",
+    decemberPassProgress: "Passe atual: nível {current}/{maximum} → {target}/{maximum}",
+    decemberPassComplete: "O Passe atual já está no nível máximo.",
+    diamondOfferPurchaseTitle: "Confirmar oferta",
     yearEndPackDescription: "Uma nave, um escudo e disparos de fogos de artifício para celebrar a chegada de 2027.",
     yearEndPackBuy: "Comprar pacote · 1.000 diamantes",
     yearEndPackUnavailable: "O Pacote Fim de Ano estará disponível de 1º de dezembro a 31 de dezembro.",
@@ -1059,6 +1082,29 @@ const translations = {
     diamondSkins: "Exclusive skins", diamondSkinBuy: "Buy for {amount} diamonds",
     diamondSkinOwned: "Owned", diamondSkinInsufficient: "You don't have enough diamonds for this skin.",
     diamondSkinPurchased: "Skin purchased and added to your collection.",
+    diamondCoinExchange: "Buy coins with diamonds",
+    diamondCoinsAmount: "{amount} Neon Coins",
+    diamondCoinsBuy: "Exchange for {amount} diamonds",
+    decemberOffersTitle: "December offers",
+    decemberOffersDates: "CHRISTMAS OFFERS · DECEMBER 10–25",
+    decemberSeasonTitle: "Season Pack",
+    decemberSeasonDescription: "15,000 Neon Coins, 5 levels on the current Pass, and the Betelgeuse ship.",
+    decemberGoldTitle: "Gold Pack",
+    decemberGoldDescription: "Receive 50,000 Neon Coins.",
+    decemberGiftTitle: "Christmas Gift",
+    decemberGiftDescription: "5,000 Neon Coins, a leaf-wreath shield, and Christmas leaf shots.",
+    decemberOfferBuy: "Get it for {amount} diamonds",
+    decemberGiftClaim: "Claim free gift",
+    decemberOfferConfirm: "Confirm offer",
+    decemberOfferInsufficient: "Not enough diamonds for this offer.",
+    decemberOfferAlreadyPurchased: "You have already purchased this pack.",
+    decemberOfferUnavailable: "This offer is not available right now.",
+    decemberGiftClaimed: "The Christmas Gift has already been claimed on this account.",
+    decemberOfferPurchased: "Pack purchased and rewards added to your account.",
+    decemberGiftReceived: "Christmas Gift claimed! Coins and skins added to your account.",
+    decemberPassProgress: "Current Pass: level {current}/{maximum} → {target}/{maximum}",
+    decemberPassComplete: "The current Pass is already at maximum level.",
+    diamondOfferPurchaseTitle: "Confirm offer",
     yearEndPackDescription: "A ship, shield, and firework shots to celebrate the arrival of 2027.",
     yearEndPackBuy: "Buy pack · 1,000 diamonds",
     yearEndPackUnavailable: "The Year-End Pack will be available from December 1 through December 31.",
@@ -1741,6 +1787,7 @@ let weeklyCompetitionRetryAt = 0;
 let specialLootSpinInProgress = false;
 let pendingDiamondPackageId = null;
 let pendingDiamondSkinId = null;
+let pendingDiamondOfferId = null;
 let pendingStartEventId = null;
 let selectedStartingAbility = null;
 let accuracyAnimationId = 0;
@@ -1750,6 +1797,7 @@ let accuracyAttemptTimer;
 let toastTimeout;
 let offerTimer;
 let passPresaleTimeout;
+let diamondOfferTimeout;
 let bossAlertTimeout;
 let reviveOfferTimer = null;
 let modifierOfferInterval = null;
@@ -3374,6 +3422,9 @@ function normalizeAccount(nextAccount) {
     passPresalePurchases: [...new Set((Array.isArray(nextAccount.passPresalePurchases)
       ? nextAccount.passPresalePurchases
       : []).filter((seasonId) => typeof seasonId === "string" && /^[a-z0-9-]{1,80}$/i.test(seasonId)))],
+    purchasedDiamondOffers: [...new Set((Array.isArray(nextAccount.purchasedDiamondOffers)
+      ? nextAccount.purchasedDiamondOffers
+      : []).filter((offerId) => typeof offerId === "string" && /^[a-z0-9-]{1,80}$/i.test(offerId)))],
     releaseNotesSeenVersion: nextAccount.releaseNotesSeenVersion === GAME_VERSION_AFTER_PATCH
       ? GAME_VERSION_AFTER_PATCH
       : "",
@@ -8889,6 +8940,7 @@ function renderDiamondPackages() {
     card.append(description, button);
     return card;
   }));
+  renderDiamondStoreOffers();
   const skinList = $("#diamond-skin-list");
   if (!skinList || !storeData.diamondSkins) return;
   skinList.replaceChildren(...storeData.diamondSkins.map((offer) => {
@@ -8917,6 +8969,288 @@ function renderDiamondPackages() {
     card.append(visual, description, button);
     return card;
   }));
+}
+
+function renderDiamondStoreOffers(now = Date.now()) {
+  const coinList = $("#diamond-coin-package-list");
+  const limitedList = $("#diamond-limited-offer-list");
+  const limitedSection = $("#diamond-limited-offers");
+  if (!coinList || !limitedList || !limitedSection || !storeData?.diamondCoinPackages) return;
+
+  coinList.replaceChildren(...storeData.diamondCoinPackages.map((offer) =>
+    renderDiamondStoreOfferCard({ ...offer, kind: "coin-exchange" })));
+
+  const offers = storeData.decemberDiamondOffers;
+  const limitedOffers = [];
+  if (isDecemberOfferActive(offers, now)) {
+    if (!hasPurchasedDiamondOffer(offers.season.id)) {
+      limitedOffers.push({ ...offers.season, kind: "season-pack" });
+    }
+    if (!hasPurchasedDiamondOffer(offers.gold.id)) {
+      limitedOffers.push({ ...offers.gold, kind: "gold-pack" });
+    }
+  }
+  if (isChristmasGiftActive(offers, now) &&
+    !hasPurchasedDiamondOffer(offers.christmasGift.id)) {
+    limitedOffers.push({ ...offers.christmasGift, kind: "christmas-gift" });
+  }
+  limitedList.replaceChildren(...limitedOffers.map(renderDiamondStoreOfferCard));
+  limitedSection.hidden = limitedOffers.length === 0;
+  scheduleDiamondOfferRerender(offers, now);
+}
+
+function renderDiamondStoreOfferCard(offer) {
+  const card = document.createElement("article");
+  card.className = `diamond-package diamond-store-offer diamond-store-offer-${offer.kind}`;
+  const description = document.createElement("div");
+  const title = document.createElement("strong");
+  const copy = document.createElement("p");
+  const skinIds = offer.kind === "season-pack"
+    ? [offer.skinId]
+    : offer.kind === "christmas-gift" ? offer.skinIds : [];
+  const skins = skinIds.map((skinId) => findSkin(skinId));
+  if (skins.some((skin) => !skin)) throw new Error(`Skin de oferta de diamantes não encontrada: ${skinIds}.`);
+
+  if (offer.kind === "coin-exchange") {
+    title.textContent = t("diamondCoinsAmount").replace("{amount}", offer.coins.toLocaleString(language));
+    copy.textContent = t("diamondCoinsBuy").replace("{amount}", offer.priceDiamonds.toLocaleString(language));
+  } else {
+    title.textContent = t(offer.kind === "season-pack"
+      ? "decemberSeasonTitle"
+      : offer.kind === "gold-pack" ? "decemberGoldTitle" : "decemberGiftTitle");
+    copy.textContent = t(offer.kind === "season-pack"
+      ? "decemberSeasonDescription"
+      : offer.kind === "gold-pack" ? "decemberGoldDescription" : "decemberGiftDescription");
+  }
+  description.append(title, copy);
+
+  if (offer.kind === "season-pack") {
+    const progress = document.createElement("small");
+    const currentLevel = account?.battlePass?.level || 1;
+    const maxLevel = battlePassData?.levels.length || 0;
+    const targetLevel = Math.min(maxLevel, currentLevel + offer.passLevels);
+    progress.className = "diamond-offer-pass-progress";
+    progress.textContent = t("decemberPassProgress")
+      .replaceAll("{current}", currentLevel.toLocaleString(language))
+      .replaceAll("{target}", targetLevel.toLocaleString(language))
+      .replaceAll("{maximum}", maxLevel.toLocaleString(language));
+    description.append(progress);
+    if (maxLevel - currentLevel < offer.passLevels) {
+      const notice = document.createElement("small");
+      notice.className = "diamond-offer-pass-progress";
+      notice.textContent = t("decemberPassInsufficientSpace");
+      description.append(notice);
+    }
+  }
+
+  if (skins.length) {
+    const skinPreview = document.createElement("div");
+    skinPreview.className = "diamond-offer-skin-preview";
+    for (const skin of skins) {
+      const visual = document.createElement("span");
+      visual.className = skinVisualClass(skin);
+      visual.style.setProperty("--skin-color", skin.color);
+      visual.style.setProperty("--accent-color", skin.accentColor || skin.color);
+      visual.setAttribute("aria-label", localizedText(skin.name));
+      skinPreview.append(visual);
+    }
+    card.append(skinPreview);
+  }
+
+  const button = document.createElement("button");
+  button.className = "neon-button gold-button";
+  button.type = "button";
+  button.dataset.diamondOffer = offer.id;
+  button.textContent = offer.kind === "christmas-gift"
+    ? t("decemberGiftClaim")
+    : offer.kind === "coin-exchange"
+      ? t("diamondCoinsBuy").replace("{amount}", offer.priceDiamonds.toLocaleString(language))
+      : t("decemberOfferBuy").replace("{amount}", offer.priceDiamonds.toLocaleString(language));
+  const passHasRoom = offer.kind !== "season-pack" ||
+    (battlePassData && account?.battlePass?.level + offer.passLevels <= battlePassData.levels.length);
+  const coinsFit = account?.admEnabled ||
+    (account && account.coins + offer.coins <= MAX_CURRENCY_BALANCE);
+  button.disabled = !account || account.diamonds < (offer.priceDiamonds || 0) || !coinsFit ||
+    !passHasRoom;
+  card.append(description, button);
+  return card;
+}
+
+function isDecemberOfferActive(offers, now = Date.now()) {
+  return Boolean(offers && now >= timestamp(offers.startsAt) && now < timestamp(offers.endsAt));
+}
+
+function isChristmasGiftActive(offers = storeData?.decemberDiamondOffers, now = Date.now()) {
+  const gift = offers?.christmasGift;
+  return Boolean(gift && now >= timestamp(gift.startsAt) && now < timestamp(gift.endsAt));
+}
+
+function hasPurchasedDiamondOffer(offerId) {
+  return Boolean(account?.purchasedDiamondOffers?.includes(offerId));
+}
+
+function scheduleDiamondOfferRerender(offers, now = Date.now()) {
+  clearTimeout(diamondOfferTimeout);
+  if (!offers) return;
+  const boundaries = [timestamp(offers.startsAt), timestamp(offers.endsAt),
+    timestamp(offers.christmasGift?.startsAt), timestamp(offers.christmasGift?.endsAt)];
+  const nextBoundary = Math.min(...boundaries.filter((boundary) => boundary > now));
+  if (!Number.isFinite(nextBoundary)) return;
+  diamondOfferTimeout = setTimeout(() => {
+    if ($("#screen-diamonds")?.classList.contains("active")) renderDiamondPackages();
+  }, nextBoundary - now + 50);
+}
+
+function findDiamondStoreOffer(offerId) {
+  const coinPackage = storeData?.diamondCoinPackages?.find((offer) => offer.id === offerId);
+  if (coinPackage) return { ...coinPackage, kind: "coin-exchange" };
+  const offers = storeData?.decemberDiamondOffers;
+  if (offers?.season?.id === offerId) return { ...offers.season, kind: "season-pack" };
+  if (offers?.gold?.id === offerId) return { ...offers.gold, kind: "gold-pack" };
+  if (offers?.christmasGift?.id === offerId) return { ...offers.christmasGift, kind: "christmas-gift" };
+  return null;
+}
+
+function isDiamondStoreOfferAvailable(offer, now = Date.now()) {
+  if (!offer || !account) return false;
+  if (offer.kind === "coin-exchange") return true;
+  if (hasPurchasedDiamondOffer(offer.id)) return false;
+  return offer.kind === "christmas-gift"
+    ? isChristmasGiftActive(storeData?.decemberDiamondOffers, now)
+    : isDecemberOfferActive(storeData?.decemberDiamondOffers, now);
+}
+
+function diamondStoreOfferTitle(offer) {
+  if (offer.kind === "coin-exchange") {
+    return t("diamondCoinsAmount").replace("{amount}", offer.coins.toLocaleString(language));
+  }
+  return t(offer.kind === "season-pack"
+    ? "decemberSeasonTitle"
+    : offer.kind === "gold-pack" ? "decemberGoldTitle" : "decemberGiftTitle");
+}
+
+function diamondStoreOfferDescription(offer) {
+  if (offer.kind === "coin-exchange") {
+    return t("diamondCoinsBuy").replace("{amount}", offer.priceDiamonds.toLocaleString(language));
+  }
+  return t(offer.kind === "season-pack"
+    ? "decemberSeasonDescription"
+    : offer.kind === "gold-pack" ? "decemberGoldDescription" : "decemberGiftDescription");
+}
+
+function openDiamondStoreOffer(offerId) {
+  const offer = findDiamondStoreOffer(offerId);
+  if (!offer || !account) return;
+  if (!isDiamondStoreOfferAvailable(offer)) {
+    showToast(t(hasPurchasedDiamondOffer(offer.id)
+      ? "decemberOfferAlreadyPurchased"
+      : "decemberOfferUnavailable"));
+    return;
+  }
+  if (offer.kind === "season-pack" &&
+    (!battlePassData || account.battlePass.level + offer.passLevels > battlePassData.levels.length)) {
+    showToast(t("decemberPassInsufficientSpace"));
+    return;
+  }
+  pendingDiamondOfferId = offer.id;
+  const cost = offer.priceDiamonds || 0;
+  $("#diamond-offer-purchase-title").textContent = diamondStoreOfferTitle(offer);
+  $("#diamond-offer-purchase-copy").textContent = diamondStoreOfferDescription(offer);
+  $("#diamond-offer-purchase-balance").textContent = formatCurrencyBalance(account.diamonds);
+  $("#diamond-offer-purchase-cost").textContent = cost
+    ? `${cost.toLocaleString(language)} ${t("diamonds")}`
+    : t("admGiftFree");
+  $("#diamond-offer-purchase-after").textContent =
+    `${Math.max(0, account.diamonds - cost).toLocaleString(language)} ${t("diamonds")}`;
+  $("#diamond-offer-purchase-error").textContent =
+    account.diamonds < cost ? t("decemberOfferInsufficient") : "";
+  $("#confirm-diamond-offer-purchase").textContent =
+    offer.kind === "christmas-gift" ? t("decemberGiftClaim") : t("decemberOfferConfirm");
+  $("#confirm-diamond-offer-purchase").disabled = account.diamonds < cost;
+  const progress = $("#diamond-offer-pass-progress");
+  progress.textContent = offer.kind === "season-pack"
+    ? t("decemberPassProgress")
+      .replace(/\{current\}/g, account.battlePass.level.toLocaleString(language))
+      .replace(/\{target\}/g, (account.battlePass.level + offer.passLevels).toLocaleString(language))
+      .replace(/\{maximum\}/g, String(battlePassData.levels.length))
+    : "";
+  $("#diamond-offer-purchase-dialog").showModal();
+}
+
+function purchaseDiamondStoreOffer() {
+  const offer = findDiamondStoreOffer(pendingDiamondOfferId);
+  const button = $("#confirm-diamond-offer-purchase");
+  if (!offer || !account) return;
+  button.disabled = true;
+  $("#diamond-offer-purchase-error").textContent = "";
+  try {
+    if (!isDiamondStoreOfferAvailable(offer)) {
+      throw new Error(t(hasPurchasedDiamondOffer(offer.id)
+        ? "decemberOfferAlreadyPurchased"
+        : "decemberOfferUnavailable"));
+    }
+    if (account.diamonds < (offer.priceDiamonds || 0)) {
+      throw new Error(t("decemberOfferInsufficient"));
+    }
+    if (!account.admEnabled && account.coins + offer.coins > MAX_CURRENCY_BALANCE) {
+      throw new Error(t("rewardBalanceError"));
+    }
+
+    let updated = {
+      ...account,
+      diamonds: account.admEnabled ? ADM_BALANCE : account.diamonds - (offer.priceDiamonds || 0),
+      coins: account.admEnabled ? ADM_BALANCE : account.coins + offer.coins
+    };
+    if (offer.kind === "season-pack") {
+      if (!battlePassData ||
+        account.battlePass.level + offer.passLevels > battlePassData.levels.length) {
+        throw new Error(t("decemberPassInsufficientSpace"));
+      }
+      const currentLevel = account.battlePass.level;
+      const targetLevel = currentLevel + offer.passLevels;
+      updated = {
+        ...updated,
+        ownedSkins: [...new Set([...updated.ownedSkins, offer.skinId])],
+        battlePass: { ...updated.battlePass, level: targetLevel, tokens: 0 }
+      };
+      for (let level = currentLevel + 1; level <= targetLevel; level += 1) {
+        updated = applyBattlePassRewardsToLevel(updated, level, "free", battlePassData);
+        if (updated.battlePass.premium) {
+          updated = applyBattlePassRewardsToLevel(updated, level, "premium", battlePassData);
+        }
+      }
+    } else if (offer.kind === "christmas-gift") {
+      if (!isChristmasGiftActive(storeData?.decemberDiamondOffers)) {
+        throw new Error(t("decemberOfferUnavailable"));
+      }
+      updated = {
+        ...updated,
+        ownedSkins: [...new Set([...updated.ownedSkins, ...offer.skinIds])]
+      };
+    }
+
+    updated.purchasedDiamondOffers = [...new Set([
+      ...(account.purchasedDiamondOffers || []),
+      offer.id
+    ])];
+    if (!Number.isSafeInteger(updated.coins) || updated.coins > MAX_CURRENCY_BALANCE ||
+      !Number.isSafeInteger(updated.diamonds) || updated.diamonds < 0 ||
+      updated.diamonds > MAX_CURRENCY_BALANCE) {
+      throw new Error(t("rewardBalanceError"));
+    }
+    if (offer.priceDiamonds) updated = recordBadge(updated, "first-diamond-purchase");
+    persistAccount(updated);
+    $("#diamond-offer-purchase-dialog").close();
+    pendingDiamondOfferId = null;
+    renderDiamondPackages();
+    if (offer.kind === "season-pack") renderBattlePass();
+    showToast(t(offer.kind === "christmas-gift"
+      ? "decemberGiftReceived"
+      : "decemberOfferPurchased"));
+  } catch (error) {
+    $("#diamond-offer-purchase-error").textContent = error.message || t("decemberOfferUnavailable");
+    button.disabled = account.diamonds < (offer.priceDiamonds || 0);
+  }
 }
 
 function makeInboxReward(reward) {
@@ -10768,8 +11102,8 @@ function validateSkinData(data) {
     for (const skin of data.categories[category]) {
       const validShapes = {
         ship: ["triangle", "triangle-wide", "diamond", "void-neon", "christmas-ornament", "white-neon", "christmas-tree", "star", "fire-orb", "ice-crystal", "frost-crystal", "void-orb", "explosive-orb", "christmas-diamond", "new-year-orb", "planet-orb", "earth-orb", "sun-orb", "moon-pair", "brown-dwarf", "saturn-orb", "uranus-orb", "neptune-orb", "popstar-ship"],
-        shield: ["circle", "double-circle", "hexagon", "petal-ring", "gold-pulse", "christmas-lights", "star-points", "eclipse", "frost-ring", "new-era-ring", "moon-orbit", "moon-pair", "solar-crown", "satellite-ring", "planet-rings", "planet-glow", "popstar-shield"],
-        shot: ["line", "line-thin", "line-wide", "double-line", "star", "candy-cane", "led", "frost-shard", "fireworks", "radio-wave", "solar-jets", "stone", "ice-stones", "diamond-shot", "asteroid", "popstar-projectile"]
+        shield: ["circle", "double-circle", "hexagon", "petal-ring", "leaf-wreath", "gold-pulse", "christmas-lights", "star-points", "eclipse", "frost-ring", "new-era-ring", "moon-orbit", "moon-pair", "solar-crown", "satellite-ring", "planet-rings", "planet-glow", "popstar-shield"],
+        shot: ["line", "line-thin", "line-wide", "double-line", "star", "candy-cane", "leaf-cluster", "led", "frost-shard", "fireworks", "radio-wave", "solar-jets", "stone", "ice-stones", "diamond-shot", "asteroid", "popstar-projectile"]
       };
       if (!skin.id || ids.has(skin.id) || !data.rarities[skin.rarity] || !skin.color ||
         !validShapes[category].includes(skin.shape) || !skin.name?.["pt-BR"] || !skin.name?.en ||
@@ -11448,6 +11782,38 @@ function validateStoreData(data, skinCatalog, frameCatalog) {
       throw new Error(`Oferta de skin por diamantes inválida ou repetida: ${offer.id || "(sem ID)"}.`);
     }
     diamondSkinIds.add(offer.id);
+  }
+  const expectedDiamondCoinPackages = [[1000, 50], [5000, 500], [10000, 1000], [100000, 5000]];
+  if (!Array.isArray(data.diamondCoinPackages) ||
+    data.diamondCoinPackages.length !== expectedDiamondCoinPackages.length ||
+    expectedDiamondCoinPackages.some(([coins, price], index) =>
+      data.diamondCoinPackages[index]?.coins !== coins ||
+      data.diamondCoinPackages[index]?.priceDiamonds !== price) ||
+    new Set(data.diamondCoinPackages.map((offer) => offer.id)).size !== expectedDiamondCoinPackages.length) {
+    throw new Error("Os pacotes de Neon-moedas por diamantes estão incompletos ou inválidos.");
+  }
+  const decemberOffers = data.decemberDiamondOffers;
+  const decemberStart = Date.parse("2026-12-10T00:00:00-03:00");
+  const decemberEnd = Date.parse("2026-12-26T00:00:00-03:00");
+  if (Date.parse(decemberOffers?.startsAt) !== decemberStart ||
+    Date.parse(decemberOffers?.endsAt) !== decemberEnd ||
+    decemberOffers.season?.id !== "december-season-pack" ||
+    decemberOffers.season.priceDiamonds !== 500 || decemberOffers.season.coins !== 15000 ||
+    decemberOffers.season.passLevels !== 5 || decemberOffers.season.skinId !== "ship-betelgeuse" ||
+    decemberOffers.gold?.id !== "december-gold-pack" ||
+    decemberOffers.gold.priceDiamonds !== 1700 || decemberOffers.gold.coins !== 50000 ||
+    decemberOffers.christmasGift?.id !== "christmas-gift-2026" ||
+    Date.parse(decemberOffers.christmasGift.startsAt) !== Date.parse("2026-12-25T00:00:00-03:00") ||
+    Date.parse(decemberOffers.christmasGift.endsAt) !== decemberEnd ||
+    decemberOffers.christmasGift.coins !== 5000 ||
+    JSON.stringify(decemberOffers.christmasGift.skinIds) !==
+      JSON.stringify(["shield-christmas-leaf-wreath", "shot-christmas-leaves"]) ||
+    !skinCatalog.categories.ship.some((skin) => skin.id === decemberOffers.season.skinId) ||
+    !skinCatalog.categories.shield.some((skin) =>
+      skin.id === decemberOffers.christmasGift.skinIds?.[0] && skin.shape === "leaf-wreath") ||
+    !skinCatalog.categories.shot.some((skin) =>
+      skin.id === decemberOffers.christmasGift.skinIds?.[1] && skin.shape === "leaf-cluster")) {
+    throw new Error("As ofertas de diamantes de dezembro estão incompletas ou inválidas.");
   }
   const expectedCoinSkinBases = { ship: 1000, shield: 750, shot: 500 };
   const expectedRarityIncreases = { common: 5, uncommon: 1, rare: 7, epic: 12, legendary: 21 };
@@ -15974,20 +16340,45 @@ function drawGame() {
     context.lineTo(game.player.x + 12, game.player.y - 3);
     context.stroke();
   } else if (shipSkin.shape === "fire-orb") {
-    const flicker = settings.quality === "minimum" ? 0 : Math.sin(game.elapsed * 16) * 2;
-    context.fillStyle = shipSkin.color;
-    context.beginPath();
-    context.arc(game.player.x, game.player.y, 12, 0, Math.PI * 2);
-    context.fill();
-    context.strokeStyle = shipSkin.accentColor;
-    context.stroke();
-    context.fillStyle = "#fff2a1";
-    context.beginPath();
-    context.moveTo(game.player.x, game.player.y - 20 - flicker);
-    context.lineTo(game.player.x + 6, game.player.y - 8);
-    context.lineTo(game.player.x - 6, game.player.y - 8);
-    context.closePath();
-    context.fill();
+    if (shipSkin.id === "ship-betelgeuse") {
+      const pulse = settings.quality === "minimum" ? 1 : 0.88 + Math.sin(game.elapsed * 3.8) * 0.12;
+      context.shadowBlur = settings.quality === "minimum" ? 0 : 13 + pulse * 10;
+      context.shadowColor = shipSkin.accentColor;
+      const glow = context.createRadialGradient(
+        game.player.x - 4, game.player.y - 5, 1,
+        game.player.x, game.player.y, 15 * pulse
+      );
+      glow.addColorStop(0, "#fff1a8");
+      glow.addColorStop(0.35, shipSkin.accentColor);
+      glow.addColorStop(1, shipSkin.color);
+      context.fillStyle = glow;
+      context.beginPath();
+      context.arc(game.player.x, game.player.y, 12 * pulse, 0, Math.PI * 2);
+      context.fill();
+      context.strokeStyle = shipSkin.accentColor;
+      context.lineWidth = 1.5;
+      context.stroke();
+      context.shadowBlur = 0;
+      context.fillStyle = "#fff1a8";
+      context.beginPath();
+      context.arc(game.player.x - 3, game.player.y - 4, 2, 0, Math.PI * 2);
+      context.fill();
+    } else {
+      const flicker = settings.quality === "minimum" ? 0 : Math.sin(game.elapsed * 16) * 2;
+      context.fillStyle = shipSkin.color;
+      context.beginPath();
+      context.arc(game.player.x, game.player.y, 12, 0, Math.PI * 2);
+      context.fill();
+      context.strokeStyle = shipSkin.accentColor;
+      context.stroke();
+      context.fillStyle = "#fff2a1";
+      context.beginPath();
+      context.moveTo(game.player.x, game.player.y - 20 - flicker);
+      context.lineTo(game.player.x + 6, game.player.y - 8);
+      context.lineTo(game.player.x - 6, game.player.y - 8);
+      context.closePath();
+      context.fill();
+    }
   } else if (shipSkin.shape === "frost-crystal") {
     context.fillStyle = shipSkin.color;
     context.beginPath();
@@ -16223,6 +16614,44 @@ function drawGame() {
       context.beginPath();
       context.arc(bullet.x, bullet.y - 3, 3, 0, Math.PI * 2);
       context.fill();
+      context.restore();
+      continue;
+    }
+    if (shotSkin.shape === "leaf-cluster") {
+      context.save();
+      context.shadowBlur = settings.quality === "minimum" ? 0 : 7;
+      context.shadowColor = shotSkin.color;
+      const leaves = [
+        { x: -3, y: -3, angle: -0.5 },
+        { x: 3, y: -5, angle: 0.5 },
+        { x: 0, y: -9, angle: 0 }
+      ];
+      for (const leaf of leaves) {
+        context.save();
+        context.translate(bullet.x + leaf.x, bullet.y + leaf.y);
+        context.rotate(leaf.angle);
+        context.fillStyle = shotSkin.color;
+        context.strokeStyle = shotSkin.accentColor || "#ffe6a5";
+        context.lineWidth = 0.7;
+        context.beginPath();
+        context.moveTo(0, 5);
+        context.bezierCurveTo(-5, 2, -4, -5, 0, -7);
+        context.bezierCurveTo(4, -5, 5, 2, 0, 5);
+        context.closePath();
+        context.fill();
+        context.stroke();
+        context.beginPath();
+        context.moveTo(0, 4);
+        context.lineTo(0, -5);
+        context.stroke();
+        context.restore();
+      }
+      context.fillStyle = shotSkin.accentColor || "#ff536b";
+      for (const berry of [{ x: -4, y: 1 }, { x: 4, y: 0 }]) {
+        context.beginPath();
+        context.arc(bullet.x + berry.x, bullet.y + berry.y, 1.5, 0, Math.PI * 2);
+        context.fill();
+      }
       context.restore();
       continue;
     }
@@ -16826,6 +17255,54 @@ function drawShield() {
     drawPopstarShield(shieldSkin);
     return;
   }
+  if (shieldSkin.shape === "leaf-wreath") {
+    context.save();
+    context.translate(game.player.x, game.player.y);
+    if (settings.quality !== "minimum") context.rotate(game.elapsed * 0.08);
+    context.lineWidth = 1.5;
+    context.strokeStyle = shieldSkin.accentColor;
+    context.shadowColor = shieldSkin.color;
+    context.shadowBlur = settings.quality === "minimum" ? 0 : 11;
+    context.beginPath();
+    context.arc(0, 0, 26, 0, Math.PI * 2);
+    context.stroke();
+    for (let index = 0; index < 16; index += 1) {
+      const angle = Math.PI * 2 * index / 16;
+      const x = Math.cos(angle) * 20;
+      const y = Math.sin(angle) * 20;
+      context.save();
+      context.translate(x, y);
+      context.rotate(angle + Math.PI / 2);
+      context.fillStyle = index % 2 === 0 ? shieldSkin.color : "#1b7c3d";
+      context.strokeStyle = shieldSkin.accentColor;
+      context.beginPath();
+      context.moveTo(0, 8);
+      context.bezierCurveTo(-7, 4, -6, -6, 0, -11);
+      context.bezierCurveTo(6, -6, 7, 4, 0, 8);
+      context.closePath();
+      context.fill();
+      context.stroke();
+      context.lineWidth = 0.8;
+      context.beginPath();
+      context.moveTo(0, 6);
+      context.lineTo(0, -8);
+      context.moveTo(0, 1);
+      context.lineTo(-3, -2);
+      context.moveTo(0, -2);
+      context.lineTo(3, -5);
+      context.stroke();
+      context.restore();
+
+      if (index % 4 === 0) {
+        context.fillStyle = "#ff536b";
+        context.beginPath();
+        context.arc(x * 0.77, y * 0.77, 2, 0, Math.PI * 2);
+        context.fill();
+      }
+    }
+    context.restore();
+    return;
+  }
   if (shieldSkin.shape === "moon-orbit" || shieldSkin.id === "shield-mars-moons") {
     const angle = game.elapsed * 0.9;
     const marsMoons = shieldSkin.id === "shield-mars-moons";
@@ -17350,8 +17827,8 @@ async function initialize() {
   try {
     const dataFiles = [
       "data/missions.json",
-      "data/skins.json?v=118",
-      "data/store.json?v=117",
+      "data/skins.json?v=119",
+      "data/store.json?v=118",
       "data/events.json",
       "data/badges.json",
       "data/promo-codes.json",
@@ -18074,6 +18551,7 @@ document.addEventListener("click", (event) => {
     renderCoinSkinShop();
   }
   if (target.dataset.coinSkinId) openCoinSkinPurchase(target.dataset.coinSkinId);
+  if (target.dataset.diamondOffer) openDiamondStoreOffer(target.dataset.diamondOffer);
   if (target.id === "buy-special-box-quantity") {
     openSpecialLootSpin(Number($("#special-box-quantity").value));
   }
@@ -18669,6 +19147,11 @@ $("#confirm-diamond-purchase").addEventListener("click", purchaseDiamonds);
 $("#cancel-diamond-purchase").addEventListener("click", () => {
   pendingDiamondPackageId = null;
   $("#diamond-purchase-dialog").close();
+});
+$("#confirm-diamond-offer-purchase").addEventListener("click", purchaseDiamondStoreOffer);
+$("#cancel-diamond-offer-purchase").addEventListener("click", () => {
+  pendingDiamondOfferId = null;
+  $("#diamond-offer-purchase-dialog").close();
 });
 $("#confirm-diamond-skin-purchase").addEventListener("click", purchaseDiamondSkin);
 $("#cancel-diamond-skin-purchase").addEventListener("click", () => {
