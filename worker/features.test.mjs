@@ -1769,9 +1769,9 @@ test("background music settings apply the saved volume, mute, and menu/game filt
     assert.match(serviceWorker, /"\.\/SONS\/NaveEspacialMotor\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremeventos\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremskins\.mpeg"/);
-    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v99`/);
-    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=106"/);
-    assert.match(serviceWorker, /"\.\/css\/style\.css\?v=75"/);
+    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v100`/);
+    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=107"/);
+    assert.match(serviceWorker, /"\.\/css\/style\.css\?v=76"/);
     assert.match(serviceWorker, /"\.\/data\/clan-crests\.json"/);
     assert.match(serviceWorker, /"\.\/data\/skins\.json\?v=119"/);
     assert.match(serviceWorker, /"\.\/data\/store\.json\?v=118"/);
@@ -2417,6 +2417,103 @@ test("mythic ship skills show ownership and only equip owned skins that meet hul
   hullLevel = 5;
   equipContext.equipSpecialShipSkin("ship-special-ice");
   assert.equal(equipContext.account.equippedSkins.ship, "ship-special-ice");
+});
+
+test("skill tab shows ability cards only and keeps shield and shot categories separate", () => {
+  const renderSource = app.slice(
+    app.indexOf("function renderShipSkills("),
+    app.indexOf("\nfunction equipSpecialShipSkin(")
+  );
+  const element = (tagName) => ({
+    tagName,
+    children: [],
+    dataset: {},
+    attributes: {},
+    classList: {
+      toggle() {},
+      add() {}
+    },
+    setAttribute(name, value) { this.attributes[name] = value; },
+    append(...children) { this.children.push(...children); },
+    replaceChildren(...children) { this.children = children; }
+  });
+  const tabs = ["ship", "shield", "shot"].map((category) => ({
+    id: `ship-skill-tab-${category}`,
+    dataset: { shipSkillCategory: category },
+    setAttribute() {}
+  }));
+  const list = element("div");
+  const status = element("p");
+  const section = element("section");
+  const bySelector = {
+    "#ship-skill-panel": section,
+    "#ship-skill-list": list,
+    "#ship-skill-status": status
+  };
+  const specialAbilities = {
+    "ship-special-flame": { id: "flame", icon: "🔥" },
+    "ship-special-ice": { id: "ice", icon: "❄️" },
+    "ship-special-void": { id: "void", icon: "◉" },
+    "ship-special-explosive": { id: "explosive", icon: "💥" }
+  };
+  const ownedIds = Object.keys(specialAbilities);
+  const context = {
+    account: {
+      ownedSkins: ownedIds,
+      equippedSkins: { ship: "ship-special-ice" },
+      badges: { "last-warrior": true },
+      shipSkills: {}
+    },
+    skinData: skins,
+    SPECIAL_SHIP_ABILITIES: specialAbilities,
+    LAST_BREATH_SKILL_ID: "last-breath",
+    activeShipSkillCategory: "ship",
+    selectedShipSkillSkin: "ship-special-ice",
+    $: (selector) => bySelector[selector],
+    $$: (selector) => selector === "[data-ship-skill-category]" ? tabs : [],
+    document: { createElement: element },
+    t: (key) => key === "shipSkillSpecialRequires"
+      ? "Requer a skin: {skin}"
+      : key,
+    localizedText: (value) => typeof value === "string" ? value : value["pt-BR"],
+    eligibleShipSkillSkins: () => skins.categories.ship.filter((skin) =>
+      ["epic", "legendary", "mythic"].includes(skin.rarity)),
+    specialShipSkillOptions: () => Object.entries(specialAbilities).map(([id, ability]) => ({
+      skin: skins.categories.ship.find((skin) => skin.id === id),
+      ability,
+      available: true,
+      hullLocked: false,
+      equipped: id === "ship-special-ice"
+    }))
+  };
+  runInNewContext(
+    `${renderSource}\nglobalThis.renderShipSkills = renderShipSkills;`,
+    context
+  );
+
+  context.renderShipSkills();
+  assert.equal(list.children.length, 5);
+  assert.deepEqual([...list.children].map((card) => card.children[0].textContent), [
+    "🔥 abilityFlame",
+    "❄️ abilityIce",
+    "◉ abilityVoid",
+    "💥 abilityExplosive",
+    "lastBreathTitle"
+  ]);
+  assert.match(list.children[1].children[1].textContent, /Gelo/);
+  assert.equal(list.children[4].children[3].textContent, "shipSkillLastBreathHint");
+
+  context.activeShipSkillCategory = "shield";
+  context.renderShipSkills();
+  assert.equal(list.children.length, 1);
+  assert.equal(list.children[0].textContent, "shipSkillNoShieldAbilities");
+  assert.equal(status.textContent, "shipSkillCategoryHintShield");
+
+  context.activeShipSkillCategory = "shot";
+  context.renderShipSkills();
+  assert.equal(list.children.length, 1);
+  assert.equal(list.children[0].textContent, "shipSkillNoShotAbilities");
+  assert.equal(status.textContent, "shipSkillCategoryHintShot");
 });
 
 test("master access stays server-side and old admin settings links are removed", () => {
