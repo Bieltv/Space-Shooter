@@ -1769,9 +1769,9 @@ test("background music settings apply the saved volume, mute, and menu/game filt
     assert.match(serviceWorker, /"\.\/SONS\/NaveEspacialMotor\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremeventos\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremskins\.mpeg"/);
-    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v100`/);
-    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=107"/);
-    assert.match(serviceWorker, /"\.\/css\/style\.css\?v=76"/);
+    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v101`/);
+    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=108"/);
+    assert.match(serviceWorker, /"\.\/css\/style\.css\?v=77"/);
     assert.match(serviceWorker, /"\.\/data\/clan-crests\.json"/);
     assert.match(serviceWorker, /"\.\/data\/skins\.json\?v=119"/);
     assert.match(serviceWorker, /"\.\/data\/store\.json\?v=118"/);
@@ -2419,7 +2419,7 @@ test("mythic ship skills show ownership and only equip owned skins that meet hul
   assert.equal(equipContext.account.equippedSkins.ship, "ship-special-ice");
 });
 
-test("skill tab shows ability cards only and keeps shield and shot categories separate", () => {
+test("skin skill view shows ability effects without rarity cards and preserves separate categories", () => {
   const renderSource = app.slice(
     app.indexOf("function renderShipSkills("),
     app.indexOf("\nfunction equipSpecialShipSkin(")
@@ -2469,12 +2469,11 @@ test("skill tab shows ability cards only and keeps shield and shot categories se
     LAST_BREATH_SKILL_ID: "last-breath",
     activeShipSkillCategory: "ship",
     selectedShipSkillSkin: "ship-special-ice",
+    shipSkillOnlyView: false,
     $: (selector) => bySelector[selector],
     $$: (selector) => selector === "[data-ship-skill-category]" ? tabs : [],
     document: { createElement: element },
-    t: (key) => key === "shipSkillSpecialRequires"
-      ? "Requer a skin: {skin}"
-      : key,
+    t: (key) => key,
     localizedText: (value) => typeof value === "string" ? value : value["pt-BR"],
     eligibleShipSkillSkins: () => skins.categories.ship.filter((skin) =>
       ["epic", "legendary", "mythic"].includes(skin.rarity)),
@@ -2500,8 +2499,11 @@ test("skill tab shows ability cards only and keeps shield and shot categories se
     "💥 abilityExplosive",
     "lastBreathTitle"
   ]);
-  assert.match(list.children[1].children[1].textContent, /Gelo/);
-  assert.equal(list.children[4].children[3].textContent, "shipSkillLastBreathHint");
+  assert.equal(list.children.every((card) => card.children.length === 3), true);
+  assert.equal(list.children[1].children[1].textContent, "shipSkillDescriptionIce");
+  assert.equal(list.children[1].children[2].textContent, "shipSkillSpecialEquipped");
+  assert.equal(list.children[4].children[1].textContent, "lastBreathDescription");
+  assert.equal(list.children[4].children[2].textContent, "shipSkillEquip");
 
   context.activeShipSkillCategory = "shield";
   context.renderShipSkills();
@@ -2514,6 +2516,67 @@ test("skill tab shows ability cards only and keeps shield and shot categories se
   assert.equal(list.children.length, 1);
   assert.equal(list.children[0].textContent, "shipSkillNoShotAbilities");
   assert.equal(status.textContent, "shipSkillCategoryHintShot");
+});
+
+test("the plus-button skill view returns to skins while the Evolution tab returns home", () => {
+  const source = app.slice(
+    app.indexOf("function configureEvolutionView("),
+    app.indexOf("\nfunction renderShipSkills(")
+  );
+  const panel = {
+    classList: { toggle(name, enabled) { panel[name] = enabled; } }
+  };
+  const title = { textContent: "" };
+  const back = { dataset: {} };
+  const skillPanel = { setAttribute(name, value) { skillPanel[name] = value; } };
+  const context = {
+    $: (selector) => selector === ".evolution-panel"
+      ? panel
+      : selector === "#evolution-title" ? title
+        : selector === "#evolution-back-button" ? back : skillPanel,
+    t: (key) => key
+  };
+  runInNewContext(`${source}\nglobalThis.configureEvolutionView = configureEvolutionView;`, context);
+
+  context.configureEvolutionView(true);
+  assert.equal(panel["skills-only"], true);
+  assert.equal(title.textContent, "shipSkillsTitle");
+  assert.equal(back.dataset.screen, "skins");
+  assert.equal(skillPanel["aria-labelledby"], "evolution-title");
+
+  context.configureEvolutionView(false);
+  assert.equal(panel["skills-only"], false);
+  assert.equal(title.textContent, "evolution");
+  assert.equal(back.dataset.screen, "home");
+  assert.equal(skillPanel["aria-labelledby"], "ship-skills-title");
+  assert.match(app, /target\.dataset\.configureShipSkill[\s\S]*shipSkillOnlyView = true/);
+  assert.match(app, /target\.dataset\.screen === "evolution"\) shipSkillOnlyView = false/);
+  assert.match(app, /activeSkinCategory === "ship" && owned &&/);
+});
+
+test("equipped ship abilities and Last Breath are marked on their skin cards", () => {
+  const source = app.slice(
+    app.indexOf("function hasLastBreathEquipped("),
+    app.indexOf("\nfunction configureEvolutionView(")
+  );
+  const context = {
+    account: {
+      badges: { "last-warrior": true },
+      shipSkills: { "ship-epic-test": "last-breath" }
+    },
+    activeSkinCategory: "ship",
+    selectedSkins: { ship: "ship-special-flame" },
+    SPECIAL_SHIP_ABILITIES: { "ship-special-flame": { id: "flame" } },
+    LAST_BREATH_SKILL_ID: "last-breath"
+  };
+  runInNewContext(
+    `${source}\nglobalThis.hasEquippedShipSkill = hasEquippedShipSkill;`,
+    context
+  );
+  assert.equal(context.hasEquippedShipSkill("ship-special-flame"), true);
+  assert.equal(context.hasEquippedShipSkill("ship-epic-test"), true);
+  context.activeSkinCategory = "shield";
+  assert.equal(context.hasEquippedShipSkill("ship-special-flame"), false);
 });
 
 test("master access stays server-side and old admin settings links are removed", () => {
