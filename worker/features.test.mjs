@@ -1769,9 +1769,9 @@ test("background music settings apply the saved volume, mute, and menu/game filt
     assert.match(serviceWorker, /"\.\/SONS\/NaveEspacialMotor\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremeventos\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremskins\.mpeg"/);
-    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v98`/);
-    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=105"/);
-    assert.match(serviceWorker, /"\.\/css\/style\.css\?v=74"/);
+    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v99`/);
+    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=106"/);
+    assert.match(serviceWorker, /"\.\/css\/style\.css\?v=75"/);
     assert.match(serviceWorker, /"\.\/data\/clan-crests\.json"/);
     assert.match(serviceWorker, /"\.\/data\/skins\.json\?v=119"/);
     assert.match(serviceWorker, /"\.\/data\/store\.json\?v=118"/);
@@ -2335,6 +2335,88 @@ test("special ship abilities are wired to the game and expose the H control", ()
   assert.match(app, /game\.bossesDefeated < 2/);
   assert.match(app, /event\.code === "KeyH"/);
   assert.match(html, /id="special-ability-button"/);
+});
+
+test("mythic ship skills show ownership and only equip owned skins that meet hull requirements", () => {
+  const optionsSource = app.slice(
+    app.indexOf("function specialShipSkillOptions("),
+    app.indexOf("\nfunction hasLastBreathEquipped(")
+  );
+  const ids = [
+    "ship-special-flame",
+    "ship-special-ice",
+    "ship-special-void",
+    "ship-special-explosive"
+  ];
+  const context = {
+    SPECIAL_SHIP_ABILITIES: {
+      "ship-special-flame": { id: "flame" },
+      "ship-special-ice": { id: "ice" },
+      "ship-special-void": { id: "void" },
+      "ship-special-explosive": { id: "explosive" }
+    },
+    skinData: skins,
+    account: {
+      ownedSkins: ids,
+      equippedSkins: { ship: "ship-special-ice" }
+    },
+    hasSkinAccess: (account, skinId) => account.ownedSkins.includes(skinId),
+    upgradeValue: () => 5
+  };
+  runInNewContext(
+    `${optionsSource}\nglobalThis.specialShipSkillOptions = specialShipSkillOptions;`,
+    context
+  );
+  let options = context.specialShipSkillOptions();
+  assert.deepEqual([...options].map((option) => option.skin.id), ids);
+  assert.equal(options.every((option) => option.available && !option.hullLocked), true);
+  assert.equal(options.find((option) => option.skin.id === "ship-special-ice").equipped, true);
+
+  context.upgradeValue = () => 4;
+  options = context.specialShipSkillOptions();
+  assert.equal(options.find((option) => option.skin.id === "ship-special-ice").hullLocked, true);
+
+  context.account.ownedSkins = [];
+  options = context.specialShipSkillOptions();
+  assert.equal(options.every((option) => !option.available), true);
+  assert.match(html, /data-ship-skill-category="shield"/);
+  assert.match(html, /data-ship-skill-category="shot"/);
+  assert.match(app, /shipSkillNoShieldAbilities/);
+  assert.match(app, /shipSkillNoShotAbilities/);
+
+  const equipSource = app.slice(
+    app.indexOf("function equipSpecialShipSkin("),
+    app.indexOf("\nfunction equipLastBreath(")
+  );
+  let hullLevel = 5;
+  const equipContext = {
+    SPECIAL_SHIP_ABILITIES: context.SPECIAL_SHIP_ABILITIES,
+    skinData: skins,
+    account: {
+      ownedSkins: ["ship-special-flame", "ship-special-ice"],
+      equippedSkins: { ship: "ship-common" }
+    },
+    hasSkinAccess: (account, skinId) => account.ownedSkins.includes(skinId),
+    upgradeValue: () => hullLevel,
+    t: (key) => key,
+    showToast: (message) => { equipContext.lastToast = message; },
+    renderUpgrades() {},
+    renderSkins() {}
+  };
+  equipContext.persistAccount = (nextAccount) => { equipContext.account = nextAccount; };
+  runInNewContext(
+    `${equipSource}\nglobalThis.equipSpecialShipSkin = equipSpecialShipSkin;`,
+    equipContext
+  );
+  equipContext.equipSpecialShipSkin("ship-special-flame");
+  assert.equal(equipContext.account.equippedSkins.ship, "ship-special-flame");
+  hullLevel = 4;
+  equipContext.equipSpecialShipSkin("ship-special-ice");
+  assert.equal(equipContext.account.equippedSkins.ship, "ship-special-flame");
+  assert.equal(equipContext.lastToast, "iceHullRequirement");
+  hullLevel = 5;
+  equipContext.equipSpecialShipSkin("ship-special-ice");
+  assert.equal(equipContext.account.equippedSkins.ship, "ship-special-ice");
 });
 
 test("master access stays server-side and old admin settings links are removed", () => {
