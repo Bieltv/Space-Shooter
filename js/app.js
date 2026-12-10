@@ -338,7 +338,7 @@ const translations = {
     decemberOffersTitle: "Ofertas de dezembro",
     decemberOffersDates: "OFERTAS DE NATAL · 10 A 25 DE DEZEMBRO",
     decemberSeasonTitle: "Pacote de Temporada",
-    decemberSeasonDescription: "15.000 Neon-moedas, mais 5 níveis no Passe atual e a nave Betelgeuse.",
+    decemberSeasonDescription: "15.000 Neon-moedas, até 5 níveis no Passe atual (ajustados ao espaço restante) e a nave Betelgeuse.",
     decemberGoldTitle: "Pacote Ouro",
     decemberGoldDescription: "Receba 50.000 Neon-moedas.",
     decemberGiftTitle: "Presente de Natal",
@@ -354,6 +354,8 @@ const translations = {
     decemberGiftReceived: "Presente de Natal resgatado! Moedas e skins adicionadas à conta.",
     decemberPassProgress: "Passe atual: nível {current}/{maximum} → {target}/{maximum}",
     decemberPassComplete: "O Passe atual já está no nível máximo.",
+    decemberPassAdjusted: "A quantidade de níveis será ajustada automaticamente ao espaço restante do Passe.",
+    decemberPassAtMaximum: "Seu Passe já está no máximo; as demais recompensas do pacote continuam incluídas.",
     diamondOfferPurchaseTitle: "Confirmar oferta",
     yearEndPackDescription: "Uma nave, um escudo e disparos de fogos de artifício para celebrar a chegada de 2027.",
     yearEndPackBuy: "Comprar pacote · 1.000 diamantes",
@@ -1120,7 +1122,7 @@ const translations = {
     decemberOffersTitle: "December offers",
     decemberOffersDates: "CHRISTMAS OFFERS · DECEMBER 10–25",
     decemberSeasonTitle: "Season Pack",
-    decemberSeasonDescription: "15,000 Neon Coins, 5 levels on the current Pass, and the Betelgeuse ship.",
+    decemberSeasonDescription: "15,000 Neon Coins, up to 5 levels on the current Pass (adjusted to the remaining space), and the Betelgeuse ship.",
     decemberGoldTitle: "Gold Pack",
     decemberGoldDescription: "Receive 50,000 Neon Coins.",
     decemberGiftTitle: "Christmas Gift",
@@ -1136,6 +1138,8 @@ const translations = {
     decemberGiftReceived: "Christmas Gift claimed! Coins and skins added to your account.",
     decemberPassProgress: "Current Pass: level {current}/{maximum} → {target}/{maximum}",
     decemberPassComplete: "The current Pass is already at maximum level.",
+    decemberPassAdjusted: "The number of Pass levels is automatically adjusted to the remaining space.",
+    decemberPassAtMaximum: "Your Pass is already at the maximum level; the pack's other rewards are still included.",
     diamondOfferPurchaseTitle: "Confirm offer",
     yearEndPackDescription: "A ship, shield, and firework shots to celebrate the arrival of 2027.",
     yearEndPackBuy: "Buy pack · 1,000 diamonds",
@@ -9424,19 +9428,24 @@ function renderDiamondStoreOfferCard(offer) {
 
   if (offer.kind === "season-pack") {
     const progress = document.createElement("small");
-    const currentLevel = account?.battlePass?.level || 1;
-    const maxLevel = battlePassData?.levels.length || 0;
-    const targetLevel = Math.min(maxLevel, currentLevel + offer.passLevels);
+    const passProgress = diamondOfferPassProgress(offer);
     progress.className = "diamond-offer-pass-progress";
-    progress.textContent = t("decemberPassProgress")
-      .replaceAll("{current}", currentLevel.toLocaleString(language))
-      .replaceAll("{target}", targetLevel.toLocaleString(language))
-      .replaceAll("{maximum}", maxLevel.toLocaleString(language));
+    progress.textContent = passProgress
+      ? t("decemberPassProgress")
+        .replaceAll("{current}", passProgress.currentLevel.toLocaleString(language))
+        .replaceAll("{target}", passProgress.targetLevel.toLocaleString(language))
+        .replaceAll("{maximum}", passProgress.maxLevel.toLocaleString(language))
+      : t("decemberOfferUnavailable");
     description.append(progress);
-    if (maxLevel - currentLevel < offer.passLevels) {
+    if (passProgress?.levels === 0) {
       const notice = document.createElement("small");
       notice.className = "diamond-offer-pass-progress";
-      notice.textContent = t("decemberPassInsufficientSpace");
+      notice.textContent = t("decemberPassAtMaximum");
+      description.append(notice);
+    } else if (passProgress && passProgress.levels < offer.passLevels) {
+      const notice = document.createElement("small");
+      notice.className = "diamond-offer-pass-progress";
+      notice.textContent = t("decemberPassAdjusted");
       description.append(notice);
     }
   }
@@ -9464,14 +9473,20 @@ function renderDiamondStoreOfferCard(offer) {
     : offer.kind === "coin-exchange"
       ? t("diamondCoinsBuy").replace("{amount}", offer.priceDiamonds.toLocaleString(language))
       : t("decemberOfferBuy").replace("{amount}", offer.priceDiamonds.toLocaleString(language));
-  const passHasRoom = offer.kind !== "season-pack" ||
-    (battlePassData && account?.battlePass?.level + offer.passLevels <= battlePassData.levels.length);
   const coinsFit = account?.admEnabled ||
     (account && account.coins + offer.coins <= MAX_CURRENCY_BALANCE);
   button.disabled = !account || account.diamonds < (offer.priceDiamonds || 0) || !coinsFit ||
-    !passHasRoom;
+    (offer.kind === "season-pack" && !battlePassData);
   card.append(description, button);
   return card;
+}
+
+function diamondOfferPassProgress(offer) {
+  if (!battlePassData || offer.kind !== "season-pack") return null;
+  const maxLevel = battlePassData.levels.length;
+  const currentLevel = Math.min(maxLevel, Math.max(1, account?.battlePass?.level || 1));
+  const targetLevel = Math.min(maxLevel, currentLevel + offer.passLevels);
+  return { currentLevel, targetLevel, maxLevel, levels: targetLevel - currentLevel };
 }
 
 function isDecemberOfferActive(offers, now = Date.now()) {
@@ -9545,11 +9560,6 @@ function openDiamondStoreOffer(offerId) {
       : "decemberOfferUnavailable"));
     return;
   }
-  if (offer.kind === "season-pack" &&
-    (!battlePassData || account.battlePass.level + offer.passLevels > battlePassData.levels.length)) {
-    showToast(t("decemberPassInsufficientSpace"));
-    return;
-  }
   pendingDiamondOfferId = offer.id;
   const cost = offer.priceDiamonds || 0;
   $("#diamond-offer-purchase-title").textContent = diamondStoreOfferTitle(offer);
@@ -9566,11 +9576,12 @@ function openDiamondStoreOffer(offerId) {
     offer.kind === "christmas-gift" ? t("decemberGiftClaim") : t("decemberOfferConfirm");
   $("#confirm-diamond-offer-purchase").disabled = account.diamonds < cost;
   const progress = $("#diamond-offer-pass-progress");
-  progress.textContent = offer.kind === "season-pack"
+  const passProgress = diamondOfferPassProgress(offer);
+  progress.textContent = passProgress
     ? t("decemberPassProgress")
-      .replace(/\{current\}/g, account.battlePass.level.toLocaleString(language))
-      .replace(/\{target\}/g, (account.battlePass.level + offer.passLevels).toLocaleString(language))
-      .replace(/\{maximum\}/g, String(battlePassData.levels.length))
+      .replace(/\{current\}/g, passProgress.currentLevel.toLocaleString(language))
+      .replace(/\{target\}/g, passProgress.targetLevel.toLocaleString(language))
+      .replace(/\{maximum\}/g, passProgress.maxLevel.toLocaleString(language))
     : "";
   $("#diamond-offer-purchase-dialog").showModal();
 }
@@ -9600,12 +9611,9 @@ function purchaseDiamondStoreOffer() {
       coins: account.admEnabled ? ADM_BALANCE : account.coins + offer.coins
     };
     if (offer.kind === "season-pack") {
-      if (!battlePassData ||
-        account.battlePass.level + offer.passLevels > battlePassData.levels.length) {
-        throw new Error(t("decemberPassInsufficientSpace"));
-      }
-      const currentLevel = account.battlePass.level;
-      const targetLevel = currentLevel + offer.passLevels;
+      const passProgress = diamondOfferPassProgress(offer);
+      if (!passProgress) throw new Error(t("decemberOfferUnavailable"));
+      const { currentLevel, targetLevel } = passProgress;
       updated = {
         ...updated,
         ownedSkins: [...new Set([...updated.ownedSkins, offer.skinId])],

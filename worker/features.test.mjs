@@ -1769,8 +1769,8 @@ test("background music settings apply the saved volume, mute, and menu/game filt
     assert.match(serviceWorker, /"\.\/SONS\/NaveEspacialMotor\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremeventos\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremskins\.mpeg"/);
-    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v97`/);
-    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=104"/);
+    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v98`/);
+    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=105"/);
     assert.match(serviceWorker, /"\.\/css\/style\.css\?v=74"/);
     assert.match(serviceWorker, /"\.\/data\/clan-crests\.json"/);
     assert.match(serviceWorker, /"\.\/data\/skins\.json\?v=119"/);
@@ -2015,11 +2015,13 @@ test("December diamond offers schedule the Christmas gift and render safely with
         setAttribute() {}
       })
     },
-    account: null,
+    account: { diamonds: 500, coins: 0, battlePass: { level: 39 } },
     battlePassData: { levels: Array(40) },
     language: "en",
     MAX_CURRENCY_BALANCE: 10_000_000_000,
-    t: (key) => key,
+    t: (key) => key === "decemberPassProgress"
+      ? "Current Pass: level {current}/{maximum} → {target}/{maximum}"
+      : key,
     findSkin: (id) => ({ id, color: "#ff762e", name: { en: id } }),
     skinVisualClass: () => "skin-visual",
     localizedText: (value) => value.en
@@ -2028,6 +2030,18 @@ test("December diamond offers schedule the Christmas gift and render safely with
     `${rendererSource}\nglobalThis.renderDiamondStoreOfferCard = renderDiamondStoreOfferCard;`,
     rendererContext
   );
+  rendererContext.account = null;
+  const anonymousCard = rendererContext.renderDiamondStoreOfferCard({
+    id: "december-season-pack",
+    kind: "season-pack",
+    priceDiamonds: 500,
+    coins: 15_000,
+    passLevels: 5,
+    skinId: "ship-betelgeuse"
+  });
+  assert.equal(anonymousCard.children.at(-1).disabled, true);
+
+  rendererContext.account = { diamonds: 500, coins: 0, battlePass: { level: 39 } };
   const card = rendererContext.renderDiamondStoreOfferCard({
     id: "december-season-pack",
     kind: "season-pack",
@@ -2036,7 +2050,21 @@ test("December diamond offers schedule the Christmas gift and render safely with
     passLevels: 5,
     skinId: "ship-betelgeuse"
   });
-  assert.equal(card.children.at(-1).disabled, true);
+  assert.equal(card.children.at(-1).disabled, false);
+  assert.match(card.children[1].children[2].textContent, /39\/40 → 40\/40/);
+  assert.equal(card.children[1].children[3].textContent, "decemberPassAdjusted");
+
+  rendererContext.account.battlePass.level = 40;
+  const maxLevelCard = rendererContext.renderDiamondStoreOfferCard({
+    id: "december-season-pack",
+    kind: "season-pack",
+    priceDiamonds: 500,
+    coins: 15_000,
+    passLevels: 5,
+    skinId: "ship-betelgeuse"
+  });
+  assert.equal(maxLevelCard.children.at(-1).disabled, false);
+  assert.equal(maxLevelCard.children[1].children[3].textContent, "decemberPassAtMaximum");
 });
 
 test("Giants' Roulette has exact odds, a complete Pop-Star set, and persistent frame artwork", () => {
