@@ -467,15 +467,33 @@ const translations = {
     closeCallPhaseStart: "Fase {phase} iniciada. Sobreviva às duas partes.",
     closeCallNoPowerUps: "Todas as escolhas foram usadas. A próxima parte começará sem power-up.",
     lastBreathTitle: "Meu Último Suspiro",
-    lastBreathDescription: "Ao perder todas as vidas, sobreviva por mais 30 segundos: uma barra branca desaparece a cada 10 segundos. Power-ups somem e não podem ser coletados.",
+    lastBreathDescription: "Quando suas vidas normais acabam, você ganha 3 vidas brancas extras, uma a cada 10 segundos (30 segundos no total). Durante esse tempo, power-ups desaparecem e não podem ser coletados. Quando a barra branca acabar, você morre.",
     lastBreathActive: "MEU ÚLTIMO SUSPIRO",
     shipSkillsTitle: "Habilidades",
     shipSkillCategoryShip: "Habilidades de nave",
     shipSkillCategoryShield: "Habilidades de escudo",
     shipSkillCategoryShot: "Habilidades de tiro",
-    shipSkillUnlockHint: "Conclua Por Um Triz para desbloquear Meu Último Suspiro.",
+    shipSkillCategoryHintShip: "Veja as quatro habilidades míticas, que dependem de uma skin específica, e configure Meu Último Suspiro separadamente.",
+    shipSkillCategoryHintShield: "Esta categoria é independente. Ainda não há habilidades de escudo disponíveis.",
+    shipSkillCategoryHintShot: "Esta categoria é independente. Ainda não há habilidades de tiro disponíveis.",
+    shipSkillSpecialHint: "Cada habilidade especial fica vinculada à sua nave.",
+    shipSkillDescriptionFlame: "Elimina até 100 inimigos de uma vez. Contra chefes, causa dano equivalente a 75% da vida máxima.",
+    shipSkillDescriptionIce: "Congela todos os inimigos por 50 segundos e remove os projéteis inimigos.",
+    shipSkillDescriptionVoid: "Depois de derrotar dois chefes, concede invulnerabilidade por 40 segundos.",
+    shipSkillDescriptionExplosive: "Elimina até 100 inimigos de uma vez. Contra chefes, causa dano equivalente a 50% da vida máxima.",
+    shipSkillSpecialEquip: "Equipar",
+    shipSkillSpecialEquipped: "Equipada",
+    shipSkillSpecialReady: "Disponível para equipar.",
+    shipSkillSpecialLocked: "Obtenha a nave vinculada para desbloquear esta habilidade.",
+    shipSkillSpecialHullLocked: "A nave Gelo exige mais de quatro vidas na evolução.",
+    shipSkillNoShieldAbilities: "Nenhuma habilidade de escudo foi liberada ainda.",
+    shipSkillNoShotAbilities: "Nenhuma habilidade de tiro foi liberada ainda.",
+    shipSkillLastBreathTarget: "Skin selecionada para Meu Último Suspiro: {skin}.",
+    shipSkillLastBreathNoTarget: "Escolha uma nave na tela Skins usando o botão +.",
+    shipSkillLastBreathHint: "Escolha uma nave na tela Skins usando o botão +.",
+    shipSkillUnlockHint: "Desbloqueie ao concluir as 11 fases de Por Um Triz.",
     shipSkillSelectShip: "Escolha uma nave épica, lendária ou mítica para configurar.",
-    shipSkillEquip: "Equipar nesta nave",
+    shipSkillEquip: "Equipar",
     shipSkillEquipped: "Habilidade equipada nesta nave",
     shipSkillUnavailable: "Esta habilidade ainda não foi desbloqueada.",
     gameProgressRanking: "RANKING CASUAL",
@@ -1251,15 +1269,33 @@ const translations = {
     closeCallPhaseStart: "Phase {phase} started. Survive both parts.",
     closeCallNoPowerUps: "All choices have been used. The next part will start without a power-up.",
     lastBreathTitle: "My Last Breath",
-    lastBreathDescription: "When all lives are lost, survive for 30 more seconds: one white bar disappears every 10 seconds. Power-ups vanish and cannot be collected.",
+    lastBreathDescription: "When your normal lives run out, you gain 3 extra white lives, one every 10 seconds (30 seconds total). Power-ups disappear and cannot be collected during this time. When the white bar runs out, you die.",
     lastBreathActive: "MY LAST BREATH",
     shipSkillsTitle: "Skills",
     shipSkillCategoryShip: "Ship skills",
     shipSkillCategoryShield: "Shield skills",
     shipSkillCategoryShot: "Shot skills",
-    shipSkillUnlockHint: "Complete By a Hair to unlock My Last Breath.",
+    shipSkillCategoryHintShip: "See the four mythic abilities, each requiring a specific skin, and configure Last Breath separately.",
+    shipSkillCategoryHintShield: "This category is independent. No shield skills are available yet.",
+    shipSkillCategoryHintShot: "This category is independent. No shot skills are available yet.",
+    shipSkillSpecialHint: "Each special ability is linked to its ship.",
+    shipSkillDescriptionFlame: "Eliminates up to 100 enemies at once. Against bosses, deals damage equal to 75% of their maximum health.",
+    shipSkillDescriptionIce: "Freezes all enemies for 50 seconds and clears enemy projectiles.",
+    shipSkillDescriptionVoid: "After defeating two bosses, grants invulnerability for 40 seconds.",
+    shipSkillDescriptionExplosive: "Eliminates up to 100 enemies at once. Against bosses, deals damage equal to 50% of their maximum health.",
+    shipSkillSpecialEquip: "Equip",
+    shipSkillSpecialEquipped: "Equipped",
+    shipSkillSpecialReady: "Available to equip.",
+    shipSkillSpecialLocked: "Obtain the linked ship to unlock this skill.",
+    shipSkillSpecialHullLocked: "The Ice ship requires more than four hull lives.",
+    shipSkillNoShieldAbilities: "No shield skills have been released yet.",
+    shipSkillNoShotAbilities: "No shot skills have been released yet.",
+    shipSkillLastBreathTarget: "Skin selected for Last Breath: {skin}.",
+    shipSkillLastBreathNoTarget: "Choose a ship on the Skins screen using its + button.",
+    shipSkillLastBreathHint: "Choose a ship on the Skins screen using its + button.",
+    shipSkillUnlockHint: "Complete all 11 By a Hair phases to unlock this skill.",
     shipSkillSelectShip: "Choose an epic, legendary, or mythic ship to configure.",
-    shipSkillEquip: "Equip on this ship",
+    shipSkillEquip: "Equip",
     shipSkillEquipped: "Skill equipped on this ship",
     shipSkillUnavailable: "This skill has not been unlocked yet.",
     gameProgressRanking: "CASUAL LEADERBOARD",
@@ -1827,6 +1863,7 @@ let moneyVoid = 0;
 let activeSkinCategory = "ship";
 let activeShipSkillCategory = "ship";
 let selectedShipSkillSkin = "";
+let shipSkillOnlyView = false;
 let skinSortOrder = "asc";
 let activeCoinSkinCategory = "ship";
 let selectedBadgeId = null;
@@ -3700,9 +3737,41 @@ function eligibleShipSkillSkins() {
     ["epic", "legendary", "mythic"].includes(skin.rarity));
 }
 
+function specialShipSkillOptions() {
+  const shipSkins = skinData?.categories?.ship || [];
+  return Object.entries(SPECIAL_SHIP_ABILITIES).map(([skinId, ability]) => {
+    const skin = shipSkins.find((entry) => entry.id === skinId);
+    if (!skin) throw new Error(`Skin de habilidade especial não encontrada: ${skinId}.`);
+    return {
+      skin,
+      ability,
+      available: hasSkinAccess(account, skinId),
+      hullLocked: skinId === "ship-special-ice" && upgradeValue("hull") <= 4,
+      equipped: account.equippedSkins.ship === skinId
+    };
+  });
+}
+
 function hasLastBreathEquipped(shipId = selectedSkins.ship) {
   return Boolean(account?.badges?.["last-warrior"] &&
     account.shipSkills?.[shipId] === LAST_BREATH_SKILL_ID);
+}
+
+function hasEquippedShipSkill(shipId) {
+  return Boolean(activeSkinCategory === "ship" &&
+    ((SPECIAL_SHIP_ABILITIES[shipId] && selectedSkins.ship === shipId) ||
+      hasLastBreathEquipped(shipId)));
+}
+
+function configureEvolutionView(skillOnly) {
+  const panel = $(".evolution-panel");
+  panel.classList.toggle("skills-only", skillOnly);
+  $("#evolution-title").textContent = t(skillOnly ? "shipSkillsTitle" : "evolution");
+  $("#evolution-back-button").dataset.screen = skillOnly ? "skins" : "home";
+  $("#ship-skill-panel").setAttribute(
+    "aria-labelledby",
+    skillOnly ? "evolution-title" : "ship-skills-title"
+  );
 }
 
 function renderShipSkills() {
@@ -3715,62 +3784,111 @@ function renderShipSkills() {
     tab.tabIndex = selected ? 0 : -1;
   });
   const list = $("#ship-skill-list");
-  const unlocked = Boolean(account.badges?.["last-warrior"]);
-  const ships = eligibleShipSkillSkins().filter((skin) =>
-    account.ownedSkins.includes(skin.id));
-  if (!selectedShipSkillSkin || !ships.some((skin) => skin.id === selectedShipSkillSkin)) {
-    selectedShipSkillSkin = ships.some((skin) => skin.id === account.equippedSkins.ship)
-      ? account.equippedSkins.ship
-      : ships[0]?.id || "";
-  }
-  $("#ship-skill-status").textContent = unlocked
-    ? selectedShipSkillSkin && account.shipSkills?.[selectedShipSkillSkin] === LAST_BREATH_SKILL_ID
-      ? t("shipSkillEquipped")
-      : t("lastBreathDescription")
-    : t("shipSkillUnlockHint");
+  const activeTab = categoryTabs.find((tab) => tab.dataset.shipSkillCategory === activeShipSkillCategory);
+  if (shipSkillOnlyView) list.setAttribute("aria-labelledby", "evolution-title");
+  else if (activeTab) list.setAttribute("aria-labelledby", activeTab.id);
+  const status = $("#ship-skill-status");
+  const categoryHintKey = activeShipSkillCategory === "shield"
+    ? "shipSkillCategoryHintShield"
+    : activeShipSkillCategory === "shot"
+      ? "shipSkillCategoryHintShot"
+      : "";
+  status.textContent = categoryHintKey ? t(categoryHintKey) : "";
+  list.replaceChildren();
+
   if (activeShipSkillCategory !== "ship") {
-    list.replaceChildren();
     const empty = document.createElement("p");
-    empty.className = "section-copy";
-    empty.textContent = t("shipSkillSelectShip");
+    empty.className = "section-copy ship-skill-empty";
+    empty.textContent = t(activeShipSkillCategory === "shield"
+      ? "shipSkillNoShieldAbilities"
+      : "shipSkillNoShotAbilities");
     list.append(empty);
     return;
   }
-  if (!ships.length) {
-    list.replaceChildren();
-    const empty = document.createElement("p");
-    empty.className = "section-copy";
-    empty.textContent = t("shipSkillSelectShip");
-    list.append(empty);
-    return;
-  }
-  list.replaceChildren(...ships.map((skin) => {
+
+  const nativeSkillCards = specialShipSkillOptions().map((option) => {
+    const { skin, ability, available, hullLocked, equipped } = option;
     const card = document.createElement("article");
     card.className = "ship-skill-option";
-    card.classList.toggle("selected", skin.id === selectedShipSkillSkin);
     const heading = document.createElement("strong");
-    heading.textContent = localizedText(skin.name);
-    const rarity = document.createElement("small");
-    rarity.textContent = `${t("rarity")}: ${localizedText(skinData.rarities[skin.rarity])}`;
-    const select = document.createElement("button");
-    select.className = "small-button";
-    select.type = "button";
-    select.dataset.selectShipSkillSkin = skin.id;
-    select.textContent = skin.id === selectedShipSkillSkin ? t("equipped") : t("equip");
-    card.append(heading, rarity, select);
-    if (skin.id === selectedShipSkillSkin) {
-      const equip = document.createElement("button");
-      equip.className = "neon-button cyan";
-      equip.type = "button";
-      equip.dataset.equipShipSkill = skin.id;
-      equip.disabled = !unlocked || account.shipSkills?.[skin.id] === LAST_BREATH_SKILL_ID;
-      equip.textContent = account.shipSkills?.[skin.id] === LAST_BREATH_SKILL_ID
-        ? t("shipSkillEquipped")
-        : unlocked ? t("shipSkillEquip") : t("shipSkillUnavailable");
-      card.append(equip);
-    }
+    heading.textContent = `${ability.icon} ${t(`ability${ability.id[0].toUpperCase()}${ability.id.slice(1)}`)}`;
+    const description = document.createElement("p");
+    const descriptionKey = `shipSkillDescription${ability.id[0].toUpperCase()}${ability.id.slice(1)}`;
+    description.textContent = t(descriptionKey);
+    const equip = document.createElement("button");
+    equip.className = "small-button";
+    equip.type = "button";
+    equip.dataset.equipSpecialShip = skin.id;
+    equip.disabled = !available || hullLocked || equipped;
+    equip.textContent = equipped
+      ? t("shipSkillSpecialEquipped")
+      : !available
+        ? t("shipSkillSpecialLocked")
+        : hullLocked
+          ? t("iceHullRequirement")
+          : t("shipSkillSpecialEquip");
+    card.append(heading, description, equip);
     return card;
-  }));
+  });
+  const eligibleShips = eligibleShipSkillSkins().filter((skin) =>
+    account.ownedSkins.includes(skin.id));
+  const targetSkin = eligibleShips.find((skin) => skin.id === selectedShipSkillSkin) ||
+    eligibleShips.find((skin) => skin.id === account.equippedSkins.ship) ||
+    eligibleShips[0] || null;
+  selectedShipSkillSkin = targetSkin?.id || "";
+  const unlocked = Boolean(account.badges?.["last-warrior"]);
+  const lastBreathEquipped = targetSkin &&
+    account.shipSkills?.[targetSkin.id] === LAST_BREATH_SKILL_ID;
+  const lastBreathCard = document.createElement("article");
+  lastBreathCard.className = "ship-skill-option";
+  const lastBreathHeading = document.createElement("strong");
+  lastBreathHeading.textContent = t("lastBreathTitle");
+  const lastBreathDescription = document.createElement("p");
+  lastBreathDescription.textContent = t("lastBreathDescription");
+  const lastBreathEquip = document.createElement("button");
+  lastBreathEquip.className = "neon-button cyan";
+  lastBreathEquip.type = "button";
+  if (targetSkin) lastBreathEquip.dataset.equipShipSkill = targetSkin.id;
+  lastBreathEquip.disabled = !targetSkin || !unlocked || lastBreathEquipped;
+  lastBreathEquip.textContent = lastBreathEquipped
+    ? t("shipSkillEquipped")
+    : !unlocked
+      ? t("shipSkillUnlockHint")
+      : targetSkin
+        ? t("shipSkillEquip")
+        : t("shipSkillLastBreathNoTarget");
+  lastBreathCard.append(
+    lastBreathHeading,
+    lastBreathDescription,
+    lastBreathEquip
+  );
+  list.replaceChildren(...nativeSkillCards, lastBreathCard);
+}
+
+function equipSpecialShipSkin(shipId) {
+  const skin = skinData?.categories?.ship?.find((entry) => entry.id === shipId);
+  if (!account || !SPECIAL_SHIP_ABILITIES[shipId] || !skin ||
+    !hasSkinAccess(account, shipId)) {
+    showToast(t("shipSkillSpecialLocked"));
+    return;
+  }
+  if (shipId === "ship-special-ice" && upgradeValue("hull") <= 4) {
+    showToast(t("iceHullRequirement"));
+    return;
+  }
+  try {
+    persistAccount({
+      ...account,
+      equippedSkins: { ...account.equippedSkins, ship: shipId }
+    });
+    selectedShipSkillSkin = shipId;
+    if (shipSkillOnlyView) renderShipSkills();
+    else renderUpgrades();
+    renderSkins();
+    showToast(t("shipSkillSpecialEquipped"));
+  } catch (error) {
+    showToast(error.message);
+  }
 }
 
 function equipLastBreath(shipId) {
@@ -3789,7 +3907,8 @@ function equipLastBreath(shipId) {
       shipSkills: { ...account.shipSkills, [shipId]: LAST_BREATH_SKILL_ID }
     });
     selectedShipSkillSkin = shipId;
-    renderUpgrades();
+    if (shipSkillOnlyView) renderShipSkills();
+    else renderUpgrades();
     renderSkins();
   } catch (error) {
     showToast(error.message);
@@ -12813,7 +12932,7 @@ function renderSkins() {
           ? ` data-inscription="${language === "pt-BR" ? "NOVA ERA" : "NEW ERA"}"`
         : "";
     const card = `<button class="skin-card skin-card-layout rarity-${skin.rarity}${selected ? " selected" : ""}${favorite ? " skin-card-favorite" : ""}${skin.id === "ship-void-neon" ? " skin-card-void-neon" : ""}" type="button" data-skin-id="${escapeHtml(skin.id)}" style="--rarity-color:${escapeHtml(rarity.color)};--skin-color:${escapeHtml(skinColor)};--accent-color:${escapeHtml(skin.accentColor || skinColor)};--skin-opacity:${skin.opacity || 1}" aria-pressed="${selected}"${available && eligible ? "" : " disabled"}>
-      <span class="skin-card-copy"><strong>${escapeHtml(localizedText(skin.name))}</strong><span>${escapeHtml(localizedText(skin.description))}</span><small>${escapeHtml(t("rarity"))}: ${escapeHtml(localizedText(rarity))}</small>${trialCopy}${attributeCopy}${ornamentCopy}</span>
+      <span class="skin-card-copy"><strong>${escapeHtml(localizedText(skin.name))}</strong><span>${escapeHtml(localizedText(skin.description))}</span><small>${escapeHtml(t("rarity"))}: ${escapeHtml(localizedText(rarity))}</small>${trialCopy}${attributeCopy}${ornamentCopy}${hasEquippedShipSkill(skin.id) ? `<small class="skin-skill-equipped-marker">✦ ${escapeHtml(t("shipSkillEquipped"))}</small>` : ""}</span>
       <span class="${escapeHtml(skinVisualClass(skin))}"${visualData} aria-hidden="true"></span>
       <span class="skin-card-action">${!available ? escapeHtml(t("luckDropExclusive")) : !eligible ? escapeHtml(t("iceHullRequirement")) : selected ? escapeHtml(t("equipped")) : escapeHtml(t("equip"))}</span>
     </button>`;
@@ -12829,7 +12948,7 @@ function renderSkins() {
               ? renderLightsModeCardControls()
             : ""
       : "";
-    const skillControl = activeSkinCategory === "ship" &&
+    const skillControl = activeSkinCategory === "ship" && owned &&
       ["epic", "legendary", "mythic"].includes(skin.rarity)
       ? `<button class="skin-skill-configure" type="button" data-configure-ship-skill="${escapeHtml(skin.id)}" aria-label="${escapeHtml(t("shipSkillsTitle"))}" title="${escapeHtml(t("shipSkillsTitle"))}">+</button>`
       : "";
@@ -13297,7 +13416,11 @@ function showScreen(name) {
     activeInboxTab = "messages";
     renderInbox();
   }
-  if (name === "evolution") renderUpgrades();
+  if (name === "evolution") {
+    configureEvolutionView(shipSkillOnlyView);
+    if (shipSkillOnlyView) renderShipSkills();
+    else renderUpgrades();
+  }
   if (name === "leaderboard") void loadLeaderboard("national");
 }
 
@@ -19186,8 +19309,8 @@ document.addEventListener("click", (event) => {
   if (target.dataset.configureShipSkill) {
     selectedShipSkillSkin = target.dataset.configureShipSkill;
     activeShipSkillCategory = "ship";
+    shipSkillOnlyView = true;
     showScreen("evolution");
-    renderUpgrades();
     return;
   }
   if (target.dataset.shipSkillCategory) {
@@ -19195,9 +19318,8 @@ document.addEventListener("click", (event) => {
     renderShipSkills();
     return;
   }
-  if (target.dataset.selectShipSkillSkin) {
-    selectedShipSkillSkin = target.dataset.selectShipSkillSkin;
-    renderShipSkills();
+  if (target.dataset.equipSpecialShip) {
+    equipSpecialShipSkin(target.dataset.equipSpecialShip);
     return;
   }
   if (target.dataset.equipShipSkill) {
@@ -19583,6 +19705,7 @@ document.addEventListener("click", (event) => {
   }
   if (target.dataset.screen) {
     event.preventDefault();
+    if (target.dataset.screen === "evolution") shipSkillOnlyView = false;
     if (!$("#screen-game").hidden) {
       if (game.running || game.overlayMode === "paused") abandonRun();
       else {

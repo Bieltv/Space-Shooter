@@ -14,11 +14,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=74">
+  <link rel="stylesheet" href="css/style.css?v=77">
   <script defer src="js/config.js"></script>
   <script defer src="js/weekly-competition.js"></script>
   <script defer src="js/neon-league.js"></script>
-  <script defer src="js/app.js?v=105"></script>
+  <script defer src="js/app.js?v=108"></script>
 </head>
 
 <body>
@@ -505,26 +505,26 @@
       <div class="panel evolution-panel">
         <p class="eyebrow" data-i18n="menuLabel">MENU</p>
         <h2 id="evolution-title" data-i18n="evolution">Evolução</h2>
-        <p class="section-copy" data-i18n="evolutionsHint">Melhore sua nave até o nível 10 usando moedas.</p>
+        <p class="section-copy" id="evolutions-hint" data-i18n="evolutionsHint">Melhore sua nave até o nível 10 usando moedas.</p>
         <div class="evolution-list" id="evolution-list"></div>
         <section class="ship-skill-panel" id="ship-skill-panel" aria-labelledby="ship-skills-title">
           <h3 id="ship-skills-title" data-i18n="shipSkillsTitle">Habilidades</h3>
           <div class="ship-skill-tabs" role="tablist" aria-label="Categorias de habilidades">
-            <button type="button" role="tab" aria-selected="true" data-ship-skill-category="ship"
+            <button id="ship-skill-tab-ship" type="button" role="tab" aria-controls="ship-skill-list"
+              aria-selected="true" data-ship-skill-category="ship"
               data-i18n="shipSkillCategoryShip">Habilidades de nave</button>
-            <button type="button" role="tab" aria-selected="false" data-ship-skill-category="shield"
+            <button id="ship-skill-tab-shield" type="button" role="tab" aria-controls="ship-skill-list"
+              aria-selected="false" data-ship-skill-category="shield"
               data-i18n="shipSkillCategoryShield">Habilidades de escudo</button>
-            <button type="button" role="tab" aria-selected="false" data-ship-skill-category="shot"
+            <button id="ship-skill-tab-shot" type="button" role="tab" aria-controls="ship-skill-list"
+              aria-selected="false" data-ship-skill-category="shot"
               data-i18n="shipSkillCategoryShot">Habilidades de tiro</button>
           </div>
           <p class="section-copy" id="ship-skill-status"></p>
-          <article class="ship-skill-description">
-            <strong data-i18n="lastBreathTitle">Meu Último Suspiro</strong>
-            <p data-i18n="lastBreathDescription"></p>
-          </article>
-          <div class="ship-skill-list" id="ship-skill-list" role="tabpanel"></div>
+          <div class="ship-skill-list" id="ship-skill-list" role="tabpanel" aria-labelledby="ship-skill-tab-ship"></div>
         </section>
-        <button class="neon-button back-button" data-screen="home" data-i18n="back">Voltar</button>
+        <button class="neon-button back-button" id="evolution-back-button" data-screen="home"
+          data-i18n="back">Voltar</button>
       </div>
     </section>
 

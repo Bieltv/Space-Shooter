@@ -1776,6 +1776,11 @@ select,
   box-shadow: 0 0 12px rgba(255, 215, 83, .35);
 }
 
+.skin-skill-equipped-marker {
+  color: var(--cyan);
+  font-weight: 800;
+}
+
 .skin-card-layout.skin-card-favorite {
   border-color: #ffd753 !important;
   box-shadow: 0 0 13px rgba(255, 215, 83, .28);
@@ -6670,6 +6675,26 @@ body[data-quality="minimum"] .skin-visual.christmas-lights {
   margin-top: -15px;
 }
 
+.evolution-panel.skills-only > .eyebrow,
+.evolution-panel.skills-only > #evolutions-hint,
+.evolution-panel.skills-only > #evolution-list,
+.evolution-panel.skills-only #ship-skills-title,
+.evolution-panel.skills-only .ship-skill-tabs,
+.evolution-panel.skills-only #ship-skill-status {
+  display: none;
+}
+
+.evolution-panel.skills-only > #ship-skill-panel {
+  margin-top: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.evolution-panel.skills-only .ship-skill-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .evolution-list {
   display: grid;
   gap: 12px;
@@ -6685,7 +6710,7 @@ body[data-quality="minimum"] .skin-visual.christmas-lights {
 }
 
 .ship-skill-panel h3,
-.ship-skill-description p {
+.ship-skill-option p {
   margin: 0;
 }
 
@@ -6719,8 +6744,14 @@ body[data-quality="minimum"] .skin-visual.christmas-lights {
 
 .ship-skill-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
   gap: 10px;
+}
+
+.ship-skill-empty {
+  margin: 0;
+  padding: 14px;
+  border: 1px dashed rgba(49, 234, 255, .35);
 }
 
 .ship-skill-option.selected {
