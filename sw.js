@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "neon-void-";
-const CACHE_NAME = `${CACHE_PREFIX}v103`;
+const CACHE_NAME = `${CACHE_PREFIX}v106`;
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -7,11 +7,11 @@ const APP_SHELL = [
   "./icons/neon-void.svg",
   "./icons/neon-void-192.png",
   "./icons/neon-void-512.png",
-  "./css/style.css?v=78",
+  "./css/style.css?v=81",
   "./js/config.js",
   "./js/weekly-competition.js",
   "./js/neon-league.js",
-  "./js/app.js?v=109",
+  "./js/app.js?v=112",
   "./MUSICAS/MusicaNatal.mpeg",
   "./MUSICAS/MusicaNatal2.mpeg",
   "./MUSICAS/MusicaNatal3.mpeg",
@@ -34,8 +34,11 @@ const APP_SHELL = [
   "./SITES/master.js",
   "./SITES/balanceamento-neon-01/index.html",
   "./SITES/balanceamento-neon-01/style.css",
+  "./SITES/balanceamento-neon-01/balanceamento.js",
   "./data/missions.json",
   "./data/skins.json?v=119",
+  "./data/betelgeuse_classic_01.json",
+  "./data/betelgeuse_classic_01.svg",
   "./data/store.json?v=118",
   "./data/events.json",
   "./data/clan-crests.json",

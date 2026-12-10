@@ -76,6 +76,17 @@ tbody tr:nth-child(2n) { background: rgba(194, 123, 255, .035); }
 .cards article { padding: 18px; }
 .cards p { line-height: 1.55; color: #d8d4ed; }
 footer { padding: 22px 0 0; color: #aaa4c5; text-align: center; }
+footer button {
+  width: min(240px, 100%);
+  margin-top: 10px;
+  padding: 12px 18px;
+  border: 1px solid #31eaff;
+  border-radius: 8px;
+  background: #090817;
+  color: #31eaff;
+  font: inherit;
+  cursor: pointer;
+}
 
 @media (max-width: 720px) {
   main { width: min(100% - 20px, 1100px); padding-top: 20px; }

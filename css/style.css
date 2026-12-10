@@ -2548,9 +2548,10 @@ select,
 .skin-visual.skin-ship-betelgeuse {
   border: 2px solid var(--accent-color);
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff1a8, #ff9a32 42%, var(--skin-color) 72%, #9a2c15);
-  box-shadow: 0 0 14px var(--skin-color), inset 0 0 9px var(--accent-color);
+  background: url("../data/betelgeuse_classic_01.svg") center / 112% no-repeat;
+  box-shadow: 0 0 18px #f95716, 0 0 32px rgba(127,29,29,.75), inset 0 0 11px #7f1d1d;
   animation: betelgeuse-pulse 1.6s ease-in-out infinite alternate;
+  clip-path: polygon(50% 0%, 58% 4%, 66% 2%, 73% 8%, 82% 10%, 88% 18%, 96% 24%, 94% 34%, 100% 43%, 97% 52%, 100% 62%, 92% 70%, 90% 80%, 80% 86%, 70% 94%, 60% 92%, 50% 100%, 40% 96%, 30% 94%, 22% 86%, 12% 82%, 10% 72%, 3% 62%, 6% 52%, 0% 42%, 6% 32%, 8% 22%, 18% 16%, 28% 8%, 40% 6%);
 }
 
 @keyframes betelgeuse-pulse {
@@ -6760,6 +6761,50 @@ body[data-quality="minimum"] .skin-visual.christmas-lights {
 
 .ship-skill-option small {
   color: var(--muted);
+}
+
+.game-sites-panel {
+  max-width: 760px;
+}
+
+.game-sites-list {
+  display: grid;
+  gap: 12px;
+}
+
+.game-site-card {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid rgba(49, 234, 255, .38);
+  background: rgba(49, 234, 255, .055);
+}
+
+.game-site-card-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 1px solid rgba(194, 123, 255, .55);
+  border-radius: 50%;
+  color: #c27bff;
+  font-size: 22px;
+}
+
+.game-site-card h3,
+.game-site-card p {
+  margin: 4px 0;
+}
+
+@media (max-width: 650px) {
+  .game-site-card {
+    grid-template-columns: 42px minmax(0, 1fr);
+  }
+  .game-site-card .neon-button {
+    grid-column: 1 / -1;
+  }
 }
 
 .life-segment.last-breath-segment {

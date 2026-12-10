@@ -141,16 +141,31 @@
       {
         "id": "ship-betelgeuse",
         "rarity": "epic",
-        "color": "#ff762e",
-        "accentColor": "#ffd166",
-        "shape": "fire-orb",
+        "color": "#f95716",
+        "accentColor": "#fff3b0",
+        "shape": "betelgeuse-orb",
+        "appearance": {
+          "palette": {
+            "core": "#fff3b0",
+            "photosphere": "#f95716",
+            "limbAndCorona": "#7f1d1d"
+          },
+          "physics": {
+            "convectionCells": 5,
+            "surfaceDeformation": 9,
+            "coronalFlares": 11,
+            "coronaIntensity": 92,
+            "dustCloudOpacity": 14,
+            "seed": 651
+          }
+        },
         "name": {
           "pt-BR": "Betelgeuse",
           "en": "Betelgeuse"
         },
         "description": {
-          "pt-BR": "Uma estrela laranja que pulsa com energia.",
-          "en": "An orange star pulsing with energy."
+          "pt-BR": "Supergigante clássica de Betelgeuse, com fotosfera irregular, corona intensa e erupções solares.",
+          "en": "Betelgeuse classic supergiant, with an irregular photosphere, intense corona and solar eruptions."
         }
       },
       {

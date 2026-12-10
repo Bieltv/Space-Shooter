@@ -1769,9 +1769,9 @@ test("background music settings apply the saved volume, mute, and menu/game filt
     assert.match(serviceWorker, /"\.\/SONS\/NaveEspacialMotor\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremeventos\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremskins\.mpeg"/);
-    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v103`/);
-    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=109"/);
-    assert.match(serviceWorker, /"\.\/css\/style\.css\?v=78"/);
+    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v106`/);
+    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=112"/);
+    assert.match(serviceWorker, /"\.\/css\/style\.css\?v=81"/);
     assert.match(serviceWorker, /"\.\/data\/clan-crests\.json"/);
     assert.match(serviceWorker, /"\.\/data\/skins\.json\?v=119"/);
     assert.match(serviceWorker, /"\.\/data\/store\.json\?v=118"/);
@@ -2516,6 +2516,50 @@ test("skin skill view shows ability effects without rarity cards and preserves s
   assert.equal(list.children.length, 1);
   assert.equal(list.children[0].textContent, "shipSkillNoShotAbilities");
   assert.equal(status.textContent, "shipSkillCategoryHintShot");
+});
+
+test("quick menu exposes a game-sites card screen and Balanceamento returns to it", () => {
+  assert.match(html, /data-screen="sites"/);
+  assert.match(html, /id="screen-sites"/);
+  assert.match(html, /data-open-game-site="SITES\/balanceamento-neon-01\/index\.html"/);
+  assert.match(app, /SITES\/balanceamento-neon-01\/index\.html/);
+  assert.match(app, /neonVoidBackToSites/);
+  assert.match(app, /showScreen\("sites"\)/);
+
+  assert.match(app, /target\.dataset\.openGameSite/);
+});
+
+test("Betelgeuse classic reformulation adapts the supplied palette and keeps the shop ID", async () => {
+  const source = await readFile(
+    new URL("../data/betelgeuse_classic_01.json", import.meta.url),
+    "utf8"
+  ).then(JSON.parse);
+  const local = await readFile(
+    new URL("../data/skins.json", import.meta.url),
+    "utf8"
+  ).then(JSON.parse);
+  const svg = await readFile(
+    new URL("../data/betelgeuse_classic_01.svg", import.meta.url),
+    "utf8"
+  );
+  const skin = local.categories.ship.find((entry) => entry.id === "ship-betelgeuse");
+  assert.equal(source.id, "betelgeuse_classic_01");
+  assert.equal(source.name, "Supergigante Clássica");
+  assert.equal(source.star.name, "Betelgeuse");
+  assert.deepEqual(source.appearance.palette, {
+    core: "#fff3b0",
+    photosphere: "#f95716",
+    limbAndCorona: "#7f1d1d"
+  });
+  assert.equal(skin.shape, "betelgeuse-orb");
+  assert.equal(skin.color, source.appearance.palette.photosphere);
+  assert.equal(skin.accentColor, source.appearance.palette.core);
+  assert.equal(skin.appearance.physics.seed, source.appearance.physics.seed);
+  assert.match(app, /shipSkin\.shape === "betelgeuse-orb"/);
+  assert.match(style, /\.skin-visual\.skin-ship-betelgeuse/);
+  assert.match(style, /betelgeuse_classic_01\.svg/);
+  assert.match(svg, /data-star="Betelgeuse"/);
+  assert.match(svg, /data-skin-id="betelgeuse_classic_01"/);
 });
 
 test("the plus-button skill view returns to skins while the Evolution tab returns home", () => {

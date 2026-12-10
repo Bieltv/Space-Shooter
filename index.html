@@ -14,11 +14,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=78">
+  <link rel="stylesheet" href="css/style.css?v=81">
   <script defer src="js/config.js"></script>
   <script defer src="js/weekly-competition.js"></script>
   <script defer src="js/neon-league.js"></script>
-  <script defer src="js/app.js?v=109"></script>
+  <script defer src="js/app.js?v=112"></script>
 </head>
 
 <body>
@@ -105,6 +105,11 @@
           data-i18n-aria-label="credits" title="Créditos">
           <span aria-hidden="true">©</span>
           <span class="quick-nav-label" data-i18n="credits">Créditos</span>
+        </button>
+        <button class="quick-nav-button" type="button" data-screen="sites"
+          data-i18n-aria-label="gameSites" title="Sites do jogo">
+          <span aria-hidden="true">🌐</span>
+          <span class="quick-nav-label" data-i18n="gameSites">Sites</span>
         </button>
         <button class="quick-nav-button event-quick-button" type="button" data-screen="events"
           data-i18n-aria-label="events" title="Eventos">
@@ -609,6 +614,28 @@
           <div><dt data-i18n="creditsArt">Design gráfico</dt><dd>Gemini</dd></div>
           <div><dt data-i18n="creditsDirector">Diretor geral</dt><dd>RXZIN</dd></div>
         </dl>
+        <button class="neon-button back-button" type="button" data-screen="home" data-i18n="back">Voltar</button>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-sites" aria-labelledby="sites-title" hidden>
+      <div class="panel game-sites-panel">
+        <p class="eyebrow" data-i18n="gameSitesKicker">NEON VOID · INFORMAÇÕES</p>
+        <h2 id="sites-title" data-i18n="gameSites">Sites do jogo</h2>
+        <p class="section-copy" data-i18n="gameSitesHint">Consulte os subsites oficiais com estatísticas e atualizações.</p>
+        <div class="game-sites-list" id="game-sites-list">
+          <article class="game-site-card">
+            <span class="game-site-card-icon" aria-hidden="true">⚖</span>
+            <div>
+              <p class="eyebrow">1.1.7.6</p>
+              <h3 data-i18n="balanceNeon01Title">Balanceamento Neon 01</h3>
+              <p data-i18n="balanceNeon01Hint">Vida dos chefes, dano de kamikazes e projéteis teleguiados por nível de evolução.</p>
+            </div>
+            <button class="neon-button cyan" type="button"
+              data-open-game-site="SITES/balanceamento-neon-01/index.html"
+              data-i18n="openSite">Abrir site</button>
+          </article>
+        </div>
         <button class="neon-button back-button" type="button" data-screen="home" data-i18n="back">Voltar</button>
       </div>
     </section>

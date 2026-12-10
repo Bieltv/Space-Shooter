@@ -256,6 +256,11 @@ const translations = {
     missionPopups: "Avisos de missão", missionPopupsHint: "Exibe um aviso quando uma missão for concluída.", enabled: "Ativado",
     coins: "Neon-moedas", diamonds: "Diamantes", moneyVoid: "Money-Void", walletBalance: "CARTEIRA", score: "Pontos", lives: "Vidas", pause: "Pausar", resume: "Continuar",
     inbox: "Caixa de entrada", events: "Eventos", eventsHint: "Confira os eventos ativos e os próximos eventos.",
+    gameSites: "Sites do jogo", gameSitesKicker: "NEON VOID · INFORMAÇÕES",
+    gameSitesHint: "Consulte os subsites oficiais com estatísticas e atualizações.",
+    balanceNeon01Title: "Balanceamento Neon 01",
+    balanceNeon01Hint: "Vida dos chefes, dano de kamikazes e projéteis teleguiados por nível de evolução.",
+    openSite: "Abrir site",
     releaseNotes: "Novidades", releaseNotesKicker: "ATUALIZAÇÃO 1.1.7.6",
     releaseNotesTitle: "Novidades da atualização", releaseNotesAdded: "Novo conteúdo",
     releaseNotesFixed: "Correções e melhorias",
@@ -1059,6 +1064,11 @@ const translations = {
     missionPopups: "Mission notifications", missionPopupsHint: "Show a message when a mission is completed.", enabled: "Enabled",
     coins: "Neon Coins", diamonds: "Diamonds", moneyVoid: "Money-Void", walletBalance: "WALLET", score: "Score", lives: "Lives", pause: "Pause", resume: "Resume",
     inbox: "Inbox", events: "Events", eventsHint: "Browse active and upcoming events.",
+    gameSites: "Game sites", gameSitesKicker: "NEON VOID · INFORMATION",
+    gameSitesHint: "View official subsites with statistics and updates.",
+    balanceNeon01Title: "Neon Balance 01",
+    balanceNeon01Hint: "Boss health, kamikaze damage and homing projectiles by evolution level.",
+    openSite: "Open site",
     releaseNotes: "What's New", releaseNotesKicker: "UPDATE 1.1.7.6",
     releaseNotesTitle: "Update highlights", releaseNotesAdded: "New content",
     releaseNotesFixed: "Fixes and improvements",
@@ -11118,7 +11128,11 @@ function claimInboxReward(rewardId) {
 }
 
 function openGameSite(sitePath) {
-  const allowedSites = new Set(["SITES/request-admin.html", "SITES/master.html"]);
+  const allowedSites = new Set([
+    "SITES/request-admin.html",
+    "SITES/master.html",
+    "SITES/balanceamento-neon-01/index.html"
+  ]);
   if (!allowedSites.has(sitePath)) throw new Error("Site interno inválido.");
   $("#game-site-frame").src = sitePath;
   $("#game-site-dialog").showModal();
@@ -11664,7 +11678,7 @@ function validateSkinData(data) {
     }
     for (const skin of data.categories[category]) {
       const validShapes = {
-        ship: ["triangle", "triangle-wide", "diamond", "void-neon", "christmas-ornament", "white-neon", "christmas-tree", "star", "fire-orb", "ice-crystal", "frost-crystal", "void-orb", "explosive-orb", "christmas-diamond", "new-year-orb", "planet-orb", "earth-orb", "sun-orb", "moon-pair", "brown-dwarf", "saturn-orb", "uranus-orb", "neptune-orb", "popstar-ship"],
+        ship: ["triangle", "triangle-wide", "diamond", "void-neon", "christmas-ornament", "white-neon", "christmas-tree", "star", "fire-orb", "betelgeuse-orb", "ice-crystal", "frost-crystal", "void-orb", "explosive-orb", "christmas-diamond", "new-year-orb", "planet-orb", "earth-orb", "sun-orb", "moon-pair", "brown-dwarf", "saturn-orb", "uranus-orb", "neptune-orb", "popstar-ship"],
         shield: ["circle", "double-circle", "hexagon", "petal-ring", "leaf-wreath", "gold-pulse", "christmas-lights", "star-points", "eclipse", "frost-ring", "new-era-ring", "moon-orbit", "moon-pair", "solar-crown", "satellite-ring", "planet-rings", "planet-glow", "popstar-shield"],
         shot: ["line", "line-thin", "line-wide", "double-line", "star", "candy-cane", "leaf-cluster", "led", "frost-shard", "fireworks", "radio-wave", "solar-jets", "stone", "ice-stones", "diamond-shot", "asteroid", "popstar-projectile"]
       };
@@ -17287,31 +17301,57 @@ function drawGame() {
     context.moveTo(game.player.x - 12, game.player.y - 3);
     context.lineTo(game.player.x + 12, game.player.y - 3);
     context.stroke();
+  } else if (shipSkin.shape === "betelgeuse-orb") {
+    const pulse = settings.quality === "minimum" ? 1 : 0.92 + Math.sin(game.elapsed * 3.8) * 0.08;
+    const radius = 13 * pulse;
+    context.save();
+    context.translate(game.player.x, game.player.y);
+    context.shadowBlur = settings.quality === "minimum" ? 0 : 18;
+    context.shadowColor = "#7f1d1d";
+    const corona = context.createRadialGradient(0, 0, radius * 0.55, 0, 0, radius * 1.75);
+    corona.addColorStop(0, "rgba(249,87,22,0.82)");
+    corona.addColorStop(0.55, "rgba(127,29,29,0.55)");
+    corona.addColorStop(1, "rgba(127,29,29,0)");
+    context.fillStyle = corona;
+    context.beginPath();
+    context.arc(0, 0, radius * 1.75, 0, Math.PI * 2);
+    context.fill();
+
+    context.shadowBlur = settings.quality === "minimum" ? 0 : 10;
+    context.shadowColor = "#f95716";
+    context.beginPath();
+    for (let point = 0; point <= 48; point++) {
+      const angle = point / 48 * Math.PI * 2;
+      const deformation = 1 + Math.sin(angle * 5 + 651) * 0.06 +
+        Math.sin(angle * 9 + 651 * 0.5) * 0.025;
+      const px = Math.cos(angle) * radius * deformation;
+      const py = Math.sin(angle) * radius * deformation;
+      if (point === 0) context.moveTo(px, py);
+      else context.lineTo(px, py);
+    }
+    context.closePath();
+    const photosphere = context.createRadialGradient(-4, -5, 1, 0, 0, radius);
+    photosphere.addColorStop(0, "#fff3b0");
+    photosphere.addColorStop(0.55, "#f95716");
+    photosphere.addColorStop(1, "#7f1d1d");
+    context.fillStyle = photosphere;
+    context.fill();
+    context.lineWidth = 1.5;
+    context.strokeStyle = "#fff3b0";
+    context.stroke();
+
+    context.shadowBlur = 0;
+    context.globalAlpha = 0.34;
+    context.fillStyle = "#7f1d1d";
+    context.beginPath();
+    context.arc(-3, -1, 4.2, 0, Math.PI * 2);
+    context.fill();
+    context.beginPath();
+    context.arc(5, 4, 3.1, 0, Math.PI * 2);
+    context.fill();
+    context.globalAlpha = 1;
+    context.restore();
   } else if (shipSkin.shape === "fire-orb") {
-    if (shipSkin.id === "ship-betelgeuse") {
-      const pulse = settings.quality === "minimum" ? 1 : 0.88 + Math.sin(game.elapsed * 3.8) * 0.12;
-      context.shadowBlur = settings.quality === "minimum" ? 0 : 13 + pulse * 10;
-      context.shadowColor = shipSkin.accentColor;
-      const glow = context.createRadialGradient(
-        game.player.x - 4, game.player.y - 5, 1,
-        game.player.x, game.player.y, 15 * pulse
-      );
-      glow.addColorStop(0, "#fff1a8");
-      glow.addColorStop(0.35, shipSkin.accentColor);
-      glow.addColorStop(1, shipSkin.color);
-      context.fillStyle = glow;
-      context.beginPath();
-      context.arc(game.player.x, game.player.y, 12 * pulse, 0, Math.PI * 2);
-      context.fill();
-      context.strokeStyle = shipSkin.accentColor;
-      context.lineWidth = 1.5;
-      context.stroke();
-      context.shadowBlur = 0;
-      context.fillStyle = "#fff1a8";
-      context.beginPath();
-      context.arc(game.player.x - 3, game.player.y - 4, 2, 0, Math.PI * 2);
-      context.fill();
-    } else {
       const flicker = settings.quality === "minimum" ? 0 : Math.sin(game.elapsed * 16) * 2;
       context.fillStyle = shipSkin.color;
       context.beginPath();
@@ -19366,6 +19406,10 @@ document.addEventListener("click", (event) => {
     navToggle.setAttribute("aria-label", t("menuOpen"));
     navToggle.querySelector("span").textContent = "☰";
   }
+  if (target.dataset.openGameSite) {
+    openGameSite(target.dataset.openGameSite);
+    return;
+  }
   if (target.dataset.configureShipSkill) {
     selectedShipSkillSkin = target.dataset.configureShipSkill;
     activeShipSkillCategory = "ship";
@@ -19830,6 +19874,12 @@ $("#cancel-username-change").addEventListener("click", () => $("#username-change
 $("#close-game-site").addEventListener("click", () => $("#game-site-dialog").close());
 $("#game-site-dialog").addEventListener("close", () => {
   $("#game-site-frame").removeAttribute("src");
+});
+window.addEventListener("message", (event) => {
+  if (event.source !== $("#game-site-frame").contentWindow) return;
+  if (event.data?.type !== "neonVoidBackToSites") return;
+  $("#game-site-dialog").close();
+  showScreen("sites");
 });
 $("#friend-search-form").addEventListener("submit", (event) => void submitFriendSearch(event));
 $("#clan-create-form").addEventListener("submit", (event) => void submitClanCreate(event));
