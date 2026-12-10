@@ -2,7 +2,7 @@ const GAME_PATCH_RELEASE_AT = Date.parse("2026-12-01T00:00:00-03:00");
 const SCHEDULED_UPDATE_START_AT = Date.parse("2026-11-30T23:00:00-03:00");
 const SCHEDULED_UPDATE_END_AT = Date.parse("2026-12-01T02:00:00-03:00");
 const GAME_VERSION_BEFORE_PATCH = "1.0.15";
-const GAME_VERSION_AFTER_PATCH = "1.1.7.5";
+const GAME_VERSION_AFTER_PATCH = "1.1.7.6";
 const RANKED_RELEASE_VERSION = "1.2";
 const DEVELOPMENT_VERSION = "1.2";
 const VERSION_12_PROFILE_FRAME_IDS = new Set(["sol_e_terra", "solar_earth_banner"]);
@@ -46,7 +46,8 @@ const translations = {
     passPresaleTempestCopy: "Conjunto Tempest azul-neon, Passe Ouro e 15 níveis do Passe O Sol.",
     passPresaleTempestReward: "Inclui o conjunto Tempest completo e 300 diamantes de volta.",
     passPresaleTempestBuy: "Comprar pré-venda Tempest",
-    releaseNotesKicker1175: "ATUALIZAÇÃO 1.1.7.5",
+    releaseNotesKicker1176: "ATUALIZAÇÃO 1.1.7.6",
+    releaseNotesBalance1176: "Balanceamento Neon 01: chefes, kamikazes e projéteis teleguiados foram ajustados pelos níveis das evoluções.",
     releaseNotesCombat1175: "Inimigos podem alcançar 500 px/s; card com progresso do ranking casual e das fases de evento.",
     releaseNotesFrames1175: "Texturas de Sol & Terra e Andrômeda atualizadas; banners continuam reservados para a versão 1.2.",
     debug: "Depuração", menuOpen: "Abrir menu", menuClose: "Fechar menu",
@@ -255,7 +256,7 @@ const translations = {
     missionPopups: "Avisos de missão", missionPopupsHint: "Exibe um aviso quando uma missão for concluída.", enabled: "Ativado",
     coins: "Neon-moedas", diamonds: "Diamantes", moneyVoid: "Money-Void", walletBalance: "CARTEIRA", score: "Pontos", lives: "Vidas", pause: "Pausar", resume: "Continuar",
     inbox: "Caixa de entrada", events: "Eventos", eventsHint: "Confira os eventos ativos e os próximos eventos.",
-    releaseNotes: "Novidades", releaseNotesKicker: "ATUALIZAÇÃO 1.1.7.5",
+    releaseNotes: "Novidades", releaseNotesKicker: "ATUALIZAÇÃO 1.1.7.6",
     releaseNotesTitle: "Novidades da atualização", releaseNotesAdded: "Novo conteúdo",
     releaseNotesFixed: "Correções e melhorias",
     releaseNotesLoginEvent: "Evento Login NEON com 15 recompensas e emblema Nova Era.",
@@ -848,7 +849,8 @@ const translations = {
     passPresaleTempestCopy: "Neon-blue Tempest set, Gold Pass, and 15 levels of The Sun Pass.",
     passPresaleTempestReward: "Includes the complete Tempest set and 300 diamonds back.",
     passPresaleTempestBuy: "Buy Tempest presale",
-    releaseNotesKicker1175: "UPDATE 1.1.7.5",
+    releaseNotesKicker1176: "UPDATE 1.1.7.6",
+    releaseNotesBalance1176: "Neon Balance 01: bosses, kamikazes and homing projectiles now scale with evolution levels.",
     releaseNotesCombat1175: "Enemies can reach 500 px/s; a card tracks progress toward casual leaderboard ranks and event phases.",
     releaseNotesFrames1175: "Sun & Earth and Andromeda textures updated; their banners remain reserved for version 1.2.",
     debug: "Debug", menuOpen: "Open menu", menuClose: "Close menu",
@@ -1057,7 +1059,7 @@ const translations = {
     missionPopups: "Mission notifications", missionPopupsHint: "Show a message when a mission is completed.", enabled: "Enabled",
     coins: "Neon Coins", diamonds: "Diamonds", moneyVoid: "Money-Void", walletBalance: "WALLET", score: "Score", lives: "Lives", pause: "Pause", resume: "Resume",
     inbox: "Inbox", events: "Events", eventsHint: "Browse active and upcoming events.",
-    releaseNotes: "What's New", releaseNotesKicker: "UPDATE 1.1.7.5",
+    releaseNotes: "What's New", releaseNotesKicker: "UPDATE 1.1.7.6",
     releaseNotesTitle: "Update highlights", releaseNotesAdded: "New content",
     releaseNotesFixed: "Fixes and improvements",
     releaseNotesLoginEvent: "NEON Login event with 15 rewards and the New Era badge.",
@@ -1736,6 +1738,18 @@ const KAMIKAZE_SPAWN_CHANCE = 0.12;
 const KAMIKAZE_FUSE_SECONDS = 1.2;
 const KAMIKAZE_BLAST_RADIUS = 56;
 const KAMIKAZE_EXPLOSION_SECONDS = 0.36;
+const BALANCE_NEON_01 = Object.freeze({
+  1: { bossHealth: 150, kamikazeExtra: 0, homingCount: 0, homingCycle: 1, bossExtraDamage: 0 },
+  2: { bossHealth: 155, kamikazeExtra: 0, homingCount: 0, homingCycle: 1, bossExtraDamage: 0 },
+  3: { bossHealth: 170, kamikazeExtra: 0, homingCount: 0, homingCycle: 1, bossExtraDamage: 0 },
+  4: { bossHealth: 170, kamikazeExtra: 0, homingCount: 0, homingCycle: 1, bossExtraDamage: 0 },
+  5: { bossHealth: 170, kamikazeExtra: 0, homingCount: 0, homingCycle: 1, bossExtraDamage: 0 },
+  6: { bossHealth: 175, kamikazeExtra: 1, homingCount: 1, homingCycle: 1, bossExtraDamage: 1.5 },
+  7: { bossHealth: 180, kamikazeExtra: 1.7, homingCount: 2, homingCycle: 3, bossExtraDamage: 1.7 },
+  8: { bossHealth: 190, kamikazeExtra: 2.4, homingCount: 3, homingCycle: 4, bossExtraDamage: 3 },
+  9: { bossHealth: 240, kamikazeExtra: 4.4, homingCount: 4, homingCycle: 5, bossExtraDamage: 5 },
+  10: { bossHealth: 340, kamikazeExtra: 6, homingCount: 5, homingCycle: 6, bossExtraDamage: 6.3 }
+});
 const BACKUP_ITERATIONS = 250000;
 const ENEMY_SCORE = 50;
 const SCORE_PER_COIN_REWARD = 100;
@@ -3692,6 +3706,20 @@ function upgradeValue(type, level = account?.upgrades?.[type] ?? 1) {
   return Math.max(1, level);
 }
 
+function balanceNeon01Level() {
+  if (!account?.upgrades) return 1;
+  const levels = ["damage", "hull", "shield"].map((type) =>
+    Number.isInteger(account.upgrades[type])
+      ? Math.max(1, Math.min(MAX_UPGRADE_LEVEL, account.upgrades[type]))
+      : 1
+  );
+  return Math.min(...levels);
+}
+
+function balanceNeon01Config() {
+  return BALANCE_NEON_01[balanceNeon01Level()];
+}
+
 function renderUpgrades() {
   if (!account) return;
   const damage = upgradeValue("damage");
@@ -4866,6 +4894,7 @@ function spawnBoss() {
   if (game.boss) return;
   const immediate = settings.quality === "minimum";
   const bossType = chooseBossType();
+  const balanceConfig = balanceNeon01Config();
   const holidayEvent = game.eventId
     ? eventData.events.find((event) => event.id === game.eventId && event.gameMode === "christmas")
     : null;
@@ -4874,12 +4903,13 @@ function spawnBoss() {
   game.boss = {
     ...bossType,
     attackInterval: bossType.attackInterval * BOSS_ATTACK_RATE_MULTIPLIER,
+    balanceShotIndex: 0,
     x: canvas.width / 2,
     y: immediate ? 88 : -58,
     targetY: 88,
     nameKey: eventBoss ? "bossNameHoliday" : bossType.nameKey,
-    maxHealth: eventBoss ? 100 : bossType.health,
-    health: eventBoss ? 100 : bossType.health,
+    maxHealth: balanceConfig.bossHealth,
+    health: balanceConfig.bossHealth,
     phase: immediate ? (guarded ? "guarded" : "vulnerable") : "arriving",
     guards: [],
     motionElapsed: 0,
@@ -4896,10 +4926,11 @@ function spawnBoss() {
 
 function spawnYetiBoss(event) {
   const immediate = settings.quality === "minimum";
+  const balanceConfig = balanceNeon01Config();
   game.boss = {
     id: "yeti",
-    health: event.yeti.health,
-    maxHealth: event.yeti.health,
+    health: balanceConfig.bossHealth,
+    maxHealth: balanceConfig.bossHealth,
     x: canvas.width / 2,
     y: immediate ? 88 : -58,
     targetY: 88,
@@ -4913,6 +4944,7 @@ function spawnYetiBoss(event) {
     guards: [],
     motionElapsed: 0,
     shotElapsed: 0,
+    balanceShotIndex: 0,
     kamikazeElapsed: 0,
     enragedElapsed: 0,
     enraged: false,
@@ -5000,6 +5032,10 @@ function updateYetiBoss(boss, delta) {
     if (boss.telegraph.remaining <= 0) {
       const telegraph = boss.telegraph;
       const speed = (telegraph.attack === "yeti-laser" ? 440 : 125) * BOSS_PROJECTILE_SPEED_MULTIPLIER;
+      const balance = balanceNeon01Config();
+      const cycleIndex = (boss.balanceShotIndex || 0) % balance.homingCycle;
+      const homing = cycleIndex < balance.homingCount;
+      boss.balanceShotIndex = (boss.balanceShotIndex || 0) + 1;
       for (const spread of [-0.16, 0, 0.16]) {
         const angle = telegraph.angle + spread;
         game.enemyBullets.push({
@@ -5009,8 +5045,10 @@ function updateYetiBoss(boss, delta) {
           vy: Math.sin(angle) * speed,
           color: telegraph.color,
           shape: telegraph.attack === "yeti-laser" ? "laser" : "orb",
-          damage: 3,
-          shieldDamage: 2
+          damage: 3 + (homing ? balance.bossExtraDamage : 0),
+          shieldDamage: 2 + (homing ? balance.bossExtraDamage : 0),
+          homing,
+          homingRate: homing ? 5.5 : 0
         });
       }
       if (telegraph.attack === "yeti-laser") playEventAudio(eventAudio.yetiLaser);
@@ -15391,6 +15429,10 @@ function updateBoss(delta) {
     boss.shotElapsed += delta;
     const fireTelegraphedAttack = (telegraph) => {
       const { x: startX, y: startY, angle } = telegraph;
+      const balance = balanceNeon01Config();
+      const cycleIndex = (boss.balanceShotIndex || 0) % balance.homingCycle;
+      const homing = cycleIndex < balance.homingCount;
+      boss.balanceShotIndex = (boss.balanceShotIndex || 0) + 1;
       const fireShot = (shotAngle, speed, shape) => {
         game.enemyBullets.push({
           x: startX,
@@ -15399,8 +15441,10 @@ function updateBoss(delta) {
           vy: Math.sin(shotAngle) * speed * BOSS_PROJECTILE_SPEED_MULTIPLIER,
           color: boss.color,
           shape,
-          damage: 3,
-          shieldDamage: 2
+          damage: 3 + (homing ? balance.bossExtraDamage : 0),
+          shieldDamage: 2 + (homing ? balance.bossExtraDamage : 0),
+          homing,
+          homingRate: homing ? 5.5 : 0
         });
       };
       if (boss.attack === "spread") {
@@ -15491,9 +15535,14 @@ function detonateKamikaze(enemy) {
   enemy.detonated = true;
   if (Math.hypot(game.player.x - enemy.x, game.player.y - enemy.y) <= KAMIKAZE_BLAST_RADIUS) {
     const guardLevel = modifierStacks("kamikaze-guard");
+    const extraDamage = balanceNeon01Config().kamikazeExtra;
+    const baseDamage = enemy.launchedByYeti ? 3 : 6;
+    const baseShieldDamage = enemy.launchedByYeti ? 2 : 4;
+    const totalDamage = Math.max(0.25, baseDamage + extraDamage - guardLevel);
+    const totalShieldDamage = Math.max(0.25, baseShieldDamage + extraDamage - guardLevel);
     damagePlayer(
-      enemy.launchedByYeti ? 3 : Math.max(1, 6 - guardLevel),
-      { shieldDamage: enemy.launchedByYeti ? 2 : Math.max(1, 4 - guardLevel) }
+      totalDamage,
+      { shieldDamage: totalShieldDamage }
     );
   }
   burst(enemy.x, enemy.y, "#ff8c28");
@@ -15915,6 +15964,17 @@ function updateGame(delta) {
     if (bullet.telegraphRemaining > 0) {
       bullet.telegraphRemaining = Math.max(0, bullet.telegraphRemaining - enemyDelta);
       return true;
+    }
+    if (bullet.homing) {
+      const targetAngle = Math.atan2(game.player.y - bullet.y, game.player.x - bullet.x);
+      const currentAngle = Math.atan2(bullet.vy, bullet.vx);
+      let angleDifference = targetAngle - currentAngle;
+      while (angleDifference > Math.PI) angleDifference -= Math.PI * 2;
+      while (angleDifference < -Math.PI) angleDifference += Math.PI * 2;
+      const angle = currentAngle + angleDifference * Math.min(1, (bullet.homingRate || 5) * enemyDelta);
+      const speed = Math.hypot(bullet.vx, bullet.vy);
+      bullet.vx = Math.cos(angle) * speed;
+      bullet.vy = Math.sin(angle) * speed;
     }
     bullet.x += bullet.vx * enemyDelta;
     bullet.y += bullet.vy * enemyDelta;

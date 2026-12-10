@@ -1769,9 +1769,9 @@ test("background music settings apply the saved volume, mute, and menu/game filt
     assert.match(serviceWorker, /"\.\/SONS\/NaveEspacialMotor\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremeventos\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremskins\.mpeg"/);
-    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v101`/);
-    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=108"/);
-    assert.match(serviceWorker, /"\.\/css\/style\.css\?v=77"/);
+    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v103`/);
+    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=109"/);
+    assert.match(serviceWorker, /"\.\/css\/style\.css\?v=78"/);
     assert.match(serviceWorker, /"\.\/data\/clan-crests\.json"/);
     assert.match(serviceWorker, /"\.\/data\/skins\.json\?v=119"/);
     assert.match(serviceWorker, /"\.\/data\/store\.json\?v=118"/);
@@ -2554,6 +2554,48 @@ test("the plus-button skill view returns to skins while the Evolution tab return
   assert.match(app, /activeSkinCategory === "ship" && owned &&/);
 });
 
+test("Balanceamento Neon 01 uses the ten-level table for bosses and kamikazes", async () => {
+  const balanceSource = app.slice(
+    app.indexOf("const BALANCE_NEON_01"),
+    app.indexOf("\nconst BACKUP_ITERATIONS")
+  );
+  const context = {
+    account: { upgrades: { damage: 6, hull: 6, shield: 6 } },
+    MAX_UPGRADE_LEVEL: 10
+  };
+  runInNewContext(
+    `${balanceSource}\nglobalThis.BALANCE_NEON_01 = BALANCE_NEON_01;`,
+    context
+  );
+  assert.deepEqual(
+    Object.values(context.BALANCE_NEON_01).map((entry) => entry.bossHealth),
+    [150, 155, 170, 170, 170, 175, 180, 190, 240, 340]
+  );
+  assert.deepEqual(
+    Object.values(context.BALANCE_NEON_01).map((entry) => entry.kamikazeExtra),
+    [0, 0, 0, 0, 0, 1, 1.7, 2.4, 4.4, 6]
+  );
+  assert.deepEqual(
+    Object.values(context.BALANCE_NEON_01).map((entry) => entry.homingCount),
+    [0, 0, 0, 0, 0, 1, 2, 3, 4, 5]
+  );
+  assert.deepEqual(
+    Object.values(context.BALANCE_NEON_01).map((entry) => entry.homingCycle),
+    [1, 1, 1, 1, 1, 1, 3, 4, 5, 6]
+  );
+
+  const subsite = await readFile(
+    new URL("../SITES/balanceamento-neon-01/index.html", import.meta.url),
+    "utf8"
+  );
+  assert.match(subsite, /Balanceamento Neon 01/);
+  assert.match(subsite, /Versão <strong>1\.1\.7\.6<\/strong>/);
+  assert.match(subsite, /menor nível entre dano, casco e escudo/);
+  assert.match(app, /function balanceNeon01Level\(\)/);
+  assert.match(app, /homingRate/);
+  assert.match(app, /GAME_VERSION_AFTER_PATCH = "1\.1\.7\.6"/);
+});
+
 test("equipped ship abilities and Last Breath are marked on their skin cards", () => {
   const source = app.slice(
     app.indexOf("function hasLastBreathEquipped("),
@@ -2822,8 +2864,8 @@ test("the holiday inbox card updates from its announcement to the 1.1 release", 
   assert.equal(released[1].title.en, "New diamond token");
   assert.equal(released[1].read, false);
   assert.equal(context.updatePatchAnnouncement(released, Date.parse("2026-12-03T00:00:00-03:00")).length, 2);
-  assert.match(app, /const GAME_VERSION_AFTER_PATCH = "1\.1\.7\.5"/);
-  assert.match(html, /id="game-version">1\.1\.7\.5/);
+  assert.match(app, /const GAME_VERSION_AFTER_PATCH = "1\.1\.7\.6"/);
+  assert.match(html, /id="game-version">1\.1\.7\.6/);
   assert.match(app, /version\.textContent = released \? GAME_VERSION_AFTER_PATCH : GAME_VERSION_BEFORE_PATCH/);
   assert.match(app, /christmas-update-message/);
   assert.match(html, /data-i18n="releaseNotesDiamondToken"/);
@@ -3033,6 +3075,11 @@ test("bosses rotate through distinct attacks and stay below the health cap", () 
       },
       BOSS_TELEGRAPH_SECONDS: 0.45,
       BOSS_PROJECTILE_SPEED_MULTIPLIER: 1.25,
+      balanceNeon01Config: () => ({
+        bossExtraDamage: 0,
+        homingCount: 0,
+        homingCycle: 1
+      }),
       renderBossHud() {}, createBossGuardians() {}
     };
     runInNewContext(`${attackSource}\nglobalThis.updateBoss = updateBoss;`, attackContext);
@@ -3456,6 +3503,7 @@ test("kamikaze blasts and HP shields preserve damage boundaries, and Titanic hal
     game: { player: { x: 0, y: 0 } },
     modifierLevel: () => 0,
     modifierStacks: () => 0,
+    balanceNeon01Config: () => ({ kamikazeExtra: 0 }),
     damagePlayer: (damage, options) => {
       receivedDamage = damage;
       damageOptions = options;
