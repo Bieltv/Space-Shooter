@@ -1769,8 +1769,8 @@ test("background music settings apply the saved volume, mute, and menu/game filt
     assert.match(serviceWorker, /"\.\/SONS\/NaveEspacialMotor\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremeventos\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremskins\.mpeg"/);
-    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v106`/);
-    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=112"/);
+    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v107`/);
+    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=113"/);
     assert.match(serviceWorker, /"\.\/css\/style\.css\?v=81"/);
     assert.match(serviceWorker, /"\.\/data\/clan-crests\.json"/);
     assert.match(serviceWorker, /"\.\/data\/skins\.json\?v=119"/);
@@ -3840,6 +3840,18 @@ test("cached cloud accounts can sign in by player name", () => {
     { cloudUid: "cloud-user-2", normalizedName: "jogador", email: "" }
   ], "jogador"), null);
   assert.match(app, /cloudAccount = findCachedCloudAccountByUsername\(accounts, normalizedName\)/);
+});
+
+test("credential forms cannot fall back to browser GET submission before JavaScript is ready", () => {
+  for (const formId of ["login-form", "register-form", "backup-import-form"]) {
+    const form = html.match(new RegExp(`<form\\b[^>]*id="${formId}"[^>]*>`))?.[0];
+    assert.ok(form, `Expected form ${formId}`);
+    assert.match(form, /\bmethod="post"/);
+    const start = html.indexOf(form);
+    const end = html.indexOf("</form>", start);
+    assert.match(html.slice(start, end), /<button\b[^>]*type="submit"[^>]*disabled/);
+    assert.ok(app.includes(`$("#${formId}").querySelector('button[type="submit"]').disabled = false;`));
+  }
   assert.match(app, /body: \{ email: cloudAccount\.email, password \}/);
 });
 

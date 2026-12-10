@@ -17366,7 +17366,6 @@ function drawGame() {
       context.lineTo(game.player.x - 6, game.player.y - 8);
       context.closePath();
       context.fill();
-    }
   } else if (shipSkin.shape === "frost-crystal") {
     context.fillStyle = shipSkin.color;
     context.beginPath();
@@ -19267,6 +19266,7 @@ $("#backup-import-form").addEventListener("submit", async (event) => {
     submitButton.disabled = false;
   }
 });
+$("#backup-import-form").querySelector('button[type="submit"]').disabled = false;
 
 $("#open-export-account").addEventListener("click", () => {
   $("#export-account-error").textContent = "";
@@ -19939,10 +19939,12 @@ $("#login-form").addEventListener("submit", (event) => {
   event.preventDefault();
   void submitAuthForm(event.currentTarget, "login");
 });
+$("#login-form").querySelector('button[type="submit"]').disabled = false;
 $("#register-form").addEventListener("submit", (event) => {
   event.preventDefault();
   void submitAuthForm(event.currentTarget, "register");
 });
+$("#register-form").querySelector('button[type="submit"]').disabled = false;
 $("#guest-account-button").addEventListener("click", () => void startGuestSession());
 $("#open-cloud-migration").addEventListener("click", () => {
   $("#cloud-migration-error").textContent = "";

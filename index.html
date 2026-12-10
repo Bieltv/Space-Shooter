@@ -18,7 +18,7 @@
   <script defer src="js/config.js"></script>
   <script defer src="js/weekly-competition.js"></script>
   <script defer src="js/neon-league.js"></script>
-  <script defer src="js/app.js?v=112"></script>
+  <script defer src="js/app.js?v=113"></script>
 </head>
 
 <body>
@@ -162,12 +162,12 @@
         <button type="button" role="tab" aria-selected="false" aria-controls="register-form" id="register-tab"
           data-auth-mode="register" data-i18n="register">Criar conta</button>
       </div>
-      <form class="auth-form" id="login-form" autocomplete="on">
+      <form class="auth-form" id="login-form" method="post" autocomplete="on">
         <label><span data-i18n="loginIdentifier">E-mail ou nome antigo</span><input name="identity" type="text" required
             maxlength="254" autocomplete="username"></label>
         <label><span data-i18n="password">Senha</span><input name="password" type="password" required maxlength="128"
             autocomplete="current-password"></label>
-        <button class="neon-button pink" type="submit" data-i18n="login">Entrar</button>
+        <button class="neon-button pink" type="submit" disabled data-i18n="login">Entrar</button>
       </form>
       <button class="small-button guest-account-button" id="guest-account-button" type="button"
         data-i18n="guestContinue">Continuar como convidado</button>
@@ -175,7 +175,7 @@
         ao sair ou limpar os dados do navegador.</p>
       <p class="form-hint" data-i18n="accountPersistenceHint">Contas criadas com e-mail ficam salvas na nuvem. Entre com o
         mesmo e-mail e senha após limpar os dados do navegador; contas locais antigas precisam ser migradas primeiro.</p>
-      <form class="account-import" id="backup-import-form">
+      <form class="account-import" id="backup-import-form" method="post">
         <h2 data-i18n="backupImport">Importar conta JSON</h2>
         <p data-i18n="backupImportHint">Selecione seu backup criptografado e informe seu nome e senha.</p>
         <label><span data-i18n="playerName">Nome de jogador</span><input name="username" required minlength="3"
@@ -184,9 +184,9 @@
             maxlength="128" autocomplete="current-password"></label>
         <label><span data-i18n="backupFile">Arquivo de backup criptografado</span><input name="backup" type="file"
             accept=".json,application/json" required></label>
-        <button class="small-button" type="submit" data-i18n="backupImportButton">Importar conta</button>
+        <button class="small-button" type="submit" disabled data-i18n="backupImportButton">Importar conta</button>
       </form>
-      <form class="auth-form" id="register-form" autocomplete="on" hidden>
+      <form class="auth-form" id="register-form" method="post" autocomplete="on" hidden>
         <label><span data-i18n="playerName">Nome de jogador</span><input name="username" required minlength="3"
             maxlength="20" pattern="[\p{L}\p{N}_\-]{3,20}" autocomplete="username"></label>
         <label><span data-i18n="emailAddress">E-mail</span><input name="email" type="email" required maxlength="254"
@@ -199,7 +199,7 @@
               data-i18n="faqAcknowledgement">Li o FAQ e entendi que a conta é deste protótipo e que o pacote usa apenas
               moedas virtuais.</span> <button type="button" class="inline-link" data-faq data-i18n="faq">FAQ do
               jogo</button></span></label>
-        <button class="neon-button pink" type="submit" data-i18n="createAccount">Criar minha conta</button>
+        <button class="neon-button pink" type="submit" disabled data-i18n="createAccount">Criar minha conta</button>
       </form>
       <p class="auth-status" id="auth-status" role="status" aria-live="polite"></p>
       <p class="faq-notice" data-i18n="faqNotice">O FAQ explica o funcionamento atual do protótipo; não há pagamentos em
