@@ -14,11 +14,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=81">
+  <link rel="stylesheet" href="css/style.css?v=82">
   <script defer src="js/config.js"></script>
   <script defer src="js/weekly-competition.js"></script>
   <script defer src="js/neon-league.js"></script>
-  <script defer src="js/app.js?v=113"></script>
+  <script defer src="js/app.js?v=114"></script>
 </head>
 
 <body>
@@ -146,7 +146,7 @@
     </div>
   </header>
   <button class="login-event-side-button" id="login-event-side-button" type="button" data-screen="login-event"
-    data-i18n-aria-label="loginEventTitle" title="Login NEON" hidden>
+    data-i18n-aria-label="loginEventTitle" title="Neon Solar" hidden>
     <span aria-hidden="true">🎁</span>
     <span class="login-event-ready-indicator" id="login-event-ready-indicator" aria-hidden="true" hidden>!</span>
   </button>
@@ -282,9 +282,9 @@
     <section class="screen" id="screen-login-event" aria-labelledby="login-event-title" hidden>
       <div class="panel login-event-panel">
         <p class="eyebrow" data-i18n="loginEventKicker">EVENTO DE LOGIN</p>
-        <h2 id="login-event-title" data-i18n="loginEventTitle">Login NEON</h2>
-        <p class="section-copy" data-i18n="loginEventHint">Entre em dias diferentes para resgatar até 15 recompensas
-          entre 1 e 20 de dezembro. Não precisa manter uma sequência.</p>
+        <h2 id="login-event-title" data-i18n="loginEventTitle">Neon Solar</h2>
+        <p class="section-copy" data-i18n="loginEventHint">Entre em dias diferentes para resgatar 20 recompensas
+          entre 1 e 25 de janeiro. Dias perdidos não quebram a sequência.</p>
         <p class="login-event-countdown" id="login-event-countdown" role="timer" aria-live="polite"></p>
         <p class="login-event-progress" id="login-event-progress" role="status" aria-live="polite"></p>
         <div class="login-event-rewards" id="login-event-rewards"></div>
@@ -1447,6 +1447,33 @@
     </div>
   </dialog>
 
+  <dialog class="game-dialog" id="spend-confirmation-dialog" aria-labelledby="spend-confirmation-title"
+    aria-describedby="spend-confirmation-copy">
+    <div class="dialog-panel">
+      <p class="eyebrow" data-i18n="spendConfirmation">CONFIRMAR GASTO</p>
+      <h2 id="spend-confirmation-title"></h2>
+      <p class="section-copy" id="spend-confirmation-copy"></p>
+      <div class="purchase-breakdown">
+        <p><span id="spend-balance-label"></span><strong id="spend-balance"></strong></p>
+        <p><span data-i18n="spendCost">Gasto</span><strong id="spend-cost"></strong></p>
+        <p class="purchase-remaining"><span data-i18n="spendRemaining">Saldo restante</span><strong
+            id="spend-after"></strong></p>
+      </div>
+      <div class="purchase-breakdown" id="spend-secondary-breakdown" hidden>
+        <p><span id="spend-secondary-balance-label"></span><strong id="spend-secondary-balance"></strong></p>
+        <p><span data-i18n="spendCost">Gasto</span><strong id="spend-secondary-cost"></strong></p>
+        <p class="purchase-remaining"><span data-i18n="spendRemaining">Saldo restante</span><strong
+            id="spend-secondary-after"></strong></p>
+      </div>
+      <p id="spend-confirmation-error" class="dialog-error" role="status"></p>
+      <div class="dialog-actions">
+        <button type="button" class="neon-button muted" id="cancel-spend" data-i18n="cancel">Cancelar</button>
+        <button type="button" class="neon-button gold-button" id="confirm-spend"
+          data-i18n="spendConfirm">Confirmar gasto</button>
+      </div>
+    </div>
+  </dialog>
+
   <dialog class="game-dialog" id="friend-resource-gift-dialog" aria-labelledby="friend-resource-gift-title">
     <form class="dialog-panel" id="friend-resource-gift-form">
       <p class="eyebrow" data-i18n="purchaseConfirmation">CONFIRMAR PRESENTE</p>
@@ -1461,8 +1488,12 @@
       </label>
       <label><span data-i18n="giftAmount">Quantidade</span><input name="amount" type="number" min="1" max="10000"
           required value="100"></label>
-      <p class="purchase-breakdown"><span data-i18n="yourBalance">Seu saldo</span><strong
-          id="friend-resource-gift-balance">0</strong></p>
+      <div class="purchase-breakdown">
+        <p><span data-i18n="yourBalance">Seu saldo</span><strong id="friend-resource-gift-balance">0</strong></p>
+        <p><span data-i18n="spendCost">Gasto</span><strong id="friend-resource-gift-cost">0</strong></p>
+        <p class="purchase-remaining"><span data-i18n="spendRemaining">Saldo restante</span><strong
+            id="friend-resource-gift-after">0</strong></p>
+      </div>
       <p class="dialog-error" id="friend-resource-gift-error" role="status"></p>
       <div class="dialog-actions">
         <button type="button" class="neon-button muted" id="cancel-friend-resource-gift"
@@ -1858,12 +1889,12 @@
   <dialog class="game-dialog scheduled-update-dialog" id="scheduled-update-dialog"
     aria-labelledby="scheduled-update-title" aria-describedby="scheduled-update-copy">
     <div class="dialog-panel scheduled-update-panel">
-      <p class="eyebrow" data-i18n="scheduledUpdateKicker">ATUALIZAÇÃO DE NATAL · VERSÃO 1.1</p>
+      <p class="eyebrow" data-i18n="scheduledUpdateKicker">ATUALIZAÇÃO DE ANO-NOVO · VERSÃO 1.2</p>
       <h2 id="scheduled-update-title" data-i18n="scheduledUpdateTitle">Atualização do jogo em andamento</h2>
-      <p class="section-copy" id="scheduled-update-copy" data-i18n="scheduledUpdateCopy">Estamos preparando o Passe
-        do Néon e os conteúdos de Natal. O acesso ao jogo será liberado ao fim da manutenção.</p>
-      <p class="scheduled-update-window" data-i18n="scheduledUpdateWindow">Manutenção: 30/11, 23h – 01/12, 2h
-        (horário de Brasília).</p>
+      <p class="section-copy" id="scheduled-update-copy" data-i18n="scheduledUpdateCopy">Estamos preparando o evento
+        Neon Solar e as melhorias de habilidade da versão 1.2. O acesso será liberado ao fim da manutenção.</p>
+      <p class="scheduled-update-window" data-i18n="scheduledUpdateWindow">Manutenção: 31/12/2026, 23h – 01/01/2027,
+        2h (horário de Brasília).</p>
       <p class="scheduled-update-return"><span data-i18n="scheduledUpdateCountdown">Retorno previsto em</span>
         <strong id="scheduled-update-countdown" role="timer" aria-live="off">03:00:00</strong>
       </p>
@@ -1872,7 +1903,7 @@
 
   <dialog class="game-dialog" id="release-notes-dialog" aria-labelledby="release-notes-title">
     <div class="dialog-panel release-notes-panel">
-      <p class="eyebrow" data-i18n="releaseNotesKicker1176">ATUALIZAÇÃO 1.1.7.6</p>
+      <p class="eyebrow" id="release-notes-kicker">ATUALIZAÇÃO 1.1.7.6</p>
       <h2 id="release-notes-title" data-i18n="releaseNotesTitle">Novidades da atualização</h2>
       <section>
         <h3 data-i18n="releaseNotesAdded">Novo conteúdo</h3>
@@ -1883,6 +1914,9 @@
           <li data-i18n="releaseNotesShop">Skins básicas por Neon-moedas e compras de caixas em lote.</li>
           <li data-i18n="releaseNotesBosses">Três novos chefes alternam com o chefe hexagonal em partidas casuais, ranqueadas e eventos.</li>
           <li data-i18n="releaseNotesBalance1176">Balanceamento Neon 01: chefes, kamikazes e projéteis teleguiados foram ajustados pelos níveis das evoluções.</li>
+          <li data-release-12 hidden data-i18n="releaseNotesEvent12">Evento Neon Solar: 20 recompensas em 25 dias, sem perder progresso por dias ausentes.</li>
+          <li data-release-12 hidden data-i18n="releaseNotesSkills12">Cartas universais evoluem Meu Último Suspiro até o nível 13 e ampliam sua duração.</li>
+          <li data-release-12 hidden data-i18n="releaseNotesDrops12">Luck Drops e caixas podem conceder cartas de habilidade, de 1 a 100 por prêmio.</li>
           <li data-i18n="releaseNotesCombat1175">Inimigos podem alcançar 500 px/s; card com progresso do ranking casual e das fases de evento.</li>
           <li data-i18n="releaseNotesFrames1175">Texturas de Sol &amp; Terra e Andrômeda atualizadas; banners continuam reservados para a versão 1.2.</li>
           <li data-i18n="releaseNotesKamikaze">Bolas kamikazes avisam antes de explodir; desvie do raio de explosão para preservar vidas.</li>

@@ -6763,6 +6763,21 @@ body[data-quality="minimum"] .skin-visual.christmas-lights {
   color: var(--muted);
 }
 
+.skill-card-progress {
+  display: grid;
+  gap: 5px;
+}
+
+.skill-card-progress-bar {
+  width: 100%;
+  height: 10px;
+  accent-color: var(--cyan);
+}
+
+.skill-card-progress small {
+  color: var(--cyan);
+}
+
 .game-sites-panel {
   max-width: 760px;
 }

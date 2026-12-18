@@ -241,6 +241,11 @@ function sanitizeGameState(value) {
   state.rankedModeUnlocked = state.rankedModeUnlocked === true;
   state.favoriteSkins = sanitizeFavoriteSkins(state.favoriteSkins);
   state.coins = boundedInteger(state.coins, MAX_CURRENCY_BALANCE);
+  state.skillCards = boundedInteger(state.skillCards, MAX_CURRENCY_BALANCE);
+  state.lastBreathLevel = Number.isSafeInteger(state.lastBreathLevel)
+    ? Math.max(1, Math.min(13, state.lastBreathLevel))
+    : 1;
+  state.lastBreathCardGranted = state.lastBreathCardGranted === true;
   state.diamonds = boundedInteger(state.diamonds, MAX_CURRENCY_BALANCE);
   state.giantRouletteTickets = boundedInteger(state.giantRouletteTickets, Number.MAX_SAFE_INTEGER);
   state.clanCoinsSpent = boundedInteger(state.clanCoinsSpent, MAX_CURRENCY_BALANCE);
@@ -322,6 +327,20 @@ function sanitizeGameState(value) {
   state.shipSkills = Object.fromEntries(Object.entries(shipSkills)
     .filter(([skinId, skillId]) => /^[a-z0-9_-]{1,80}$/i.test(skinId) &&
       skillId === "last-breath"));
+  const normalizeLoginEventProgress = (progress, maxRewards) => {
+    const claimedDays = new Set(Array.isArray(progress?.claimedDays)
+      ? progress.claimedDays.filter((day) => Number.isSafeInteger(day) && day >= 1 && day <= maxRewards)
+      : []);
+    const contiguousDays = [];
+    for (let day = 1; day <= maxRewards && claimedDays.has(day); day += 1) contiguousDays.push(day);
+    return {
+      claimedDays: contiguousDays,
+      lastClaimDate: typeof progress?.lastClaimDate === "string" &&
+        /^\d{4}-\d{2}-\d{2}$/.test(progress.lastClaimDate) ? progress.lastClaimDate : ""
+    };
+  };
+  state.neonLoginEventProgress = normalizeLoginEventProgress(state.neonLoginEventProgress, 15);
+  state.neonSolarLoginEventProgress = normalizeLoginEventProgress(state.neonSolarLoginEventProgress, 20);
   state.closeCallRetryAt = Number.isSafeInteger(state.closeCallRetryAt) &&
     state.closeCallRetryAt > 0 ? state.closeCallRetryAt : 0;
   if (state.weeklyCompetition && typeof state.weeklyCompetition === "object" &&

@@ -1,8 +1,10 @@
 const GAME_PATCH_RELEASE_AT = Date.parse("2026-12-01T00:00:00-03:00");
-const SCHEDULED_UPDATE_START_AT = Date.parse("2026-11-30T23:00:00-03:00");
-const SCHEDULED_UPDATE_END_AT = Date.parse("2026-12-01T02:00:00-03:00");
+const GAME_VERSION_12_RELEASE_AT = Date.parse("2027-01-01T00:00:00-03:00");
+const SCHEDULED_UPDATE_START_AT = Date.parse("2026-12-31T23:00:00-03:00");
+const SCHEDULED_UPDATE_END_AT = Date.parse("2027-01-01T02:00:00-03:00");
 const GAME_VERSION_BEFORE_PATCH = "1.0.15";
 const GAME_VERSION_AFTER_PATCH = "1.1.7.6";
+const GAME_VERSION_12 = "1.2";
 const RANKED_RELEASE_VERSION = "1.2";
 const DEVELOPMENT_VERSION = "1.2";
 const VERSION_12_PROFILE_FRAME_IDS = new Set(["sol_e_terra", "solar_earth_banner"]);
@@ -47,6 +49,10 @@ const translations = {
     passPresaleTempestReward: "Inclui o conjunto Tempest completo e 300 diamantes de volta.",
     passPresaleTempestBuy: "Comprar pré-venda Tempest",
     releaseNotesKicker1176: "ATUALIZAÇÃO 1.1.7.6",
+    releaseNotesKicker12: "ATUALIZAÇÃO 1.2",
+    releaseNotesEvent12: "Evento Neon Solar: 20 recompensas em 25 dias, sem perder progresso por dias ausentes.",
+    releaseNotesSkills12: "Cartas universais evoluem Meu Último Suspiro até o nível 13 e ampliam sua duração.",
+    releaseNotesDrops12: "Luck Drops e caixas podem conceder cartas de habilidade, de 1 a 100 por prêmio.",
     releaseNotesBalance1176: "Balanceamento Neon 01: chefes, kamikazes e projéteis teleguiados foram ajustados pelos níveis das evoluções.",
     releaseNotesCombat1175: "Inimigos podem alcançar 500 px/s; card com progresso do ranking casual e das fases de evento.",
     releaseNotesFrames1175: "Texturas de Sol & Terra e Andrômeda atualizadas; banners continuam reservados para a versão 1.2.",
@@ -285,8 +291,8 @@ const translations = {
     bossNameHexagon: "Hexágono Rubro", bossNameSolar: "Núcleo Solar",
     bossNamePrism: "Prisma Glacial", bossNameVoid: "Bastião do Vazio", bossNameHoliday: "Chefe Natalino",
     bossNameYeti: "YETI",
-    loginEventTitle: "Login NEON", loginEventKicker: "EVENTO DE LOGIN",
-    loginEventHint: "Entre em dias diferentes para resgatar até 15 recompensas entre 1 e 20 de dezembro. Não precisa manter uma sequência.",
+    loginEventTitle: "Neon Solar", loginEventKicker: "EVENTO DE LOGIN",
+    loginEventHint: "Entre em dias diferentes para resgatar 20 recompensas entre 1 e 25 de janeiro. Dias perdidos não quebram a sequência.",
     loginEventStartsIn: "O evento começa em {time}.",
     loginEventEndsIn: "O evento termina em {time}.",
     loginEventAvailableToday: "Sua recompensa de hoje está disponível!",
@@ -304,6 +310,7 @@ const translations = {
     loginEventRewardDiamonds: "{amount} diamantes",
     loginEventRewardLuckDay: "Luck Day · guardada no Cofre",
     loginEventRewardBadge: "Emblema {name}",
+    loginEventRewardSkillCards: "{amount} cartas de habilidade",
     loginEventBadgeUnknown: "Nova Era",
     luckDayDropResult: "Luck Day: +{amount} diamantes.",
     adminMode: "Painel ADM", adminPanel: "Painel administrativo", adminRequestSite: "Solicitar acesso ADM",
@@ -379,10 +386,10 @@ const translations = {
     uncommonPackOwned: "Você já possui todas as skins do Pacote Incomum.",
     uncommonPackInsufficient: "Você precisa de 10.000 Neon-moedas para comprar o Pacote Incomum.",
     gameVersion: "Versão do jogo",
-    scheduledUpdateKicker: "ATUALIZAÇÃO DE NATAL · VERSÃO 1.1",
+    scheduledUpdateKicker: "ATUALIZAÇÃO DE ANO-NOVO · VERSÃO 1.2",
     scheduledUpdateTitle: "Atualização do jogo em andamento",
-    scheduledUpdateCopy: "Estamos preparando o Passe do Néon e os conteúdos de Natal. O acesso ao jogo será liberado ao fim da manutenção.",
-    scheduledUpdateWindow: "Manutenção: 30/11, 23h – 01/12, 2h (horário de Brasília).",
+    scheduledUpdateCopy: "Estamos preparando o evento Neon Solar e as melhorias de habilidade da versão 1.2. O acesso será liberado ao fim da manutenção.",
+    scheduledUpdateWindow: "Manutenção: 31/12/2026, 23h – 01/01/2027, 2h (horário de Brasília).",
     scheduledUpdateCountdown: "Retorno previsto em",
     masterPanel: "Painel mestre",
     masterPanelHint: "Acesso restrito à conta que administra o jogo.",
@@ -473,7 +480,16 @@ const translations = {
     closeCallPhaseStart: "Fase {phase} iniciada. Sobreviva às duas partes.",
     closeCallNoPowerUps: "Todas as escolhas foram usadas. A próxima parte começará sem power-up.",
     lastBreathTitle: "Meu Último Suspiro",
-    lastBreathDescription: "Quando suas vidas normais acabam, você ganha 3 vidas brancas extras, uma a cada 10 segundos (30 segundos no total). Durante esse tempo, power-ups desaparecem e não podem ser coletados. Quando a barra branca acabar, você morre.",
+    lastBreathDescription: "Quando suas vidas normais acabam, você ganha vidas brancas extras. A habilidade começa com 30 segundos e ganha 4 segundos por nível; power-ups desaparecem durante esse tempo.",
+    lastBreathLevel: "Nível {level}/13",
+    lastBreathDuration: "Duração: {seconds} segundos",
+    lastBreathUpgrade: "Melhorar habilidade",
+    lastBreathUpgradePrice: "{coins} Neon-moedas · {cards} cartas",
+    lastBreathCardProgress: "{available}/{required} cartas",
+    lastBreathMaximum: "Nível máximo alcançado.",
+    lastBreathUpgradeSuccess: "Meu Último Suspiro evoluiu para o nível {level}.",
+    skillCards: "cartas de habilidade",
+    skillCardOdds: "{amount} cartas de habilidade",
     lastBreathActive: "MEU ÚLTIMO SUSPIRO",
     shipSkillsTitle: "Habilidades",
     shipSkillCategoryShip: "Habilidades de nave",
@@ -590,6 +606,8 @@ const translations = {
     patchMessageUpcomingBody: "Em 1º de dezembro chega a atualização de Natal 1.1, com o Passe do Néon e os eventos natalinos.",
     patchMessageReleasedTitle: "Atualização de Natal 1.1 disponível",
     patchMessageReleasedBody: "A atualização 1.1 chegou com o Login NEON, o Passe do Néon, eventos de Natal e o Pacote Fim de Ano.",
+    patchMessage12ReleasedTitle: "Atualização Neon Solar 1.2 disponível",
+    patchMessage12ReleasedBody: "A versão 1.2 chegou com o evento Neon Solar, cartas de habilidade e melhorias para Meu Último Suspiro.",
     promoCode: "Código promocional", redeemCode: "Resgatar código",
     promoCodeInvalid: "Código inválido ou inativo.", promoCodeUsed: "Este código já foi resgatado nesta conta.",
     promoCodeSuccess: "Código resgatado! Sua recompensa está na caixa de entrada.",
@@ -752,6 +770,9 @@ const translations = {
     logout: "Sair da conta", newAccountOffer: "OFERTA DE NOVA CONTA", viewOffer: "Ver pacote",
     yourBalance: "Seu saldo", packageCost: "Custo do pacote", balanceAfter: "Saldo após comprar",
     purchaseConfirmation: "CONFIRMAR COMPRA", cancel: "Cancelar", buy: "Comprar",
+    spendConfirmation: "CONFIRMAR GASTO", spendCost: "Gasto", spendRemaining: "Saldo restante",
+    spendDescription: "Confira o custo e o saldo restante antes de confirmar.",
+    spendConfirm: "Confirmar gasto", spendInsufficient: "Saldo insuficiente para concluir este gasto.",
     close: "Fechar", noOffers: "Nenhuma oferta disponível para esta conta no momento.",
     offerExpires: "Sua oferta termina em", packagePurchased: "Pacote comprado e guardado no Cofre.",
     packageExpired: "A oferta do Pacote Inicial expirou.", insufficientCoins: "Moedas insuficientes para comprar este pacote.",
@@ -855,6 +876,10 @@ const translations = {
     passPresaleTempestReward: "Includes the complete Tempest set and 300 diamonds back.",
     passPresaleTempestBuy: "Buy Tempest presale",
     releaseNotesKicker1176: "UPDATE 1.1.7.6",
+    releaseNotesKicker12: "UPDATE 1.2",
+    releaseNotesEvent12: "Neon Solar event: 20 rewards over 25 days; missed days do not break progress.",
+    releaseNotesSkills12: "Universal cards upgrade Meu Último Suspiro to level 13 and extend its duration.",
+    releaseNotesDrops12: "Luck Drops and loot boxes can award skill cards, 1–100 per reward.",
     releaseNotesBalance1176: "Neon Balance 01: bosses, kamikazes and homing projectiles now scale with evolution levels.",
     releaseNotesCombat1175: "Enemies can reach 500 px/s; a card tracks progress toward casual leaderboard ranks and event phases.",
     releaseNotesFrames1175: "Sun & Earth and Andromeda textures updated; their banners remain reserved for version 1.2.",
@@ -1093,8 +1118,8 @@ const translations = {
     bossNameHexagon: "Crimson Hex", bossNameSolar: "Solar Core",
     bossNamePrism: "Frost Prism", bossNameVoid: "Void Bastion", bossNameHoliday: "Holiday Boss",
     bossNameYeti: "YETI",
-    loginEventTitle: "NEON Login", loginEventKicker: "LOGIN EVENT",
-    loginEventHint: "Log in on different days to claim up to 15 rewards between December 1 and 20. No streak required.",
+    loginEventTitle: "Neon Solar", loginEventKicker: "LOGIN EVENT",
+    loginEventHint: "Log in on different days to claim 20 rewards between January 1 and 25. Missed days do not break your progress.",
     loginEventStartsIn: "The event starts in {time}.",
     loginEventEndsIn: "The event ends in {time}.",
     loginEventAvailableToday: "Today's reward is ready to claim!",
@@ -1112,6 +1137,7 @@ const translations = {
     loginEventRewardDiamonds: "{amount} diamonds",
     loginEventRewardLuckDay: "Luck Day · saved in the Vault",
     loginEventRewardBadge: "{name} badge",
+    loginEventRewardSkillCards: "{amount} skill cards",
     loginEventBadgeUnknown: "New Era",
     luckDayDropResult: "Luck Day: +{amount} diamonds.",
     adminMode: "Admin panel", adminPanel: "Admin panel", adminRequestSite: "Request admin access",
@@ -1187,10 +1213,10 @@ const translations = {
     uncommonPackOwned: "You already own all skins in the Uncommon Pack.",
     uncommonPackInsufficient: "You need 10,000 Neon Coins to buy the Uncommon Pack.",
     gameVersion: "Game version",
-    scheduledUpdateKicker: "CHRISTMAS UPDATE · VERSION 1.1",
+    scheduledUpdateKicker: "NEW YEAR UPDATE · VERSION 1.2",
     scheduledUpdateTitle: "Game update in progress",
-    scheduledUpdateCopy: "We're preparing the Neon Pass and Christmas content. Game access will return when maintenance is complete.",
-    scheduledUpdateWindow: "Maintenance: Nov 30, 11 PM – Dec 1, 2 AM (Brasilia time).",
+    scheduledUpdateCopy: "We're preparing the Neon Solar event and version 1.2 skill upgrades. Game access will return when maintenance is complete.",
+    scheduledUpdateWindow: "Maintenance: Dec 31, 2026, 11 PM – Jan 1, 2027, 2 AM (Brasilia time).",
     scheduledUpdateCountdown: "Expected return in",
     masterPanel: "Master panel",
     masterPanelHint: "Restricted to the account that administers the game.",
@@ -1281,7 +1307,16 @@ const translations = {
     closeCallPhaseStart: "Phase {phase} started. Survive both parts.",
     closeCallNoPowerUps: "All choices have been used. The next part will start without a power-up.",
     lastBreathTitle: "My Last Breath",
-    lastBreathDescription: "When your normal lives run out, you gain 3 extra white lives, one every 10 seconds (30 seconds total). Power-ups disappear and cannot be collected during this time. When the white bar runs out, you die.",
+    lastBreathDescription: "When your normal lives run out, you gain extra white lives. The skill starts at 30 seconds and gains 4 seconds per level; power-ups disappear during this time.",
+    lastBreathLevel: "Level {level}/13",
+    lastBreathDuration: "Duration: {seconds} seconds",
+    lastBreathUpgrade: "Upgrade skill",
+    lastBreathUpgradePrice: "{coins} Neon Coins · {cards} cards",
+    lastBreathCardProgress: "{available}/{required} cards",
+    lastBreathMaximum: "Maximum level reached.",
+    lastBreathUpgradeSuccess: "My Last Breath upgraded to level {level}.",
+    skillCards: "skill cards",
+    skillCardOdds: "{amount} skill cards",
     lastBreathActive: "MY LAST BREATH",
     shipSkillsTitle: "Skills",
     shipSkillCategoryShip: "Ship skills",
@@ -1398,6 +1433,8 @@ const translations = {
     patchMessageUpcomingBody: "The Christmas 1.1 update arrives December 1 with the Neon Pass and Christmas events.",
     patchMessageReleasedTitle: "Christmas update 1.1 is here",
     patchMessageReleasedBody: "Update 1.1 has arrived with NEON Login, the Neon Pass, Christmas events, and the Year-End Pack.",
+    patchMessage12ReleasedTitle: "Neon Solar update 1.2 is here",
+    patchMessage12ReleasedBody: "Version 1.2 is here with the Neon Solar event, skill cards, and My Last Breath upgrades.",
     promoCode: "Promo code", redeemCode: "Redeem code",
     promoCodeInvalid: "This code is invalid or inactive.", promoCodeUsed: "This code has already been redeemed on this account.",
     promoCodeSuccess: "Code redeemed! Your reward is waiting in the inbox.",
@@ -1560,6 +1597,9 @@ const translations = {
     logout: "Sign out", newAccountOffer: "NEW ACCOUNT OFFER", viewOffer: "View pack",
     yourBalance: "Your balance", packageCost: "Pack price", balanceAfter: "Balance after purchase",
     purchaseConfirmation: "CONFIRM PURCHASE", cancel: "Cancel", buy: "Buy",
+    spendConfirmation: "CONFIRM SPEND", spendCost: "Cost", spendRemaining: "Remaining balance",
+    spendDescription: "Review the cost and remaining balance before confirming.",
+    spendConfirm: "Confirm spend", spendInsufficient: "Not enough balance to complete this spend.",
     close: "Close", noOffers: "There are no offers available for this account right now.",
     offerExpires: "Your offer expires in", packagePurchased: "Pack purchased and saved in the Vault.",
     packageExpired: "The Starter Pack offer has expired.", insufficientCoins: "You don't have enough coins to buy this pack.",
@@ -1677,6 +1717,9 @@ const YETI_EVENT_ID = "natal-yeti-2026";
 const SCORE_EVENT_ID = "pontuacao-neon-2027";
 const CLOSE_CALL_EVENT_ID = "por-um-triz-2027";
 const LAST_BREATH_SKILL_ID = "last-breath";
+const LAST_BREATH_CARD_REQUIREMENTS = Object.freeze([2, 10, 35, 60, 100, 150, 225, 325, 450, 600, 800, 1000]);
+const LAST_BREATH_BASE_DURATION_SECONDS = 30;
+const LAST_BREATH_SECONDS_PER_LEVEL = 4;
 const CLOSE_CALL_POWER_UPS = ["triple", "shield", "regeneration", "temporal-distortion", "titanic"];
 const CLOSE_CALL_POWER_UP_NAMES = {
   triple: "tripleShot",
@@ -1924,6 +1967,8 @@ let pendingGiantRouletteQuantity = 0;
 let pendingGiantRouletteUsesTickets = false;
 let giantRouletteSpinInProgress = false;
 let giantRouletteRotation = 0;
+let pendingSpendConfirmation = null;
+let spendConfirmationInProgress = false;
 let pendingLuckDropQuantity = 1;
 let pendingStoreDropKind = "luckDrop";
 let pendingCoinSkinId = null;
@@ -2018,7 +2063,6 @@ function playEventAudio(audioSource) {
     });
   }
 }
-
 function updateShipMotorAudio() {
   const motor = eventAudio.motor;
   if (!settings.soundEffects || !game?.running) {
@@ -2043,7 +2087,7 @@ function stopShipMotorAudio() {
 
 function advanceBackgroundMusic() {
   if (settings.musicTrack === "all") {
-    const trackCount = versionIsAtLeast(GAME_VERSION_AFTER_PATCH, RANKED_RELEASE_VERSION) ||
+    const trackCount = versionIsAtLeast(currentGameVersion(), RANKED_RELEASE_VERSION) ||
         (hasClanPreviewAccess() && account.redeemedPromoCodes.includes("NEONCLA"))
       ? BACKGROUND_MUSIC_TRACKS.length
       : BACKGROUND_MUSIC_TRACKS.length - 1;
@@ -2065,7 +2109,7 @@ function stopJukeboxPreview() {
 
 function renderJukebox() {
   const list = $("#jukebox-track-list");
-  const loopAvailable = versionIsAtLeast(GAME_VERSION_AFTER_PATCH, RANKED_RELEASE_VERSION) ||
+  const loopAvailable = versionIsAtLeast(currentGameVersion(), RANKED_RELEASE_VERSION) ||
     (hasClanPreviewAccess() && account.redeemedPromoCodes.includes("NEONCLA"));
   const trackKeys = ["musicTrackNatal1", "musicTrackNatal2", "musicTrackNatal3"];
   if (loopAvailable) trackKeys.push("musicTrackLoop");
@@ -2123,7 +2167,7 @@ function renderJukebox() {
   }));
   const codeForm = document.createElement("form");
   codeForm.className = "jukebox-preview-code";
-  codeForm.hidden = versionIsAtLeast(GAME_VERSION_AFTER_PATCH, RANKED_RELEASE_VERSION) ||
+  codeForm.hidden = versionIsAtLeast(currentGameVersion(), RANKED_RELEASE_VERSION) ||
     (!hasClanPreviewAccess() && !hasAdminPanelAccess()) ||
     account.redeemedPromoCodes.includes("NEONCLA");
   const codeLabel = document.createElement("label");
@@ -2204,7 +2248,7 @@ function versionIsAtLeast(version, minimumVersion) {
 }
 
 function canAccessStartingSkillShortcut() {
-  return versionIsAtLeast(GAME_VERSION_AFTER_PATCH, RANKED_RELEASE_VERSION) || hasDevelopmentAccess();
+  return versionIsAtLeast(currentGameVersion(), RANKED_RELEASE_VERSION) || hasDevelopmentAccess();
 }
 
 function isDevelopmentVersion() {
@@ -2213,13 +2257,13 @@ function isDevelopmentVersion() {
 
 function rankedFeaturesEnabled() {
   return isGuestAccount() ||
-    GAME_VERSION_AFTER_PATCH === RANKED_RELEASE_VERSION ||
+    currentGameVersion() === RANKED_RELEASE_VERSION ||
     account?.rankedModeUnlocked === true ||
     isDevelopmentVersion();
 }
 
 function isVersion12BannerAvailable() {
-  return versionIsAtLeast(GAME_VERSION_AFTER_PATCH, "1.2") || isDevelopmentVersion();
+  return versionIsAtLeast(currentGameVersion(), GAME_VERSION_12) || isDevelopmentVersion();
 }
 
 function isVersion12ProfileFrame(frameId) {
@@ -2228,7 +2272,7 @@ function isVersion12ProfileFrame(frameId) {
 
 function clanFeaturesEnabled() {
   return isGuestAccount() ||
-    versionIsAtLeast(GAME_VERSION_AFTER_PATCH, RANKED_RELEASE_VERSION) ||
+    versionIsAtLeast(currentGameVersion(), RANKED_RELEASE_VERSION) ||
     (hasClanPreviewAccess() && account?.redeemedPromoCodes?.includes("NEONCLA"));
 }
 
@@ -2311,7 +2355,7 @@ function updateBackgroundMusic() {
 
 function renderMusicSettings() {
   const loopTrack = $("#music-track option[value=\"4\"]");
-  const loopAvailable = versionIsAtLeast(GAME_VERSION_AFTER_PATCH, RANKED_RELEASE_VERSION) ||
+  const loopAvailable = versionIsAtLeast(currentGameVersion(), RANKED_RELEASE_VERSION) ||
     (hasClanPreviewAccess() && account.redeemedPromoCodes.includes("NEONCLA"));
   loopTrack.hidden = !loopAvailable;
   loopTrack.disabled = !loopAvailable;
@@ -3048,8 +3092,7 @@ function normalizeVaultItems(savedItems) {
     }));
 }
 
-function normalizeLoginEventProgress(savedProgress) {
-  const maxRewards = storeData?.neonLoginEvent?.maxRewards || 15;
+function normalizeLoginEventProgress(savedProgress, maxRewards = storeData?.neonLoginEvent?.maxRewards || 15) {
   const savedDays = new Set(Array.isArray(savedProgress?.claimedDays)
     ? savedProgress.claimedDays.filter((day) => Number.isSafeInteger(day) && day >= 1 && day <= maxRewards)
     : []);
@@ -3060,6 +3103,16 @@ function normalizeLoginEventProgress(savedProgress) {
     ? savedProgress.lastClaimDate
     : "";
   return { claimedDays, lastClaimDate };
+}
+
+function loginEventProgressField(event) {
+  return event?.id === "neon-solar-2027"
+    ? "neonSolarLoginEventProgress"
+    : "neonLoginEventProgress";
+}
+
+function currentGameVersion(now = Date.now()) {
+  return now >= GAME_VERSION_12_RELEASE_AT ? GAME_VERSION_12 : GAME_VERSION_AFTER_PATCH;
 }
 
 function addVaultItem(nextAccount, type, quantity = 1, details = {}) {
@@ -3109,11 +3162,16 @@ function findAddedVaultItems(previousItems, nextItems) {
 }
 
 function updatePatchAnnouncement(messages, now = Date.now()) {
+  const solarReleased = now >= GAME_VERSION_12_RELEASE_AT;
   const released = now >= GAME_PATCH_RELEASE_AT;
-  const titleKey = released ? "patchMessageReleasedTitle" : "patchMessageUpcomingTitle";
-  const bodyKey = released ? "patchMessageReleasedBody" : "patchMessageUpcomingBody";
+  const titleKey = solarReleased
+    ? "patchMessage12ReleasedTitle"
+    : released ? "patchMessageReleasedTitle" : "patchMessageUpcomingTitle";
+  const bodyKey = solarReleased
+    ? "patchMessage12ReleasedBody"
+    : released ? "patchMessageReleasedBody" : "patchMessageUpcomingBody";
   const announcements = [{
-    id: "christmas-update-1-1",
+    id: solarReleased ? "neon-solar-update-1-2" : "christmas-update-1-1",
     title: {
       "pt-BR": translations["pt-BR"][titleKey],
       en: translations.en[titleKey]
@@ -3156,15 +3214,23 @@ function updatePatchAnnouncement(messages, now = Date.now()) {
 function maybeShowReleaseNotes() {
   const dialog = $("#release-notes-dialog");
   if (!account || Date.now() < GAME_PATCH_RELEASE_AT || isScheduledUpdateActive() ||
-    account.releaseNotesSeenVersion === GAME_VERSION_AFTER_PATCH || dialog.open) return;
+    account.releaseNotesSeenVersion === currentGameVersion() || dialog.open) return;
   dialog.showModal();
 }
 
 function updateReleaseUi() {
   const released = Date.now() >= GAME_PATCH_RELEASE_AT;
+  const gameVersion = currentGameVersion();
   const version = $("#game-version");
   const notesButton = $("#release-notes-quick-button");
-  if (version) version.textContent = released ? GAME_VERSION_AFTER_PATCH : GAME_VERSION_BEFORE_PATCH;
+  if (version) version.textContent = released ? gameVersion : GAME_VERSION_BEFORE_PATCH;
+  const notesKicker = $("#release-notes-kicker");
+  if (notesKicker) notesKicker.textContent = t(
+    gameVersion === GAME_VERSION_12 ? "releaseNotesKicker12" : "releaseNotesKicker1176"
+  );
+  $$("[data-release-12]").forEach((item) => {
+    item.hidden = gameVersion !== GAME_VERSION_12;
+  });
   if (notesButton) notesButton.hidden = !released || isScheduledUpdateActive();
   if (!account) return;
   const messages = updatePatchAnnouncement(account.inbox.messages);
@@ -3292,6 +3358,13 @@ function normalizeAccount(nextAccount) {
   const savedBadges = nextAccount.badges && typeof nextAccount.badges === "object" ? nextAccount.badges : {};
   const badges = Object.fromEntries(Object.entries(savedBadges)
     .filter(([id, earnedAt]) => typeof id === "string" && Number.isSafeInteger(earnedAt) && earnedAt > 0));
+  let skillCards = boundedInteger(nextAccount.skillCards, MAX_CURRENCY_BALANCE);
+  let lastBreathCardGranted = nextAccount.lastBreathCardGranted === true;
+  if (Date.now() >= GAME_VERSION_12_RELEASE_AT && badges["last-warrior"] &&
+    !lastBreathCardGranted && skillCards < MAX_CURRENCY_BALANCE) {
+    skillCards += 1;
+    lastBreathCardGranted = true;
+  }
   const equippedBadges = Array.isArray(nextAccount.equippedBadges)
     ? [...new Set(nextAccount.equippedBadges.filter((id) =>
       typeof id === "string" && /^[a-z0-9-]{1,60}$/i.test(id)))].slice(0, 3)
@@ -3508,6 +3581,11 @@ function normalizeAccount(nextAccount) {
     rankedProfileVisible: nextAccount.rankedProfileVisible === true,
     battlePassCollectionVisible: nextAccount.battlePassCollectionVisible !== false,
     coins: boundedInteger(nextAccount.coins, MAX_CURRENCY_BALANCE),
+    skillCards,
+    lastBreathLevel: Number.isSafeInteger(nextAccount.lastBreathLevel)
+      ? clamp(nextAccount.lastBreathLevel, 1, LAST_BREATH_CARD_REQUIREMENTS.length + 1)
+      : 1,
+    lastBreathCardGranted,
     clanCoinsSpent: boundedInteger(nextAccount.clanCoinsSpent, MAX_CURRENCY_BALANCE),
     diamonds: boundedInteger(nextAccount.diamonds, MAX_CURRENCY_BALANCE),
     giantRouletteTickets: boundedInteger(nextAccount.giantRouletteTickets, Number.MAX_SAFE_INTEGER),
@@ -3584,10 +3662,11 @@ function normalizeAccount(nextAccount) {
     purchasedDiamondOffers: [...new Set((Array.isArray(nextAccount.purchasedDiamondOffers)
       ? nextAccount.purchasedDiamondOffers
       : []).filter((offerId) => typeof offerId === "string" && /^[a-z0-9-]{1,80}$/i.test(offerId)))],
-    releaseNotesSeenVersion: nextAccount.releaseNotesSeenVersion === GAME_VERSION_AFTER_PATCH
-      ? GAME_VERSION_AFTER_PATCH
+    releaseNotesSeenVersion: nextAccount.releaseNotesSeenVersion === currentGameVersion()
+      ? currentGameVersion()
       : "",
-    neonLoginEventProgress: normalizeLoginEventProgress(nextAccount.neonLoginEventProgress),
+    neonLoginEventProgress: normalizeLoginEventProgress(nextAccount.neonLoginEventProgress, 15),
+    neonSolarLoginEventProgress: normalizeLoginEventProgress(nextAccount.neonSolarLoginEventProgress, 20),
     accuracyGame: {
       nextAvailableAt: Number.isSafeInteger(accuracyGame.nextAvailableAt) && accuracyGame.nextAvailableAt > 0
         ? accuracyGame.nextAvailableAt
@@ -3812,6 +3891,13 @@ function configureEvolutionView(skillOnly) {
   );
 }
 
+function lastBreathDurationSeconds(level = account?.lastBreathLevel || 1) {
+  const safeLevel = Number.isSafeInteger(level)
+    ? clamp(level, 1, LAST_BREATH_CARD_REQUIREMENTS.length + 1)
+    : 1;
+  return LAST_BREATH_BASE_DURATION_SECONDS + (safeLevel - 1) * LAST_BREATH_SECONDS_PER_LEVEL;
+}
+
 function renderShipSkills() {
   const section = $("#ship-skill-panel");
   if (!section || !account || !skinData) return;
@@ -3883,6 +3969,38 @@ function renderShipSkills() {
   lastBreathHeading.textContent = t("lastBreathTitle");
   const lastBreathDescription = document.createElement("p");
   lastBreathDescription.textContent = t("lastBreathDescription");
+  const lastBreathLevel = account.lastBreathLevel || 1;
+  const lastBreathDuration = document.createElement("small");
+  lastBreathDuration.textContent = `${t("lastBreathLevel").replace("{level}", String(lastBreathLevel))} · ${
+    t("lastBreathDuration").replace("{seconds}", String(lastBreathDurationSeconds(lastBreathLevel)))
+  }`;
+  const progressionAvailable = isVersion12BannerAvailable();
+  const progression = document.createElement("div");
+  progression.className = "skill-card-progress";
+  if (progressionAvailable && unlocked && lastBreathLevel <= LAST_BREATH_CARD_REQUIREMENTS.length) {
+    const required = LAST_BREATH_CARD_REQUIREMENTS[lastBreathLevel - 1];
+    const progress = document.createElement("progress");
+    progress.className = "skill-card-progress-bar";
+    progress.max = required;
+    progress.value = Math.min(account.skillCards, required);
+    progress.setAttribute("aria-label", t("skillCards"));
+    const progressLabel = document.createElement("small");
+    progressLabel.textContent = t("lastBreathCardProgress")
+      .replace("{available}", String(account.skillCards))
+      .replace("{required}", String(required));
+    const upgradeButton = document.createElement("button");
+    upgradeButton.className = "small-button";
+    upgradeButton.type = "button";
+    upgradeButton.dataset.upgradeLastBreath = "true";
+    const cost = 50 * lastBreathLevel;
+    upgradeButton.textContent = `${t("lastBreathUpgrade")} · ${cost.toLocaleString(language)} ${t("coins")}`;
+    upgradeButton.disabled = account.skillCards < required || account.coins < cost;
+    progression.append(progress, progressLabel, upgradeButton);
+  } else if (progressionAvailable && unlocked) {
+    const maximum = document.createElement("small");
+    maximum.textContent = t("lastBreathMaximum");
+    progression.append(maximum);
+  }
   const lastBreathEquip = document.createElement("button");
   lastBreathEquip.className = "neon-button cyan";
   lastBreathEquip.type = "button";
@@ -3898,9 +4016,48 @@ function renderShipSkills() {
   lastBreathCard.append(
     lastBreathHeading,
     lastBreathDescription,
+    lastBreathDuration,
+    progression,
     lastBreathEquip
   );
   list.replaceChildren(...nativeSkillCards, lastBreathCard);
+}
+
+function purchaseLastBreathUpgrade() {
+  if (!account || !isVersion12BannerAvailable() || !account.badges?.["last-warrior"]) return;
+  const level = account.lastBreathLevel || 1;
+  if (level > LAST_BREATH_CARD_REQUIREMENTS.length) return;
+  const cards = LAST_BREATH_CARD_REQUIREMENTS[level - 1];
+  const coinsCost = 50 * level;
+  openSpendConfirmation({
+    title: t("lastBreathTitle"),
+    description: t("spendDescription"),
+    currency: "coins",
+    amount: coinsCost,
+    secondary: { currency: "skillCards", amount: cards },
+    onConfirm: () => completeLastBreathUpgrade(level, cards, coinsCost)
+  });
+}
+
+function completeLastBreathUpgrade(level, cards, coinsCost) {
+  if (!account || account.lastBreathLevel !== level ||
+    account.skillCards < cards || account.coins < coinsCost ||
+    !account.badges?.["last-warrior"]) return false;
+  try {
+    persistAccount({
+      ...account,
+      coins: account.admEnabled ? account.coins : account.coins - coinsCost,
+      skillCards: account.skillCards - cards,
+      lastBreathLevel: level + 1
+    });
+    recordMissionMetric("coinsSpent", coinsCost);
+    renderShipSkills();
+    showToast(t("lastBreathUpgradeSuccess").replace("{level}", String(level + 1)));
+    return true;
+  } catch (error) {
+    showToast(error.message);
+    return false;
+  }
 }
 
 function equipSpecialShipSkin(shipId) {
@@ -3955,12 +4112,25 @@ function equipLastBreath(shipId) {
 
 function purchaseUpgrade(type) {
   if (!["damage", "hull", "shield"].includes(type)) return;
+  const price = account?.nextUpgradePrices?.[type];
+  if (!Number.isSafeInteger(price) || price <= 0) return;
+  openSpendConfirmation({
+    title: t("upgrade"),
+    description: t("spendDescription"),
+    currency: "coins",
+    amount: price,
+    onConfirm: () => completePurchaseUpgrade(type)
+  });
+}
+
+function completePurchaseUpgrade(type) {
+  if (!account || !["damage", "hull", "shield"].includes(type)) return false;
   const level = account.upgrades[type];
-  if (level >= MAX_UPGRADE_LEVEL) return;
+  if (level >= MAX_UPGRADE_LEVEL) return false;
   const price = account.nextUpgradePrices[type];
   if (coins < price) {
     showToast(t("insufficientCoins"));
-    return;
+    return false;
   }
   const nextLevel = level + 1;
   const nextUpgradePrices = {
@@ -3976,11 +4146,12 @@ function purchaseUpgrade(type) {
     };
     updatedAccount = recordBadge(updatedAccount, "first-coin-purchase");
     persistAccount(updatedAccount);
-    recordMissionMetric("coinsSpent", pack.priceCoins);
     recordMissionMetric("coinsSpent", price);
     showToast(t("upgradePurchased"));
+    return true;
   } catch (error) {
     showToast(error.message);
+    return false;
   }
 }
 
@@ -4084,6 +4255,9 @@ function activateAccount(nextAccount) {
     throw new Error(`${t("localStorageUnavailable")} ${error.message}`);
   }
   updateAccount(nextAccount);
+  if (account.lastBreathCardGranted && nextAccount.lastBreathCardGranted !== true) {
+    persistAccount(account);
+  }
 }
 
 function createGuestAccount() {
@@ -4476,11 +4650,12 @@ function renderLives() {
   const lifeValue = game.lastBreathActive
     ? Math.max(0, Math.ceil(game.lastBreathRemaining / 10))
     : game.lives;
+  const lastBreathCapacity = Math.ceil(lastBreathDurationSeconds() / 10);
   $("#lives-value").textContent = String(lifeValue);
   $("#life-bars").setAttribute("aria-label", `${lifeValue} ${t("lives").toLowerCase()}`);
   if (game.lastBreathActive) {
-    $("#life-bars").dataset.lifeCount = "3";
-    $("#life-bars").replaceChildren(...Array.from({ length: 3 }, (_, index) => {
+    $("#life-bars").dataset.lifeCount = String(lastBreathCapacity);
+    $("#life-bars").replaceChildren(...Array.from({ length: lastBreathCapacity }, (_, index) => {
       const segment = document.createElement("i");
       segment.className = `life-segment last-breath-segment${index < lifeValue ? " active" : ""}`;
       segment.dataset.life = String(index + 1);
@@ -5178,7 +5353,7 @@ function handlePlayerDeath() {
     game.lives = 0;
     game.lastBreathUsed = true;
     game.lastBreathActive = true;
-    game.lastBreathRemaining = 30;
+    game.lastBreathRemaining = lastBreathDurationSeconds();
     game.powerUps = [];
     $("#last-breath-overlay").hidden = false;
     $("#last-breath-overlay").style.opacity = "0.7";
@@ -5751,6 +5926,16 @@ function vaultPreviewCards(item) {
       addCoins(storeData?.luckDrop.coinRewards[rarity] || 0, rarity);
     }
   }
+  if (item.type !== "welcome-pack" && isVersion12BannerAvailable()) {
+    for (const reward of storeData?.skillCardDrop?.rewards || []) {
+      cards.push({
+        rarity: "epic",
+        text: skillCardRewardLabel(reward.amount),
+        symbol: "▤",
+        odds: skillCardBonusChance(reward)
+      });
+    }
+  }
   return cards;
 }
 
@@ -5850,7 +6035,50 @@ function removeVaultQuantity(nextAccount, itemId, quantity) {
   return { ...nextAccount, vaultItems: items };
 }
 
+function rollSkillCardBonus(reward, chanceRoll, amountRoll) {
+  const configured = storeData?.skillCardDrop;
+  if (!isVersion12BannerAvailable() || !configured ||
+    !Number.isFinite(configured.chance) || !Array.isArray(configured.rewards)) return reward;
+  const randomPercent = (value) => Number.isFinite(value)
+    ? value
+    : crypto.getRandomValues(new Uint32Array(1))[0] / 0x100000000 * 100;
+  if (randomPercent(chanceRoll) >= configured.chance) return reward;
+  const roll = randomPercent(amountRoll);
+  let cumulative = 0;
+  const cardReward = configured.rewards.find((entry) => {
+    cumulative += entry.odds;
+    return roll < cumulative;
+  });
+  if (!cardReward || !Number.isSafeInteger(cardReward.amount) || cardReward.amount < 1 ||
+    cardReward.amount > 100) {
+    throw new Error("A tabela de cartas de habilidade está inválida.");
+  }
+  return { ...reward, bonusSkillCards: cardReward.amount };
+}
+
+function grantSkillCardBonus(nextAccount, amount) {
+  if (amount === undefined) return nextAccount;
+  if (!Number.isSafeInteger(amount) || amount < 1 || amount > 100 ||
+    nextAccount.skillCards > MAX_CURRENCY_BALANCE - amount) {
+    throw new Error(t("rewardBalanceError"));
+  }
+  return { ...nextAccount, skillCards: nextAccount.skillCards + amount };
+}
+
+function skillCardBonusChance(reward) {
+  const drop = storeData?.skillCardDrop;
+  return drop ? drop.chance * reward.odds / 100 : 0;
+}
+
+function skillCardRewardLabel(amount) {
+  return t("skillCardOdds").replace("{amount}", String(amount));
+}
+
 function applyVaultReward(nextAccount, reward) {
+  return grantSkillCardBonus(applyVaultRewardBase(nextAccount, reward), reward.bonusSkillCards);
+}
+
+function applyVaultRewardBase(nextAccount, reward) {
   if (reward.type === "coins") {
     return { ...nextAccount, coins: nextAccount.coins + reward.amount };
   }
@@ -5895,17 +6123,18 @@ function openVaultItem(itemId, requestedQuantity = 1) {
     let rewards;
     if (item.type === "special-box") {
       const owned = new Set(updated.ownedSkins);
-      rewards = Array.from({ length: quantity }, () => rollSpecialLootBoxReward(owned));
+      rewards = Array.from({ length: quantity }, () =>
+        rollSkillCardBonus(rollSpecialLootBoxReward(owned)));
       updated = {
         ...updated,
         ownedSkins: [...owned],
-        coins: updated.coins + rewards.reduce((sum, reward) =>
-          sum + (reward.type === "coins" ? reward.amount : 0), 0),
         luckDropsOpened: updated.luckDropsOpened + quantity
       };
+      for (const reward of rewards) updated = applyVaultReward(updated, reward);
     } else if (item.type === "luck-drop" && quantity > 1) {
       const owned = new Set(updated.ownedSkins);
-      rewards = Array.from({ length: quantity }, () => rollLuckDropReward(null, owned));
+      rewards = Array.from({ length: quantity }, () =>
+        rollSkillCardBonus(rollLuckDropReward(null, owned)));
       for (const reward of rewards) {
         if (reward.type === "skin") owned.add(reward.skinId);
         updated = applyVaultReward(updated, reward);
@@ -5930,9 +6159,10 @@ function openVaultItem(itemId, requestedQuantity = 1) {
             : item.type === "luck-day-drop"
               ? rollLuckDayDropReward()
               : rollLuckDropReward();
-      updated = applyVaultReward(updated, reward);
+      const rewardWithCardBonus = rollSkillCardBonus(reward);
+      updated = applyVaultReward(updated, rewardWithCardBonus);
       if (item.type !== "luck-day-drop") updated.luckDropsOpened += 1;
-      rewards = [reward];
+      rewards = [rewardWithCardBonus];
     }
     if (!Number.isSafeInteger(updated.coins) || !Number.isSafeInteger(updated.diamonds) ||
       !Number.isSafeInteger(updated.luckDropsOpened)) {
@@ -6240,9 +6470,22 @@ function purchaseStartingAbility(abilityId, quantity) {
   const ability = STARTING_ABILITIES.find((entry) => entry.id === abilityId);
   if (!account || !ability || ![1, 10].includes(quantity)) return;
   const price = STARTING_ABILITY_PRICES[abilityId] * quantity;
+  openSpendConfirmation({
+    title: t(ability.title),
+    description: t("spendDescription"),
+    currency: "coins",
+    amount: price,
+    onConfirm: () => completePurchaseStartingAbility(abilityId, quantity)
+  });
+}
+
+function completePurchaseStartingAbility(abilityId, quantity) {
+  const ability = STARTING_ABILITIES.find((entry) => entry.id === abilityId);
+  if (!account || !ability || ![1, 10].includes(quantity)) return false;
+  const price = STARTING_ABILITY_PRICES[abilityId] * quantity;
   if (account.coins < price) {
     showToast(t("insufficientCoins"));
-    return;
+    return false;
   }
   try {
     let updatedAccount = {
@@ -6267,8 +6510,10 @@ function purchaseStartingAbility(abilityId, quantity) {
     showToast(t("chargesPurchased")
       .replace("{amount}", String(quantity))
       .replace("{ability}", t(ability.title)));
+    return true;
   } catch (error) {
     showToast(error.message);
+    return false;
   }
 }
 
@@ -6594,6 +6839,26 @@ function purchaseCloseCallRetry() {
       .replace("{amount}", CLOSE_CALL_RETRY_COST_DIAMONDS.toLocaleString(language)));
     return;
   }
+  openSpendConfirmation({
+    title: t("closeCallRetryPay").replace(
+      "{amount}", CLOSE_CALL_RETRY_COST_DIAMONDS.toLocaleString(language)
+    ),
+    description: t("spendDescription"),
+    currency: "diamonds",
+    amount: CLOSE_CALL_RETRY_COST_DIAMONDS,
+    onConfirm: completeCloseCallRetryPurchase
+  });
+}
+
+function completeCloseCallRetryPurchase() {
+  const event = eventData?.events.find((entry) => entry.id === CLOSE_CALL_EVENT_ID);
+  if (!account || !event || isEventCompleted(event) ||
+    (account.closeCallRetryAt || 0) <= Date.now()) return false;
+  if (!account.admEnabled && account.diamonds < CLOSE_CALL_RETRY_COST_DIAMONDS) {
+    showToast(t("closeCallRetryInsufficient")
+      .replace("{amount}", CLOSE_CALL_RETRY_COST_DIAMONDS.toLocaleString(language)));
+    return false;
+  }
   try {
     persistAccount({
       ...account,
@@ -6604,10 +6869,11 @@ function purchaseCloseCallRetry() {
     });
   } catch (error) {
     showToast(error.message);
-    return;
+    return false;
   }
   showToast(t("closeCallRetryPaid"));
   void startGame(CLOSE_CALL_EVENT_ID);
+  return true;
 }
 
 function saoPauloDateKey(now = Date.now()) {
@@ -6655,7 +6921,7 @@ function recordDailyScoreChallenge(currentAccount, earnedScore, now = Date.now()
 function loginEventStatus(now = Date.now()) {
   const event = storeData?.neonLoginEvent;
   if (!event) return null;
-  const progress = normalizeLoginEventProgress(account?.neonLoginEventProgress);
+  const progress = normalizeLoginEventProgress(account?.[loginEventProgressField(event)], event.maxRewards);
   const today = saoPauloDateKey(now);
   const claimed = progress.claimedDays.length;
   const active = now >= timestamp(event.startsAt) && now < timestamp(event.endsAt);
@@ -6674,6 +6940,9 @@ function loginEventStatus(now = Date.now()) {
 }
 
 function loginEventRewardLabel(reward) {
+  if (reward.type === "skill-cards") {
+    return t("loginEventRewardSkillCards").replace("{amount}", String(reward.amount));
+  }
   if (reward.type === "coins") {
     return t("loginEventRewardCoins").replace("{amount}", reward.amount.toLocaleString(language));
   }
@@ -6693,7 +6962,7 @@ function renderLoginEvent() {
   const event = storeData?.neonLoginEvent;
   const list = $("#login-event-rewards");
   if (!event || !list) return;
-  const progress = normalizeLoginEventProgress(account?.neonLoginEventProgress);
+  const progress = normalizeLoginEventProgress(account?.[loginEventProgressField(event)], event.maxRewards);
   const status = loginEventStatus();
   $("#login-event-progress").textContent = t("loginEventProgress")
     .replace("{claimed}", String(progress.claimedDays.length))
@@ -6711,7 +6980,8 @@ function renderLoginEvent() {
     icon.setAttribute("aria-hidden", "true");
     icon.textContent = reward.type === "coins" ? "N"
       : reward.type === "diamonds" ? "◇"
-        : reward.type === "vault-item" ? "🎁" : "✧";
+        : reward.type === "vault-item" ? "🎁"
+          : reward.type === "skill-cards" ? "▤" : "✧";
     const label = document.createElement("span");
     label.className = "login-event-reward-label";
     label.textContent = loginEventRewardLabel(reward);
@@ -6788,6 +7058,8 @@ function claimLoginEventReward(requestedDay) {
       }
     } else if (reward.type === "vault-item" && reward.itemType === "luck-day-drop") {
       updated = addVaultItem(updated, "luck-day-drop").account;
+    } else if (reward.type === "skill-cards") {
+      updated.skillCards = Math.min(MAX_CURRENCY_BALANCE, updated.skillCards + reward.amount);
     } else if (reward.type === "badge") {
       if (!badgeData?.badges.some((badge) => badge.id === reward.badgeId)) {
         throw new Error(t("loginEventRewardError"));
@@ -6796,8 +7068,9 @@ function claimLoginEventReward(requestedDay) {
     } else {
       throw new Error(t("loginEventRewardError"));
     }
-    const progress = normalizeLoginEventProgress(account.neonLoginEventProgress);
-    updated.neonLoginEventProgress = {
+    const progressField = loginEventProgressField(event);
+    const progress = normalizeLoginEventProgress(account[progressField], event.maxRewards);
+    updated[progressField] = {
       claimedDays: [...progress.claimedDays, requestedDay],
       lastClaimDate: status.today
     };
@@ -7662,7 +7935,7 @@ function renderNameColors() {
   }));
 }
 
-function selectNameColor(color) {
+function selectNameColor(color, spendConfirmed = false) {
   const details = NAME_COLORS[color];
   if (!account || !details) return;
   const owned = account.ownedNameColors.includes(color);
@@ -7677,16 +7950,37 @@ function selectNameColor(color) {
       showToast(t("nameColorInsufficient"));
       return;
     }
-    persistAccount({
-      ...account,
-      coins: account.coins - details.price,
-      ownedNameColors: [...account.ownedNameColors, color],
-      nameColor: color
-    });
+    if (!spendConfirmed) {
+      openSpendConfirmation({
+        title: t(details.label),
+        description: t("spendDescription"),
+        currency: "coins",
+        amount: details.price,
+        onConfirm: () => selectNameColor(color, true)
+      });
+      return;
+    }
+    try {
+      persistAccount({
+        ...account,
+        coins: account.coins - details.price,
+        ownedNameColors: [...account.ownedNameColors, color],
+        nameColor: color
+      });
+    } catch (error) {
+      showToast(error.message);
+      return false;
+    }
     showToast(t("nameColorPurchased"));
-    return;
+    return true;
   }
-  persistAccount({ ...account, nameColor: color });
+  try {
+    persistAccount({ ...account, nameColor: color });
+    return true;
+  } catch (error) {
+    showToast(error.message);
+    return false;
+  }
 }
 
 function renderOwnResources() {
@@ -8709,15 +9003,39 @@ async function submitClanSaleOffer(form) {
   }
 }
 
-async function respondClanSaleOffer(sellerClanId, offerId, action, amount = null, message = "") {
+async function respondClanSaleOffer(
+  sellerClanId, offerId, action, amount = null, message = "", spendConfirmed = false
+) {
+  const offer = clanData.ownClan?.saleOffers?.find((entry) => entry.id === offerId);
+  const buyerAcceptingCounter = action === "accept" && offer?.status === "counter" &&
+    offer.buyerLeaderUid === account?.cloudUid;
+  if (buyerAcceptingCounter && !spendConfirmed) {
+    openSpendConfirmation({
+      title: t("clanOfferAccept"),
+      description: t("spendDescription"),
+      currency: "clanVault",
+      amount: offer.amount,
+      onConfirm: () => respondClanSaleOffer(
+        sellerClanId, offerId, action, amount, message, true
+      )
+    });
+    return;
+  }
+  if (buyerAcceptingCounter &&
+    (!Number.isSafeInteger(offer.amount) || (clanData.ownClan?.guildCoins || 0) < offer.amount)) {
+    showToast(t("spendInsufficient"));
+    return false;
+  }
   try {
     await cloudRequest(`/api/clans/${encodeURIComponent(sellerClanId)}/sale-offers/${encodeURIComponent(offerId)}`, {
       method: "POST",
       body: { action, amount, message }
     });
     await loadClans({ silent: true });
+    return true;
   } catch (error) {
     $("#clans-status").textContent = error.message;
+    return false;
   }
 }
 
@@ -8735,9 +9053,35 @@ async function refreshClanBattle() {
   }
 }
 
-async function performClanShop(item, values = {}) {
+async function performClanShop(item, values = {}, spendConfirmed = false) {
   const clan = clanData.ownClan;
   if (!clan) return;
+  const spend = item === "crest"
+    ? { currency: "clanCoins", amount: 100, title: t("clanBuyCrest") }
+    : item === "skins"
+      ? { currency: "clanCoins", amount: 1500, title: t("clanBuySkinPack") }
+      : item === "cards" && Number.isSafeInteger(values.quantity) && values.quantity > 0
+        ? { currency: "clanCoins", amount: 25 * values.quantity, title: t("clanUpgradeCard") }
+        : item === "upgrade" && ["attack", "defense", "health", "fireRate"].includes(values.type)
+          ? {
+            currency: `clanCards:${values.type}`,
+            amount: 3 ** ((clan.upgrades?.[values.type] || 1) - 1),
+            title: t("clanUpgradeNext").replace(
+              "{count}", String(3 ** ((clan.upgrades?.[values.type] || 1) - 1))
+            )
+          }
+          : null;
+  if (!spend) return;
+  if (!spendConfirmed) {
+    openSpendConfirmation({
+      title: spend.title,
+      description: t("spendDescription"),
+      currency: spend.currency,
+      amount: spend.amount,
+      onConfirm: () => performClanShop(item, values, true)
+    });
+    return;
+  }
   try {
     const response = await cloudRequest(`/api/clans/${encodeURIComponent(clan.id)}/shop`, {
       method: "POST", body: { item, ...values }
@@ -8752,14 +9096,57 @@ async function performClanShop(item, values = {}) {
       renderClans();
     }
     showToast(t("clanBuySuccess"));
+    return true;
   } catch (error) {
     $("#clans-status").textContent = error.message;
+    return false;
   }
 }
 
-async function submitClanForm(form, path, body, successMessage) {
+async function hireClanAiPlayers(spendConfirmed = false) {
+  const clan = clanData.ownClan;
+  if (!clan || clan.hiredAi >= 15) return false;
+  if (!spendConfirmed) {
+    openSpendConfirmation({
+      title: t("clanHireAi"),
+      description: t("spendDescription"),
+      currency: "coins",
+      amount: 3000,
+      onConfirm: () => hireClanAiPlayers(true)
+    });
+    return;
+  }
+  try {
+    const result = await cloudRequest(`/api/clans/${encodeURIComponent(clan.id)}/hire-ai`, { method: "POST" });
+    if (account && Number.isSafeInteger(result.coins)) {
+      persistAccount({
+        ...account,
+        coins: result.coins,
+        clanCoinsSpent: result.clanCoinsSpent
+      });
+    }
+    await loadClans({ silent: true });
+    showToast(t("clanAiHired"));
+    return true;
+  } catch (error) {
+    $("#clans-status").textContent = error.message;
+    return false;
+  }
+}
+
+async function submitClanForm(form, path, body, successMessage, spendConfirmed = false) {
   const clan = clanData.ownClan;
   if (!clan) return;
+  if (path === "/distribute" && !spendConfirmed) {
+    openSpendConfirmation({
+      title: t("clanDistributeHeading"),
+      description: t("spendDescription"),
+      currency: "clanVault",
+      amount: body.amount,
+      onConfirm: () => submitClanForm(form, path, body, successMessage, true)
+    });
+    return;
+  }
   try {
     const result = await cloudRequest(`/api/clans/${encodeURIComponent(clan.id)}${path}`, { method: "POST", body });
     if (path === "/battle/claim" && clanBattleSnapshot) clanBattleSnapshot.canClaim = false;
@@ -8770,16 +9157,31 @@ async function submitClanForm(form, path, body, successMessage) {
     } else {
       showToast(successMessage);
     }
+    return true;
   } catch (error) {
     $("#clans-status").textContent = error.message;
+    return false;
   }
 }
 
-async function submitClanCreate(event) {
+async function submitClanCreate(event, spendConfirmed = false) {
   event.preventDefault();
   const form = event.currentTarget;
   const submit = form.querySelector('button[type="submit"]');
   const data = new FormData(form);
+  if (!spendConfirmed) {
+    openSpendConfirmation({
+      title: t("clanCreateDialog"),
+      description: t("spendDescription"),
+      currency: "coins",
+      amount: 1500,
+      onConfirm: () => submitClanCreate({
+        currentTarget: form,
+        preventDefault() {}
+      }, true)
+    });
+    return;
+  }
   submit.disabled = true;
   $("#clan-create-status").textContent = "";
   try {
@@ -8806,20 +9208,35 @@ async function submitClanCreate(event) {
     activeClansTab = "overview";
     showToast(t("clanCreateSuccess"));
     await loadClans({ silent: true });
+    return true;
   } catch (error) {
     $("#clan-create-status").textContent = error.message;
+    return false;
   } finally {
     submit.disabled = false;
   }
 }
 
-async function submitClanSettings(event) {
+async function submitClanSettings(event, spendConfirmed = false) {
   event.preventDefault();
   const clan = clanData.ownClan;
   if (!clan) return;
   const form = event.currentTarget;
   const submit = form.querySelector('button[type="submit"]');
   const data = new FormData(form);
+  if (data.get("name") !== clan.name && !spendConfirmed) {
+    openSpendConfirmation({
+      title: t("clanNameEditHint"),
+      description: t("spendDescription"),
+      currency: "clanCoins",
+      amount: 50,
+      onConfirm: () => submitClanSettings({
+        preventDefault() {},
+        currentTarget: form
+      }, true)
+    });
+    return;
+  }
   submit.disabled = true;
   $("#clans-status").textContent = "";
   try {
@@ -8834,8 +9251,10 @@ async function submitClanSettings(event) {
     });
     await loadClans({ silent: true });
     showToast(t("clanSettingsSaved"));
+    return true;
   } catch (error) {
     $("#clans-status").textContent = error.message;
+    return false;
   } finally {
     submit.disabled = false;
   }
@@ -9289,14 +9708,39 @@ function renderFrostShop(event) {
   $("#frost-shop-list").innerHTML = items.join("");
 }
 
-function purchaseFrostShopItem(kind, value) {
+function purchaseFrostShopItem(kind, value, spendConfirmed = false) {
   const event = eventData?.events.find((entry) => entry.id === FROST_TOKEN_EVENT_ID);
   if (!account || !event || event.startsAt > Date.now() || event.endsAt <= Date.now()) return;
   const tokenRace = account.frostTokenRace;
+  const offer = kind === "skin"
+    ? event.shop.skinOffers.find((entry) => entry.skinId === value)
+    : null;
+  const pack = kind === "coins"
+    ? event.shop.coinPacks.find((entry) => entry.amount === value)
+    : null;
+  const boost = kind === "boost" ? event.shop.tokenBoost : null;
+  const purchase = offer || pack || boost;
+  if (!purchase) return;
+  const priceTokens = purchase.priceTokens;
+  if (!spendConfirmed) {
+    const title = kind === "skin"
+      ? localizedText(findSkin(offer.skinId)?.name)
+      : kind === "coins"
+        ? t("frostCoinPack").replace("{amount}", pack.amount.toLocaleString(language))
+          .replace("{price}", priceTokens.toLocaleString(language))
+        : t("frostTokenBoost").replace("{price}", priceTokens.toLocaleString(language));
+    openSpendConfirmation({
+      title,
+      description: t("spendDescription"),
+      currency: "frostTokens",
+      amount: priceTokens,
+      onConfirm: () => purchaseFrostShopItem(kind, value, true)
+    });
+    return;
+  }
   try {
     if (kind === "skin") {
-      const offer = event.shop.skinOffers.find((entry) => entry.skinId === value);
-      if (!offer || account.ownedSkins.includes(offer.skinId) || tokenRace.tokens < offer.priceTokens) return;
+      if (account.ownedSkins.includes(offer.skinId) || tokenRace.tokens < offer.priceTokens) return false;
       persistAccount({
         ...account,
         ownedSkins: [...account.ownedSkins, offer.skinId],
@@ -9305,7 +9749,7 @@ function purchaseFrostShopItem(kind, value) {
       showToast(t("frostSkinPurchased"));
     } else if (kind === "coins") {
       const pack = event.shop.coinPacks.find((entry) => entry.amount === value);
-      if (!pack || tokenRace.tokens < pack.priceTokens) return;
+      if (!pack || tokenRace.tokens < pack.priceTokens) return false;
       persistAccount({
         ...account,
         coins: account.coins + pack.amount,
@@ -9313,8 +9757,7 @@ function purchaseFrostShopItem(kind, value) {
       });
       showToast(t("frostCoinsPurchased"));
     } else if (kind === "boost") {
-      const boost = event.shop.tokenBoost;
-      if (tokenRace.tokens < boost.priceTokens) return;
+      if (tokenRace.tokens < boost.priceTokens) return false;
       persistAccount({
         ...account,
         frostTokenRace: {
@@ -9327,9 +9770,10 @@ function purchaseFrostShopItem(kind, value) {
     }
   } catch (error) {
     showToast(error.message);
-    return;
+    return false;
   }
   renderFrostShop(event);
+  return true;
 }
 
 function completeYetiEventPhase(nextAccount, event, phaseNumber, earnedAt = Date.now()) {
@@ -10021,6 +10465,14 @@ function rollGiantRouletteReward(roll, goldRoll) {
 }
 
 function applyGiantRouletteReward(nextAccount, reward) {
+  const applied = applyGiantRouletteRewardBase(nextAccount, reward);
+  return {
+    ...applied,
+    account: grantSkillCardBonus(applied.account, reward.bonusSkillCards)
+  };
+}
+
+function applyGiantRouletteRewardBase(nextAccount, reward) {
   const roulette = storeData.giantRoulette;
   if (reward.type === "skin-set") {
     const owned = new Set(nextAccount.ownedSkins);
@@ -10113,6 +10565,10 @@ function rollStoreLuckDropReward() {
 }
 
 function applyPaidDropReward(nextAccount, reward) {
+  return grantSkillCardBonus(applyPaidDropRewardBase(nextAccount, reward), reward.bonusSkillCards);
+}
+
+function applyPaidDropRewardBase(nextAccount, reward) {
   if (reward.type === "skin-set") {
     const owned = new Set(nextAccount.ownedSkins);
     let coinsReward = 0;
@@ -10226,6 +10682,11 @@ function createSpecialLootResult(reward, index) {
       : reward.duplicateSkinId ? t("specialBoxDuplicate") : t("rewards");
   }
   card.append(visual, name, rarity);
+  if (reward.bonusSkillCards) {
+    const bonus = document.createElement("small");
+    bonus.textContent = `+${reward.bonusSkillCards} ${t("skillCards")}`;
+    card.append(bonus);
+  }
   if (reward.type === "skin-set") {
     const contents = document.createElement("small");
     contents.textContent = reward.skinIds.map((skinId) => localizedText(findSkin(skinId).name)).join(" · ");
@@ -10278,6 +10739,11 @@ function createGiantRouletteResult(reward, index) {
       .replace("{amount}", reward.amount.toLocaleString(language));
   }
   card.append(visual, name, details);
+  if (reward.bonusSkillCards) {
+    const bonus = document.createElement("small");
+    bonus.textContent = `+${reward.bonusSkillCards} ${t("skillCards")}`;
+    card.append(bonus);
+  }
   if (reward.type === "skin-set" && !reward.duplicate) {
     const contents = document.createElement("small");
     contents.textContent = reward.skinIds.map((skinId) => localizedText(findSkin(skinId).name)).join(" · ");
@@ -10358,7 +10824,7 @@ async function confirmGiantRouletteSpin() {
     };
     results = [];
     for (let index = 0; index < quantity; index++) {
-      const applied = applyGiantRouletteReward(updated, rollGiantRouletteReward());
+      const applied = applyGiantRouletteReward(updated, rollSkillCardBonus(rollGiantRouletteReward()));
       updated = applied.account;
       results.push(applied.result);
     }
@@ -10483,6 +10949,11 @@ function createLuckDropTile(reward, winner = false) {
   const tier = document.createElement("small");
   tier.textContent = localizedText(rarity);
   tile.append(visual, label, tier);
+  if (reward.bonusSkillCards) {
+    const bonus = document.createElement("small");
+    bonus.textContent = `+${reward.bonusSkillCards} ${t("skillCards")}`;
+    tile.append(bonus);
+  }
   return tile;
 }
 
@@ -10528,6 +10999,9 @@ function showLuckDropResult(reward) {
           : t("luckDropCoinsReward")
             .replace("{amount}", reward.amount.toLocaleString(language))
             .replace("{rarity}", localizedText(skinData.rarities[reward.rarity]));
+  }
+  if (reward.bonusSkillCards) {
+    $("#luck-drop-result-copy").textContent += ` · +${reward.bonusSkillCards} ${t("skillCards")}`;
   }
   $("#luck-drop-result-title").textContent = t("luckDropOpened");
   $("#luck-revealed-result").hidden = false;
@@ -10744,6 +11218,13 @@ function createLootOddsCard(label, odds, skinIds = []) {
   return card;
 }
 
+function appendSkillCardOdds(cards) {
+  if (!isVersion12BannerAvailable()) return;
+  for (const reward of storeData?.skillCardDrop?.rewards || []) {
+    cards.push(createLootOddsCard(skillCardRewardLabel(reward.amount), skillCardBonusChance(reward)));
+  }
+}
+
 function openLootSkinPreview(skinId) {
   const skin = findSkin(skinId);
   if (!skin) return;
@@ -10821,6 +11302,7 @@ function openLuckDropInfo(dropKind = "stars") {
       cards.push(createLootOddsCard(label, reward.odds));
     }
   }
+  appendSkillCardOdds(cards);
   list.replaceChildren(...cards);
   $("#luck-drop-info-dialog").showModal();
 }
@@ -10880,8 +11362,9 @@ function confirmLuckDropSpin() {
         ? ADM_BALANCE
         : account[currency] - price
     };
-    const rewards = Array.from({ length: quantity }, () =>
-      pendingStoreDropKind === "starsDrop" ? rollStarsDropReward() : rollStoreLuckDropReward());
+    const rewards = Array.from({ length: quantity }, () => rollSkillCardBonus(
+      pendingStoreDropKind === "starsDrop" ? rollStarsDropReward() : rollStoreLuckDropReward()
+    ));
     for (const reward of rewards) updated = applyPaidDropReward(updated, reward);
     updated.luckDropsOpened += quantity;
     if (!Number.isSafeInteger(updated.coins) || !Number.isSafeInteger(updated.diamonds) ||
@@ -11381,6 +11864,90 @@ function openPurchaseDialog() {
   $("#purchase-error").textContent = coins < pack.priceCoins ? t("insufficientCoins") : "";
   $("#confirm-purchase").disabled = coins < pack.priceCoins;
   $("#purchase-dialog").showModal();
+}
+
+function spendBalanceFor(currency) {
+  if (currency === "frostTokens") return account?.frostTokenRace?.tokens;
+  if (currency === "clanCoins") return clanData.ownClan?.guildBalance;
+  if (currency === "clanVault") return clanData.ownClan?.guildCoins;
+  if (currency.startsWith("clanCards:")) {
+    return clanData.ownClan?.cards?.[currency.slice("clanCards:".length)];
+  }
+  return account?.[currency];
+}
+
+function spendCurrencyLabel(currency) {
+  if (currency === "skillCards") return t("skillCards");
+  if (currency === "frostTokens") return t("frostTokenBalance");
+  if (currency === "clanCoins" || currency === "clanVault") return t("clanGuildCoinLabel");
+  if (currency.startsWith("clanCards:")) {
+    const type = currency.slice("clanCards:".length);
+    const nameKey = `clanUpgrade${type[0].toUpperCase()}${type.slice(1)}`;
+    return `${t(nameKey)} · ${t("clanCardQuantity")}`;
+  }
+  return t(currency);
+}
+
+function openSpendConfirmation({ title, description, currency, amount, secondary, onConfirm }) {
+  const spendBalance = spendBalanceFor;
+  if (!account || !Number.isSafeInteger(spendBalance(currency)) ||
+    (secondary && !Number.isSafeInteger(spendBalance(secondary.currency))) ||
+    !Number.isSafeInteger(amount) ||
+    amount <= 0 || typeof onConfirm !== "function") return;
+  pendingSpendConfirmation = { currency, amount, secondary, onConfirm };
+  $("#spend-confirmation-title").textContent = title;
+  $("#spend-confirmation-copy").textContent = description;
+  $("#spend-confirmation-error").textContent = "";
+  const updateBreakdown = (prefix, key, cost) => {
+    const balance = spendBalance(key);
+    $(`#${prefix}-balance-label`).textContent = spendCurrencyLabel(key);
+    const unlimited = (account.admEnabled || account.adminMode) &&
+      !["skillCards", "frostTokens", "clanCoins", "clanVault"].includes(key) &&
+      !key.startsWith("clanCards:");
+    $(`#${prefix}-balance`).textContent = unlimited ? "∞" : balance.toLocaleString(language);
+    $(`#${prefix}-cost`).textContent = `${cost.toLocaleString(language)} ${spendCurrencyLabel(key)}`;
+    const remaining = unlimited
+      ? "∞"
+      : Math.max(0, balance - cost);
+    $(`#${prefix}-after`).textContent =
+      `${typeof remaining === "string" ? remaining : remaining.toLocaleString(language)} ${spendCurrencyLabel(key)}`;
+  };
+  updateBreakdown("spend", currency, amount);
+  const secondaryBreakdown = $("#spend-secondary-breakdown");
+  secondaryBreakdown.hidden = !secondary;
+  if (secondary) updateBreakdown("spend-secondary", secondary.currency, secondary.amount);
+  $("#confirm-spend").disabled = spendBalance(currency) < amount ||
+    Boolean(secondary && spendBalance(secondary.currency) < secondary.amount);
+  $("#cancel-spend").disabled = false;
+  spendConfirmationInProgress = false;
+  $("#spend-confirmation-dialog").showModal();
+}
+
+async function confirmSpend() {
+  const pending = pendingSpendConfirmation;
+  if (!pending || !account || spendConfirmationInProgress) return;
+  const spendBalance = spendBalanceFor;
+  if (spendBalance(pending.currency) < pending.amount ||
+    (pending.secondary && spendBalance(pending.secondary.currency) < pending.secondary.amount)) {
+    $("#spend-confirmation-error").textContent = t("spendInsufficient");
+    $("#confirm-spend").disabled = true;
+    return;
+  }
+  spendConfirmationInProgress = true;
+  $("#confirm-spend").disabled = true;
+  $("#cancel-spend").disabled = true;
+  try {
+    if (await pending.onConfirm() === false) return;
+    $("#spend-confirmation-dialog").close();
+  } catch (error) {
+    $("#spend-confirmation-error").textContent = error.message;
+  } finally {
+    spendConfirmationInProgress = false;
+    if ($("#spend-confirmation-dialog").open) {
+      $("#cancel-spend").disabled = false;
+      $("#confirm-spend").disabled = false;
+    }
+  }
 }
 
 const faqEntries = {
@@ -12453,11 +13020,11 @@ function validateStoreData(data, skinCatalog, frameCatalog) {
   }
   const loginEvent = data.neonLoginEvent;
   const expectedLoginRewards = [
-    ["coins", 1000], ["diamonds", 50], ["coins", 1500], ["vault-item", "luck-day-drop"],
-    ["coins", 2000], ["vault-item", "luck-day-drop"], ["coins", 2500], ["vault-item", "luck-day-drop"],
-    ["vault-item", "luck-day-drop"], ["coins", 3000], ["vault-item", "luck-day-drop"],
-    ["coins", 5000], ["vault-item", "luck-day-drop"], ["vault-item", "luck-day-drop"],
-    ["badge", "new-era"]
+    ["coins", 1000], ["diamonds", 25], ["coins", 1500], ["skill-cards", 1],
+    ["vault-item", "luck-day-drop"], ["coins", 2500], ["skill-cards", 2], ["diamonds", 50],
+    ["coins", 5000], ["badge", "new-era"], ["skill-cards", 3], ["vault-item", "luck-day-drop"],
+    ["diamonds", 100], ["coins", 10000], ["skill-cards", 5], ["vault-item", "luck-day-drop"],
+    ["coins", 25000], ["diamonds", 250], ["skill-cards", 10], ["skill-cards", 25]
   ];
   const expectedLuckDayRewards = [
     ["coins", 100, 48], ["coins", 1000, 25], ["coins", 10000, 5], ["coins", 100000, 0.5],
@@ -12466,13 +13033,19 @@ function validateStoreData(data, skinCatalog, frameCatalog) {
   ];
   const loginBadge = badgeData?.badges.find((badge) => badge.id === "new-era");
   const loginOddsTotal = loginEvent?.luckDayRewards?.reduce((total, reward) => total + reward.odds, 0) || 0;
-  if (!loginEvent || timestamp(loginEvent.startsAt) !== GAME_PATCH_RELEASE_AT ||
-    timestamp(loginEvent.endsAt) !== Date.parse("2026-12-21T00:00:00-03:00") ||
-    loginEvent.maxRewards !== 15 || loginEvent.rewards?.length !== expectedLoginRewards.length ||
+  const skillCardDrop = data.skillCardDrop;
+  const expectedSkillCardRewards = [
+    [1, 70], [2, 15], [5, 8], [10, 4], [25, 2], [50, 0.8], [100, 0.2]
+  ];
+  const skillCardOddsTotal = skillCardDrop?.rewards?.reduce((total, reward) => total + reward.odds, 0) || 0;
+  if (!loginEvent || loginEvent.id !== "neon-solar-2027" ||
+    timestamp(loginEvent.startsAt) !== GAME_VERSION_12_RELEASE_AT ||
+    timestamp(loginEvent.endsAt) !== Date.parse("2027-01-26T00:00:00-03:00") ||
+    loginEvent.maxRewards !== 20 || loginEvent.rewards?.length !== expectedLoginRewards.length ||
     !expectedLoginRewards.every(([type, value], index) => {
       const reward = loginEvent.rewards[index];
       return reward.day === index + 1 && reward.type === type &&
-        (type === "coins" || type === "diamonds"
+        (type === "coins" || type === "diamonds" || type === "skill-cards"
           ? reward.amount === value
           : type === "vault-item" ? reward.itemType === value : reward.badgeId === value);
     }) ||
@@ -12482,8 +13055,12 @@ function validateStoreData(data, skinCatalog, frameCatalog) {
       return reward?.type === type && reward.amount === amount && reward.odds === odds;
     }) ||
     Math.abs(loginOddsTotal - 100) > 0.000001 ||
+    skillCardDrop?.chance !== 5 || skillCardDrop.rewards?.length !== expectedSkillCardRewards.length ||
+    !expectedSkillCardRewards.every(([amount, odds], index) =>
+      skillCardDrop.rewards[index]?.amount === amount && skillCardDrop.rewards[index]?.odds === odds) ||
+    Math.abs(skillCardOddsTotal - 100) > 0.000001 ||
     !loginBadge || loginBadge.rarity !== "epic") {
-    throw new Error("O evento Login NEON precisa de 15 recompensas e uma Luck Day válida.");
+    throw new Error("O evento Neon Solar e as chances de cartas de habilidade estão incompletos ou inválidos.");
   }
 }
 
@@ -13156,14 +13733,24 @@ function selectSunStage(stage) {
   }
 }
 
-function purchaseSunEvolution(level) {
+function purchaseSunEvolution(level, spendConfirmed = false) {
   const currentLevel = account?.battlePass?.sunLevel || 1;
   if (!account || !ownedSkins.has("ship-sun") ||
     !Number.isInteger(level) || level !== currentLevel + 1 || level > 3) return;
   const cost = battlePassData.treeEvolutionCosts[level - 1];
+  if (!spendConfirmed) {
+    openSpendConfirmation({
+      title: t("solarEvolution"),
+      description: t("spendDescription"),
+      currency: "diamonds",
+      amount: cost,
+      onConfirm: () => purchaseSunEvolution(level, true)
+    });
+    return;
+  }
   if (account.diamonds < cost) {
     showToast(t("insufficientDiamonds"));
-    return;
+    return false;
   }
   try {
     persistAccount(recordBadge({
@@ -13178,8 +13765,10 @@ function purchaseSunEvolution(level) {
     }, "first-diamond-purchase"));
     showToast(t("solarEvolutionSuccess").replace("{level}", String(level)));
     renderSkins();
+    return true;
   } catch (error) {
     showToast(error.message);
+    return false;
   }
 }
 
@@ -13196,13 +13785,23 @@ function selectSunShieldStage(stage) {
   }
 }
 
-function purchaseChristmasTreeEvolution(level) {
+function purchaseChristmasTreeEvolution(level, spendConfirmed = false) {
   if (!account || !ownedSkins.has("ship-christmas-tree") ||
     !Number.isInteger(level) || level !== account.battlePass.treeLevel + 1 || level > 3) return;
   const cost = battlePassData.treeEvolutionCosts[level - 1];
+  if (!spendConfirmed) {
+    openSpendConfirmation({
+      title: t("treeEvolution"),
+      description: t("spendDescription"),
+      currency: "diamonds",
+      amount: cost,
+      onConfirm: () => purchaseChristmasTreeEvolution(level, true)
+    });
+    return;
+  }
   if (account.diamonds < cost) {
     showToast(t("insufficientDiamonds"));
-    return;
+    return false;
   }
   try {
     persistAccount(recordBadge({
@@ -13212,8 +13811,10 @@ function purchaseChristmasTreeEvolution(level) {
     }, "first-diamond-purchase"));
     showToast(t("treeEvolutionSuccess").replace("{level}", String(level)));
     renderSkins();
+    return true;
   } catch (error) {
     showToast(error.message);
+    return false;
   }
 }
 
@@ -13658,6 +14259,11 @@ function updateFriendResourceGiftForm() {
   $("#friend-resource-gift-balance").textContent =
     `${formatCurrencyBalance(balance)} ${t(type)}`;
   const quantity = Number(amount.value);
+  const cost = Number.isSafeInteger(quantity) && quantity > 0 ? quantity : 0;
+  $("#friend-resource-gift-cost").textContent = `${cost.toLocaleString(language)} ${t(type)}`;
+  const remaining = account.admEnabled ? balance : Math.max(0, balance - cost);
+  $("#friend-resource-gift-after").textContent =
+    `${formatCurrencyBalance(remaining)} ${t(type)}`;
   $("#confirm-friend-resource-gift").disabled = !Number.isSafeInteger(quantity) ||
     quantity < 1 || quantity > (account.admEnabled ? maximum : Math.min(balance, 1_000_000));
 }
@@ -14403,7 +15009,8 @@ function renderCloseCallHud() {
   choice.hidden = !active || game.closeCall.phaseState !== "choice";
   overlay.hidden = !game.lastBreathActive;
   if (game.lastBreathActive) {
-    overlay.style.opacity = String(0.25 + 0.45 * (game.lastBreathRemaining / 30));
+    overlay.style.opacity = String(0.25 + 0.45 *
+      (game.lastBreathRemaining / lastBreathDurationSeconds()));
   }
   if (!active) return;
   const phase = closeCallEvent()?.phases[game.eventPhaseNumber - 1];
@@ -14492,6 +15099,26 @@ function restoreCloseCallPowerUp(type) {
       .replace("{amount}", CLOSE_CALL_RESTORE_COST_DIAMONDS.toLocaleString(language)));
     return;
   }
+  openSpendConfirmation({
+    title: t(CLOSE_CALL_POWER_UP_NAMES[type]),
+    description: t("spendDescription"),
+    currency: "diamonds",
+    amount: CLOSE_CALL_RESTORE_COST_DIAMONDS,
+    onConfirm: () => completeCloseCallPowerUpRestore(type)
+  });
+}
+
+function completeCloseCallPowerUpRestore(type) {
+  const closeCall = game.closeCall;
+  if (!account || !closeCall || closeCall.phaseState !== "choice" ||
+    !CLOSE_CALL_POWER_UPS.includes(type) ||
+    !closeCall.usedPowerUps.includes(type) ||
+    closeCall.restoredPowerUps.includes(type)) return false;
+  if (!account.admEnabled && account.diamonds < CLOSE_CALL_RESTORE_COST_DIAMONDS) {
+    showToast(t("closeCallRetryInsufficient")
+      .replace("{amount}", CLOSE_CALL_RESTORE_COST_DIAMONDS.toLocaleString(language)));
+    return false;
+  }
   try {
     persistAccount({
       ...account,
@@ -14501,10 +15128,11 @@ function restoreCloseCallPowerUp(type) {
     });
   } catch (error) {
     showToast(error.message);
-    return;
+    return false;
   }
   closeCall.restoredPowerUps.push(type);
   renderCloseCallChoices();
+  return true;
 }
 
 function updateCloseCall(delta) {
@@ -14995,11 +15623,29 @@ function purchaseRevive() {
     showToast(t("reviveInsufficientDiamonds"));
     return;
   }
+  openSpendConfirmation({
+    title: t("reviveTitle"),
+    description: t("spendDescription"),
+    currency: "diamonds",
+    amount: game.reviveCost,
+    onConfirm: completePurchaseRevive
+  });
+}
+
+function completePurchaseRevive() {
+  if (!account || !game.reviveOfferEndsAt || game.reviveOfferEndsAt <= Date.now()) {
+    cancelReviveOffer();
+    return false;
+  }
+  if (account.diamonds < game.reviveCost) {
+    showToast(t("reviveInsufficientDiamonds"));
+    return false;
+  }
   try {
     persistAccount({ ...account, diamonds: account.diamonds - game.reviveCost });
   } catch (error) {
     showToast(error.message);
-    return;
+    return false;
   }
   if (reviveOfferTimer) clearInterval(reviveOfferTimer);
   reviveOfferTimer = null;
@@ -15018,6 +15664,7 @@ function purchaseRevive() {
   updatePowerupStatus();
   updateShipMotorAudio();
   game.animationId = requestAnimationFrame(gameFrame);
+  return true;
 }
 
 function showGameOverlay(mode) {
@@ -19681,24 +20328,7 @@ document.addEventListener("click", (event) => {
     return;
   }
   if (target.hasAttribute("data-clan-hire-ai")) {
-    const clan = clanData.ownClan;
-    if (!clan) return;
-    void (async () => {
-      try {
-        const result = await cloudRequest(`/api/clans/${encodeURIComponent(clan.id)}/hire-ai`, { method: "POST" });
-        if (account && Number.isSafeInteger(result.coins)) {
-          persistAccount({
-            ...account,
-            coins: result.coins,
-            clanCoinsSpent: result.clanCoinsSpent
-          });
-        }
-        await loadClans({ silent: true });
-        showToast(t("clanAiHired"));
-      } catch (error) {
-        $("#clans-status").textContent = error.message;
-      }
-    })();
+    void hireClanAiPlayers();
     return;
   }
   if (target.dataset.clanAcceptAiOffer && target.dataset.clanAiId) {
@@ -19756,6 +20386,9 @@ document.addEventListener("click", (event) => {
   }
   if (target.dataset.purchaseStartingSkill) {
     purchaseStartingAbility(target.dataset.purchaseStartingSkill, Number(target.dataset.quantity));
+  }
+  if (target.dataset.upgradeLastBreath) {
+    purchaseLastBreathUpgrade();
   }
   if (target.dataset.switchAccount) {
     void switchNeonAccount(target.dataset.switchAccount);
@@ -20019,7 +20652,7 @@ $("#dev-bug-report-form").addEventListener("submit", (event) => {
   const contents = [
     "Neon Void — DEV bug report",
     `Date: ${new Date().toISOString()}`,
-    `Version: ${isDevelopmentVersion() ? DEVELOPMENT_VERSION : GAME_VERSION_AFTER_PATCH} (DEV)`,
+    `Version: ${isDevelopmentVersion() ? DEVELOPMENT_VERSION : currentGameVersion()} (DEV)`,
     `Screen: ${activeScreen}`,
     `Browser: ${navigator.userAgent}`,
     "",
@@ -20139,6 +20772,11 @@ $("#logout-button").addEventListener("click", async () => {
 });
 $("#confirm-purchase").addEventListener("click", () => void purchaseWelcomePack());
 $("#cancel-purchase").addEventListener("click", () => $("#purchase-dialog").close());
+$("#confirm-spend").addEventListener("click", confirmSpend);
+$("#cancel-spend").addEventListener("click", () => $("#spend-confirmation-dialog").close());
+$("#spend-confirmation-dialog").addEventListener("close", () => {
+  pendingSpendConfirmation = null;
+});
 $("#cancel-starting-skill-confirm").addEventListener("click", () => $("#starting-skill-dialog").close());
 $("#tutorial-dialog").addEventListener("cancel", (event) => {
   event.preventDefault();
@@ -20287,9 +20925,9 @@ $("#adm-unlock-collection").addEventListener("click", unlockAdmCollection);
 $("#close-release-notes").addEventListener("click", () => $("#release-notes-dialog").close());
 $("#release-notes-dialog").addEventListener("close", () => {
   if (!account || Date.now() < GAME_PATCH_RELEASE_AT ||
-    account.releaseNotesSeenVersion === GAME_VERSION_AFTER_PATCH) return;
+    account.releaseNotesSeenVersion === currentGameVersion()) return;
   try {
-    persistAccount({ ...account, releaseNotesSeenVersion: GAME_VERSION_AFTER_PATCH });
+    persistAccount({ ...account, releaseNotesSeenVersion: currentGameVersion() });
   } catch (error) {
     showToast(error.message);
   }
