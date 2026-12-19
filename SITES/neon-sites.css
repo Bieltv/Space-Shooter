@@ -1,0 +1,95 @@
+:root {
+  color-scheme: dark;
+  font-family: Arial, sans-serif;
+  color: #f2efff;
+  background: #100d23;
+  font-synthesis: none;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; padding: 18px; }
+
+main {
+  width: min(100%, 980px);
+  margin: 0 auto;
+  padding: clamp(18px, 4vw, 36px);
+  border: 1px solid #31eaff;
+  background: linear-gradient(145deg, #17132d, #100d23);
+  box-shadow: 0 0 30px #31eaff24;
+}
+
+header, .section-heading, .product-card, .bank-summary, .task-card, .purchase-card {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+header { flex-wrap: wrap; margin-bottom: 28px; }
+header p, .eyebrow { margin: 0; color: #9da8c8; letter-spacing: .12em; }
+h1 { margin: 8px 0; color: #31eaff; font-size: clamp(2rem, 8vw, 3.5rem); }
+h2 { color: #f2efff; }
+h3, p, label { line-height: 1.55; }
+section { margin: 24px 0; }
+.section-heading { align-items: flex-start; }
+.section-heading > div { max-width: 700px; }
+.locale-picker, .actions, .product-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+button, input {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid #4f486e;
+  border-radius: 6px;
+  color: inherit;
+  background: #090817;
+  font: inherit;
+}
+button { cursor: pointer; border-color: #31eaff; }
+button:hover:not(:disabled) { box-shadow: 0 0 16px #31eaff44; }
+button:disabled { cursor: not-allowed; opacity: .58; }
+button.primary { border-color: #f7c95b; color: #17132d; background: #f7c95b; font-weight: 700; }
+button.ghost { background: transparent; }
+input[type="range"] { width: 100%; padding: 0; accent-color: #b26cff; }
+input[type="password"], input[type="text"] { width: 100%; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 14px; }
+.product-card, .bank-summary, .task-card, .purchase-card {
+  align-items: flex-start;
+  flex-direction: column;
+  padding: 18px;
+  border: 1px solid #4f486e;
+  border-radius: 10px;
+  background: #17132d;
+}
+.product-card strong { display: block; font-size: 1.25rem; }
+.product-price { color: #f7c95b; font-weight: 700; }
+.bonus, .badge { color: #c59aff; }
+.sale-card { border-color: #f7c95b; box-shadow: 0 0 18px #f7c95b26; }
+.progress-track { height: 14px; overflow: hidden; border-radius: 999px; background: #31294b; }
+.progress-track > i { display: block; height: 100%; background: linear-gradient(90deg, #9b4dff, #d797ff); transition: width .25s ease; }
+.progress-copy, .bank-metrics { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+.bank-metrics > div { min-width: 130px; }
+.bank-metrics strong { display: block; margin-top: 4px; font-size: 1.1rem; }
+.work-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.challenge-board { position: relative; width: min(100%, 480px); aspect-ratio: 1; border: 1px solid #4f486e; border-radius: 10px; background: #0c0a19; }
+.challenge-dot { position: absolute; width: 42px; min-height: 42px; padding: 0; transform: translate(-50%, -50%); border-radius: 50%; color: #100d23; background: #31eaff; font-weight: 700; }
+.challenge-dot.is-next { border-color: #f7c95b; background: #f7c95b; }
+.challenge-form { display: grid; gap: 12px; width: min(100%, 480px); }
+.purchase-dock { position: sticky; bottom: 10px; z-index: 2; margin-top: 20px; }
+.purchase-card { border-color: #b26cff; box-shadow: 0 0 24px #b26cff36; }
+.purchase-card[hidden], [hidden] { display: none !important; }
+.purchase-card .purchase-lines { display: grid; gap: 6px; width: 100%; }
+.purchase-card .purchase-lines p { display: flex; justify-content: space-between; gap: 12px; margin: 0; }
+.purchase-card .password-row { width: 100%; }
+#neon-status { min-height: 26px; color: #a9f7ff; }
+.error { color: #ff829b !important; }
+.success { color: #8bf0bd !important; }
+.muted { color: #a9a4bd; }
+.back-link { color: #a9f7ff; }
+.small { font-size: .9rem; }
+
+@media (max-width: 560px) {
+  body { padding: 8px; }
+  main { padding: 18px 14px; }
+  .section-heading, .product-card { align-items: stretch; }
+  .product-actions button { width: 100%; }
+}

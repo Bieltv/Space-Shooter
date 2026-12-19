@@ -7,6 +7,28 @@ const MAX_ACCOUNT_BYTES = 600_000;
 const ADMIN_SESSION_TTL_MS = 15 * 60 * 1000;
 const MAX_CURRENCY_BALANCE = 10_000_000_000;
 const MAX_GAME_SCORE = 10_000_000_000;
+const MONEY_VOID_SCHEMA = 2;
+const MONEY_VOID_SCALE = 100;
+const MAX_MONEY_VOID_CENTS = MAX_CURRENCY_BALANCE * MONEY_VOID_SCALE;
+const NEON_STORE_DIAMOND_PACKAGES = {
+  "diamonds-100": { diamonds: 100, priceMoneyVoidCents: 799 },
+  "diamonds-500": { diamonds: 500, priceMoneyVoidCents: 2199 },
+  "diamonds-1000": { diamonds: 1000, priceMoneyVoidCents: 4899 },
+  "diamonds-2500": { diamonds: 2500, priceMoneyVoidCents: 9599 },
+  "diamonds-4500": { diamonds: 4500, priceMoneyVoidCents: 25099 },
+  "diamonds-7800": { diamonds: 7800, priceMoneyVoidCents: 54099 }
+};
+const NEON_STORE_DIAMOND_BONUS_PERCENT = 15;
+const NEON_STORE_MONTHLY_DIAMOND_TARGET = 80_000;
+const NEON_STORE_PASS_PRICE_CENTS = 6200;
+const NEON_PASS_START_AT = Date.parse("2027-01-01T00:00:00-03:00");
+const NEON_PASS_SEASON_ID = "solar-system-2027";
+const BANK_MONTHLY_SALARY_CENTS = 85_000;
+const BANK_MONTHLY_WORK_DAYS = 25;
+const BANK_DAILY_ATTEMPT_LIMIT = 10;
+const BANK_ERROR_PENALTY_CENTS = 500;
+const BANK_ACCURACY_REWARD_CENTS = 10_000;
+const BANK_ACCURACY_COOLDOWN_MS = 6 * 60 * 60 * 1000;
 const ADM_BALANCE = MAX_CURRENCY_BALANCE;
 const CREATOR_BADGE_ID = "creator-official";
 const CREATOR_DIAMOND_BONUS = 5_000;
@@ -247,6 +269,13 @@ function sanitizeGameState(value) {
     : 1;
   state.lastBreathCardGranted = state.lastBreathCardGranted === true;
   state.diamonds = boundedInteger(state.diamonds, MAX_CURRENCY_BALANCE);
+  const savedMoneyVoid = boundedInteger(state.moneyVoid, MAX_MONEY_VOID_CENTS);
+  state.moneyVoid = state.moneyVoidSchema === MONEY_VOID_SCHEMA
+    ? savedMoneyVoid
+    : boundedInteger(savedMoneyVoid * MONEY_VOID_SCALE, MAX_MONEY_VOID_CENTS);
+  state.moneyVoidSchema = MONEY_VOID_SCHEMA;
+  state.premiumPassVouchers = boundedInteger(state.premiumPassVouchers, MAX_CURRENCY_BALANCE);
+  state.neonStoreDiamondCredits = boundedInteger(state.neonStoreDiamondCredits, MAX_CURRENCY_BALANCE);
   state.giantRouletteTickets = boundedInteger(state.giantRouletteTickets, Number.MAX_SAFE_INTEGER);
   state.clanCoinsSpent = boundedInteger(state.clanCoinsSpent, MAX_CURRENCY_BALANCE);
   state.bestScore = boundedInteger(state.bestScore, MAX_GAME_SCORE);
@@ -286,6 +315,24 @@ function sanitizeGameState(value) {
     ? [...new Set(state.passPresalePurchases.filter((seasonId) =>
       typeof seasonId === "string" && /^[a-z0-9-]{1,80}$/i.test(seasonId)))].slice(-20)
     : [];
+  if (state.battlePass && typeof state.battlePass === "object" && !Array.isArray(state.battlePass)) {
+    const pass = state.battlePass;
+    state.battlePass = {
+      ...pass,
+      extraTokens: boundedInteger(pass.extraTokens, 14),
+      ...(pass.seasonProgress && typeof pass.seasonProgress === "object" &&
+        !Array.isArray(pass.seasonProgress)
+        ? {
+          seasonProgress: Object.fromEntries(Object.entries(pass.seasonProgress)
+            .filter(([, progress]) => progress && typeof progress === "object" && !Array.isArray(progress))
+            .map(([seasonId, progress]) => [seasonId, {
+              ...progress,
+              extraTokens: boundedInteger(progress.extraTokens, 14)
+            }]))
+        }
+        : {})
+    };
+  }
   const rankedWeeklyMissions = state.rankedWeeklyMissions && typeof state.rankedWeeklyMissions === "object" &&
     !Array.isArray(state.rankedWeeklyMissions) ? state.rankedWeeklyMissions : {};
   const rankedMissionIds = new Set(["play-one", "play-five", "score-3500", "score-15000"]);
@@ -1424,6 +1471,581 @@ async function currentUser(request, env, uid) {
   return { accessToken, ...document };
 }
 
+function moneyVoidBalanceCents(state = {}) {
+  const balance = boundedInteger(state.moneyVoid, MAX_MONEY_VOID_CENTS);
+  return state.moneyVoidSchema === MONEY_VOID_SCHEMA
+    ? balance
+    : boundedInteger(balance * MONEY_VOID_SCALE, MAX_MONEY_VOID_CENTS);
+}
+
+function saoPauloDateParts(timestamp = Date.now()) {
+  return Object.fromEntries(new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Sao_Paulo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(new Date(timestamp)).filter((part) => part.type !== "literal")
+    .map(({ type, value }) => [type, value]));
+}
+
+function currentNeonMonth(timestamp = Date.now()) {
+  const { year, month } = saoPauloDateParts(timestamp);
+  return `${year}-${month}`;
+}
+
+function currentNeonDay(timestamp = Date.now()) {
+  const { year, month, day } = saoPauloDateParts(timestamp);
+  return `${year}-${month}-${day}`;
+}
+
+async function getNeonDocument(env, accessToken, collection, id) {
+  try {
+    const document = await firebaseRequest(env, accessToken,
+      `/${collection}/${encodeURIComponent(id)}`);
+    return { data: fromFirestoreFields(document.fields), updateTime: document.updateTime };
+  } catch (error) {
+    if (error.status === 404) return null;
+    throw error;
+  }
+}
+
+function firestoreUpdate(path, value, precondition) {
+  return {
+    update: {
+      name: `${path}`,
+      fields: Object.fromEntries(Object.entries(value).map(([key, child]) => [key, firestoreValue(child)]))
+    },
+    ...(precondition ? { currentDocument: precondition } : {})
+  };
+}
+
+async function commitNeonWrites(env, accessToken, writes) {
+  await firebaseRequest(env, accessToken, ":commit", {
+    method: "POST",
+    body: JSON.stringify({ writes })
+  });
+}
+
+function normalizeBankData(data, now = Date.now()) {
+  const monthId = currentNeonMonth(now);
+  const dayId = currentNeonDay(now);
+  let bank = data && typeof data === "object" ? structuredClone(data) : {};
+  let salary = 0;
+  if (bank.monthId !== monthId) {
+    const accuracyReadyAt = Number.isSafeInteger(bank.accuracyReadyAt) ? bank.accuracyReadyAt : 0;
+    const accuracyRewardAvailable = bank.accuracyRewardAvailable === true;
+    const previousDays = Array.isArray(bank.workedDays) ? [...new Set(bank.workedDays)] : [];
+    const previousErrors = boundedInteger(bank.errors, 100000);
+    if (bank.monthId && previousDays.length >= BANK_MONTHLY_WORK_DAYS &&
+        bank.lastPayoutMonth !== bank.monthId) {
+      salary = Math.max(0, BANK_MONTHLY_SALARY_CENTS - previousErrors * BANK_ERROR_PENALTY_CENTS);
+    }
+    bank = {
+      monthId,
+      workedDays: [],
+      attempts: {},
+      errors: 0,
+      pendingChallenges: {},
+      accuracyReadyAt,
+      accuracyRewardAvailable,
+      lastPayoutMonth: salary ? bank.monthId : bank.lastPayoutMonth || "",
+      lastPayoutCents: salary
+    };
+  }
+  const attempts = bank.attempts && typeof bank.attempts === "object" ? bank.attempts : {};
+  bank.attempts = attempts[dayId] && typeof attempts[dayId] === "object"
+    ? { [dayId]: attempts[dayId] }
+    : { [dayId]: { dots: 0, numbers: 0 } };
+  for (const task of ["dots", "numbers"]) {
+    bank.attempts[dayId][task] = boundedInteger(bank.attempts[dayId][task], BANK_DAILY_ATTEMPT_LIMIT);
+  }
+  bank.workedDays = Array.isArray(bank.workedDays)
+    ? [...new Set(bank.workedDays.filter((day) => typeof day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(day)))]
+    : [];
+  bank.errors = boundedInteger(bank.errors, 100000);
+  bank.pendingChallenges = bank.pendingChallenges && typeof bank.pendingChallenges === "object"
+    ? bank.pendingChallenges
+    : {};
+  bank.accuracyReadyAt = Number.isSafeInteger(bank.accuracyReadyAt) ? bank.accuracyReadyAt : 0;
+  return { bank, salary, dayId };
+}
+
+function monthlyStoreProgress(data, monthId) {
+  return data?.monthId === monthId
+    ? boundedInteger(data.progress, NEON_STORE_MONTHLY_DIAMOND_TARGET - 1)
+    : 0;
+}
+
+function inboxReward(type, values = {}) {
+  return {
+    id: crypto.randomUUID(),
+    type,
+    source: "neon-store",
+    claimed: false,
+    createdAt: Date.now(),
+    ...values
+  };
+}
+
+function addInboxRewards(state, rewards) {
+  const inbox = state.inbox && typeof state.inbox === "object" ? state.inbox : {};
+  const existing = Array.isArray(inbox.rewards) ? inbox.rewards : [];
+  return { ...state, inbox: { ...inbox, rewards: [...existing, ...rewards].slice(-100) } };
+}
+
+async function saveNeonBankMutation(env, accessToken, uid, profileDocument, bankDocument,
+  nextState, bank, monthDocument = null) {
+  const profile = {
+    ...profileDocument.profile,
+    state: { ...nextState, moneyVoidSchema: MONEY_VOID_SCHEMA },
+    updatedAt: Date.now()
+  };
+  const userPath = `${projectRoot(env)}/users/${encodeURIComponent(uid)}`;
+  const bankPath = `${projectRoot(env)}/neonBank/${encodeURIComponent(uid)}`;
+  const writes = [
+    firestoreUpdate(userPath, profile, { updateTime: profileDocument.updateTime }),
+    firestoreUpdate(bankPath, bankDocument ? bank : { uid, ...bank }, bankDocument
+      ? { updateTime: bankDocument.updateTime }
+      : { exists: false })
+  ];
+  if (monthDocument) {
+    writes.push(firestoreUpdate(
+      `${projectRoot(env)}/neonStoreMonthly/${encodeURIComponent(monthDocument.id)}`,
+      monthDocument.data,
+      monthDocument.updateTime ? { updateTime: monthDocument.updateTime } : { exists: false }
+    ));
+  }
+  await commitNeonWrites(env, accessToken, writes);
+  return { profile, state: profile.state };
+}
+
+async function getNeonBankState(request, env, uid) {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const current = await currentUser(request, env, uid);
+    if (!current) return jsonResponse({ error: "Perfil de jogo não encontrado." }, 404);
+    const bankDocument = await getNeonDocument(env, current.accessToken, "neonBank", uid);
+    const { bank, salary, dayId } = normalizeBankData(bankDocument?.data);
+    const state = {
+      ...current.profile.state,
+      moneyVoid: Math.min(MAX_MONEY_VOID_CENTS,
+        moneyVoidBalanceCents(current.profile.state) + salary),
+      moneyVoidSchema: MONEY_VOID_SCHEMA
+    };
+    const monthId = currentNeonMonth();
+    const monthlyDocument = await getNeonDocument(env, current.accessToken, "neonStoreMonthly", monthId);
+    if (!bankDocument || salary || bankDocument.data.monthId !== bank.monthId ||
+        current.profile.state?.moneyVoidSchema !== MONEY_VOID_SCHEMA) {
+      try {
+        const saved = await saveNeonBankMutation(env, current.accessToken, uid, current,
+          bankDocument, state, bank);
+        return jsonResponse({
+          state: saved.state,
+          bank: bankSummary(bank, state.moneyVoid, dayId),
+          monthlyDiamonds: monthlyStoreProgress(monthlyDocument?.data, monthId),
+          monthlyDiamondTarget: NEON_STORE_MONTHLY_DIAMOND_TARGET
+        });
+      } catch (error) {
+        if (error.status !== 409 || attempt === 2) throw error;
+        continue;
+      }
+    }
+    return jsonResponse({
+      state,
+      bank: bankSummary(bank, state.moneyVoid, dayId),
+      monthlyDiamonds: monthlyStoreProgress(monthlyDocument?.data, monthId),
+      monthlyDiamondTarget: NEON_STORE_MONTHLY_DIAMOND_TARGET
+    });
+  }
+  return jsonResponse({ error: "Não foi possível carregar o Banco Neon." }, 409);
+}
+
+function bankSummary(bank, balanceCents, dayId = currentNeonDay()) {
+  const attempts = bank.attempts?.[dayId] || {};
+  const workedDays = bank.workedDays.length;
+  return {
+    balanceCents,
+    monthId: bank.monthId,
+    workedDays,
+    requiredWorkDays: BANK_MONTHLY_WORK_DAYS,
+    errors: bank.errors,
+    salaryCents: Math.max(0, BANK_MONTHLY_SALARY_CENTS - bank.errors * BANK_ERROR_PENALTY_CENTS),
+    salaryPaidCents: bank.lastPayoutCents || 0,
+    attempts: {
+      dots: attempts.dots || 0,
+      numbers: attempts.numbers || 0,
+      dailyLimit: BANK_DAILY_ATTEMPT_LIMIT
+    }
+  };
+}
+
+function randomInteger(minimum, maximum) {
+  const values = new Uint32Array(1);
+  crypto.getRandomValues(values);
+  return minimum + (values[0] % (maximum - minimum + 1));
+}
+
+function createWorkChallenge(task) {
+  const id = crypto.randomUUID();
+  if (task === "dots") {
+    const points = Array.from({ length: 5 }, (_, index) => ({
+      order: index + 1,
+      x: randomInteger(12, 88),
+      y: randomInteger(12, 88)
+    }));
+    return { id, task, points, answer: "1,2,3,4,5", expiresAt: Date.now() + 60000 };
+  }
+  const digits = Array.from({ length: 5 }, () => String(randomInteger(0, 9))).join("");
+  return { id, task, digits, answer: digits, expiresAt: Date.now() + 60000 };
+}
+
+async function createBankChallenge(request, env, uid) {
+  const body = await request.json();
+  const task = body.task;
+  if (!["dots", "numbers"].includes(task)) return jsonResponse({ error: "Escolha uma tarefa válida." }, 400);
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const current = await currentUser(request, env, uid);
+    if (!current) return jsonResponse({ error: "Perfil de jogo não encontrado." }, 404);
+    const bankDocument = await getNeonDocument(env, current.accessToken, "neonBank", uid);
+    const prepared = normalizeBankData(bankDocument?.data);
+    const { bank, salary, dayId } = prepared;
+    const state = {
+      ...current.profile.state,
+      moneyVoid: Math.min(MAX_MONEY_VOID_CENTS, moneyVoidBalanceCents(current.profile.state) + salary),
+      moneyVoidSchema: MONEY_VOID_SCHEMA
+    };
+    const existing = bank.pendingChallenges[task];
+    if (existing && existing.expiresAt > Date.now()) {
+      const challenge = { ...existing };
+      delete challenge.answer;
+      return jsonResponse({ challenge, bank: bankSummary(bank, state.moneyVoid, dayId) });
+    }
+    const attemptsToday = bank.attempts[dayId][task];
+    if (attemptsToday >= BANK_DAILY_ATTEMPT_LIMIT) {
+      return jsonResponse({ error: "O limite diário dessa tarefa foi atingido." }, 429);
+    }
+    const challenge = createWorkChallenge(task);
+    delete challenge.answer;
+    bank.pendingChallenges[task] = {
+      ...challenge,
+      answer: task === "dots" ? "1,2,3,4,5" : challenge.digits
+    };
+    bank.attempts[dayId][task] = attemptsToday + 1;
+    try {
+      const saved = await saveNeonBankMutation(env, current.accessToken, uid, current,
+        bankDocument, state, bank);
+      return jsonResponse({ challenge, bank: bankSummary(bank, saved.state.moneyVoid, dayId) });
+    } catch (error) {
+      if (error.status !== 409 || attempt === 2) throw error;
+    }
+  }
+  return jsonResponse({ error: "Não foi possível iniciar a tarefa." }, 409);
+}
+
+async function submitBankChallenge(request, env, uid) {
+  const body = await request.json();
+  if (typeof body.challengeId !== "string" || typeof body.answer !== "string") {
+    return jsonResponse({ error: "Resposta de tarefa inválida." }, 400);
+  }
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const current = await currentUser(request, env, uid);
+    if (!current) return jsonResponse({ error: "Perfil de jogo não encontrado." }, 404);
+    const bankDocument = await getNeonDocument(env, current.accessToken, "neonBank", uid);
+    const { bank, salary, dayId } = normalizeBankData(bankDocument?.data);
+    const task = ["dots", "numbers"].find((name) =>
+      bank.pendingChallenges[name]?.id === body.challengeId);
+    if (!task) return jsonResponse({ error: "Essa tarefa expirou ou já foi respondida." }, 409);
+    const challenge = bank.pendingChallenges[task];
+    const correct = challenge.expiresAt > Date.now() &&
+      body.answer.trim() === challenge.answer;
+    delete bank.pendingChallenges[task];
+    if (correct) {
+      if (!bank.workedDays.includes(dayId)) bank.workedDays.push(dayId);
+    } else {
+      bank.errors = Math.min(100000, bank.errors + 1);
+    }
+    const state = {
+      ...current.profile.state,
+      moneyVoid: Math.min(MAX_MONEY_VOID_CENTS, moneyVoidBalanceCents(current.profile.state) + salary),
+      moneyVoidSchema: MONEY_VOID_SCHEMA
+    };
+    try {
+      const saved = await saveNeonBankMutation(env, current.accessToken, uid, current,
+        bankDocument, state, bank);
+      return jsonResponse({ correct, bank: bankSummary(bank, saved.state.moneyVoid, dayId) });
+    } catch (error) {
+      if (error.status !== 409 || attempt === 2) throw error;
+    }
+  }
+  return jsonResponse({ error: "Não foi possível registrar a resposta." }, 409);
+}
+
+async function redeemBankAccuracyReward(request, env, uid) {
+  const body = await request.json();
+  if (typeof body.hit !== "boolean") return jsonResponse({ error: "Resultado da tentativa inválido." }, 400);
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const current = await currentUser(request, env, uid);
+    if (!current) return jsonResponse({ error: "Perfil de jogo não encontrado." }, 404);
+    const bankDocument = await getNeonDocument(env, current.accessToken, "neonBank", uid);
+    const { bank, salary, dayId } = normalizeBankData(bankDocument?.data);
+    const now = Date.now();
+    if (bank.accuracyReadyAt <= 0 || bank.accuracyRewardAvailable !== true) {
+      return jsonResponse({ error: "Não há uma tentativa de precisão ativa." }, 409);
+    }
+    bank.accuracyRewardAvailable = false;
+    const state = {
+      ...current.profile.state,
+      moneyVoid: Math.min(MAX_MONEY_VOID_CENTS,
+        moneyVoidBalanceCents(current.profile.state) + salary +
+          (body.hit ? BANK_ACCURACY_REWARD_CENTS : 0)),
+      moneyVoidSchema: MONEY_VOID_SCHEMA,
+      accuracyGame: { nextAvailableAt: bank.accuracyReadyAt }
+    };
+    try {
+      const saved = await saveNeonBankMutation(env, current.accessToken, uid, current,
+        bankDocument, state, bank);
+      return jsonResponse({ state: saved.state, bank: bankSummary(bank, state.moneyVoid, dayId) });
+    } catch (error) {
+      if (error.status !== 409 || attempt === 2) throw error;
+    }
+  }
+  return jsonResponse({ error: "Não foi possível creditar a recompensa." }, 409);
+}
+
+async function startBankAccuracyAttempt(request, env, uid) {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const current = await currentUser(request, env, uid);
+    if (!current) return jsonResponse({ error: "Perfil de jogo não encontrado." }, 404);
+    const bankDocument = await getNeonDocument(env, current.accessToken, "neonBank", uid);
+    const { bank, salary } = normalizeBankData(bankDocument?.data);
+    const now = Date.now();
+    if (bank.accuracyReadyAt > now) {
+      return jsonResponse({ error: "A tentativa de precisão ainda está em espera." }, 429);
+    }
+    bank.accuracyReadyAt = now + BANK_ACCURACY_COOLDOWN_MS;
+    bank.accuracyRewardAvailable = true;
+    const state = {
+      ...current.profile.state,
+      moneyVoid: Math.min(MAX_MONEY_VOID_CENTS, moneyVoidBalanceCents(current.profile.state) + salary),
+      moneyVoidSchema: MONEY_VOID_SCHEMA,
+      accuracyGame: { nextAvailableAt: bank.accuracyReadyAt }
+    };
+    try {
+      const saved = await saveNeonBankMutation(env, current.accessToken, uid, current,
+        bankDocument, state, bank);
+      return jsonResponse({ state: saved.state });
+    } catch (error) {
+      if (error.status !== 409 || attempt === 2) throw error;
+    }
+  }
+  return jsonResponse({ error: "Não foi possível iniciar a tentativa." }, 409);
+}
+
+async function confirmNeonStorePassword(env, uid, email, password) {
+  if (typeof email !== "string" || !email.includes("@") ||
+      typeof password !== "string" || password.length < 1 || password.length > 256) {
+    return false;
+  }
+  try {
+    const result = await firebaseAuth(env, "signInWithPassword", {
+      email,
+      password,
+      returnSecureToken: true
+    });
+    return result.localId === uid;
+  } catch (error) {
+    if (error.status === 400 || error.status === 401) return false;
+    throw error;
+  }
+}
+
+async function checkoutNeonStore(request, env, uid) {
+  const body = await request.json();
+  if (!await confirmNeonStorePassword(env, uid, body.email, body.password)) {
+    return jsonResponse({ error: "Senha incorreta ou conta diferente da sessão do jogo." }, 401);
+  }
+  const packageDetails = NEON_STORE_DIAMOND_PACKAGES[body.productId];
+  const isPass = body.productId === "premium-pass";
+  if (!packageDetails && !isPass) return jsonResponse({ error: "Produto não encontrado." }, 404);
+  if (isPass && Date.now() < NEON_PASS_START_AT - 24 * 60 * 60 * 1000) {
+    return jsonResponse({ error: "A pré-venda do Passe ainda não começou." }, 409);
+  }
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const current = await currentUser(request, env, uid);
+    if (!current) return jsonResponse({ error: "Perfil de jogo não encontrado." }, 404);
+    const monthId = currentNeonMonth();
+    const bankDocument = await getNeonDocument(env, current.accessToken, "neonBank", uid);
+    const monthlyDocument = await getNeonDocument(env, current.accessToken, "neonStoreMonthly", monthId);
+    const { bank, salary } = normalizeBankData(bankDocument?.data);
+    const balance = Math.min(MAX_MONEY_VOID_CENTS,
+      moneyVoidBalanceCents(current.profile.state) + salary);
+    const price = isPass ? NEON_STORE_PASS_PRICE_CENTS : packageDetails.priceMoneyVoidCents;
+    if (balance < price) return jsonResponse({ error: "Saldo insuficiente no Banco Neon." }, 409);
+    const nextState = {
+      ...current.profile.state,
+      moneyVoid: balance - price,
+      moneyVoidSchema: MONEY_VOID_SCHEMA
+    };
+    const rewards = [];
+    let progress = monthlyStoreProgress(monthlyDocument?.data, monthId);
+    let milestoneReached = false;
+    if (isPass) {
+      rewards.push(inboxReward("premium-pass-voucher"));
+    } else {
+      const bonus = Math.floor(packageDetails.diamonds * NEON_STORE_DIAMOND_BONUS_PERCENT / 100);
+      rewards.push(inboxReward("diamonds", {
+        amount: packageDetails.diamonds + bonus,
+        baseAmount: packageDetails.diamonds,
+        bonusAmount: bonus
+      }));
+      progress += packageDetails.diamonds;
+      if (progress >= NEON_STORE_MONTHLY_DIAMOND_TARGET) {
+        progress = 0;
+        milestoneReached = true;
+        rewards.push(inboxReward("premium-pass-voucher", { milestone: true }));
+      }
+    }
+    const state = addInboxRewards(nextState, rewards);
+    const monthData = {
+      id: monthId,
+      data: {
+        monthId,
+        progress,
+        updatedAt: Date.now(),
+        ...(monthlyDocument?.data?.awards ? { awards: monthlyDocument.data.awards } : {})
+      },
+      updateTime: monthlyDocument?.updateTime
+    };
+    try {
+      const saved = await saveNeonBankMutation(env, current.accessToken, uid, current,
+        bankDocument, state, bank, monthData);
+      return jsonResponse({
+        state: saved.state,
+        balanceCents: saved.state.moneyVoid,
+        monthlyDiamonds: progress,
+        monthlyDiamondTarget: NEON_STORE_MONTHLY_DIAMOND_TARGET,
+        milestoneReached
+      });
+    } catch (error) {
+      if (error.status !== 409 || attempt === 2) throw error;
+    }
+  }
+  return jsonResponse({ error: "A compra não foi concluída. Tente novamente." }, 409);
+}
+
+async function purchaseDiamondsInGame(request, env, uid) {
+  const body = await request.json();
+  const packageDetails = NEON_STORE_DIAMOND_PACKAGES[body.productId];
+  if (!packageDetails) return jsonResponse({ error: "Pacote de diamantes não encontrado." }, 404);
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const current = await currentUser(request, env, uid);
+    if (!current) return jsonResponse({ error: "Perfil de jogo não encontrado." }, 404);
+    const bankDocument = await getNeonDocument(env, current.accessToken, "neonBank", uid);
+    const { bank, salary } = normalizeBankData(bankDocument?.data);
+    const balance = Math.min(MAX_MONEY_VOID_CENTS,
+      moneyVoidBalanceCents(current.profile.state) + salary);
+    if (balance < packageDetails.priceMoneyVoidCents) {
+      return jsonResponse({ error: "Saldo insuficiente no Banco Neon." }, 409);
+    }
+    const state = {
+      ...current.profile.state,
+      moneyVoid: balance - packageDetails.priceMoneyVoidCents,
+      moneyVoidSchema: MONEY_VOID_SCHEMA,
+      diamonds: boundedInteger(current.profile.state?.diamonds, MAX_CURRENCY_BALANCE) +
+        packageDetails.diamonds
+    };
+    if (state.diamonds > MAX_CURRENCY_BALANCE) {
+      return jsonResponse({ error: "Saldo de diamantes excederia o limite da conta." }, 409);
+    }
+    try {
+      const saved = await saveNeonBankMutation(env, current.accessToken, uid, current,
+        bankDocument, state, bank);
+      return jsonResponse({ state: saved.state });
+    } catch (error) {
+      if (error.status !== 409 || attempt === 2) throw error;
+    }
+  }
+  return jsonResponse({ error: "A compra não foi concluída. Tente novamente." }, 409);
+}
+
+async function claimNeonStoreReward(request, env, uid) {
+  const body = await request.json();
+  if (typeof body.rewardId !== "string") return jsonResponse({ error: "Recompensa inválida." }, 400);
+  const current = await currentUser(request, env, uid);
+  if (!current) return jsonResponse({ error: "Perfil de jogo não encontrado." }, 404);
+  const state = sanitizeGameState(current.profile.state);
+  const rewards = Array.isArray(state.inbox?.rewards) ? state.inbox.rewards : [];
+  const reward = rewards.find((entry) => entry.id === body.rewardId &&
+    entry.source === "neon-store" && entry.claimed !== true);
+  if (!reward) return jsonResponse({ error: "Recompensa indisponível." }, 404);
+  if (reward.type === "diamonds") {
+    const updatedDiamonds = state.diamonds + boundedInteger(reward.amount, MAX_CURRENCY_BALANCE);
+    if (updatedDiamonds > MAX_CURRENCY_BALANCE) {
+      return jsonResponse({ error: "Saldo de diamantes excederia o limite da conta." }, 409);
+    }
+    state.diamonds = updatedDiamonds;
+    state.neonStoreDiamondCredits += boundedInteger(reward.amount, MAX_CURRENCY_BALANCE);
+  } else if (reward.type === "premium-pass-voucher") {
+    if ((state.battlePass?.seasonId === NEON_PASS_SEASON_ID &&
+        state.battlePass?.premium === true) || Date.now() < NEON_PASS_START_AT) {
+      state.premiumPassVouchers += 1;
+    } else {
+      const savedProgress = state.battlePass?.seasonProgress?.[NEON_PASS_SEASON_ID] || {};
+      state.battlePass = {
+        ...(state.battlePass || {}),
+        ...savedProgress,
+        seasonId: NEON_PASS_SEASON_ID,
+        premium: true
+      };
+    }
+  } else {
+    return jsonResponse({ error: "Tipo de recompensa não suportado." }, 400);
+  }
+  state.inbox.rewards = rewards.map((entry) => entry.id === reward.id
+    ? { ...entry, claimed: true, claimedAt: Date.now() }
+    : entry);
+  try {
+    await writeProfile(env, { ...current.profile, state, updatedAt: Date.now() },
+      current.accessToken, false, { updateTime: current.updateTime });
+  } catch (error) {
+    if (error.status === 409) return jsonResponse({ error: "A recompensa mudou. Atualize e tente novamente." }, 409);
+    throw error;
+  }
+  return jsonResponse({ state });
+}
+
+async function activatePassVoucher(request, env, uid) {
+  if (Date.now() < NEON_PASS_START_AT) {
+    return jsonResponse({ error: "O Passe ainda não está disponível para ativação." }, 409);
+  }
+  const body = await request.json();
+  if (body.seasonId !== NEON_PASS_SEASON_ID) {
+    return jsonResponse({ error: "Temporada de Passe inválida." }, 400);
+  }
+  const current = await currentUser(request, env, uid);
+  if (!current) return jsonResponse({ error: "Perfil de jogo não encontrado." }, 404);
+  const state = sanitizeGameState(current.profile.state);
+  if (state.premiumPassVouchers < 1 ||
+      (state.battlePass?.seasonId === NEON_PASS_SEASON_ID && state.battlePass?.premium === true)) {
+    return jsonResponse({ error: "Não há um vale de Passe disponível para ativar." }, 409);
+  }
+  state.premiumPassVouchers -= 1;
+  const savedProgress = state.battlePass?.seasonProgress?.[NEON_PASS_SEASON_ID] || {};
+  state.battlePass = {
+    ...(state.battlePass || {}),
+    ...savedProgress,
+    seasonId: NEON_PASS_SEASON_ID,
+    premium: true
+  };
+  try {
+    await writeProfile(env, { ...current.profile, state, updatedAt: Date.now() },
+      current.accessToken, false, { updateTime: current.updateTime });
+  } catch (error) {
+    if (error.status === 409) return jsonResponse({ error: "O Passe mudou. Atualize e tente novamente." }, 409);
+    throw error;
+  }
+  return jsonResponse({ state });
+}
+
 function mergeAdminGiftRewards(currentState, nextState) {
   const currentInbox = currentState?.inbox && typeof currentState.inbox === "object"
     ? currentState.inbox
@@ -1431,7 +2053,7 @@ function mergeAdminGiftRewards(currentState, nextState) {
   const nextInbox = nextState.inbox && typeof nextState.inbox === "object"
     ? nextState.inbox
     : {};
-  const isProtectedGift = (reward) => ["admin", "friend-gift"].includes(reward?.source);
+  const isProtectedGift = (reward) => ["admin", "friend-gift", "neon-store"].includes(reward?.source);
   const currentGifts = Array.isArray(currentInbox.rewards)
     ? currentInbox.rewards.filter(isProtectedGift)
     : [];
@@ -1553,6 +2175,15 @@ async function saveCurrentUser(request, env, uid) {
       current.state,
       mergeAdminGiftRewards(current.state, sanitizeGameState(body.state))
     );
+    state.moneyVoid = boundedInteger(
+      current.state?.moneyVoidSchema === MONEY_VOID_SCHEMA
+        ? current.state.moneyVoid
+        : boundedInteger(current.state?.moneyVoid, MAX_CURRENCY_BALANCE) * MONEY_VOID_SCALE,
+      MAX_MONEY_VOID_CENTS
+    );
+    state.moneyVoidSchema = MONEY_VOID_SCHEMA;
+    state.premiumPassVouchers = boundedInteger(current.state?.premiumPassVouchers, MAX_CURRENCY_BALANCE);
+    state.neonStoreDiamondCredits = boundedInteger(current.state?.neonStoreDiamondCredits, MAX_CURRENCY_BALANCE);
     const currentAdmPassGiftCount = Number.isSafeInteger(current.state?.admPassGiftCount) &&
       current.state.admPassGiftCount >= 0
       ? current.state.admPassGiftCount
@@ -3757,6 +4388,32 @@ export default {
         response = await refreshSession(request, env);
       } else if (request.method === "GET" && url.pathname === "/api/leaderboard") {
         response = await listLeaderboard(request, env);
+      } else if (url.pathname.startsWith("/api/neon-bank/") || url.pathname === "/api/neon-bank" ||
+          url.pathname.startsWith("/api/neon-store/")) {
+        const uid = await authenticate(request, env);
+        if (!uid) {
+          response = jsonResponse({ error: "Autenticação necessária." }, 401);
+        } else if (request.method === "GET" && url.pathname === "/api/neon-bank") {
+          response = await getNeonBankState(request, env, uid);
+        } else if (request.method === "POST" && url.pathname === "/api/neon-bank/challenge") {
+          response = await createBankChallenge(request, env, uid);
+        } else if (request.method === "POST" && url.pathname === "/api/neon-bank/answer") {
+          response = await submitBankChallenge(request, env, uid);
+        } else if (request.method === "POST" && url.pathname === "/api/neon-bank/accuracy-reward") {
+          response = await redeemBankAccuracyReward(request, env, uid);
+        } else if (request.method === "POST" && url.pathname === "/api/neon-bank/accuracy-start") {
+          response = await startBankAccuracyAttempt(request, env, uid);
+        } else if (request.method === "POST" && url.pathname === "/api/neon-store/checkout") {
+          response = await checkoutNeonStore(request, env, uid);
+        } else if (request.method === "POST" && url.pathname === "/api/neon-store/game-purchase") {
+          response = await purchaseDiamondsInGame(request, env, uid);
+        } else if (request.method === "POST" && url.pathname === "/api/neon-store/claim") {
+          response = await claimNeonStoreReward(request, env, uid);
+        } else if (request.method === "POST" && url.pathname === "/api/neon-store/activate-pass") {
+          response = await activatePassVoucher(request, env, uid);
+        } else {
+          response = jsonResponse({ error: "Método ou rota não encontrada." }, 405);
+        }
       } else if (request.method === "PUT" && url.pathname === "/api/me/equipped-badges") {
         const uid = await authenticate(request, env);
         response = uid
@@ -3808,6 +4465,8 @@ export default {
             "/api/friends/:uid/profile (GET)", "/api/friends/:uid/gift-pass (POST)",
             "/api/friends/:uid/gift (POST)",
             "/api/friends/:uid (DELETE)",
+            "/api/neon-bank (GET)",             "/api/neon-bank/challenge|answer|accuracy-start|accuracy-reward (POST)",
+            "/api/neon-store/checkout|game-purchase|claim|activate-pass (POST)",
             "/api/clans (GET, POST)", "/api/clans/ranking (GET)", "/api/clans/leave (POST)",
             "/api/clans/:id (GET, PUT)", "/api/clans/:id/join (POST)",
             "/api/clans/:id/requests/:uid/accept|decline (POST)",

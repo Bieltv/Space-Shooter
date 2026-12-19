@@ -74,6 +74,16 @@ const translations = {
     battlePassLevel: "Nível do passe", battlePassTokens: "Fichas", battlePassPremium: "Passe Neon Ouro",
     battlePassBuy: "Desbloquear Ouro", battlePassOpenDrop: "Abrir Luck Drop do passe",
     battlePassMaxLevel: "Nível máximo alcançado. Você já desbloqueou todas as recompensas.",
+    battlePassExtrasTitle: "EXTRAS",
+    battlePassExtrasHint: "No nível 40, a cada 15 fichas você recebe uma recompensa aleatória.",
+    battlePassExtrasProgress: "{current} / {required} fichas",
+    battlePassExtraCoins: "Extra do Passe: +{amount} Neon-moedas.",
+    battlePassExtraCharges: "Extra do Passe: +{amount} carga(s) para {ability}.",
+    battlePassExtraCards: "Extra do Passe: +{amount} cartas de habilidade.",
+    battlePassVoucherActivate: "Ativar vale do Passe · {count}",
+    battlePassVoucherStored: "Vale do Passe guardado para uma próxima temporada.",
+    passUnlockedTitle: "Desbloqueado!",
+    passUnlockedCopy: "A trilha Ouro está pronta.",
     battlePassPremiumActive: "Trilha Ouro desbloqueada",
     battlePassPurchaseTitle: "Desbloquear a trilha Ouro por 450 diamantes?",
     battlePassPurchased: "Passe Ouro desbloqueado! Recompensas liberadas foram entregues.",
@@ -264,6 +274,10 @@ const translations = {
     inbox: "Caixa de entrada", events: "Eventos", eventsHint: "Confira os eventos ativos e os próximos eventos.",
     gameSites: "Sites do jogo", gameSitesKicker: "NEON VOID · INFORMAÇÕES",
     gameSitesHint: "Consulte os subsites oficiais com estatísticas e atualizações.",
+    neonStoreSiteTitle: "Loja Neon",
+    neonStoreSiteHint: "Compre diamantes e o Passe com saldo virtual; as recompensas chegam à caixa de entrada.",
+    neonBankSiteTitle: "Banco Neon",
+    neonBankSiteHint: "Confira seu saldo virtual e trabalhe para receber Money-Void.",
     balanceNeon01Title: "Balanceamento Neon 01",
     balanceNeon01Hint: "Vida dos chefes, dano de kamikazes e projéteis teleguiados por nível de evolução.",
     openSite: "Abrir site",
@@ -664,13 +678,13 @@ const translations = {
     luckDropInboxHint: "A recompensa será adicionada à sua conta.",
     luckDropExclusive: "Exclusiva do Luck Drop",
     viewRewards: "Ver recompensas", diamondStore: "Loja de diamantes",
-    diamondStoreHint: "Use Money-Void, uma moeda virtual, para adquirir diamantes. Não há pagamentos reais.",
-    buyDiamonds: "Comprar diamantes", diamondsAmount: "{amount} diamantes", moneyVoidCost: "Custa {amount} Money-Void",
+    diamondStoreHint: "Adquira diamantes com seu saldo do Banco Neon. Compras nesta loja não recebem bônus externo.",
+    buyDiamonds: "Comprar diamantes", diamondsAmount: "{amount} diamantes", moneyVoidCost: "Custa {amount} no Banco Neon",
     accuracyGame: "Minigame de acerto", minigameLabel: "DESAFIO DE PRECISÃO",
-    accuracyHint: "A cada 6 horas, tente acertar o alvo móvel no centro para ganhar 100 Money-Void.",
+    accuracyHint: "A cada 6 horas, tente acertar o alvo móvel no centro para adicionar 100 ao Banco Neon.",
     startAttempt: "Iniciar tentativa", accuracyReady: "Tentativa disponível agora.",
     accuracyCooldown: "Próxima tentativa em {time}", accuracyActive: "Clique quando o alvo passar pelo centro!",
-    accuracyHit: "Acertou! 100 Money-Void foram adicionados à sua carteira.",
+    accuracyHit: "Acertou! 100 Money-Void foram adicionados ao Banco Neon.",
     accuracyMiss: "Errou! Tente novamente quando o tempo terminar.",
     accuracyMissed: "O tempo acabou. Tente novamente em 6 horas.",
     inboxMessagesEmpty: "Nenhuma mensagem por enquanto.", inboxRewardsEmpty: "Nenhuma recompensa de código promocional.",
@@ -679,7 +693,7 @@ const translations = {
     luckDropSkinReward: "Skin recebida: {name} ({rarity}).",
     luckDropCoinsReward: "Recompensa: {amount} Neon-moedas ({rarity}).",
     diamondPurchaseTitle: "Comprar {amount} diamantes?", diamondsPurchased: "Diamantes adicionados à carteira!",
-    insufficientMoneyVoid: "Você não tem Money-Void suficiente para comprar este pacote.",
+    insufficientMoneyVoid: "Saldo insuficiente no Banco Neon para comprar este pacote.",
     luckDropInsufficientCoins: "Você precisa de 1.000 Neon-moedas para abrir um Luck Drop.",
     coinSkinShop: "Skins básicas", coinSkinShopHint: "Skins simples por Neon-moedas, organizadas por categoria e raridade.",
     coinSkinBuy: "Comprar · {amount} moedas", coinSkinOwned: "Na coleção",
@@ -901,6 +915,16 @@ const translations = {
     battlePassLevel: "Pass level", battlePassTokens: "Tokens", battlePassPremium: "Neon Pass Gold",
     battlePassBuy: "Unlock Gold", battlePassOpenDrop: "Open Pass Luck Drop",
     battlePassMaxLevel: "Maximum level reached. All rewards are unlocked.",
+    battlePassExtrasTitle: "EXTRAS",
+    battlePassExtrasHint: "At level 40, earn a random reward for every 15 tokens.",
+    battlePassExtrasProgress: "{current} / {required} tokens",
+    battlePassExtraCoins: "Pass extra: +{amount} Neon Coins.",
+    battlePassExtraCharges: "Pass extra: +{amount} charge(s) for {ability}.",
+    battlePassExtraCards: "Pass extra: +{amount} skill cards.",
+    battlePassVoucherActivate: "Activate Pass voucher · {count}",
+    battlePassVoucherStored: "Pass voucher saved for a future season.",
+    passUnlockedTitle: "Unlocked!",
+    passUnlockedCopy: "The Gold track is ready.",
     battlePassPremiumActive: "Gold track unlocked",
     battlePassPurchaseTitle: "Unlock the Gold track for 450 diamonds?",
     battlePassPurchased: "Gold Pass unlocked! Available rewards have been granted.",
@@ -1091,6 +1115,10 @@ const translations = {
     inbox: "Inbox", events: "Events", eventsHint: "Browse active and upcoming events.",
     gameSites: "Game sites", gameSitesKicker: "NEON VOID · INFORMATION",
     gameSitesHint: "View official subsites with statistics and updates.",
+    neonStoreSiteTitle: "Neon Store",
+    neonStoreSiteHint: "Buy diamonds and the Pass with virtual balance; rewards arrive in your inbox.",
+    neonBankSiteTitle: "Neon Bank",
+    neonBankSiteHint: "Check your virtual balance and work to earn Money-Void.",
     balanceNeon01Title: "Neon Balance 01",
     balanceNeon01Hint: "Boss health, kamikaze damage and homing projectiles by evolution level.",
     openSite: "Open site",
@@ -1491,13 +1519,13 @@ const translations = {
     luckDropInboxHint: "The reward will be added to your account.",
     luckDropExclusive: "Luck Drop exclusive",
     viewRewards: "View rewards", diamondStore: "Diamond store",
-    diamondStoreHint: "Use Money-Void, a virtual currency, to buy diamonds. No real-money payments.",
-    buyDiamonds: "Buy diamonds", diamondsAmount: "{amount} diamonds", moneyVoidCost: "Costs {amount} Money-Void",
+    diamondStoreHint: "Buy diamonds using your Neon Bank balance. In-game purchases do not receive the external bonus.",
+    buyDiamonds: "Buy diamonds", diamondsAmount: "{amount} diamonds", moneyVoidCost: "Costs {amount} via Neon Bank",
     accuracyGame: "Accuracy minigame", minigameLabel: "ACCURACY CHALLENGE",
-    accuracyHint: "Every 6 hours, try to hit the moving target at the center to earn 100 Money-Void.",
+    accuracyHint: "Every 6 hours, hit the moving target at the center to add 100 to Neon Bank.",
     startAttempt: "Start attempt", accuracyReady: "An attempt is available now.",
     accuracyCooldown: "Next attempt in {time}", accuracyActive: "Click when the target passes through the center!",
-    accuracyHit: "Hit! 100 Money-Void was added to your wallet.",
+    accuracyHit: "Hit! 100 Money-Void was added to Neon Bank.",
     accuracyMiss: "Miss! Try again when the cooldown ends.",
     accuracyMissed: "Time ran out. Try again in 6 hours.",
     inboxMessagesEmpty: "No messages yet.", inboxRewardsEmpty: "No promo code rewards.",
@@ -1506,7 +1534,7 @@ const translations = {
     luckDropSkinReward: "Skin received: {name} ({rarity}).",
     luckDropCoinsReward: "Reward: {amount} Neon Coins ({rarity}).",
     diamondPurchaseTitle: "Buy {amount} diamonds?", diamondsPurchased: "Diamonds added to your wallet!",
-    insufficientMoneyVoid: "You don't have enough Money-Void to buy this pack.",
+    insufficientMoneyVoid: "Your Neon Bank balance is too low to buy this pack.",
     luckDropInsufficientCoins: "You need 1,000 Neon Coins to open a Luck Drop.",
     coinSkinShop: "Basic skins", coinSkinShopHint: "Simple skins for Neon Coins, organized by category and rarity.",
     coinSkinBuy: "Buy · {amount} coins", coinSkinOwned: "In collection",
@@ -1704,11 +1732,12 @@ const LOCAL_MIGRATION_GRACE_MS = 3 * 24 * 60 * 60 * 1000;
 const CYCLE_MS = 24 * 60 * 60 * 1000;
 const ACCURACY_COOLDOWN_MS = 6 * 60 * 60 * 1000;
 const ACCURACY_ATTEMPT_MS = 8000;
-const ACCURACY_REWARD_MONEY_VOID = 100;
+const ACCURACY_REWARD_MONEY_VOID = 10000;
 const SHOT_INTERVAL_MS = 500;
 const INITIAL_LIVES = 3;
 const MAX_UPGRADE_LEVEL = 10;
 const MAX_CURRENCY_BALANCE = 10_000_000_000;
+const MAX_MONEY_VOID_CENTS = MAX_CURRENCY_BALANCE * 100;
 const MAX_GAME_SCORE = 10_000_000_000;
 const ADM_BALANCE = MAX_CURRENCY_BALANCE;
 const BOSS_INTERVAL_SECONDS = 70;
@@ -2540,16 +2569,12 @@ function saveSettings() {
 function updateWallet() {
   const formattedCoins = account?.admEnabled ? "∞" : coins.toLocaleString(language);
   const formattedDiamonds = account?.admEnabled ? "∞" : diamonds.toLocaleString(language);
-  const formattedMoneyVoid = moneyVoid.toLocaleString(language);
   $("#coin-value").textContent = formattedCoins;
   $("#home-coin-value").textContent = formattedCoins;
   $("#store-coin-value").textContent = formattedCoins;
   $("#diamond-value").textContent = formattedDiamonds;
   $("#home-diamond-value").textContent = formattedDiamonds;
   $("#store-diamond-value").textContent = formattedDiamonds;
-  $("#events-money-void").textContent = formattedMoneyVoid;
-  $("#diamond-screen-money-void").textContent = formattedMoneyVoid;
-  $("#event-money-void").textContent = formattedMoneyVoid;
   $("#diamond-screen-value").textContent = formattedDiamonds;
   const vaultCount = vaultItemCount();
   $("#home-vault-count").textContent = vaultCount > 99 ? "99+" : String(vaultCount);
@@ -2558,6 +2583,13 @@ function updateWallet() {
 
 function formatCurrencyBalance(amount) {
   return account?.admEnabled ? "∞" : amount.toLocaleString(language);
+}
+
+function formatMoneyVoid(amountCents) {
+  return (amountCents / 100).toLocaleString(language, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
 }
 
 function requestGameFullscreen() {
@@ -2952,7 +2984,8 @@ function mergeCloudFriendGiftState(localAccount, serverState) {
     merged.inbox = { ...merged.inbox, messages: [...messages.values()].slice(-100) };
   }
   const serverGiftRewards = Array.isArray(serverState.inbox?.rewards)
-    ? serverState.inbox.rewards.filter((reward) => ["admin", "friend-gift"].includes(reward?.source))
+    ? serverState.inbox.rewards.filter((reward) =>
+      ["admin", "friend-gift", "neon-store"].includes(reward?.source))
     : [];
   if (serverGiftRewards.length) {
     const rewards = new Map(merged.inbox.rewards.map((reward) => [reward.id, reward]));
@@ -2963,7 +2996,8 @@ function mergeCloudFriendGiftState(localAccount, serverState) {
     merged.inbox = {
       ...merged.inbox,
       rewards: trimInboxRewards([
-        ...merged.inbox.rewards.filter((reward) => !["admin", "friend-gift"].includes(reward.source)),
+        ...merged.inbox.rewards.filter((reward) =>
+          !["admin", "friend-gift", "neon-store"].includes(reward.source)),
         ...rewards.values()
       ])
     };
@@ -3411,7 +3445,7 @@ function normalizeAccount(nextAccount) {
     : {};
   const savedPassSeasonId = savedBattlePass?.seasonId || "neon-pass-2026";
   const passProgressFields = [
-    "level", "tokens", "premium", "freeClaimed", "premiumClaimed",
+    "level", "tokens", "extraTokens", "premium", "freeClaimed", "premiumClaimed",
     "abilityCharges", "startingAbilityCharges", "treeLevel", "selectedTreeLevel", "lightsMode", "sunStage",
     "sunLevel", "sunShieldStage"
   ];
@@ -3506,6 +3540,9 @@ function normalizeAccount(nextAccount) {
       : Number.isSafeInteger(activePassProgress?.tokens)
         ? clamp(activePassProgress.tokens, 0, passTokenRequirement - 1)
         : 0,
+    extraTokens: Number.isSafeInteger(activePassProgress?.extraTokens)
+      ? clamp(activePassProgress.extraTokens, 0, 14)
+      : 0,
     premium: activePassProgress?.premium === true,
     freeClaimed: Array.isArray(activePassProgress?.freeClaimed)
       ? [...new Set(activePassProgress.freeClaimed.filter((level) =>
@@ -3602,7 +3639,13 @@ function normalizeAccount(nextAccount) {
     friendGiftDiamondsSpent: Number.isSafeInteger(nextAccount.friendGiftDiamondsSpent) && nextAccount.friendGiftDiamondsSpent >= 0
       ? nextAccount.friendGiftDiamondsSpent
       : 0,
-    moneyVoid: Number.isSafeInteger(nextAccount.moneyVoid) && nextAccount.moneyVoid >= 0 ? nextAccount.moneyVoid : 0,
+    moneyVoid: Math.min(MAX_MONEY_VOID_CENTS,
+      Number.isSafeInteger(nextAccount.moneyVoid) && nextAccount.moneyVoid >= 0
+        ? nextAccount.moneyVoidSchema === 2 ? nextAccount.moneyVoid : nextAccount.moneyVoid * 100
+        : 0),
+    moneyVoidSchema: 2,
+    premiumPassVouchers: boundedInteger(nextAccount.premiumPassVouchers, MAX_CURRENCY_BALANCE),
+    neonStoreDiamondCredits: boundedInteger(nextAccount.neonStoreDiamondCredits, MAX_CURRENCY_BALANCE),
     eventProgress,
     eventPhaseProgress,
     closeCallRetryAt: Number.isSafeInteger(nextAccount.closeCallRetryAt) &&
@@ -5780,7 +5823,7 @@ function purchasePassPresale() {
     let updated = grantBattlePassRewardsThrough(rewardAccount, "free", level, passCatalog);
     updated = grantBattlePassRewardsThrough(updated, "premium", level, passCatalog);
     const storedPassProgress = Object.fromEntries([
-      "level", "tokens", "premium", "freeClaimed", "premiumClaimed",
+      "level", "tokens", "extraTokens", "premium", "freeClaimed", "premiumClaimed",
       "abilityCharges", "startingAbilityCharges", "treeLevel", "selectedTreeLevel",
       "lightsMode", "sunStage", "sunLevel", "sunShieldStage"
     ].filter((field) => Object.hasOwn(updated.battlePass, field))
@@ -5797,6 +5840,7 @@ function purchasePassPresale() {
     updated = recordBadge(updated, "first-diamond-purchase");
     persistAccount(updated);
     $("#pass-presale-purchase-dialog").close();
+    showPassUnlockAnimation();
     showToast(t("passPresalePurchased"));
     renderStore();
   } catch (error) {
@@ -9942,7 +9986,7 @@ function renderDiamondPackages() {
     const amount = document.createElement("strong");
     amount.textContent = t("diamondsAmount").replace("{amount}", pack.diamonds.toLocaleString(language));
     const cost = document.createElement("p");
-    cost.textContent = t("moneyVoidCost").replace("{amount}", pack.priceMoneyVoid.toLocaleString(language));
+    cost.textContent = t("moneyVoidCost").replace("{amount}", formatMoneyVoid(pack.priceMoneyVoid));
     description.append(amount, cost);
     const button = document.createElement("button");
     button.className = "neon-button gold-button";
@@ -11393,9 +11437,10 @@ function openDiamondPurchase(packageId) {
   pendingDiamondPackageId = pack.id;
   $("#diamond-purchase-title").textContent = t("diamondPurchaseTitle")
     .replace("{amount}", pack.diamonds.toLocaleString(language));
-  $("#diamond-purchase-balance").textContent = moneyVoid.toLocaleString(language);
-  $("#diamond-purchase-cost").textContent = `${pack.priceMoneyVoid.toLocaleString(language)} ${t("moneyVoid")}`;
-  $("#diamond-purchase-after").textContent = `${Math.max(0, moneyVoid - pack.priceMoneyVoid).toLocaleString(language)} ${t("moneyVoid")}`;
+  $("#diamond-purchase-cost").textContent =
+    `${formatMoneyVoid(pack.priceMoneyVoid)} · ${t("neonBankSiteTitle")}`;
+  $("#diamond-purchase-after").textContent =
+    `${formatMoneyVoid(Math.max(0, moneyVoid - pack.priceMoneyVoid))} · ${t("neonBankSiteTitle")}`;
   $("#diamond-purchase-error").textContent = moneyVoid < pack.priceMoneyVoid ? t("insufficientMoneyVoid") : "";
   $("#confirm-diamond-purchase").disabled = moneyVoid < pack.priceMoneyVoid;
   $("#diamond-purchase-dialog").showModal();
@@ -11527,19 +11572,29 @@ function purchaseYearEndPack() {
   }
 }
 
-function purchaseDiamonds() {
+async function purchaseDiamonds() {
   const pack = storeData?.diamondPackages.find((entry) => entry.id === pendingDiamondPackageId);
   if (!pack || !account) return;
+  const ownerId = account.id;
   const button = $("#confirm-diamond-purchase");
   button.disabled = true;
   try {
     if (moneyVoid < pack.priceMoneyVoid) throw new Error(t("insufficientMoneyVoid"));
-    if (!Number.isSafeInteger(account.diamonds + pack.diamonds)) throw new Error(t("rewardBalanceError"));
-    persistAccount({
-      ...account,
-      moneyVoid: account.moneyVoid - pack.priceMoneyVoid,
-      diamonds: account.diamonds + pack.diamonds
-    });
+    if (account.cloudUid) {
+      const response = await cloudRequest("/api/neon-store/game-purchase", {
+        method: "POST",
+        body: { productId: pack.id }
+      });
+      if (account?.id !== ownerId) return;
+      persistAccount({ ...account, ...response.state });
+    } else {
+      if (!Number.isSafeInteger(account.diamonds + pack.diamonds)) throw new Error(t("rewardBalanceError"));
+      persistAccount({
+        ...account,
+        moneyVoid: account.moneyVoid - pack.priceMoneyVoid,
+        diamonds: account.diamonds + pack.diamonds
+      });
+    }
     $("#diamond-purchase-dialog").close();
     pendingDiamondPackageId = null;
     showToast(t("diamondsPurchased"));
@@ -11549,9 +11604,46 @@ function purchaseDiamonds() {
   }
 }
 
+async function claimNeonStoreInboxReward(rewardId) {
+  const reward = account?.inbox.rewards.find((entry) => entry.id === rewardId);
+  if (!reward || reward.source !== "neon-store" || reward.claimed || !account.cloudUid) return;
+  const ownerUid = account.cloudUid;
+  try {
+    const hadPremium = account.battlePass.premium;
+    const response = await cloudRequest("/api/neon-store/claim", {
+      method: "POST",
+      body: { rewardId }
+    });
+    if (account?.cloudUid !== ownerUid) return;
+    let updatedAccount = normalizeAccount({ ...account, ...response.state });
+    const activatedPass = reward.type === "premium-pass-voucher" &&
+      !hadPremium && updatedAccount.battlePass.premium;
+    if (activatedPass) {
+      updatedAccount = grantBattlePassRewardsThrough(
+        updatedAccount, "premium", updatedAccount.battlePass.level
+      );
+    }
+    persistAccount(updatedAccount);
+    if (activatedPass) {
+      showPassUnlockAnimation();
+      showToast(t("battlePassPurchased"));
+    } else if (reward.type === "premium-pass-voucher") {
+      showToast(t("battlePassVoucherStored"));
+    } else {
+      showToast(t("rewardClaimed"));
+    }
+  } catch (error) {
+    showToast(error.message);
+  }
+}
+
 function claimInboxReward(rewardId) {
   const reward = account?.inbox.rewards.find((entry) => entry.id === rewardId);
-  if (!reward || !["promo-code", "admin", "friend-gift"].includes(reward.source) || reward.claimed) return;
+  if (!reward || !["promo-code", "admin", "friend-gift", "neon-store"].includes(reward.source) || reward.claimed) return;
+  if (reward.source === "neon-store") {
+    void claimNeonStoreInboxReward(rewardId);
+    return;
+  }
   try {
     let updatedReward = { ...reward, claimed: true, claimedAt: Date.now() };
     let changes = {};
@@ -11614,6 +11706,8 @@ function openGameSite(sitePath) {
   const allowedSites = new Set([
     "SITES/request-admin.html",
     "SITES/master.html",
+    "SITES/loja-neon.html",
+    "SITES/banco-neon.html",
     "SITES/balanceamento-neon-01/index.html"
   ]);
   if (!allowedSites.has(sitePath)) throw new Error("Site interno inválido.");
@@ -11780,20 +11874,29 @@ function animateAccuracyTarget(timestamp) {
   accuracyAnimationId = requestAnimationFrame(animateAccuracyTarget);
 }
 
-function finishAccuracyAttempt(hit, timedOut = false) {
+async function finishAccuracyAttempt(hit, timedOut = false) {
   if (!accuracyAttemptActive) return;
   accuracyAttemptActive = false;
   cancelAnimationFrame(accuracyAnimationId);
   clearTimeout(accuracyAttemptTimer);
   $("#accuracy-hit-area").disabled = true;
   try {
-    const updatedMoneyVoid = hit ? account.moneyVoid + ACCURACY_REWARD_MONEY_VOID : account.moneyVoid;
-    if (!Number.isSafeInteger(updatedMoneyVoid)) throw new Error(t("rewardBalanceError"));
-    persistAccount({
-      ...account,
-      moneyVoid: updatedMoneyVoid,
-      accuracyGame: { nextAvailableAt: Date.now() + ACCURACY_COOLDOWN_MS }
-    });
+    const nextAvailableAt = Date.now() + ACCURACY_COOLDOWN_MS;
+    if (account.cloudUid) {
+      const response = await cloudRequest("/api/neon-bank/accuracy-reward", {
+        method: "POST",
+        body: { hit }
+      });
+      persistAccount({ ...account, ...response.state });
+    } else {
+      const updatedMoneyVoid = hit ? account.moneyVoid + ACCURACY_REWARD_MONEY_VOID : account.moneyVoid;
+      if (!Number.isSafeInteger(updatedMoneyVoid)) throw new Error(t("rewardBalanceError"));
+      persistAccount({
+        ...account,
+        moneyVoid: updatedMoneyVoid,
+        accuracyGame: { nextAvailableAt }
+      });
+    }
     if (hit) {
       $("#accuracy-result").textContent = t("accuracyHit");
     } else {
@@ -11805,17 +11908,26 @@ function finishAccuracyAttempt(hit, timedOut = false) {
   renderAccuracyScreen();
 }
 
-function startAccuracyAttempt() {
+async function startAccuracyAttempt() {
   if (!account || accuracyAttemptActive) return;
   if (account.accuracyGame.nextAvailableAt > Date.now()) {
     renderAccuracyScreen();
     return;
   }
+  $("#start-accuracy-game").disabled = true;
   try {
-    persistAccount({
-      ...account,
-      accuracyGame: { nextAvailableAt: Date.now() + ACCURACY_COOLDOWN_MS }
-    });
+    if (account.cloudUid) {
+      const response = await cloudRequest("/api/neon-bank/accuracy-start", {
+        method: "POST",
+        body: {}
+      });
+      persistAccount({ ...account, ...response.state });
+    } else {
+      persistAccount({
+        ...account,
+        accuracyGame: { nextAvailableAt: Date.now() + ACCURACY_COOLDOWN_MS }
+      });
+    }
     accuracyAttemptActive = true;
     accuracyAttemptStartedAt = performance.now();
     $("#accuracy-result").textContent = t("accuracyActive");
@@ -11826,6 +11938,7 @@ function startAccuracyAttempt() {
     renderAccuracyScreen();
   } catch (error) {
     $("#accuracy-result").textContent = error.message;
+    renderAccuracyScreen();
   }
 }
 
@@ -11955,7 +12068,7 @@ const faqEntries = {
     ["O que é o Neon Void?", "É um protótipo de jogo de tiro espacial. Você move a nave com mouse ou toque, atira automaticamente e ganha 10 Neon-moedas a cada 100 pontos ao encerrar uma partida."],
     ["A loja cobra dinheiro real?", "Não. Não há checkout, cartão, Pix ou cobrança em dinheiro real. O Pacote Inicial e Luck Drops usam Neon-moedas; diamantes usam Money-Void, uma moeda virtual. Nenhuma moeda tem valor monetário."],
     ["Como funcionam Luck Drops e diamantes?", "A Luck Drop comum custa 1.000 Neon-moedas e pode entregar o Conjunto Luz Azul (1,4%), moedas ou cargas de habilidades iniciais; ela não inclui skins de eventos, Passe ou loja de diamantes. As Estrelas é uma caixa separada na aba Loot Boxes, com conjuntos planetários, diamantes, moedas e cargas. Os pacotes de diamantes usam Money-Void, uma moeda virtual; não há compras com dinheiro real."],
-    ["Como ganho Money-Void no minigame?", "Uma tentativa de precisão fica disponível a cada 6 horas. Acerte o alvo móvel para receber 100 Money-Void; errar não concede prêmio. O saldo aparece na loja de diamantes e em Eventos."],
+    ["Como funciona o Banco Neon?", "O Banco Neon usa a mesma conta do jogo. Trabalhe em pelo menos 25 dias no mês para receber até 850 Money-Void; erros reduzem o salário. A Loja Neon usa apenas moeda virtual e não processa pagamentos reais."],
     ["Como funciona o evento de Natal?", "O Natal Neon fica visível sete dias antes de começar, de 1 a 25 de dezembro. As quatro fases usam metas cumulativas salvas entre partidas; inimigos de neve valem pontos e o chefe sem ataques concede 5.000 pontos ao ser derrotado."],
     ["Para que serve a caixa de entrada?", "A caixa mantém mensagens e recompensas resgatáveis por códigos promocionais. Luck Drops e o minigame creditam seus prêmios diretamente na conta. Códigos promocionais são públicos e não servem como controle de acesso."],
     ["As skins compradas expiram junto com a oferta?", "Não. Os 45 dias limitam apenas o prazo para comprar o pacote. As skins compradas permanecem na conta."],
@@ -11973,7 +12086,7 @@ const faqEntries = {
     ["What is Neon Void?", "It is a space shooter prototype. Move with mouse or touch, fire automatically, and earn 10 Neon Coins for every 100 points when a run ends."],
     ["Does the store charge real money?", "No. There is no checkout, card, instant payment, or real-money charge. The Starter Pack and Luck Drops use Neon Coins; diamonds use Money-Void, a virtual currency. Neither currency has monetary value."],
     ["How do Luck Drops and diamonds work?", "The regular Luck Drop costs 1,000 Neon Coins and can grant the Blue Light Set (1.4%), coins, or starting ability charges; it has no event, Pass, or diamond-store skins. The Stars is a separate box in the Loot Boxes tab with planet sets, diamonds, coins, and charges. Diamond packs use Money-Void, a virtual currency; no real-money purchases are available."],
-    ["How do I earn Money-Void in the minigame?", "One accuracy attempt is available every 6 hours. Hit the moving target to receive 100 Money-Void; a miss grants no reward. The balance appears in the diamond store and Events."],
+    ["How does Neon Bank work?", "Neon Bank uses the same game account. Work at least 25 days in a month to receive up to 850 Money-Void; mistakes reduce the salary. Neon Store uses virtual currency only and never processes real payments."],
     ["How does the Christmas event work?", "Neon Christmas appears seven days before it starts and runs from December 1 to 25. Its four phases use cumulative goals saved between runs; snow enemies award points and the non-attacking boss grants 5,000 points when defeated."],
     ["What is the inbox for?", "It stores messages and rewards claimable from promo codes. Luck Drops and the minigame credit prizes directly to your account. Promo codes are public and are not an access-control mechanism."],
     ["Do purchased skins expire with the offer?", "No. The 45-day limit only applies to buying the pack. Purchased skins remain in your account."],
@@ -12750,7 +12863,7 @@ function validateStoreData(data, skinCatalog, frameCatalog) {
     !Number.isSafeInteger(luckDrop.priceCoins) || luckDrop.priceCoins <= 0 ||
     luckDrop.multiSpinMax !== 50 ||
     !luckDrop.rarityOdds || !luckDrop.coinRewards || !Array.isArray(luckDrop.shopRewards) ||
-    !Array.isArray(data.diamondPackages) || data.diamondPackages.length !== 5) {
+    !Array.isArray(data.diamondPackages) || data.diamondPackages.length !== 6) {
     throw new Error("O catálogo da loja está incompleto.");
   }
   const yearEndStart = timestamp(yearEndPack?.startsAt);
@@ -12944,7 +13057,7 @@ function validateStoreData(data, skinCatalog, frameCatalog) {
   const packageIds = new Set();
   for (const pack of data.diamondPackages) {
     if (!pack.id || packageIds.has(pack.id) ||
-      !Number.isSafeInteger(pack.diamonds) || pack.diamonds < 100 || pack.diamonds > 4500 ||
+      !Number.isSafeInteger(pack.diamonds) || pack.diamonds < 100 || pack.diamonds > 7800 ||
       !Number.isSafeInteger(pack.priceMoneyVoid) || pack.priceMoneyVoid <= 0) {
       throw new Error("Pacote de diamantes inválido no catálogo da loja.");
     }
@@ -13238,6 +13351,14 @@ function renderBattlePass() {
   $("#battle-pass-title").textContent = localizedText(battlePassData.seasonName) || t("battlePass");
   updateBattlePassCountdown();
   const maximumLevel = progress.level >= battlePassData.levels.length;
+  const extras = $("#battle-pass-extras");
+  extras.hidden = !maximumLevel;
+  $("#battle-pass-extra-count").textContent = t("battlePassExtrasProgress")
+    .replace("{current}", String(progress.extraTokens))
+    .replace("{required}", "15");
+  const extraProgress = progress.extraTokens / 15 * 100;
+  $("#battle-pass-extra-progress-fill").style.width = `${extraProgress}%`;
+  $("#battle-pass-extra-progress-fill").parentElement.setAttribute("aria-valuenow", String(progress.extraTokens));
   const required = maximumLevel ? 0 : battlePassData.levelRequirements[progress.level - 1];
   const progressPercent = required ? progress.tokens / required * 100 : 100;
   $("#battle-pass-level").textContent = `${progress.level} / ${battlePassData.levels.length}`;
@@ -13250,6 +13371,11 @@ function renderBattlePass() {
     ? t("battlePassMaxLevel")
     : t("passNextLevel").replace("{level}", String(progress.level + 1));
   const premiumButton = $("#buy-battle-pass-premium");
+  const voucherButton = $("#activate-pass-voucher");
+  voucherButton.hidden = !account.premiumPassVouchers || progress.premium;
+  voucherButton.disabled = voucherButton.hidden;
+  voucherButton.textContent = t("battlePassVoucherActivate")
+    .replace("{count}", String(account.premiumPassVouchers));
   premiumButton.disabled = progress.premium;
   premiumButton.classList.toggle("battle-pass-premium-owned", progress.premium);
   premiumButton.textContent = progress.premium
@@ -13325,11 +13451,43 @@ function purchaseBattlePassPremium() {
     const gainedVaultItem = findAddedVaultItem(account.vaultItems, updatedAccount.vaultItems);
     persistAccount(updatedAccount);
     $("#battle-pass-purchase-dialog").close();
+    showPassUnlockAnimation();
     showToast(t("battlePassPurchased"));
     if (gainedVaultItem) promptVaultAcquisition(gainedVaultItem.item, 1);
   } catch (error) {
     $("#battle-pass-purchase-error").textContent = error.message;
     button.disabled = account.diamonds < battlePassData.priceDiamonds;
+  }
+}
+
+function showPassUnlockAnimation() {
+  const dialog = $("#pass-unlock-dialog");
+  if (dialog.open) dialog.close();
+  dialog.showModal();
+  setTimeout(() => {
+    if (dialog.open) dialog.close();
+  }, 2800);
+}
+
+async function activatePassVoucher() {
+  if (!account?.cloudUid || !account.premiumPassVouchers || account.battlePass.premium) return;
+  const ownerUid = account.cloudUid;
+  const button = $("#activate-pass-voucher");
+  button.disabled = true;
+  try {
+    const response = await cloudRequest("/api/neon-store/activate-pass", {
+      method: "POST",
+      body: { seasonId: battlePassData.seasonId }
+    });
+    if (account?.cloudUid !== ownerUid) return;
+    let updated = normalizeAccount({ ...account, ...response.state });
+    updated = grantBattlePassRewardsThrough(updated, "premium", updated.battlePass.level);
+    persistAccount(updated);
+    showPassUnlockAnimation();
+    showToast(t("battlePassPurchased"));
+  } catch (error) {
+    showToast(error.message);
+    button.disabled = false;
   }
 }
 
@@ -13399,6 +13557,42 @@ function grantBattlePassRewardsThrough(nextAccount, track, targetLevel, catalog 
 function collectBattlePassToken() {
   if (!canCollectPassTokens()) return false;
   const currentLevel = account.battlePass.level;
+  if (currentLevel >= battlePassData.levels.length) {
+    const extraCount = account.battlePass.extraTokens + 1;
+    let updatedAccount = {
+      ...account,
+      battlePass: { ...account.battlePass, extraTokens: extraCount >= 15 ? 0 : extraCount }
+    };
+    let message = "";
+    if (extraCount >= 15) {
+      const roll = Math.random();
+      if (roll < 0.5) {
+        const amount = Math.floor(Math.random() * 3000) + 1;
+        updatedAccount.coins += amount;
+        message = t("battlePassExtraCoins").replace("{amount}", amount.toLocaleString(language));
+      } else if (roll < 0.75) {
+        const ability = STARTING_ABILITIES[Math.floor(Math.random() * STARTING_ABILITIES.length)];
+        const amount = Math.floor(Math.random() * 15) + 1;
+        updatedAccount.battlePass.startingAbilityCharges[ability.id] += amount;
+        message = t("battlePassExtraCharges")
+          .replace("{amount}", String(amount))
+          .replace("{ability}", t(ability.title));
+      } else {
+        const amount = Math.floor(Math.random() * 90) + 1;
+        updatedAccount.skillCards += amount;
+        message = t("battlePassExtraCards").replace("{amount}", String(amount));
+      }
+    }
+    try {
+      persistAccount(updatedAccount);
+      if (message) showToast(message);
+      renderBattlePass();
+    } catch (error) {
+      showToast(error.message);
+      return false;
+    }
+    return true;
+  }
   const tokens = account.battlePass.tokens + 1;
   const required = battlePassData.levelRequirements[currentLevel - 1];
   const levelUp = tokens >= required;
@@ -13439,7 +13633,7 @@ function collectBattlePassToken() {
 
 function canCollectPassTokens(now = Date.now()) {
   return Boolean(account && battlePassData && (account.adminMode || now >= battlePassData.visibleFrom) &&
-    account.battlePass.level < battlePassData.levels.length);
+    account.battlePass.level <= battlePassData.levels.length);
 }
 
 function collectFrostEventToken() {
@@ -19254,7 +19448,10 @@ function updateMissionClock() {
 function runDebugChecks() {
   const expectedLuckDropOdds = { common: 58.6, uncommon: 25, rare: 10, epic: 5, legendary: 1.4 };
   const expectedLuckDropCoins = { common: 100, uncommon: 250, rare: 500, epic: 1000, legendary: 2500 };
-  const expectedDiamondPackages = [[100, 1000], [500, 4500], [1000, 8000], [2500, 18000], [4500, 30000]];
+  const expectedDiamondPackages = [
+    [100, 799], [500, 2199], [1000, 4899],
+    [2500, 9599], [4500, 25099], [7800, 54099]
+  ];
   const specialBox = storeData?.specialLootBox;
   const specialBoxOdds = Array.isArray(specialBox?.skinIds) && Array.isArray(specialBox?.coinRewards)
     ? specialBox.skinIds.length * specialBox.skinOdds +
@@ -19412,7 +19609,7 @@ function runDebugChecks() {
       expectedDiamondPackages.every(([amount, cost], index) =>
         storeData.diamondPackages[index].diamonds === amount && storeData.diamondPackages[index].priceMoneyVoid === cost)],
     ["Cooldown do minigame é de seis horas", ACCURACY_COOLDOWN_MS === 6 * 60 * 60 * 1000],
-    ["Minigame premia 100 Money-Void", ACCURACY_REWARD_MONEY_VOID === 100],
+    ["Minigame premia 100 Money-Void", ACCURACY_REWARD_MONEY_VOID === 10000],
     ["Conta possui saldos e caixa de entrada", Boolean(account && Number.isSafeInteger(account.diamonds) &&
       Number.isSafeInteger(account.moneyVoid) &&
       Array.isArray(account.inbox?.messages) && Array.isArray(account.inbox?.rewards))],
@@ -19469,7 +19666,7 @@ async function initialize() {
     const dataFiles = [
       "data/missions.json",
       "data/skins.json?v=119",
-      "data/store.json?v=118",
+      "data/store.json?v=119",
       "data/events.json",
       "data/badges.json",
       "data/promo-codes.json",
@@ -20508,11 +20705,31 @@ $("#close-game-site").addEventListener("click", () => $("#game-site-dialog").clo
 $("#game-site-dialog").addEventListener("close", () => {
   $("#game-site-frame").removeAttribute("src");
 });
+async function refreshNeonAccountFromSite() {
+  const ownerUid = account?.cloudUid;
+  if (!ownerUid) return;
+  try {
+    const response = await cloudRequest("/api/me");
+    if (account?.cloudUid !== ownerUid || !response.state) return;
+    const merged = mergeCloudFriendGiftState(account, response.state);
+    persistAccount(normalizeAccount({
+      ...merged,
+      moneyVoid: response.state.moneyVoid,
+      moneyVoidSchema: response.state.moneyVoidSchema,
+      accuracyGame: response.state.accuracyGame || merged.accuracyGame
+    }));
+  } catch (error) {
+    showToast(error.message);
+  }
+}
 window.addEventListener("message", (event) => {
   if (event.source !== $("#game-site-frame").contentWindow) return;
-  if (event.data?.type !== "neonVoidBackToSites") return;
-  $("#game-site-dialog").close();
-  showScreen("sites");
+  if (event.data?.type === "neonVoidAccountUpdated") {
+    void refreshNeonAccountFromSite();
+  } else if (event.data?.type === "neonVoidBackToSites") {
+    $("#game-site-dialog").close();
+    showScreen("sites");
+  }
 });
 $("#friend-search-form").addEventListener("submit", (event) => void submitFriendSearch(event));
 $("#clan-create-form").addEventListener("submit", (event) => void submitClanCreate(event));
@@ -20808,6 +21025,7 @@ $("#start-with-selected-skill").addEventListener("click", () => {
 });
 $("#cancel-battle-pass-purchase").addEventListener("click", () => $("#battle-pass-purchase-dialog").close());
 $("#confirm-battle-pass-purchase").addEventListener("click", purchaseBattlePassPremium);
+$("#activate-pass-voucher").addEventListener("click", () => void activatePassVoucher());
 $("#cancel-pass-presale").addEventListener("click", () => $("#pass-presale-purchase-dialog").close());
 $("#confirm-pass-presale").addEventListener("click", purchasePassPresale);
 $("#cancel-coin-skin-purchase").addEventListener("click", () => {

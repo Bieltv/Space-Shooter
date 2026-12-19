@@ -14,11 +14,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=82">
+  <link rel="stylesheet" href="css/style.css?v=83">
   <script defer src="js/config.js"></script>
   <script defer src="js/weekly-competition.js"></script>
   <script defer src="js/neon-league.js"></script>
-  <script defer src="js/app.js?v=114"></script>
+  <script defer src="js/app.js?v=115"></script>
 </head>
 
 <body>
@@ -576,7 +576,20 @@
           </div>
         </div>
         <p class="battle-pass-status" id="battle-pass-status" role="status" aria-live="polite"></p>
+        <section class="battle-pass-extras" id="battle-pass-extras" hidden>
+          <div class="battle-pass-extras-heading">
+            <div><p class="eyebrow" data-i18n="battlePassExtrasTitle">EXTRAS</p>
+              <p data-i18n="battlePassExtrasHint">No nível 40, a cada 15 fichas você recebe uma recompensa aleatória.</p></div>
+            <strong id="battle-pass-extra-count">0 / 15 fichas</strong>
+          </div>
+          <div class="battle-pass-extra-progress" role="progressbar" aria-label="Progresso das recompensas Extras"
+            aria-valuemin="0" aria-valuemax="15" aria-valuenow="0">
+            <i id="battle-pass-extra-progress-fill"></i>
+          </div>
+        </section>
         <div class="battle-pass-actions">
+          <button class="neon-button cyan" id="activate-pass-voucher" type="button"
+            data-i18n="battlePassVoucherActivate" hidden>Ativar vale do Passe</button>
           <button class="neon-button gold-button" id="buy-battle-pass-premium" type="button"
             data-i18n="battlePassBuy">Desbloquear Ouro · 450 diamantes</button>
           <button class="neon-button cyan" id="open-battle-pass-drop" type="button" data-i18n="battlePassOpenDrop"
@@ -597,8 +610,6 @@
         <p class="eyebrow" data-i18n="menuLabel">MENU</p>
         <h2 id="events-title" data-i18n="events">Eventos</h2>
         <p class="section-copy" data-i18n="eventsHint">Confira os eventos ativos e os próximos eventos.</p>
-        <div class="event-wallet"><span data-i18n="moneyVoid">Money-Void</span><strong id="events-money-void">0</strong>
-        </div>
         <div class="events-list" id="events-list"></div>
         <button class="neon-button back-button" data-screen="home" data-i18n="back">Voltar</button>
       </div>
@@ -624,6 +635,26 @@
         <h2 id="sites-title" data-i18n="gameSites">Sites do jogo</h2>
         <p class="section-copy" data-i18n="gameSitesHint">Consulte os subsites oficiais com estatísticas e atualizações.</p>
         <div class="game-sites-list" id="game-sites-list">
+          <article class="game-site-card">
+            <span class="game-site-card-icon" aria-hidden="true">✦</span>
+            <div>
+              <p class="eyebrow">NEON VOID · STORE</p>
+              <h3 data-i18n="neonStoreSiteTitle">Loja Neon</h3>
+              <p data-i18n="neonStoreSiteHint">Compre diamantes e o Passe com saldo virtual; as recompensas chegam à caixa de entrada.</p>
+            </div>
+            <button class="neon-button cyan" type="button" data-open-game-site="SITES/loja-neon.html"
+              data-i18n="openSite">Abrir site</button>
+          </article>
+          <article class="game-site-card">
+            <span class="game-site-card-icon" aria-hidden="true">▤</span>
+            <div>
+              <p class="eyebrow">NEON VOID · BANK</p>
+              <h3 data-i18n="neonBankSiteTitle">Banco Neon</h3>
+              <p data-i18n="neonBankSiteHint">Confira seu saldo virtual e trabalhe para receber Money-Void.</p>
+            </div>
+            <button class="neon-button cyan" type="button" data-open-game-site="SITES/banco-neon.html"
+              data-i18n="openSite">Abrir site</button>
+          </article>
           <article class="game-site-card">
             <span class="game-site-card-icon" aria-hidden="true">⚖</span>
             <div>
@@ -869,9 +900,6 @@
         <section id="event-details-panel" role="tabpanel" aria-labelledby="event-details-tab">
           <p class="offer-countdown" id="event-countdown"></p>
           <section class="event-progress" id="event-progress" hidden>
-            <div class="event-wallet"><span data-i18n="moneyVoid">Money-Void</span><strong
-                id="event-money-void">0</strong>
-            </div>
             <p class="event-score-summary" id="event-score-summary"></p>
             <p class="event-boss-reward" id="event-boss-reward"></p>
             <p class="event-retry-status" id="event-retry-status" role="status" aria-live="polite" hidden></p>
@@ -1066,11 +1094,8 @@
       <div class="panel store-panel">
         <p class="eyebrow" data-i18n="menuLabel">MENU</p>
         <h2 id="diamonds-title" data-i18n="diamondStore">Loja de diamantes</h2>
-        <p class="section-copy" data-i18n="diamondStoreHint">Use Money-Void, uma moeda virtual, para adquirir diamantes.
-          Não há pagamentos reais.</p>
-        <div class="store-wallet"><span data-i18n="yourBalance">Seus saldos</span><strong><span
-              id="diamond-screen-money-void">0</span> <span data-i18n="moneyVoid">Money-Void</span> · <span
-              id="diamond-screen-value">0</span> <span data-i18n="diamonds">Diamantes</span></strong></div>
+        <p class="section-copy" data-i18n="diamondStoreHint">Adquira diamantes com seu saldo do Banco Neon. Compras nesta loja não recebem bônus externo.</p>
+        <div class="store-wallet"><span data-i18n="diamonds">Diamantes</span><strong id="diamond-screen-value">0</strong></div>
         <div class="diamond-package-list" id="diamond-package-list"></div>
         <section class="diamond-coin-shop" aria-labelledby="diamond-coin-shop-title">
           <h3 class="store-section-title" id="diamond-coin-shop-title" data-i18n="diamondCoinExchange">
@@ -1119,7 +1144,7 @@
         <p class="eyebrow" data-i18n="minigameLabel">DESAFIO DE PRECISÃO</p>
         <h2 id="accuracy-title" data-i18n="accuracyGame">Minigame de acerto</h2>
         <p class="section-copy" data-i18n="accuracyHint">A cada 6 horas, tente acertar o alvo móvel no centro para
-          ganhar 100 Money-Void.</p>
+          adicionar 100 ao Banco Neon.</p>
         <p class="accuracy-cooldown" id="accuracy-cooldown" role="status" aria-live="polite"></p>
         <div class="accuracy-arena" id="accuracy-arena" aria-label="Área do minigame de precisão">
           <span class="accuracy-reticle" aria-hidden="true"></span>
@@ -1574,6 +1599,17 @@
     </div>
   </dialog>
 
+  <dialog class="game-dialog pass-unlock-dialog" id="pass-unlock-dialog" aria-labelledby="pass-unlock-title">
+    <div class="dialog-panel pass-unlock-panel">
+      <div class="pass-unlock-stage" aria-hidden="true">
+        <span class="pass-unlock-confetti">✦ ✧ ✦ ✧</span>
+        <span class="pass-unlock-lock"><i></i><b></b></span>
+      </div>
+      <h2 id="pass-unlock-title" data-i18n="passUnlockedTitle">Desbloqueado!</h2>
+      <p data-i18n="passUnlockedCopy">A trilha Ouro está pronta.</p>
+    </div>
+  </dialog>
+
   <dialog class="game-dialog" id="pass-presale-purchase-dialog" aria-labelledby="pass-presale-purchase-title">
     <div class="dialog-panel">
       <p class="eyebrow" data-i18n="purchaseConfirmation">CONFIRMAR COMPRA</p>
@@ -1737,7 +1773,6 @@
       <p class="eyebrow" data-i18n="purchaseConfirmation">CONFIRMAR COMPRA</p>
       <h2 id="diamond-purchase-title" data-i18n="diamonds">Diamantes</h2>
       <div class="purchase-breakdown">
-        <p><span data-i18n="yourBalance">Seu saldo</span><strong id="diamond-purchase-balance">0</strong></p>
         <p><span data-i18n="packageCost">Custo</span><strong id="diamond-purchase-cost">0</strong></p>
         <p class="purchase-remaining"><span data-i18n="balanceAfter">Saldo após comprar</span><strong
             id="diamond-purchase-after">0</strong></p>

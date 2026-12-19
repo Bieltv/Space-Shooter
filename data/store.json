@@ -270,11 +270,12 @@
     ]
   },
   "diamondPackages": [
-    { "id": "diamonds-100", "diamonds": 100, "priceMoneyVoid": 1000 },
-    { "id": "diamonds-500", "diamonds": 500, "priceMoneyVoid": 4500 },
-    { "id": "diamonds-1000", "diamonds": 1000, "priceMoneyVoid": 8000 },
-    { "id": "diamonds-2500", "diamonds": 2500, "priceMoneyVoid": 18000 },
-    { "id": "diamonds-4500", "diamonds": 4500, "priceMoneyVoid": 30000 }
+    { "id": "diamonds-100", "diamonds": 100, "priceMoneyVoid": 799 },
+    { "id": "diamonds-500", "diamonds": 500, "priceMoneyVoid": 2199 },
+    { "id": "diamonds-1000", "diamonds": 1000, "priceMoneyVoid": 4899 },
+    { "id": "diamonds-2500", "diamonds": 2500, "priceMoneyVoid": 9599 },
+    { "id": "diamonds-4500", "diamonds": 4500, "priceMoneyVoid": 25099 },
+    { "id": "diamonds-7800", "diamonds": 7800, "priceMoneyVoid": 54099 }
   ],
   "diamondSkins": [
     { "id": "neon-pink-ship", "category": "ship", "skinId": "ship-neon-pink", "priceDiamonds": 750 },

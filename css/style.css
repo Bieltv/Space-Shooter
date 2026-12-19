@@ -5576,6 +5576,137 @@ body[data-quality="minimum"] .rarity-legendary {
   transition: width .3s ease;
 }
 
+.battle-pass-extras {
+  margin: 18px 0;
+  padding: 14px;
+  border: 1px solid rgba(178, 108, 255, .6);
+  background: linear-gradient(120deg, rgba(91, 39, 150, .24), rgba(178, 108, 255, .08));
+  box-shadow: 0 0 18px rgba(178, 108, 255, .12);
+}
+
+.battle-pass-extras-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.battle-pass-extras-heading .eyebrow {
+  color: #d3a6ff;
+}
+
+.battle-pass-extras-heading p:not(.eyebrow) {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+#battle-pass-extra-count {
+  color: #e2c5ff;
+  white-space: nowrap;
+}
+
+.battle-pass-extra-progress {
+  height: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(196, 132, 255, .65);
+  border-radius: 999px;
+  background: rgba(31, 16, 52, .9);
+}
+
+.battle-pass-extra-progress i {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #823cff, #d29aff);
+  box-shadow: 0 0 12px #a95cff;
+  transition: width .3s ease;
+}
+
+.pass-unlock-dialog .pass-unlock-panel {
+  overflow: hidden;
+  text-align: center;
+}
+
+.pass-unlock-stage {
+  position: relative;
+  display: grid;
+  min-height: 150px;
+  place-items: center;
+}
+
+.pass-unlock-lock {
+  position: relative;
+  display: block;
+  width: 76px;
+  height: 82px;
+  color: #9296a5;
+}
+
+.pass-unlock-lock i {
+  position: absolute;
+  top: 0;
+  left: 19px;
+  width: 38px;
+  height: 43px;
+  border: 7px solid currentColor;
+  border-bottom: 0;
+  border-radius: 24px 24px 0 0;
+}
+
+.pass-unlock-lock b {
+  position: absolute;
+  bottom: 0;
+  left: 4px;
+  width: 68px;
+  height: 49px;
+  border: 5px solid currentColor;
+  border-radius: 8px;
+  background: currentColor;
+}
+
+.pass-unlock-dialog[open] .pass-unlock-lock {
+  animation: pass-unlock-sequence 2.8s ease-in-out both;
+}
+
+.pass-unlock-confetti {
+  position: absolute;
+  top: 12px;
+  color: #f7c95b;
+  font-size: 28px;
+  opacity: 0;
+}
+
+.pass-unlock-dialog[open] .pass-unlock-confetti {
+  animation: pass-unlock-confetti 2.4s ease-out .7s both;
+}
+
+@keyframes pass-unlock-sequence {
+  0% { transform: translateY(85px) scale(.8); color: #9296a5; }
+  28% { transform: translateY(0) scale(1); color: #aeb3c3; }
+  48% { transform: translateY(-4px) rotate(-12deg); color: #ffd86a; }
+  62% { transform: translateY(0) rotate(0); color: #ffd86a; }
+  78% { transform: translateY(0); color: #ffd86a; }
+  100% { transform: translateY(100px); color: #ffd86a; }
+}
+
+@keyframes pass-unlock-shackle {
+  0%, 42% { transform: rotate(0); }
+  52%, 100% { transform: translate(10px, -7px) rotate(35deg); }
+}
+
+.pass-unlock-dialog[open] .pass-unlock-lock i {
+  transform-origin: left bottom;
+  animation: pass-unlock-shackle 2.8s ease-in-out both;
+}
+
+@keyframes pass-unlock-confetti {
+  0% { transform: translateY(18px) scale(.4); opacity: 0; }
+  30% { transform: translateY(-8px) scale(1); opacity: 1; }
+  100% { transform: translateY(-34px) scale(.7); opacity: 0; }
+}
+
 .battle-pass-status {
   min-height: 18px;
   margin: 8px 0;
