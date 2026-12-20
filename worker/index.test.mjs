@@ -10,6 +10,25 @@ const { default: worker } = await import(
   `data:text/javascript;base64,${Buffer.from(source).toString("base64")}`
 );
 
+test("Neon Bank and Store API paths are routed before authentication", async () => {
+  const routes = [
+    ["GET", "/api/neon-bank"],
+    ["POST", "/api/neon-bank/challenge"],
+    ["POST", "/api/neon-bank/answer"],
+    ["POST", "/api/neon-bank/accuracy-start"],
+    ["POST", "/api/neon-bank/accuracy-reward"],
+    ["POST", "/api/neon-store/checkout"],
+    ["POST", "/api/neon-store/game-purchase"],
+    ["POST", "/api/neon-store/claim"],
+    ["POST", "/api/neon-store/activate-pass"]
+  ];
+
+  for (const [method, path] of routes) {
+    const response = await worker.fetch(new Request(`https://game.test${path}`, { method }), {});
+    assert.equal(response.status, 401, `${method} ${path} should require authentication, not return 404`);
+  }
+});
+
 test("master sessions can coexist, renew, and log out independently", async () => {
   const keyPair = await crypto.subtle.generateKey({
     name: "RSASSA-PKCS1-v1_5",

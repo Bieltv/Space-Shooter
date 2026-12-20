@@ -952,28 +952,31 @@ test("the Natal Neon Pass countdown shows days through seconds and hides without
   assert.equal(countdown.hidden, true);
 });
 
-test("NEON Login has 15 rewards, seven stored Luck Days, and the epic New Era badge", () => {
+test("January NEON Login converts the New Era badge reward into 150 diamonds", () => {
   const event = store.neonLoginEvent;
-  assert.equal(Date.parse(event.startsAt), Date.parse("2026-12-01T00:00:00-03:00"));
-  assert.equal(Date.parse(event.endsAt), Date.parse("2026-12-21T00:00:00-03:00"));
-  assert.equal(event.maxRewards, 15);
+  assert.equal(Date.parse(event.startsAt), Date.parse("2027-01-01T00:00:00-03:00"));
+  assert.equal(Date.parse(event.endsAt), Date.parse("2027-01-26T00:00:00-03:00"));
+  assert.equal(event.maxRewards, 20);
   assert.deepEqual(event.rewards.map(({ day, type, amount, itemType, badgeId }) =>
     [day, type, amount || itemType || badgeId]), [
-    [1, "coins", 1000], [2, "diamonds", 50], [3, "coins", 1500],
-    [4, "vault-item", "luck-day-drop"], [5, "coins", 2000],
-    [6, "vault-item", "luck-day-drop"], [7, "coins", 2500],
-    [8, "vault-item", "luck-day-drop"], [9, "vault-item", "luck-day-drop"],
-    [10, "coins", 3000], [11, "vault-item", "luck-day-drop"], [12, "coins", 5000],
-    [13, "vault-item", "luck-day-drop"], [14, "vault-item", "luck-day-drop"],
-    [15, "badge", "new-era"]
+    [1, "coins", 1000], [2, "diamonds", 25], [3, "coins", 1500],
+    [4, "skill-cards", 1], [5, "vault-item", "luck-day-drop"],
+    [6, "coins", 2500], [7, "skill-cards", 2], [8, "diamonds", 50],
+    [9, "coins", 5000], [10, "diamonds", 150], [11, "skill-cards", 3],
+    [12, "vault-item", "luck-day-drop"], [13, "diamonds", 100],
+    [14, "coins", 10000], [15, "skill-cards", 5],
+    [16, "vault-item", "luck-day-drop"], [17, "coins", 25000],
+    [18, "diamonds", 250], [19, "skill-cards", 10], [20, "skill-cards", 25]
   ]);
+  assert.equal(event.rewards[9].type, "diamonds");
+  assert.equal(event.rewards[9].amount, 150);
+  assert.ok(!event.rewards.some(({ type, badgeId }) => type === "badge" && badgeId === "new-era"));
   assert.equal(event.luckDayRewards.reduce((sum, reward) => sum + reward.odds, 0), 100);
   assert.deepEqual(event.luckDayRewards.map(({ type, amount, odds }) => [type, amount, odds]), [
     ["coins", 100, 48], ["coins", 1000, 25], ["coins", 10000, 5], ["coins", 100000, 0.5],
     ["diamonds", 100, 13], ["diamonds", 500, 4], ["diamonds", 700, 2],
     ["diamonds", 900, 1.2], ["diamonds", 1500, 1], ["diamonds", 10000, 0.3]
   ]);
-  assert.equal(badges.badges.find((badge) => badge.id === "new-era").rarity, "epic");
   assert.match(html, /id="login-event-side-button"[^>]+data-screen="login-event"/);
   assert.match(html, /id="release-notes-dialog"/);
   assert.match(app, /function claimLoginEventReward\(requestedDay\)/);
@@ -991,7 +994,7 @@ test("NEON Login allows one ordered claim per Sao Paulo day without resetting mi
   );
   const context = {
     storeData: { neonLoginEvent: store.neonLoginEvent },
-    account: { neonLoginEventProgress: { claimedDays: [], lastClaimDate: "" } },
+    account: { neonSolarLoginEventProgress: { claimedDays: [], lastClaimDate: "" } },
     SAO_PAULO_DATE_FORMATTER: new Intl.DateTimeFormat("en-US", {
       timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit"
     }),
@@ -1002,18 +1005,18 @@ test("NEON Login allows one ordered claim per Sao Paulo day without resetting mi
     `${normalizationSource}\n${statusSource}\nglobalThis.loginStatus = loginEventStatus;`,
     context
   );
-  assert.equal(context.loginStatus(Date.parse("2026-11-30T23:59:59-03:00")).canClaim, false);
-  const firstDay = context.loginStatus(Date.parse("2026-12-01T10:00:00-03:00"));
+  assert.equal(context.loginStatus(Date.parse("2026-12-31T23:59:59-03:00")).canClaim, false);
+  const firstDay = context.loginStatus(Date.parse("2027-01-01T10:00:00-03:00"));
   assert.equal(firstDay.canClaim, true);
   assert.equal(firstDay.nextDay, 1);
-  assert.equal(firstDay.today, "2026-12-01");
+  assert.equal(firstDay.today, "2027-01-01");
 
-  context.account.neonLoginEventProgress = { claimedDays: [1], lastClaimDate: "2026-12-01" };
-  assert.equal(context.loginStatus(Date.parse("2026-12-01T20:00:00-03:00")).canClaim, false);
-  const nextDay = context.loginStatus(Date.parse("2026-12-02T10:00:00-03:00"));
+  context.account.neonSolarLoginEventProgress = { claimedDays: [1], lastClaimDate: "2027-01-01" };
+  assert.equal(context.loginStatus(Date.parse("2027-01-01T20:00:00-03:00")).canClaim, false);
+  const nextDay = context.loginStatus(Date.parse("2027-01-02T10:00:00-03:00"));
   assert.equal(nextDay.canClaim, true);
   assert.equal(nextDay.nextDay, 2);
-  assert.equal(context.loginStatus(Date.parse("2026-12-21T00:00:00-03:00")).ended, true);
+  assert.equal(context.loginStatus(Date.parse("2027-01-26T00:00:00-03:00")).ended, true);
 });
 
 test("Luck Day can roll diamond jackpots and the Vault applies diamond rewards", () => {
@@ -1769,12 +1772,12 @@ test("background music settings apply the saved volume, mute, and menu/game filt
     assert.match(serviceWorker, /"\.\/SONS\/NaveEspacialMotor\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremeventos\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremskins\.mpeg"/);
-    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v107`/);
-    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=113"/);
-    assert.match(serviceWorker, /"\.\/css\/style\.css\?v=81"/);
+    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v110`/);
+    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=116"/);
+    assert.match(serviceWorker, /"\.\/css\/style\.css\?v=83"/);
     assert.match(serviceWorker, /"\.\/data\/clan-crests\.json"/);
     assert.match(serviceWorker, /"\.\/data\/skins\.json\?v=119"/);
-    assert.match(serviceWorker, /"\.\/data\/store\.json\?v=118"/);
+    assert.match(serviceWorker, /"\.\/data\/store\.json\?v=120"/);
   });
 });
 
@@ -1960,6 +1963,7 @@ test("the store validator accepts the presale, coin-skin catalog, and updated bo
   const validationContext = {
     badgeData: badges,
     GAME_PATCH_RELEASE_AT: Date.parse("2026-12-01T00:00:00-03:00"),
+    GAME_VERSION_12_RELEASE_AT: Date.parse("2027-01-01T00:00:00-03:00"),
     skinCategories: ["ship", "shield", "shot"],
     timestamp: (value) => typeof value === "number" ? value : Date.parse(value)
   };
@@ -2246,7 +2250,7 @@ test("the Uncommon Pack grants its 15 unique skins for 10,000 coins", () => {
   assert.equal(new Set(packSkins.map((skin) => skin.color)).size, 15);
   assert.ok(packSkins.every((skin) => skin.rarity === "uncommon"));
   assert.match(app, /"data\/skins\.json\?v=119"/);
-  assert.match(app, /"data\/store\.json\?v=118"/);
+  assert.match(app, /"data\/store\.json\?v=120"/);
   assert.match(html, /id="uncommon-pack-card"/);
   assert.match(html, /id="uncommon-pack-purchase-dialog"/);
   assert.match(style, /\.uncommon-pack-card/);
