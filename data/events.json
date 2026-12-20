@@ -265,6 +265,55 @@
       }
     },
     {
+      "id": "vai-uma-carta-ai-2027",
+      "title": {
+        "pt-BR": "Vai uma carta aí?",
+        "en": "How About a Card?"
+      },
+      "description": {
+        "pt-BR": "Colete fichas azuis durante as partidas do evento e troque-as por cartas de habilidade. Ative o bônus x3 para coletar mais fichas por 24 horas.",
+        "en": "Collect blue tokens during event runs and exchange them for skill cards. Activate the x3 boost to collect more tokens for 24 hours."
+      },
+      "startsAt": "2027-01-05T00:00:00-03:00",
+      "endsAt": "2027-01-21T00:00:00-03:00",
+      "scheduledDaysBefore": 7,
+      "gameMode": "card-tokens",
+      "tokenIntervalSeconds": 15,
+      "shop": {
+        "tabLabel": {
+          "pt-BR": "Loja de cartas",
+          "en": "Card shop"
+        },
+        "tokenName": {
+          "pt-BR": "Fichas de carta azul",
+          "en": "Blue card tokens"
+        },
+        "tokenCollectedMessage": {
+          "pt-BR": "+{amount} ficha(s) de carta azul.",
+          "en": "+{amount} blue card token(s)."
+        },
+        "cardPurchaseMessage": {
+          "pt-BR": "Cartas de habilidade recebidas.",
+          "en": "Skill cards received."
+        },
+        "boostPurchasedMessage": {
+          "pt-BR": "Bônus x3 de fichas ativado por 24 horas.",
+          "en": "The x3 token boost is active for 24 hours."
+        },
+        "packages": [
+          { "cards": 10, "priceTokens": 12 },
+          { "cards": 15, "priceTokens": 29 },
+          { "cards": 30, "priceTokens": 45 },
+          { "cards": 200, "priceTokens": 200 }
+        ],
+        "tokenBoost": {
+          "multiplier": 3,
+          "priceTokens": 15,
+          "durationMs": 86400000
+        }
+      }
+    },
+    {
       "id": "joia-do-sistema-2027",
       "title": {
         "pt-BR": "A Joia do Sistema",

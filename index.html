@@ -18,7 +18,7 @@
   <script defer src="js/config.js"></script>
   <script defer src="js/weekly-competition.js"></script>
   <script defer src="js/neon-league.js"></script>
-  <script defer src="js/app.js?v=116"></script>
+  <script defer src="js/app.js?v=118"></script>
 </head>
 
 <body>
@@ -769,6 +769,7 @@
           <section class="clans-browser" id="clans-browser" role="tabpanel" aria-labelledby="clan-tab-discover">
             <h3 id="clans-browser-title" data-i18n="clanDiscover">Clãs disponíveis</h3>
             <div class="clans-list" id="clans-list"></div>
+            <div class="clan-pagination" id="clan-pagination" hidden></div>
             <div class="clan-create-prompt" id="clan-create-prompt">
               <h3 data-i18n="clanCreateTitle">Crie seu clã</h3>
               <p data-i18n="clanCreateCostHint">Fundar um clã custa 1.500 Neon-moedas. Seu cofre começa com 4.000 Néonitas.</p>
@@ -911,7 +912,7 @@
         </section>
         <section class="event-shop-panel" id="event-shop-panel" role="tabpanel"
           aria-labelledby="event-shop-tab" hidden>
-          <div class="event-wallet frost-token-wallet"><span data-i18n="frostTokenBalance">Tokens de cristal de
+          <div class="event-wallet frost-token-wallet"><span id="event-token-label" data-i18n="frostTokenBalance">Tokens de cristal de
               gelo</span><strong id="frost-token-count">0</strong></div>
           <p class="event-shop-status" id="frost-shop-status" role="status" aria-live="polite"></p>
           <div class="event-shop-list" id="frost-shop-list"></div>
@@ -1004,6 +1005,17 @@
             <div class="year-end-pack-lineup" id="year-end-pack-lineup" aria-label="Itens inclusos"></div>
             <button type="button" class="neon-button gold-button" id="buy-year-end-pack"
               data-i18n="yearEndPackBuy">Comprar pacote · 1.000 diamantes</button>
+          </article>
+          <article class="year-end-pack-card" id="new-year-start-pack-card" hidden>
+            <div>
+              <span class="banner-kicker">EDIÇÃO ESPECIAL · JANEIRO 2027</span>
+              <h3 id="new-year-start-pack-title">Iniciando 2027</h3>
+              <p id="new-year-start-pack-description"></p>
+              <small id="new-year-start-pack-dates"></small>
+            </div>
+            <div class="year-end-pack-lineup" id="new-year-start-pack-lineup" aria-label="Itens inclusos"></div>
+            <button type="button" class="neon-button gold-button" id="buy-new-year-start-pack"
+              data-pack-id="starting-2027-pack">Comprar pacote</button>
           </article>
           <article class="welcome-banner" id="welcome-banner" hidden>
             <div class="banner-copy">

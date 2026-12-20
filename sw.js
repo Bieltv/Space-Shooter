@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "neon-void-";
-const CACHE_NAME = `${CACHE_PREFIX}v110`;
+const CACHE_NAME = `${CACHE_PREFIX}v112`;
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -7,11 +7,11 @@ const APP_SHELL = [
   "./icons/neon-void.svg",
   "./icons/neon-void-192.png",
   "./icons/neon-void-512.png",
-  "./css/style.css?v=83",
+  "./css/style.css?v=84",
   "./js/config.js",
   "./js/weekly-competition.js",
   "./js/neon-league.js",
-  "./js/app.js?v=116",
+  "./js/app.js?v=118",
   "./MUSICAS/MusicaNatal.mpeg",
   "./MUSICAS/MusicaNatal2.mpeg",
   "./MUSICAS/MusicaNatal3.mpeg",
@@ -40,19 +40,19 @@ const APP_SHELL = [
   "./SITES/balanceamento-neon-01/style.css",
   "./SITES/balanceamento-neon-01/balanceamento.js",
   "./data/missions.json",
-  "./data/skins.json?v=119",
+  "./data/skins.json?v=120",
   "./data/betelgeuse_classic_01.json",
   "./data/betelgeuse_classic_01.svg",
-  "./data/store.json?v=120",
-  "./data/events.json",
+  "./data/store.json?v=121",
+  "./data/events.json?v=121",
   "./data/clan-crests.json",
-  "./data/badges.json",
+  "./data/badges.json?v=1",
   "./data/promo-codes.json",
   "./data/battle-pass.json",
   "./data/battle-pass-2027.json",
   "./data/ranked-leagues.json",
   "./data/ranked-skins.json",
-  "./data/profile-frames.json"
+  "./data/profile-frames.json?v=1"
 ];
 
 self.addEventListener("install", (event) => {

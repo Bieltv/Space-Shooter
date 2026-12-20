@@ -819,6 +819,10 @@ const translations = {
     clanEmpty: "Ainda não há clãs disponíveis.", clanAccessApprovalLabel: "Com autorização",
     clanFull: "Lotado", clanJoin: "Entrar", clanRequestJoin: "Pedir para entrar",
     clanOwn: "Seu clã", clanNoDescription: "Sem descrição.", clanMemberCount: "{count}/200 membros",
+    clanTierBeginner: "Iniciante", clanTierStrong: "Forte", clanTierElite: "Elite",
+    clanPreviousPage: "Clãs anteriores", clanNextPage: "Mais clãs",
+    clanContributeTitle: "Contribuir com Neon-moedas", clanContributePlaceholder: "Quantidade",
+    clanContributeButton: "Contribuir", clanContributionSuccess: "{amount} Neon-moedas contribuídas.",
     clanGuildCoinLabel: "Néonitas", clanSaveSettings: "Salvar configurações",
     clanNameEditHint: "Alterar o nome custa 50 Néonitas.",
     clanLeave: "Sair do clã", clanMembers: "Membros", clanLeader: "Líder",
@@ -1660,6 +1664,10 @@ const translations = {
     clanEmpty: "There are no clans available yet.", clanAccessApprovalLabel: "Approval required",
     clanFull: "Full", clanJoin: "Join", clanRequestJoin: "Request to join",
     clanOwn: "Your clan", clanNoDescription: "No description.", clanMemberCount: "{count}/200 members",
+    clanTierBeginner: "Beginner", clanTierStrong: "Strong", clanTierElite: "Elite",
+    clanPreviousPage: "Previous clans", clanNextPage: "More clans",
+    clanContributeTitle: "Contribute Neon Coins", clanContributePlaceholder: "Amount",
+    clanContributeButton: "Contribute", clanContributionSuccess: "{amount} Neon Coins contributed.",
     clanGuildCoinLabel: "Neonites", clanSaveSettings: "Save settings",
     clanNameEditHint: "Renaming costs 50 Neonites.",
     clanLeave: "Leave clan", clanMembers: "Members", clanLeader: "Leader",
@@ -1936,9 +1944,11 @@ let friendsData = { friends: [], incoming: [], outgoing: [] };
 let friendsOwnerUid = null;
 let friendsLoadInProgress = false;
 let clanData = { clans: [], ownClan: null };
+let clanBrowserCursor = "";
+let clanBrowserHistory = [];
 let activeClansTab = "discover";
 let clanInitialViewPending = true;
-let clanAiMarketCache = { clanId: "", clans: [] };
+let clanAiMarketCache = { clanId: "", clans: [], nextCursor: null };
 let clanAiMarketLoadingFor = "";
 let clanBattleSnapshot = null;
 let clanCatalog = [];
@@ -3389,6 +3399,9 @@ function normalizeAccount(nextAccount) {
   const savedFrostTokenRace = nextAccount.frostTokenRace && typeof nextAccount.frostTokenRace === "object"
     ? nextAccount.frostTokenRace
     : {};
+  const savedCardTokenRace = nextAccount.cardTokenRace && typeof nextAccount.cardTokenRace === "object"
+    ? nextAccount.cardTokenRace
+    : {};
   const savedBadges = nextAccount.badges && typeof nextAccount.badges === "object" ? nextAccount.badges : {};
   const badges = Object.fromEntries(Object.entries(savedBadges)
     .filter(([id, earnedAt]) => typeof id === "string" && Number.isSafeInteger(earnedAt) && earnedAt > 0));
@@ -3660,6 +3673,11 @@ function normalizeAccount(nextAccount) {
       boostExpiresAt: Number.isSafeInteger(savedFrostTokenRace.boostExpiresAt) && savedFrostTokenRace.boostExpiresAt > 0
         ? savedFrostTokenRace.boostExpiresAt
         : 0
+    },
+    cardTokenRace: {
+      tokens: boundedInteger(savedCardTokenRace.tokens, MAX_CURRENCY_BALANCE),
+      boostExpiresAt: Number.isSafeInteger(savedCardTokenRace.boostExpiresAt) &&
+        savedCardTokenRace.boostExpiresAt > 0 ? savedCardTokenRace.boostExpiresAt : 0
     },
     badges,
     equippedBadges,
@@ -4518,10 +4536,12 @@ function updateAccount(nextAccount, { ephemeral = false } = {}) {
   if (clansOwnerUid !== (account.cloudUid || null)) {
     clansOwnerUid = account.cloudUid || null;
     clanData = { clans: [], ownClan: null };
+    clanBrowserCursor = "";
+    clanBrowserHistory = [];
     activeClansTab = "discover";
     clanInitialViewPending = true;
     clanBattleSnapshot = null;
-    clanAiMarketCache = { clanId: "", clans: [] };
+    clanAiMarketCache = { clanId: "", clans: [], nextCursor: null };
     if (account.cloudUid) void loadClans({ silent: true });
   }
   $("#leaderboard-button").hidden = false;
@@ -5532,15 +5552,19 @@ function renderStore() {
   const yearEndPack = storeData.yearEndPack;
   const yearEndAvailable = yearEndPackIsActive() &&
     !yearEndPack.items.every((item) => ownedSkins.has(item.skinId));
+  const newYearStartPack = storeData.newYearStartPack;
+  const newYearStartPackAvailable = newYearStartPackIsActive() &&
+    !hasPurchasedDiamondOffer(newYearStartPack.id);
   const uncommonPack = storeData.uncommonPack;
   const uncommonPackItems = uncommonPack.items.filter((item) => !ownedSkins.has(item.skinId));
   const uncommonPackAvailable = uncommonPackItems.length > 0;
   const passPresaleAvailable = passPresaleIsActive() &&
     !hasPurchasedPassPresale(storeData.passPresale);
   $("#year-end-pack-card").hidden = !yearEndAvailable;
+  $("#new-year-start-pack-card").hidden = !newYearStartPackAvailable;
   $("#uncommon-pack-card").hidden = !uncommonPackAvailable;
   $("#store-empty").hidden = (account.welcomeOffer.available && !account.welcomeOffer.purchased) ||
-    yearEndAvailable || uncommonPackAvailable || passPresaleAvailable;
+    yearEndAvailable || newYearStartPackAvailable || uncommonPackAvailable || passPresaleAvailable;
   if (uncommonPackAvailable) {
     $("#uncommon-pack-lineup").replaceChildren(...uncommonPack.items.map((item) => {
       const skin = skinData.categories[item.category]?.find((entry) => entry.id === item.skinId);
@@ -5586,6 +5610,58 @@ function renderStore() {
       `${t("yearEndPackBuy")} · ${yearEndPack.priceDiamonds.toLocaleString(language)} ${t("diamonds")}`;
     $("#year-end-pack-dates").textContent = `${dateFormat.format(timestamp(yearEndPack.startsAt))} – ${dateFormat.format(timestamp(yearEndPack.endsAt) - 1)}`;
   }
+  if (newYearStartPackAvailable) {
+    const dateFormat = new Intl.DateTimeFormat(language, {
+      dateStyle: "medium",
+      timeZone: "America/Sao_Paulo"
+    });
+    $("#new-year-start-pack-title").textContent = localizedText(newYearStartPack.title);
+    $("#new-year-start-pack-description").textContent = localizedText(newYearStartPack.description);
+    $("#new-year-start-pack-dates").textContent = `${dateFormat.format(timestamp(newYearStartPack.startsAt))} – ${dateFormat.format(timestamp(newYearStartPack.endsAt) - 1)}`;
+    $("#buy-new-year-start-pack").textContent =
+      t("decemberOfferBuy").replace("{amount}", newYearStartPack.priceDiamonds.toLocaleString(language));
+    $("#buy-new-year-start-pack").disabled = account.diamonds < newYearStartPack.priceDiamonds;
+    $("#new-year-start-pack-lineup").replaceChildren(...newYearStartPack.items.map((item) => {
+      const reward = document.createElement("div");
+      reward.className = "year-end-pack-item";
+      const visual = document.createElement("span");
+      const name = document.createElement("span");
+      if (item.type === "skin") {
+        const skin = skinData.categories[item.category]?.find((entry) => entry.id === item.id);
+        if (!skin) throw new Error(`Skin de pacote não encontrada: ${item.id}.`);
+        visual.className = skinVisualClass(skin);
+        visual.style.setProperty("--skin-color", skin.color);
+        visual.style.setProperty("--accent-color", skin.accentColor || skin.color);
+        visual.setAttribute("aria-hidden", "true");
+        name.textContent = localizedText(skin.name);
+      } else if (item.type === "badge") {
+        const badge = badgeData.badges.find((entry) => entry.id === item.id);
+        if (!badge) throw new Error(`Emblema de pacote não encontrado: ${item.id}.`);
+        visual.className = "new-year-pack-badge";
+        visual.textContent = badge.symbol;
+        visual.setAttribute("aria-hidden", "true");
+        name.textContent = localizedText(badge.name);
+      } else if (item.type === "profile-frame") {
+        const frame = profileFrameData.frames.find((entry) => entry.id === item.id);
+        if (!frame) throw new Error(`Moldura de pacote não encontrada: ${item.id}.`);
+        visual.className = "profile-frame-option";
+        applyProfileFrame(visual, frame.id);
+        visual.setAttribute("aria-hidden", "true");
+        name.textContent = localizedText(frame.nome);
+      } else {
+        throw new Error(`Tipo de item inválido no Pacote Iniciando 2027: ${item.type}.`);
+      }
+      reward.append(visual, name);
+      return reward;
+    }));
+  }
+  const newYearPackKicker = $("#new-year-start-pack-card .banner-kicker");
+  if (newYearPackKicker) {
+    newYearPackKicker.textContent = language === "pt-BR"
+      ? "EDIÇÃO ESPECIAL · JANEIRO 2027"
+      : "SPECIAL EDITION · JANUARY 2027";
+  }
+  scheduleNewYearStartPackRerender();
   const offer = account.welcomeOffer;
   const available = offer.available && !offer.purchased;
   $("#welcome-banner").hidden = !available;
@@ -5852,6 +5928,24 @@ function purchasePassPresale() {
 function yearEndPackIsActive(now = Date.now()) {
   const pack = storeData?.yearEndPack;
   return Boolean(pack && now >= timestamp(pack.startsAt) && now < timestamp(pack.endsAt));
+}
+
+function newYearStartPackIsActive(now = Date.now()) {
+  const pack = storeData?.newYearStartPack;
+  return Boolean(pack && now >= timestamp(pack.startsAt) && now < timestamp(pack.endsAt));
+}
+
+function scheduleNewYearStartPackRerender(now = Date.now()) {
+  clearTimeout(newYearStartPackTimeout);
+  const pack = storeData?.newYearStartPack;
+  if (!pack || !account) return;
+  const nextBoundary = [timestamp(pack.startsAt), timestamp(pack.endsAt)]
+    .find((boundary) => boundary > now);
+  if (nextBoundary) {
+    newYearStartPackTimeout = setTimeout(() => {
+      if ($("#screen-store")?.classList.contains("active")) renderStore();
+    }, nextBoundary - now + 50);
+  }
 }
 
 function vaultItemName(item) {
@@ -7626,7 +7720,11 @@ function grantRankedDivisionRewards(nextAccount, progress) {
 }
 
 function profileFrameArtworkUri(frame) {
-  if (frame.id !== "sol_e_terra" || typeof frame.svgInline !== "string") return frame.dataUri;
+  if (frame.id !== "sol_e_terra" || typeof frame.svgInline !== "string") {
+    return frame.dataUri || (typeof frame.svgInline === "string"
+      ? `data:image/svg+xml;utf8,${encodeURIComponent(frame.svgInline)}`
+      : null);
+  }
   const svg = frame.svgInline
     .replace(
       /<g>\s*<!-- Brilho atmosférico azul da Terra -->/,
@@ -8138,6 +8236,8 @@ async function loadClans(options = {}) {
   const ownerUid = account?.cloudUid;
   if (!ownerUid) {
     clanData = { clans: [], ownClan: null };
+    clanBrowserCursor = "";
+    clanBrowserHistory = [];
     $("#clans-status").textContent = isGuestAccount() ? t("guestCloudFeaturesHint") : "";
     renderClans();
     return;
@@ -8145,12 +8245,22 @@ async function loadClans(options = {}) {
   if (clansLoadInProgress) return;
   clansLoadInProgress = true;
   try {
-    const response = await cloudRequest("/api/clans");
+    if (clansOwnerUid !== ownerUid) {
+      clansOwnerUid = ownerUid;
+      clanBrowserCursor = "";
+      clanBrowserHistory = [];
+    }
+    const cursor = Object.hasOwn(options, "cursor") ? options.cursor : clanBrowserCursor;
+    const query = cursor ? `?cursor=${encodeURIComponent(cursor)}` : "";
+    const response = await cloudRequest(`/api/clans${query}`);
     if (account?.cloudUid !== ownerUid) return;
     clanData = {
       clans: Array.isArray(response.clans) ? response.clans : [],
-      ownClan: response.ownClan || null
+      ownClan: response.ownClan || null,
+      nextCursor: response.nextCursor || null
     };
+    clanBrowserCursor = cursor || "";
+    if (Array.isArray(options.history)) clanBrowserHistory = options.history;
     if (clanData.ownClan?.id) {
       const details = await cloudRequest(`/api/clans/${encodeURIComponent(clanData.ownClan.id)}`);
       if (account?.cloudUid !== ownerUid) return;
@@ -8233,6 +8343,7 @@ function renderClans() {
   const browser = $("#clans-browser");
   const ownPanel = $("#clan-own-panel");
   const navigation = $("#clan-tabs");
+  const pagination = $("#clan-pagination");
   const crestSelect = $("#clan-create-crest");
   if (!list || !content || !prompt || !browser || !ownPanel || !navigation) return;
   const clan = clanData.ownClan;
@@ -8267,6 +8378,27 @@ function renderClans() {
   }
   browser.hidden = activeClansTab !== "discover";
   ownPanel.hidden = activeClansTab === "discover";
+  if (pagination) {
+    const controls = [];
+    if (clanBrowserHistory.length) {
+      const previous = document.createElement("button");
+      previous.className = "small-button";
+      previous.type = "button";
+      previous.dataset.clanPage = "previous";
+      previous.textContent = t("clanPreviousPage");
+      controls.push(previous);
+    }
+    if (clanData.nextCursor) {
+      const next = document.createElement("button");
+      next.className = "small-button";
+      next.type = "button";
+      next.dataset.clanPage = "next";
+      next.textContent = t("clanNextPage");
+      controls.push(next);
+    }
+    pagination.replaceChildren(...controls);
+    pagination.hidden = activeClansTab !== "discover" || controls.length === 0;
+  }
   prompt.hidden = Boolean(clan);
   if (crestSelect && !crestSelect.options.length && clanCatalog.length) {
     crestSelect.replaceChildren(...clanCatalog.map((crest) => {
@@ -8291,8 +8423,17 @@ function renderClans() {
       const title = document.createElement("strong");
       title.textContent = clan.name;
       const summary = document.createElement("small");
-      summary.textContent =
-        `${clanAccessLabel(clan.access)} · ${t("clanMemberCount").replace("{count}", clan.memberCount)} · ${clan.trophies} ${t("rankedTrophies")}`;
+      const aiTierLabel = ({
+        beginner: t("clanTierBeginner"),
+        strong: t("clanTierStrong"),
+        elite: t("clanTierElite")
+      })[clan.aiTier];
+      summary.textContent = [
+        clan.isAi ? `${t("clanAiLabel")} · ${aiTierLabel || ""}` : "",
+        clanAccessLabel(clan.access),
+        t("clanMemberCount").replace("{count}", clan.memberCount),
+        `${clan.trophies} ${t("rankedTrophies")}`
+      ].filter(Boolean).join(" · ");
       copy.append(title, summary);
       const description = document.createElement("small");
       description.textContent = clan.description || t("clanNoDescription");
@@ -8394,6 +8535,24 @@ function renderClans() {
       actions.append(button);
     }
     content.append(actions);
+    const contribute = document.createElement("form");
+    contribute.className = "clan-settings-form";
+    contribute.id = "clan-contribute-form";
+    const contributionLabel = document.createElement("strong");
+    contributionLabel.textContent = t("clanContributeTitle");
+    const contributionAmount = document.createElement("input");
+    contributionAmount.name = "amount";
+    contributionAmount.type = "number";
+    contributionAmount.min = "1";
+    contributionAmount.max = "1000000";
+    contributionAmount.required = true;
+    contributionAmount.placeholder = t("clanContributePlaceholder");
+    const contributeButton = document.createElement("button");
+    contributeButton.className = "small-button";
+    contributeButton.type = "submit";
+    contributeButton.textContent = t("clanContributeButton");
+    contribute.append(contributionLabel, contributionAmount, contributeButton);
+    content.append(contribute);
     return;
   }
 
@@ -8605,6 +8764,14 @@ function renderClans() {
     submitOffer.textContent = t("clanAiOfferAction");
     negotiation.append(aiSelect, offer, submitOffer);
     aiSection.append(negotiation);
+    if (clanAiMarketCache.clanId === clan.id && clanAiMarketCache.nextCursor) {
+      const moreAiClans = document.createElement("button");
+      moreAiClans.className = "small-button";
+      moreAiClans.type = "button";
+      moreAiClans.dataset.clanAiMarketNext = "";
+      moreAiClans.textContent = t("clanNextPage");
+      aiSection.append(moreAiClans);
+    }
     for (const pendingOffer of clan.aiOffers || []) {
       if (pendingOffer.status !== "counter" || pendingOffer.expiresAt <= Date.now()) continue;
       const accept = document.createElement("button");
@@ -9012,13 +9179,21 @@ async function renderClanRankingPanel(content) {
   }
 }
 
-async function loadClanAiMarket(clanId) {
-  if (clanAiMarketCache.clanId === clanId || clanAiMarketLoadingFor === clanId) return;
+async function loadClanAiMarket(clanId, cursor = "", append = false) {
+  if ((!cursor && clanAiMarketCache.clanId === clanId) || clanAiMarketLoadingFor === clanId) return;
   clanAiMarketLoadingFor = clanId;
   try {
-    const response = await cloudRequest(`/api/clans/${encodeURIComponent(clanId)}/ai-market`);
+    const query = cursor ? `?cursor=${encodeURIComponent(cursor)}` : "";
+    const response = await cloudRequest(`/api/clans/${encodeURIComponent(clanId)}/ai-market${query}`);
     if (clanData.ownClan?.id !== clanId) return;
-    clanAiMarketCache = { clanId, clans: response.clans || [] };
+    const existing = append && clanAiMarketCache.clanId === clanId
+      ? clanAiMarketCache.clans
+      : [];
+    clanAiMarketCache = {
+      clanId,
+      clans: [...existing, ...(response.clans || [])],
+      nextCursor: response.nextCursor || null
+    };
     if (activeClansTab === "management") renderClans();
   } catch (error) {
     $("#clans-status").textContent = error.message;
@@ -9191,13 +9366,33 @@ async function submitClanForm(form, path, body, successMessage, spendConfirmed =
     });
     return;
   }
+  if (path === "/contribute" && !spendConfirmed) {
+    openSpendConfirmation({
+      title: t("clanContributeTitle"),
+      description: t("spendDescription"),
+      currency: "coins",
+      amount: body.amount,
+      onConfirm: () => submitClanForm(form, path, body, successMessage, true)
+    });
+    return;
+  }
   try {
     const result = await cloudRequest(`/api/clans/${encodeURIComponent(clan.id)}${path}`, { method: "POST", body });
     if (path === "/battle/claim" && clanBattleSnapshot) clanBattleSnapshot.canClaim = false;
+    if (path === "/contribute" && Number.isSafeInteger(result.coins)) {
+      persistAccount({
+        ...account,
+        coins: result.coins,
+        clanCoinsSpent: result.clanCoinsSpent
+      });
+    }
     await loadClans({ silent: true });
     if (path === "/battle/claim" && Number.isSafeInteger(result.amount)) {
       showToast(t("clanClaimSuccess").replace("{amount}", String(result.amount)));
       renderClans();
+    } else if (path === "/contribute") {
+      form?.reset();
+      showToast(t("clanContributionSuccess").replace("{amount}", result.contributed.toLocaleString(language)));
     } else {
       showToast(successMessage);
     }
@@ -9546,12 +9741,16 @@ function renderEventDetails(event) {
   $("#event-tabs").hidden = !hasShop;
   $("#event-details-tab").setAttribute("aria-selected", "true");
   $("#event-shop-tab").setAttribute("aria-selected", "false");
+  $("#event-shop-tab").textContent = event.gameMode === "card-tokens"
+    ? localizedText(event.shop.tabLabel)
+    : t("eventShopTab");
   $("#event-details-panel").hidden = false;
   $("#event-shop-panel").hidden = true;
   $("#event-progress").hidden = phases.length === 0;
-  $("#play-event-button").hidden = !(isActive && (phases.length || event.gameMode === "frost-tokens"));
+  $("#play-event-button").hidden = !(isActive &&
+    (phases.length || ["frost-tokens", "card-tokens"].includes(event.gameMode)));
   $("#play-event-button").dataset.eventId = event.id;
-  if (hasShop) renderFrostShop(event);
+  if (hasShop) renderEventShop(event);
   if (!phases.length) return;
 
   if (event.gameMode === "yeti-arena") {
@@ -9715,6 +9914,7 @@ function renderFrostShop(event) {
   const isActive = event.startsAt <= Date.now() && event.endsAt > Date.now();
   const tokenRace = account?.frostTokenRace || { tokens: 0, boostExpiresAt: 0 };
   const tokenCount = tokenRace.tokens.toLocaleString(language);
+  $("#event-token-label").textContent = t("frostTokenBalance");
   $("#frost-token-count").textContent = tokenCount;
   const status = [];
   if (!isActive) status.push(t("frostShopInactive"));
@@ -9750,6 +9950,92 @@ function renderFrostShop(event) {
     <button class="neon-button cyan" type="button" data-frost-boost="true"${boostDisabled ? " disabled" : ""}>${escapeHtml(t("frostShopBuy"))}</button>
   </article>`);
   $("#frost-shop-list").innerHTML = items.join("");
+}
+
+function renderEventShop(event) {
+  if (event.gameMode === "card-tokens") {
+    renderCardTokenShop(event);
+    return;
+  }
+  renderFrostShop(event);
+}
+
+function renderCardTokenShop(event) {
+  const shop = event.shop;
+  const isActive = event.startsAt <= Date.now() && event.endsAt > Date.now();
+  const tokenRace = account?.cardTokenRace || { tokens: 0, boostExpiresAt: 0 };
+  $("#event-token-label").textContent = localizedText(shop.tokenName);
+  $("#frost-token-count").textContent = tokenRace.tokens.toLocaleString(language);
+  const status = [];
+  if (!isActive) status.push(t("frostShopInactive"));
+  if (tokenRace.boostExpiresAt > Date.now()) {
+    status.push(t("frostBoostActive").replace("{date}", new Date(tokenRace.boostExpiresAt).toLocaleString(language)));
+  }
+  $("#frost-shop-status").textContent = status.join(" · ");
+  const items = shop.packages.map((offer) => {
+    const disabled = !isActive || !account || tokenRace.tokens < offer.priceTokens ||
+      account.skillCards + offer.cards > MAX_CURRENCY_BALANCE;
+    return `<article class="event-shop-item">
+      <div class="event-shop-item-copy">
+        <span class="frost-shop-symbol card-token-symbol" aria-hidden="true">▤</span>
+        <span><strong>${offer.cards.toLocaleString(language)} ${escapeHtml(t("skillCards"))}</strong><small>${offer.priceTokens.toLocaleString(language)} ${escapeHtml(localizedText(shop.tokenName))}</small></span>
+      </div>
+      <button class="neon-button cyan" type="button" data-card-token-package="${offer.cards}"${disabled ? " disabled" : ""}>${escapeHtml(t("frostShopBuy"))}</button>
+    </article>`;
+  });
+  const boost = shop.tokenBoost;
+  const boostDisabled = !isActive || !account || tokenRace.tokens < boost.priceTokens;
+  items.push(`<article class="event-shop-item">
+    <div class="event-shop-item-copy"><span class="frost-shop-symbol" aria-hidden="true">×3</span><span><strong>${escapeHtml(t("frostTokenBoost").replace("{price}", boost.priceTokens.toLocaleString(language)))}</strong></span></div>
+    <button class="neon-button cyan" type="button" data-card-token-boost="true"${boostDisabled ? " disabled" : ""}>${escapeHtml(t("frostShopBuy"))}</button>
+  </article>`);
+  $("#frost-shop-list").innerHTML = items.join("");
+}
+
+function purchaseCardTokenShopItem(kind, value, spendConfirmed = false) {
+  const event = eventData?.events.find((entry) => entry.id === CARD_TOKEN_EVENT_ID);
+  const now = Date.now();
+  if (!account || !event || event.startsAt > now || event.endsAt <= now) return false;
+  const tokenRace = account.cardTokenRace || { tokens: 0, boostExpiresAt: 0 };
+  const offer = kind === "cards"
+    ? event.shop.packages.find((entry) => entry.cards === value)
+    : null;
+  const boost = kind === "boost" ? event.shop.tokenBoost : null;
+  const purchase = offer || boost;
+  if (!purchase) return false;
+  if (!spendConfirmed) {
+    const title = kind === "cards"
+      ? `${offer.cards.toLocaleString(language)} ${t("skillCards")}`
+      : t("frostTokenBoost").replace("{price}", purchase.priceTokens.toLocaleString(language));
+    openSpendConfirmation({
+      title,
+      description: t("spendDescription"),
+      currency: "cardEventTokens",
+      amount: purchase.priceTokens,
+      onConfirm: () => purchaseCardTokenShopItem(kind, value, true)
+    });
+    return true;
+  }
+  if (tokenRace.tokens < purchase.priceTokens) return false;
+  let updated = {
+    ...account,
+    cardTokenRace: { ...tokenRace, tokens: tokenRace.tokens - purchase.priceTokens }
+  };
+  if (kind === "cards") {
+    if (account.skillCards + offer.cards > MAX_CURRENCY_BALANCE) {
+      throw new Error(t("rewardBalanceError"));
+    }
+    updated.skillCards = account.skillCards + offer.cards;
+  } else {
+    updated.cardTokenRace.boostExpiresAt =
+      Math.max(now, tokenRace.boostExpiresAt) + boost.durationMs;
+  }
+  persistAccount(updated);
+  showToast(kind === "cards"
+    ? localizedText(event.shop.cardPurchaseMessage)
+    : localizedText(event.shop.boostPurchasedMessage));
+  renderCardTokenShop(event);
+  return true;
 }
 
 function purchaseFrostShopItem(kind, value, spendConfirmed = false) {
@@ -10051,6 +10337,19 @@ function renderDiamondStoreOffers(now = Date.now()) {
     !hasPurchasedDiamondOffer(offers.christmasGift.id)) {
     limitedOffers.push({ ...offers.christmasGift, kind: "christmas-gift" });
   }
+  const yearTurnOffer = storeData.yearTurnCoinOffer;
+  if (isYearTurnOfferActive(yearTurnOffer, now) && !hasPurchasedDiamondOffer(yearTurnOffer.id)) {
+    limitedOffers.push({ ...yearTurnOffer, kind: "year-turn-coins" });
+  }
+  const limitedKicker = limitedSection.querySelector(".banner-kicker");
+  const limitedTitle = $("#diamond-limited-offers-title");
+  if (limitedOffers.some((offer) => offer.kind === "year-turn-coins")) {
+    limitedKicker.textContent = localizedText(yearTurnOffer.sectionKicker);
+    limitedTitle.textContent = localizedText(yearTurnOffer.sectionTitle);
+  } else {
+    limitedKicker.textContent = t("decemberOffersDates");
+    limitedTitle.textContent = t("decemberOffersTitle");
+  }
   limitedList.replaceChildren(...limitedOffers.map(renderDiamondStoreOfferCard));
   limitedSection.hidden = limitedOffers.length === 0;
   scheduleDiamondOfferRerender(offers, now);
@@ -10071,6 +10370,9 @@ function renderDiamondStoreOfferCard(offer) {
   if (offer.kind === "coin-exchange") {
     title.textContent = t("diamondCoinsAmount").replace("{amount}", offer.coins.toLocaleString(language));
     copy.textContent = t("diamondCoinsBuy").replace("{amount}", offer.priceDiamonds.toLocaleString(language));
+  } else if (offer.kind === "year-turn-coins") {
+    title.textContent = localizedText(offer.title);
+    copy.textContent = localizedText(offer.description);
   } else {
     title.textContent = t(offer.kind === "season-pack"
       ? "decemberSeasonTitle"
@@ -10153,6 +10455,10 @@ function isChristmasGiftActive(offers = storeData?.decemberDiamondOffers, now = 
   return Boolean(gift && now >= timestamp(gift.startsAt) && now < timestamp(gift.endsAt));
 }
 
+function isYearTurnOfferActive(offer = storeData?.yearTurnCoinOffer, now = Date.now()) {
+  return Boolean(offer && now >= timestamp(offer.startsAt) && now < timestamp(offer.endsAt));
+}
+
 function hasPurchasedDiamondOffer(offerId) {
   return Boolean(account?.purchasedDiamondOffers?.includes(offerId));
 }
@@ -10161,7 +10467,8 @@ function scheduleDiamondOfferRerender(offers, now = Date.now()) {
   clearTimeout(diamondOfferTimeout);
   if (!offers) return;
   const boundaries = [timestamp(offers.startsAt), timestamp(offers.endsAt),
-    timestamp(offers.christmasGift?.startsAt), timestamp(offers.christmasGift?.endsAt)];
+    timestamp(offers.christmasGift?.startsAt), timestamp(offers.christmasGift?.endsAt),
+    timestamp(storeData?.yearTurnCoinOffer?.startsAt), timestamp(storeData?.yearTurnCoinOffer?.endsAt)];
   const nextBoundary = Math.min(...boundaries.filter((boundary) => boundary > now));
   if (!Number.isFinite(nextBoundary)) return;
   diamondOfferTimeout = setTimeout(() => {
@@ -10176,6 +10483,9 @@ function findDiamondStoreOffer(offerId) {
   if (offers?.season?.id === offerId) return { ...offers.season, kind: "season-pack" };
   if (offers?.gold?.id === offerId) return { ...offers.gold, kind: "gold-pack" };
   if (offers?.christmasGift?.id === offerId) return { ...offers.christmasGift, kind: "christmas-gift" };
+  if (storeData?.yearTurnCoinOffer?.id === offerId) {
+    return { ...storeData.yearTurnCoinOffer, kind: "year-turn-coins" };
+  }
   return null;
 }
 
@@ -10183,15 +10493,16 @@ function isDiamondStoreOfferAvailable(offer, now = Date.now()) {
   if (!offer || !account) return false;
   if (offer.kind === "coin-exchange") return true;
   if (hasPurchasedDiamondOffer(offer.id)) return false;
-  return offer.kind === "christmas-gift"
-    ? isChristmasGiftActive(storeData?.decemberDiamondOffers, now)
-    : isDecemberOfferActive(storeData?.decemberDiamondOffers, now);
+  if (offer.kind === "christmas-gift") return isChristmasGiftActive(storeData?.decemberDiamondOffers, now);
+  if (offer.kind === "year-turn-coins") return isYearTurnOfferActive(offer, now);
+  return isDecemberOfferActive(storeData?.decemberDiamondOffers, now);
 }
 
 function diamondStoreOfferTitle(offer) {
   if (offer.kind === "coin-exchange") {
     return t("diamondCoinsAmount").replace("{amount}", offer.coins.toLocaleString(language));
   }
+  if (offer.kind === "year-turn-coins") return localizedText(offer.title);
   return t(offer.kind === "season-pack"
     ? "decemberSeasonTitle"
     : offer.kind === "gold-pack" ? "decemberGoldTitle" : "decemberGiftTitle");
@@ -10201,6 +10512,7 @@ function diamondStoreOfferDescription(offer) {
   if (offer.kind === "coin-exchange") {
     return t("diamondCoinsBuy").replace("{amount}", offer.priceDiamonds.toLocaleString(language));
   }
+  if (offer.kind === "year-turn-coins") return localizedText(offer.description);
   return t(offer.kind === "season-pack"
     ? "decemberSeasonDescription"
     : offer.kind === "gold-pack" ? "decemberGoldDescription" : "decemberGiftDescription");
@@ -11572,6 +11884,53 @@ function purchaseYearEndPack() {
   }
 }
 
+function purchaseNewYearStartPack(spendConfirmed = false) {
+  const pack = storeData?.newYearStartPack;
+  if (!account || !pack) return false;
+  if (!spendConfirmed) {
+    if (!newYearStartPackIsActive() || hasPurchasedDiamondOffer(pack.id)) {
+      showToast(language === "pt-BR" ? "O pacote Iniciando 2027 não está disponível." : "The Starting 2027 pack is unavailable.");
+      return false;
+    }
+    openSpendConfirmation({
+      title: localizedText(pack.title),
+      description: localizedText(pack.description),
+      currency: "diamonds",
+      amount: pack.priceDiamonds,
+      onConfirm: () => purchaseNewYearStartPack(true)
+    });
+    return true;
+  }
+  if (!newYearStartPackIsActive() || hasPurchasedDiamondOffer(pack.id)) {
+    throw new Error(language === "pt-BR" ? "O pacote Iniciando 2027 não está disponível." : "The Starting 2027 pack is unavailable.");
+  }
+  if (account.diamonds < pack.priceDiamonds) {
+    throw new Error(language === "pt-BR" ? "Diamantes insuficientes para comprar o pacote." : "Not enough diamonds to buy this pack.");
+  }
+  const skinIds = pack.items.filter((item) => item.type === "skin").map((item) => item.id);
+  const badgeIds = pack.items.filter((item) => item.type === "badge").map((item) => item.id);
+  const frameIds = pack.items.filter((item) => item.type === "profile-frame").map((item) => item.id);
+  if (skinIds.some((id) => !findSkin(id)) ||
+    badgeIds.some((id) => !badgeData?.badges.some((badge) => badge.id === id)) ||
+    frameIds.some((id) => !profileFrameData?.frames.some((frame) => frame.id === id))) {
+    throw new Error(language === "pt-BR" ? "Os itens do pacote não estão disponíveis." : "The pack items are unavailable.");
+  }
+  let updated = {
+    ...account,
+    diamonds: account.admEnabled ? ADM_BALANCE : account.diamonds - pack.priceDiamonds,
+    ownedSkins: [...new Set([...account.ownedSkins, ...skinIds])],
+    ownedProfileFrames: [...new Set([...account.ownedProfileFrames, ...frameIds])],
+    purchasedDiamondOffers: [...new Set([...(account.purchasedDiamondOffers || []), pack.id])]
+  };
+  for (const badgeId of badgeIds) updated = recordBadge(updated, badgeId);
+  updated = recordBadge(updated, "first-diamond-purchase");
+  persistAccount(evaluateAccountBadges(updated));
+  showToast(localizedText(pack.purchaseMessage));
+  renderStore();
+  renderOwnProfile();
+  return true;
+}
+
 async function purchaseDiamonds() {
   const pack = storeData?.diamondPackages.find((entry) => entry.id === pendingDiamondPackageId);
   if (!pack || !account) return;
@@ -11981,6 +12340,7 @@ function openPurchaseDialog() {
 
 function spendBalanceFor(currency) {
   if (currency === "frostTokens") return account?.frostTokenRace?.tokens;
+  if (currency === "cardEventTokens") return account?.cardTokenRace?.tokens;
   if (currency === "clanCoins") return clanData.ownClan?.guildBalance;
   if (currency === "clanVault") return clanData.ownClan?.guildCoins;
   if (currency.startsWith("clanCards:")) {
@@ -11992,6 +12352,10 @@ function spendBalanceFor(currency) {
 function spendCurrencyLabel(currency) {
   if (currency === "skillCards") return t("skillCards");
   if (currency === "frostTokens") return t("frostTokenBalance");
+  if (currency === "cardEventTokens") {
+    const event = eventData?.events.find((entry) => entry.id === CARD_TOKEN_EVENT_ID);
+    return localizedText(event?.shop?.tokenName);
+  }
   if (currency === "clanCoins" || currency === "clanVault") return t("clanGuildCoinLabel");
   if (currency.startsWith("clanCards:")) {
     const type = currency.slice("clanCards:".length);
@@ -12555,7 +12919,7 @@ function validateEventData(data) {
     event.startsAt = startsAt;
     event.endsAt = endsAt;
     if (event.gameMode !== undefined &&
-      !["standard", "christmas", "frost-tokens", "yeti-arena", "close-call"].includes(event.gameMode)) {
+      !["standard", "christmas", "frost-tokens", "card-tokens", "yeti-arena", "close-call"].includes(event.gameMode)) {
       throw new Error(`Modo de jogo inválido no evento ${event.id}.`);
     }
     if (event.gameMode === "christmas") {
@@ -12580,6 +12944,23 @@ function validateEventData(data) {
         shop.tokenBoost?.multiplier !== 3 || shop.tokenBoost.priceTokens !== 15 ||
         shop.tokenBoost.durationMs !== 24 * 60 * 60 * 1000 || event.phases || event.milestoneRewards) {
         throw new Error(`Configuração da loja de tokens inválida no evento ${event.id}.`);
+      }
+    } else if (event.gameMode === "card-tokens") {
+      const shop = event.shop;
+      const expectedPackages = [[10, 12], [15, 29], [30, 45], [200, 200]];
+      if (event.id !== CARD_TOKEN_EVENT_ID ||
+        startsAt !== Date.parse("2027-01-05T00:00:00-03:00") ||
+        endsAt !== Date.parse("2027-01-21T00:00:00-03:00") ||
+        event.tokenIntervalSeconds !== 15 ||
+        !shop?.tokenName?.["pt-BR"] || !shop.tokenName.en ||
+        !Array.isArray(shop.packages) || shop.packages.length !== expectedPackages.length ||
+        expectedPackages.some(([cards, priceTokens], index) =>
+          shop.packages[index]?.cards !== cards || shop.packages[index]?.priceTokens !== priceTokens) ||
+        shop.tokenBoost?.multiplier !== 3 || shop.tokenBoost.priceTokens !== 15 ||
+        shop.tokenBoost.durationMs !== 24 * 60 * 60 * 1000 ||
+        !shop.cardPurchaseMessage?.["pt-BR"] || !shop.cardPurchaseMessage.en ||
+        event.phases || event.milestoneRewards) {
+        throw new Error(`Configuração do evento de fichas de cartas inválida: ${event.id}.`);
       }
     } else if (event.gameMode === "yeti-arena") {
       const expectedHordes = [
@@ -12693,8 +13074,8 @@ function validateEventData(data) {
 }
 
 function validateBadgeData(data) {
-  if (!Array.isArray(data?.badges) || data.badges.length !== 25) {
-    throw new Error("O catálogo deve conter os vinte e cinco emblemas configurados.");
+  if (!Array.isArray(data?.badges) || data.badges.length !== 27) {
+    throw new Error("O catálogo deve conter os vinte e sete emblemas configurados.");
   }
   const ids = new Set();
   for (const badge of data.badges) {
@@ -12853,10 +13234,12 @@ function integrateRankedCatalog() {
   rankedCatalogIntegrated = true;
 }
 
-function validateStoreData(data, skinCatalog, frameCatalog) {
+function validateStoreData(data, skinCatalog, frameCatalog, badgeCatalog) {
   const luckDrop = data?.luckDrop;
   const specialLootBox = data?.specialLootBox;
   const yearEndPack = data?.yearEndPack;
+  const newYearStartPack = data?.newYearStartPack;
+  const yearTurnOffer = data?.yearTurnCoinOffer;
   const uncommonPack = data?.uncommonPack;
   const rarityOrder = ["common", "uncommon", "rare", "epic", "legendary"];
   if (!data?.welcomePackage?.items?.length || !luckDrop ||
@@ -12882,6 +13265,31 @@ function validateStoreData(data, skinCatalog, frameCatalog) {
     yearEndPack.items.some((item) =>
       !skinCatalog.categories[item.category]?.some((skin) => skin.id === item.skinId))) {
     throw new Error("O Pacote Fim de Ano deve incluir as três skins, preço e datas configurados corretamente.");
+  }
+  const expectedNewYearStartItems = [
+    { type: "skin", category: "ship", id: "ship-halley" },
+    { type: "badge", id: "starting-2027" },
+    { type: "badge", id: "preorder-solar-pass-2" },
+    { type: "profile-frame", id: "newyear-fireworks" }
+  ];
+  if (newYearStartPack?.id !== "starting-2027-pack" ||
+    newYearStartPack.title?.["pt-BR"] !== "Iniciando 2027" ||
+    timestamp(newYearStartPack.startsAt) !== Date.parse("2027-01-01T00:00:00-03:00") ||
+    timestamp(newYearStartPack.endsAt) !== Date.parse("2027-01-15T00:00:00-03:00") ||
+    newYearStartPack.priceDiamonds !== 1100 ||
+    JSON.stringify(newYearStartPack.items) !== JSON.stringify(expectedNewYearStartItems) ||
+    !skinCatalog.categories.ship.some((skin) => skin.id === "ship-halley") ||
+    expectedNewYearStartItems.filter((item) => item.type === "badge")
+      .some((item) => !badgeCatalog?.badges.some((badge) => badge.id === item.id)) ||
+    !frameCatalog?.frames.some((frame) => frame.id === "newyear-fireworks" && frame.svgInline)) {
+    throw new Error("O pacote Iniciando 2027 deve incluir seus quatro itens, preço e datas configurados.");
+  }
+  if (yearTurnOffer?.id !== "year-turn-coins-2027" ||
+    timestamp(yearTurnOffer.startsAt) !== Date.parse("2026-12-31T00:00:00-03:00") ||
+    timestamp(yearTurnOffer.endsAt) !== Date.parse("2027-01-01T00:00:00-03:00") ||
+    yearTurnOffer.coins !== 220000 || yearTurnOffer.priceDiamonds !== 800 ||
+    !yearTurnOffer.title?.["pt-BR"] || !yearTurnOffer.description?.en) {
+    throw new Error("O Pacote Virada deve entregar 220.000 Neon-moedas por 800 diamantes nas datas configuradas.");
   }
   const uncommonPackSkins = (uncommonPack?.items || []).map((item) =>
     skinCatalog.categories[item.category]?.find((skin) => skin.id === item.skinId));
@@ -13654,6 +14062,29 @@ function collectFrostEventToken() {
     return false;
   }
   showToast(t("frostTokenCollected").replace("{amount}", String(amount)));
+  return true;
+}
+
+function collectCardEventToken() {
+  const event = eventData?.events.find((entry) => entry.id === CARD_TOKEN_EVENT_ID);
+  const now = Date.now();
+  if (!account || game.eventId !== CARD_TOKEN_EVENT_ID || !event ||
+    event.startsAt > now || event.endsAt <= now) return false;
+  const tokenRace = account.cardTokenRace || { tokens: 0, boostExpiresAt: 0 };
+  const amount = tokenRace.boostExpiresAt > now ? 3 : 1;
+  try {
+    persistAccount({
+      ...account,
+      cardTokenRace: {
+        ...tokenRace,
+        tokens: Math.min(MAX_CURRENCY_BALANCE, tokenRace.tokens + amount)
+      }
+    });
+  } catch (error) {
+    showToast(error.message);
+    return false;
+  }
+  showToast(localizedText(event.shop.tokenCollectedMessage).replace("{amount}", String(amount)));
   return true;
 }
 
@@ -15363,9 +15794,9 @@ function updateCloseCall(delta) {
 }
 
 function isPlayableEvent(event) {
-  return Boolean(event && ["standard", "christmas", "frost-tokens", "yeti-arena", "close-call"].includes(event.gameMode) &&
+  return Boolean(event && ["standard", "christmas", "frost-tokens", "card-tokens", "yeti-arena", "close-call"].includes(event.gameMode) &&
     (account?.adminMode || event.startsAt <= Date.now()) && event.endsAt > Date.now() &&
-    (event.gameMode === "frost-tokens" || event.phases?.length));
+    (["frost-tokens", "card-tokens"].includes(event.gameMode) || event.phases?.length));
 }
 
 function tutorialStorageKey() {
@@ -16651,6 +17082,10 @@ function updateGame(delta) {
     ? eventData.events.find((event) => event.id === FROST_TOKEN_EVENT_ID &&
       event.startsAt <= Date.now() && event.endsAt > Date.now())
     : null;
+  const cardTokenEvent = game.eventId === CARD_TOKEN_EVENT_ID
+    ? eventData.events.find((event) => event.id === CARD_TOKEN_EVENT_ID &&
+      event.startsAt <= Date.now() && event.endsAt > Date.now())
+    : null;
   const yetiEvent = game.eventId === YETI_EVENT_ID;
   updateArenaEvents(delta);
   if (game.lives <= 0 && !game.lastBreathActive) return;
@@ -16662,16 +17097,17 @@ function updateGame(delta) {
     }
   }
   if (!game.trainingMode && game.eventId !== CLOSE_CALL_EVENT_ID &&
-    (frostTokenEvent || canCollectPassTokens())) {
+    (frostTokenEvent || cardTokenEvent || canCollectPassTokens())) {
     game.passTokenElapsed += delta;
-    const tokenInterval = frostTokenEvent?.tokenIntervalSeconds || battlePassData.tokenIntervalSeconds;
+    const tokenInterval = frostTokenEvent?.tokenIntervalSeconds ||
+      cardTokenEvent?.tokenIntervalSeconds || battlePassData.tokenIntervalSeconds;
     if (game.passTokenElapsed >= tokenInterval) {
       game.passTokenElapsed %= tokenInterval;
       game.powerUps.push({
         x: 18 + Math.random() * (canvas.width - 36),
         y: -16,
         speed: 88,
-        type: frostTokenEvent ? "frost-token" : "pass-token",
+        type: frostTokenEvent ? "frost-token" : cardTokenEvent ? "card-token" : "pass-token",
         tokenStyle: Math.random() < 0.5 ? "lights" : "snowflake"
       });
     }
@@ -16968,6 +17404,11 @@ function updateGame(delta) {
       }
       if (powerUp.type === "frost-token") {
         collectFrostEventToken();
+        game.powerUps.splice(index, 1);
+        continue;
+      }
+      if (powerUp.type === "card-token") {
+        collectCardEventToken();
         game.powerUps.splice(index, 1);
         continue;
       }
@@ -18764,16 +19205,28 @@ function drawGame() {
       context.restore();
       continue;
     }
-    if (powerUp.type === "pass-token" || powerUp.type === "frost-token") {
+    if (powerUp.type === "pass-token" || powerUp.type === "frost-token" ||
+      powerUp.type === "card-token") {
       const pulse = settings.quality === "minimum" ? 1 : 0.75 + Math.sin(game.elapsed * 7) * 0.25;
       context.save();
       context.globalAlpha = pulse;
-      context.strokeStyle = powerUp.type === "frost-token" ? "#f8fbff" : "#ffe6a5";
-      context.fillStyle = powerUp.type === "frost-token" ? "#b9f4ff" : "#b9f4ff";
-      context.shadowColor = "#62f7ff";
+      context.strokeStyle = powerUp.type === "frost-token" ? "#f8fbff" :
+        powerUp.type === "card-token" ? "#d9f7ff" : "#ffe6a5";
+      context.fillStyle = powerUp.type === "card-token" ? "#168bff" : "#b9f4ff";
+      context.shadowColor = powerUp.type === "card-token" ? "#168bff" : "#62f7ff";
       context.shadowBlur = settings.quality === "minimum" ? 0 : 13;
       context.lineWidth = 2;
-      if (powerUp.type === "frost-token") {
+      if (powerUp.type === "card-token") {
+        context.beginPath();
+        context.rect(powerUp.x - 8, powerUp.y - 11, 16, 22);
+        context.fill();
+        context.stroke();
+        context.fillStyle = "#ffffff";
+        context.font = "14px sans-serif";
+        context.textAlign = "center";
+        context.textBaseline = "middle";
+        context.fillText("▤", powerUp.x, powerUp.y + 1);
+      } else if (powerUp.type === "frost-token") {
         context.beginPath();
         context.moveTo(powerUp.x, powerUp.y - 11);
         context.lineTo(powerUp.x + 8, powerUp.y - 3);
@@ -19663,16 +20116,16 @@ async function initialize() {
   try {
     const dataFiles = [
       "data/missions.json",
-      "data/skins.json?v=119",
-      "data/store.json?v=120",
-      "data/events.json",
-      "data/badges.json",
+      "data/skins.json?v=120",
+      "data/store.json?v=121",
+      "data/events.json?v=121",
+      "data/badges.json?v=1",
       "data/promo-codes.json",
       "data/battle-pass.json",
       "data/battle-pass-2027.json",
       "data/ranked-leagues.json",
       "data/ranked-skins.json",
-      "data/profile-frames.json",
+      "data/profile-frames.json?v=1",
       "data/clan-crests.json"
     ];
     const [
@@ -19696,7 +20149,7 @@ async function initialize() {
     battlePassData = originalBattlePassData;
     validateMissionData(missionData);
     validateSkinData(skinData);
-    validateStoreData(storeData, skinData, profileFrameData);
+    validateStoreData(storeData, skinData, profileFrameData, badgeData);
     validateEventData(eventData);
     validateBadgeData(badgeData);
     validatePromoCodeData(promoCodeData, skinData);
@@ -20434,6 +20887,7 @@ document.addEventListener("click", (event) => {
   if (target.id === "confirm-uncommon-pack") purchaseUncommonPack();
   if (target.id === "cancel-uncommon-pack") $("#uncommon-pack-purchase-dialog").close();
   if (target.id === "buy-year-end-pack") openYearEndPackPurchase();
+  if (target.id === "buy-new-year-start-pack") purchaseNewYearStartPack();
   if (target.id === "confirm-year-end-pack") purchaseYearEndPack();
   if (target.id === "cancel-year-end-pack") $("#year-end-pack-purchase-dialog").close();
   if (target.dataset.friendProfile) void openPublicProfile(target.dataset.friendProfile);
@@ -20444,6 +20898,17 @@ document.addEventListener("click", (event) => {
   }
   if (target.id === "clan-create-cancel") {
     $("#clan-create-dialog").close();
+    return;
+  }
+  if (target.dataset.clanPage === "next" && clanData.nextCursor) {
+    const history = [...clanBrowserHistory, clanBrowserCursor];
+    void loadClans({ cursor: clanData.nextCursor, history, silent: true });
+    return;
+  }
+  if (target.dataset.clanPage === "previous" && clanBrowserHistory.length) {
+    const history = [...clanBrowserHistory];
+    const cursor = history.pop() || "";
+    void loadClans({ cursor, history, silent: true });
     return;
   }
   if (target.dataset.clanTab) {
@@ -20526,6 +20991,12 @@ document.addEventListener("click", (event) => {
     void hireClanAiPlayers();
     return;
   }
+  if (target.hasAttribute("data-clan-ai-market-next")) {
+    const cursor = clanAiMarketCache.nextCursor;
+    const clanId = clanData.ownClan?.id;
+    if (cursor && clanId) void loadClanAiMarket(clanId, cursor, true);
+    return;
+  }
   if (target.dataset.clanAcceptAiOffer && target.dataset.clanAiId) {
     const clan = clanData.ownClan;
     if (clan) void submitClanForm(null, "/ai-offers", {
@@ -20569,12 +21040,16 @@ document.addEventListener("click", (event) => {
     $("#event-shop-panel").hidden = !showShop;
     if (showShop) {
       const currentEvent = eventData?.events.find((entry) => entry.id === $("#play-event-button").dataset.eventId);
-      if (currentEvent?.shop) renderFrostShop(currentEvent);
+      if (currentEvent?.shop) renderEventShop(currentEvent);
     }
   }
   if (target.dataset.frostSkin) purchaseFrostShopItem("skin", target.dataset.frostSkin);
   if (target.dataset.frostCoins) purchaseFrostShopItem("coins", Number(target.dataset.frostCoins));
   if (target.dataset.frostBoost) purchaseFrostShopItem("boost");
+  if (target.dataset.cardTokenPackage) {
+    purchaseCardTokenShopItem("cards", Number(target.dataset.cardTokenPackage));
+  }
+  if (target.dataset.cardTokenBoost) purchaseCardTokenShopItem("boost");
   if (target.dataset.competitionMode) {
     activeCompetitionMode = target.dataset.competitionMode;
     void loadLeaderboard(activeLeaderboardScope);
@@ -20745,7 +21220,7 @@ $("#clan-tabs").addEventListener("keydown", (event) => {
 });
 document.addEventListener("submit", (event) => {
   const form = event.target;
-  if (!["clan-prepare-form", "clan-ai-offer-form", "clan-distribute-form"].includes(form.id)) return;
+  if (!["clan-prepare-form", "clan-ai-offer-form", "clan-distribute-form", "clan-contribute-form"].includes(form.id)) return;
   event.preventDefault();
   const values = new FormData(form);
   if (form.id === "clan-prepare-form") {
@@ -20771,11 +21246,15 @@ document.addEventListener("submit", (event) => {
         $("#clans-status").textContent = error.message;
       }
     })();
-  } else {
+  } else if (form.id === "clan-distribute-form") {
     void submitClanForm(form, "/distribute", {
       uid: values.get("uid"),
       amount: Number(values.get("amount"))
     }, t("clanDistributionSuccess"));
+  } else {
+    void submitClanForm(form, "/contribute", {
+      amount: Number(values.get("amount"))
+    }, t("clanContributionSuccess"));
   }
 });
 $("#profile-resources-button").addEventListener("click", (event) => {

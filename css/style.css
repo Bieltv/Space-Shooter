@@ -5178,6 +5178,13 @@ body[data-quality="minimum"] .rarity-legendary {
   font-size: 8px;
 }
 
+.card-token-symbol {
+  border-color: rgba(49, 234, 255, .75);
+  color: #31eaff;
+  background: rgba(17, 91, 150, .28);
+  font-size: 18px;
+}
+
 .event-shop-item .neon-button {
   min-width: 108px;
   font-size: 7px;
@@ -7879,6 +7886,13 @@ body[data-quality="minimum"] .welcome-banner {
   gap: 9px;
 }
 
+.clan-pagination {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
 .clan-entry {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -8680,6 +8694,20 @@ body[data-quality="minimum"] .welcome-banner {
   justify-content: center;
   gap: 18px;
   padding: 14px 0;
+}
+
+.new-year-pack-badge {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  border: 1px solid rgba(49, 234, 255, .72);
+  border-radius: 50%;
+  color: #f8fbff;
+  background: rgba(15, 110, 150, .28);
+  box-shadow: 0 0 12px rgba(49, 234, 255, .3);
+  font-size: 24px;
 }
 
 .year-end-pack-item {

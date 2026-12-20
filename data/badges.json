@@ -225,6 +225,28 @@
         "pt-BR": "Concedido por sobreviver às 11 fases do evento Por Um Triz.",
         "en": "Awarded for surviving all 11 phases of the By a Hair event."
       }
+    },
+    {
+      "id": "starting-2027",
+      "rarity": "legendary",
+      "symbol": "2027",
+      "secret": true,
+      "name": { "pt-BR": "Iniciando 2027", "en": "Starting 2027" },
+      "description": {
+        "pt-BR": "Concedido a quem adquiriu o pacote Iniciando 2027.",
+        "en": "Awarded to players who purchased the Starting 2027 pack."
+      }
+    },
+    {
+      "id": "preorder-solar-pass-2",
+      "rarity": "mythic",
+      "symbol": "☀",
+      "secret": true,
+      "name": { "pt-BR": "Passe O Sol · Pré-venda", "en": "The Sun Pass · Presale" },
+      "description": {
+        "pt-BR": "Concedido a quem adquiriu a pré-venda do Passe O Sol.",
+        "en": "Awarded to players who purchased The Sun Pass presale."
+      }
     }
   ]
 }

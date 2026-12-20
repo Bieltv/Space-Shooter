@@ -53,6 +53,30 @@
       }
     ]
   },
+  "newYearStartPack": {
+    "id": "starting-2027-pack",
+    "title": {
+      "pt-BR": "Iniciando 2027",
+      "en": "Starting 2027"
+    },
+    "description": {
+      "pt-BR": "Nave Halley, emblemas da virada e moldura com fogos de quatro cores.",
+      "en": "Halley ship, New Year badges, and a profile frame with four-color fireworks."
+    },
+    "purchaseMessage": {
+      "pt-BR": "Pacote Iniciando 2027 comprado! Os itens foram adicionados à sua coleção.",
+      "en": "Starting 2027 pack purchased! The items were added to your collection."
+    },
+    "startsAt": "2027-01-01T00:00:00-03:00",
+    "endsAt": "2027-01-15T00:00:00-03:00",
+    "priceDiamonds": 1100,
+    "items": [
+      { "type": "skin", "category": "ship", "id": "ship-halley" },
+      { "type": "badge", "id": "starting-2027" },
+      { "type": "badge", "id": "preorder-solar-pass-2" },
+      { "type": "profile-frame", "id": "newyear-fireworks" }
+    ]
+  },
   "uncommonPack": {
     "title": {
       "pt-BR": "Pacote Incomum",
@@ -310,6 +334,29 @@
       "coins": 5000,
       "skinIds": ["shield-christmas-leaf-wreath", "shot-christmas-leaves"]
     }
+  },
+  "yearTurnCoinOffer": {
+    "id": "year-turn-coins-2027",
+    "title": {
+      "pt-BR": "Pacote Virada",
+      "en": "New Year Turn Pack"
+    },
+    "description": {
+      "pt-BR": "220.000 Neon-moedas por 800 diamantes. Disponível de 31 de dezembro, 00:00, até 1º de janeiro, 00:00 (horário de Brasília).",
+      "en": "220,000 Neon Coins for 800 diamonds. Available from December 31 at 00:00 until January 1 at 00:00 (Brasilia time)."
+    },
+    "sectionKicker": {
+      "pt-BR": "OFERTA DA VIRADA · 31 DE DEZEMBRO",
+      "en": "NEW YEAR OFFER · DECEMBER 31"
+    },
+    "sectionTitle": {
+      "pt-BR": "Pacote Virada",
+      "en": "New Year Turn Pack"
+    },
+    "startsAt": "2026-12-31T00:00:00-03:00",
+    "endsAt": "2027-01-01T00:00:00-03:00",
+    "coins": 220000,
+    "priceDiamonds": 800
   },
   "coinSkinBasePrices": {
     "ship": 1000,

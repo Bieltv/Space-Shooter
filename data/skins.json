@@ -1834,6 +1834,21 @@
             ]
           ]
         }
+      },
+      {
+        "id": "ship-halley",
+        "rarity": "mythic",
+        "color": "#f4feff",
+        "accentColor": "#55eaff",
+        "shape": "white-neon",
+        "name": {
+          "pt-BR": "Halley",
+          "en": "Halley"
+        },
+        "description": {
+          "pt-BR": "Uma nave esbranquiçada com reflexos cianos, como um cometa cruzando a noite.",
+          "en": "An off-white ship with cyan highlights, like a comet crossing the night."
+        }
       }
     ],
     "shield": [
