@@ -7,6 +7,12 @@ const MAX_ACCOUNT_BYTES = 600_000;
 const ADMIN_SESSION_TTL_MS = 15 * 60 * 1000;
 const MAX_CURRENCY_BALANCE = 10_000_000_000;
 const MAX_GAME_SCORE = 10_000_000_000;
+const CLAN_PAGE_SIZE = 50;
+const CLAN_AI_BATCH_SIZE = 40;
+const CLAN_AI_TOTAL_LIMIT = 100_000_000;
+const CLAN_INACTIVITY_WARNING_MS = 5 * 24 * 60 * 60 * 1000;
+const CLAN_INACTIVITY_KICK_MS = 7 * 24 * 60 * 60 * 1000;
+const CLAN_PUBLIC_RELEASE_AT = Date.parse("2027-01-01T00:00:00-03:00");
 const MONEY_VOID_SCHEMA = 2;
 const MONEY_VOID_SCALE = 100;
 const MAX_MONEY_VOID_CENTS = MAX_CURRENCY_BALANCE * MONEY_VOID_SCALE;
@@ -351,7 +357,7 @@ function sanitizeGameState(value) {
     "solar_earth_banner",
     ...(Array.isArray(state.ownedProfileFrames)
       ? state.ownedProfileFrames.filter((id) =>
-        ["default_cyan", "cyber_matrix", "aurora_boreal", "sol_e_terra", "solar_earth_banner", "popstar_pack_rgb"].includes(id))
+        ["default_cyan", "cyber_matrix", "aurora_boreal", "sol_e_terra", "solar_earth_banner", "popstar_pack_rgb", "newyear-fireworks"].includes(id))
       : [])
   ])];
   state.equippedProfileFrame = state.ownedProfileFrames.includes(state.equippedProfileFrame)
@@ -1392,7 +1398,7 @@ async function giftPlayer(request, env, admin, uid) {
   const badgeId = body.badgeId;
   const color = body.color;
   const validFrameIds = new Set([
-    "default_cyan", "cyber_matrix", "aurora_boreal", "sol_e_terra", "solar_earth_banner"
+    "default_cyan", "cyber_matrix", "aurora_boreal", "sol_e_terra", "solar_earth_banner", "newyear-fireworks"
   ]);
   const validSkinGift = type === "skin" &&
     typeof skinId === "string" && /^[a-z0-9-]{1,60}$/i.test(skinId);
@@ -2836,19 +2842,10 @@ function clanRequests(clan) {
 }
 
 const CLAN_UPGRADE_TYPES = ["attack", "defense", "health", "fireRate"];
-const CLAN_AI_MARKET = [
-  { id: "npc_aurora", name: "Ordem Aurora", asking: 14000, members: 15 },
-  { id: "npc_comet", name: "Cometas Negros", asking: 12500, members: 18 },
-  { id: "npc_nova", name: "Legião Nova", asking: 17500, members: 20 },
-  { id: "npc_eclipse", name: "Eclipse Violeta", asking: 11000, members: 15 },
-  { id: "npc_solar", name: "Sentinelas Solares", asking: 22000, members: 22 }
+const CLAN_AI_ARCHETYPES = [
+  "Aurora", "Cometa", "Nebulosa", "Estelar", "Solar", "Eclipse",
+  "Pioneiros", "Horizonte", "Vanguarda", "Órbita", "Constelação", "Nova"
 ];
-
-function clanAiWeeklyScore(index, weekId, now) {
-  const startsAt = Date.parse(`${weekId}T21:00:00Z`);
-  const progress = Math.max(0, Math.min(1, (now - startsAt) / (7 * 24 * 60 * 60 * 1000)));
-  return Math.round((index + 1) * 350 + progress * (index + 1) * 280);
-}
 
 function clanUpgrades(clan) {
   const upgrades = clan.upgrades && typeof clan.upgrades === "object" ? clan.upgrades : {};
@@ -2953,6 +2950,20 @@ function clanBattleResult(clan, date) {
   };
 }
 
+function clanAiTrophies(clan, now = Date.now()) {
+  const base = boundedInteger(clan.aiBaseTrophies, 3000);
+  const createdAt = Number.isSafeInteger(clan.createdAt) ? clan.createdAt : now;
+  const growth = boundedInteger(clan.aiGrowthPerWeek, 3000);
+  const weeks = Math.max(0, Math.floor((now - createdAt) / (7 * 24 * 60 * 60 * 1000)));
+  return Math.min(3000, Math.max(boundedInteger(clan.trophies, 3000), base + weeks * growth));
+}
+
+function clanAiWeeklyScore(clan, weekId, now) {
+  const startsAt = Date.parse(`${weekId}T03:00:00Z`);
+  const progress = Math.max(0, Math.min(1, (now - startsAt) / (7 * 24 * 60 * 60 * 1000)));
+  return Math.floor(boundedInteger(clan.aiGrowthPerWeek, 3000) * progress);
+}
+
 function publicClan(clan, viewerUid, viewerIsMember = null) {
   const members = clanMembers(clan);
   const memberCount = Number.isSafeInteger(clan.memberCount) && clan.memberCount >= 0
@@ -2967,8 +2978,12 @@ function publicClan(clan, viewerUid, viewerIsMember = null) {
     description: clan.description,
     crestId: clan.crestId,
     access: clan.access,
-    trophies: boundedInteger(clan.trophies, 3000),
+    trophies: clan.aiGenerated === true
+      ? clanAiTrophies(clan)
+      : boundedInteger(clan.trophies, 3000),
     memberCount,
+    isAi: clan.aiGenerated === true,
+    aiTier: clan.aiGenerated === true ? clan.aiTier : null,
     acquiredBy: clan.acquiredBy || null,
     likes: Array.isArray(clan.likes) ? clan.likes.filter((value) => typeof value === "string").length : 0,
     aiInterest: boundedInteger(clan.aiInterest, 1000),
@@ -3001,58 +3016,114 @@ function publicClan(clan, viewerUid, viewerIsMember = null) {
   };
 }
 
-async function getClanDocument(env, accessToken, clanId) {
-  if (!/^[A-Za-z0-9_-]{1,128}$/.test(clanId)) return null;
+async function getFirestoreDocument(env, accessToken, path) {
   try {
-    const document = await firebaseRequest(env, accessToken, `/clans/${encodeURIComponent(clanId)}`);
-    return { clan: fromFirestoreFields(document.fields), updateTime: document.updateTime };
+    const document = await firebaseRequest(env, accessToken, `/${path}`);
+    return { fields: fromFirestoreFields(document.fields), updateTime: document.updateTime };
   } catch (error) {
     if (error.status === 404) return null;
     throw error;
   }
 }
 
+async function getClanDocument(env, accessToken, clanId) {
+  if (!/^[A-Za-z0-9_-]{1,128}$/.test(clanId)) return null;
+  const document = await getFirestoreDocument(env, accessToken, `clans/${encodeURIComponent(clanId)}`);
+  return document ? { clan: document.fields, updateTime: document.updateTime } : null;
+}
+
 async function commitClanWrites(env, accessToken, writes) {
   await firebaseRequest(env, accessToken, ":commit", {
     method: "POST",
     body: JSON.stringify({
-      writes: writes.map(({ path, fields, updateTime, create }) => ({
-        update: {
-          name: `${projectRoot(env)}/${path}`,
-          fields: Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, firestoreValue(value)]))
-        },
-        ...(create ? { currentDocument: { exists: false } } :
-          updateTime ? { currentDocument: { updateTime } } : {})
-      }))
+      writes: writes.map(({ path, fields, updateTime, create, delete: shouldDelete }) => shouldDelete
+        ? {
+          delete: `${projectRoot(env)}/${path}`,
+          ...(updateTime ? { currentDocument: { updateTime } } : {})
+        }
+        : {
+          update: {
+            name: `${projectRoot(env)}/${path}`,
+            fields: Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, firestoreValue(value)]))
+          },
+          ...(create ? { currentDocument: { exists: false } } :
+            updateTime ? { currentDocument: { updateTime } } : {})
+        })
     })
   });
 }
 
-async function listClans(env, uid) {
+async function clanMemberActivityWrite(env, accessToken, uid, clanId, now, active = true) {
+  const path = `clanMemberActivity/${encodeURIComponent(uid)}`;
+  const document = await getFirestoreDocument(env, accessToken, path);
+  return {
+    path,
+    fields: {
+      uid,
+      clanId,
+      active,
+      lastActivityAt: now,
+      warningSentAt: 0,
+      nextCheckAt: active ? now + CLAN_INACTIVITY_WARNING_MS : Number.MAX_SAFE_INTEGER,
+      updatedAt: now
+    },
+    ...(document ? { updateTime: document.updateTime } : { create: true })
+  };
+}
+
+async function queryClanDocuments(env, accessToken, { cursor = "", limit = 500, aiOnly = false } = {}) {
+  const structuredQuery = {
+    from: [{ collectionId: "clans" }],
+    orderBy: [{ field: { fieldPath: "__name__" }, direction: "ASCENDING" }],
+    limit,
+    ...(aiOnly ? {
+      where: {
+        fieldFilter: {
+          field: { fieldPath: "aiGenerated" },
+          op: "EQUAL",
+          value: { booleanValue: true }
+        }
+      }
+    } : {}),
+    ...(cursor ? {
+      startAt: {
+        values: [{ referenceValue: `${projectRoot(env)}/clans/${cursor}` }],
+        before: false
+      }
+    } : {})
+  };
+  const result = await firebaseRequest(env, accessToken, ":runQuery", {
+    method: "POST",
+    body: JSON.stringify({ structuredQuery })
+  });
+  return result.filter((entry) => entry.document?.fields)
+    .map((entry) => ({
+      clan: fromFirestoreFields(entry.document.fields),
+      updateTime: entry.document.updateTime,
+      documentId: entry.document.name.split("/").pop()
+    }));
+}
+
+async function listClans(env, uid, cursor = "") {
+  if (cursor && !/^[A-Za-z0-9_-]{1,128}$/.test(cursor)) {
+    return jsonResponse({ error: "Cursor de clãs inválido." }, 400);
+  }
   const accessToken = await googleAccessToken(env);
   const profile = await getProfile(env, uid, accessToken);
   if (!profile) return jsonResponse({ error: "Perfil de jogo não encontrado." }, 404);
-  const result = await firebaseRequest(env, accessToken, ":runQuery", {
-    method: "POST",
-    body: JSON.stringify({
-      structuredQuery: {
-        select: {
-          fields: ["id", "name", "description", "crestId", "access", "trophies", "memberCount", "leaderUid", "guildCoins"]
-            .map((fieldPath) => ({ fieldPath }))
-        },
-        from: [{ collectionId: "clans" }],
-        limit: 500
-      }
-    })
+  const documents = await queryClanDocuments(env, accessToken, {
+    cursor, limit: CLAN_PAGE_SIZE + 1
   });
-  const clans = result.filter((entry) => entry.document?.fields)
-    .map((entry) => fromFirestoreFields(entry.document.fields))
+  const hasMore = documents.length > CLAN_PAGE_SIZE;
+  const page = documents.slice(0, CLAN_PAGE_SIZE);
+  const clans = page.filter(({ clan }) => !clan.acquiredBy)
+    .map(({ clan }) => publicClan(clan, uid, profile.clanId === clan.id))
     .filter((clan) => typeof clan.id === "string" && typeof clan.name === "string")
-    .map((clan) => publicClan(clan, uid, profile.clanId === clan.id))
     .sort((left, right) => right.trophies - left.trophies || left.name.localeCompare(right.name));
   const ownDocument = profile?.clanId ? await getClanDocument(env, accessToken, profile.clanId) : null;
   return jsonResponse({
     clans,
+    nextCursor: hasMore ? page.at(-1)?.documentId || null : null,
     ownClan: ownDocument ? publicClan(ownDocument.clan, uid) : null
   });
 }
@@ -3085,7 +3156,8 @@ async function createClan(request, env, uid) {
   const clan = {
     id: clanId, name, normalizedName, description, crestId, access: body.access,
     leaderUid: uid, members: [{
-      uid, username: profileDocument.profile.username || "Jogador", role: "leader", joinedAt: now
+      uid, username: profileDocument.profile.username || "Jogador", role: "leader",
+      joinedAt: now, lastActivityAt: now, inactivityWarningAt: 0
     }],
     joinRequests: [], memberCount: 1, trophies: 0, guildCoins: 4000,
     likes: [], aiInterest: 0,
@@ -3109,10 +3181,12 @@ async function createClan(request, env, uid) {
     },
     updatedAt: now
   };
+  const activityWrite = await clanMemberActivityWrite(env, accessToken, uid, clanId, now);
   try {
     await commitClanWrites(env, accessToken, [
       { path: `clans/${clanId}`, fields: clan, create: true },
       { path: `clanNames/${nameId}`, fields: { clanId, normalizedName }, create: true },
+      activityWrite,
       {
         path: `users/${encodeURIComponent(uid)}`,
         fields: profile,
@@ -3174,6 +3248,7 @@ async function joinClan(env, uid, clanId) {
     const clan = clanDocument.clan;
     const profile = profileDocument.profile;
     if (profile.clanId) return jsonResponse({ error: "Você já faz parte de um clã." }, 409);
+    if (clan.acquiredBy) return jsonResponse({ error: "Este clã já foi adquirido." }, 409);
     if (clan.access === "closed") return jsonResponse({ error: "Este clã está fechado para novos membros." }, 403);
     if (clanMembers(clan).length + boundedInteger(clan.hiredAi, 15) + boundedInteger(clan.aiMembers, 200) >= 200) {
       return jsonResponse({ error: "Este clã já atingiu o limite de 200 membros." }, 409);
@@ -3184,7 +3259,8 @@ async function joinClan(env, uid, clanId) {
     const now = Date.now();
     const nextClan = { ...clan, updatedAt: now };
     const writes = [];
-    if (clan.access === "approval") {
+    const aiAutoApproval = clan.aiGenerated === true && clan.access === "approval";
+    if (clan.access === "approval" && !aiAutoApproval) {
       if (clanRequests(clan).some((entry) => entry.uid === uid)) {
         return jsonResponse({ error: "Sua solicitação já está aguardando resposta." }, 409);
       }
@@ -3193,7 +3269,8 @@ async function joinClan(env, uid, clanId) {
       }];
     } else {
       nextClan.members = [...clanMembers(clan), {
-        uid, username: profile.username || "Jogador", role: "member", joinedAt: now
+        uid, username: profile.username || "Jogador", role: "member",
+        joinedAt: now, lastActivityAt: now, inactivityWarningAt: 0
       }];
       nextClan.memberCount = clanMembers(clan).length + 1;
       writes.push({
@@ -3203,11 +3280,18 @@ async function joinClan(env, uid, clanId) {
       });
     }
     try {
-      await commitClanWrites(env, accessToken, [
+      const clanWrites = [
         { path: `clans/${clan.id}`, fields: nextClan, updateTime: clanDocument.updateTime },
         ...writes
-      ]);
-      return jsonResponse({ requested: clan.access === "approval", clan: publicClan(nextClan, uid) });
+      ];
+      if (clan.access === "public" || aiAutoApproval) {
+        clanWrites.push(await clanMemberActivityWrite(env, accessToken, uid, clan.id, now));
+      }
+      await commitClanWrites(env, accessToken, clanWrites);
+      return jsonResponse({
+        requested: clan.access === "approval" && !aiAutoApproval,
+        clan: publicClan(nextClan, uid)
+      });
     } catch (error) {
       if (error.status !== 409 || attempt === 2) throw error;
     }
@@ -3240,14 +3324,18 @@ async function answerClanRequest(env, uid, clanId, targetUid, accept) {
       ...(accept ? {
         members: [...clanMembers(clan), {
           uid: targetUid, username: profileDocument.profile.username || "Jogador",
-          role: "member", joinedAt: now
+          role: "member", joinedAt: now, lastActivityAt: now, inactivityWarningAt: 0
         }],
         memberCount: clanMembers(clan).length + 1
       } : {})
     };
     try {
+      const activityWrite = accept
+        ? await clanMemberActivityWrite(env, accessToken, targetUid, clan.id, now)
+        : null;
       await commitClanWrites(env, accessToken, [
         { path: `clans/${clan.id}`, fields: nextClan, updateTime: document.updateTime },
+        ...(activityWrite ? [activityWrite] : []),
         ...(accept ? [{
           path: `users/${encodeURIComponent(targetUid)}`,
           fields: { ...profileDocument.profile, clanId: clan.id, updatedAt: now },
@@ -3273,6 +3361,7 @@ async function leaveClan(env, uid) {
     if (clan.leaderUid === uid) return jsonResponse({ error: "A liderança precisa ser transferida antes de sair do clã." }, 409);
     const now = Date.now();
     try {
+      const activityWrite = await clanMemberActivityWrite(env, accessToken, uid, clan.id, now, false);
       await commitClanWrites(env, accessToken, [
         {
           path: `clans/${clan.id}`,
@@ -3289,7 +3378,8 @@ async function leaveClan(env, uid) {
           path: `users/${encodeURIComponent(uid)}`,
           fields: { ...profileDocument.profile, clanId: null, updatedAt: now },
           updateTime: profileDocument.updateTime
-        }
+        },
+        activityWrite
       ]);
       return jsonResponse({ left: true });
     } catch (error) {
@@ -3349,21 +3439,328 @@ async function updateClanSettings(request, env, uid, clanId) {
   throw new Error("Could not update clan settings after concurrent updates.");
 }
 
-async function clanCollection(env, accessToken) {
+async function clanCollection(env, accessToken, cursor = "", limit = 500) {
+  const documents = [];
+  let nextCursor = cursor;
+  while (true) {
+    const page = await queryClanDocuments(env, accessToken, {
+      cursor: nextCursor, limit: Math.min(limit, 500)
+    });
+    documents.push(...page);
+    if (page.length < Math.min(limit, 500)) return documents;
+    const lastDocumentId = page[page.length - 1].documentId;
+    if (lastDocumentId === nextCursor) throw new Error("Clan pagination cursor did not advance.");
+    nextCursor = lastDocumentId;
+  }
+}
+
+function addClanInboxNotice(profile, type, clanName, now, uid) {
+  const state = profile.state && typeof profile.state === "object" ? profile.state : {};
+  const inbox = state.inbox && typeof state.inbox === "object" ? state.inbox : {};
+  const messages = Array.isArray(inbox.messages) ? inbox.messages : [];
+  const isWarning = type === "warning";
+  const id = `clan-inactivity-${type}-${uid}-${now}`;
+  const message = {
+    id,
+    title: {
+      "pt-BR": isWarning ? "Atividade no clã" : "Saída do clã por inatividade",
+      en: isWarning ? "Clan activity" : "Removed from clan for inactivity"
+    },
+    body: {
+      "pt-BR": isWarning
+        ? `Ajude o clã ${clanName} em uma batalha ou faça uma contribuição antes de completar 7 dias sem atividade.`
+        : `Você foi removido de ${clanName} após 7 dias sem resgatar uma recompensa de batalha ou contribuir para o clã.`,
+      en: isWarning
+        ? `Help ${clanName} in a battle or make a contribution before reaching 7 days of inactivity.`
+        : `You were removed from ${clanName} after 7 days without claiming a battle reward or contributing to the clan.`
+    },
+    createdAt: now,
+    read: false
+  };
+  return {
+    ...profile,
+    state: {
+      ...state,
+      inbox: { ...inbox, messages: [...messages, message].slice(-100) }
+    },
+    updatedAt: now
+  };
+}
+
+async function processClanInactivity(env, now = Date.now()) {
+  const accessToken = await googleAccessToken(env);
   const result = await firebaseRequest(env, accessToken, ":runQuery", {
     method: "POST",
     body: JSON.stringify({
       structuredQuery: {
-        from: [{ collectionId: "clans" }],
-        limit: 500
+        from: [{ collectionId: "clanMemberActivity" }],
+        where: {
+          fieldFilter: {
+            field: { fieldPath: "nextCheckAt" },
+            op: "LESS_THAN_OR_EQUAL",
+            value: { integerValue: String(now) }
+          }
+        },
+        orderBy: [{ field: { fieldPath: "nextCheckAt" }, direction: "ASCENDING" }],
+        limit: 100
       }
     })
   });
-  return result.filter((entry) => entry.document?.fields)
+  const due = result.filter((entry) => entry.document?.fields)
     .map((entry) => ({
-      clan: fromFirestoreFields(entry.document.fields),
+      activity: fromFirestoreFields(entry.document.fields),
       updateTime: entry.document.updateTime
     }));
+  for (const entry of due) {
+    const activity = entry.activity;
+    if (activity.active !== true || typeof activity.uid !== "string" ||
+      typeof activity.clanId !== "string" || !Number.isSafeInteger(activity.lastActivityAt)) continue;
+    const clanDocument = await getClanDocument(env, accessToken, activity.clanId);
+    if (!clanDocument) {
+      await commitClanWrites(env, accessToken, [{
+        path: `clanMemberActivity/${encodeURIComponent(activity.uid)}`,
+        fields: { ...activity, active: false, nextCheckAt: Number.MAX_SAFE_INTEGER, updatedAt: now },
+        updateTime: entry.updateTime
+      }]);
+      continue;
+    }
+    const clan = clanDocument.clan;
+    const member = clanMembers(clan).find((candidate) => candidate.uid === activity.uid);
+    if (!member) {
+      await commitClanWrites(env, accessToken, [{
+        path: `clanMemberActivity/${encodeURIComponent(activity.uid)}`,
+        fields: { ...activity, active: false, nextCheckAt: Number.MAX_SAFE_INTEGER, updatedAt: now },
+        updateTime: entry.updateTime
+      }]);
+      continue;
+    }
+    const inactiveFor = now - activity.lastActivityAt;
+    const profileDocument = await getProfileDocument(env, activity.uid, accessToken);
+    if (inactiveFor >= CLAN_INACTIVITY_KICK_MS) {
+      const isLeader = clan.leaderUid === activity.uid;
+      const remainingMembers = clanMembers(clan).filter((candidate) => candidate.uid !== activity.uid);
+      const successorCandidates = isLeader
+        ? await Promise.all(remainingMembers
+          .map(async (candidate) => ({
+            member: candidate,
+            activity: await getFirestoreDocument(
+              env, accessToken, `clanMemberActivity/${encodeURIComponent(candidate.uid)}`
+            )
+          })))
+        : [];
+      const successor = successorCandidates
+        .filter(({ activity: candidateActivity }) => candidateActivity?.fields.active === true &&
+          Number.isSafeInteger(candidateActivity.fields.lastActivityAt) &&
+          now - candidateActivity.fields.lastActivityAt < CLAN_INACTIVITY_KICK_MS)
+        .sort((left, right) =>
+          right.activity.fields.lastActivityAt - left.activity.fields.lastActivityAt)[0]?.member ||
+        (isLeader ? remainingMembers[0] : null);
+      const nextClan = {
+        ...clan,
+        members: remainingMembers.map((candidate) => ({
+          ...candidate,
+          ...(successor && candidate.uid === successor.uid ? { role: "leader" } : {})
+        })),
+        memberCount: remainingMembers.length,
+        joinRequests: clanRequests(clan).filter((candidate) => candidate.uid !== activity.uid),
+        ...(isLeader && successor ? { leaderUid: successor.uid } : {}),
+        updatedAt: now
+      };
+      const writes = [
+        {
+          path: `clanMemberActivity/${encodeURIComponent(activity.uid)}`,
+          fields: {
+            ...activity, active: false, warningSentAt: 0,
+            nextCheckAt: Number.MAX_SAFE_INTEGER, updatedAt: now
+          },
+          updateTime: entry.updateTime
+        }
+      ];
+      if (isLeader && successor) {
+        writes.push(await clanMemberActivityWrite(env, accessToken, successor.uid, clan.id, now));
+      }
+      if (isLeader && !successor) {
+        const nameId = await digestHex(clan.normalizedName);
+        writes.push(
+          { path: `clans/${clan.id}`, delete: true, updateTime: clanDocument.updateTime },
+          { path: `clanNames/${nameId}`, delete: true }
+        );
+      } else {
+        writes.push({
+          path: `clans/${clan.id}`, fields: nextClan, updateTime: clanDocument.updateTime
+        });
+      }
+      if (profileDocument?.profile.clanId === clan.id) {
+        const nextProfile = addClanInboxNotice(
+          profileDocument.profile, "removed", clan.name, now, activity.uid
+        );
+        nextProfile.clanId = null;
+        writes.push({
+          path: `users/${encodeURIComponent(activity.uid)}`,
+          fields: nextProfile,
+          updateTime: profileDocument.updateTime
+        });
+      }
+      try {
+        await commitClanWrites(env, accessToken, writes);
+      } catch (error) {
+        if (error.status !== 409) throw error;
+      }
+      continue;
+    }
+    if (inactiveFor < CLAN_INACTIVITY_WARNING_MS ||
+      activity.warningSentAt >= activity.lastActivityAt) continue;
+    const nextClan = {
+      ...clan,
+      members: clanMembers(clan).map((candidate) => candidate.uid === activity.uid
+        ? { ...candidate, inactivityWarningAt: now }
+        : candidate),
+      updatedAt: now
+    };
+    const writes = [
+      { path: `clans/${clan.id}`, fields: nextClan, updateTime: clanDocument.updateTime },
+      {
+        path: `clanMemberActivity/${encodeURIComponent(activity.uid)}`,
+        fields: {
+          ...activity,
+          warningSentAt: now,
+          nextCheckAt: activity.lastActivityAt + CLAN_INACTIVITY_KICK_MS,
+          updatedAt: now
+        },
+        updateTime: entry.updateTime
+      }
+    ];
+    if (profileDocument?.profile.clanId === clan.id) {
+      writes.push({
+        path: `users/${encodeURIComponent(activity.uid)}`,
+        fields: addClanInboxNotice(profileDocument.profile, "warning", clan.name, now, activity.uid),
+        updateTime: profileDocument.updateTime
+      });
+    }
+    try {
+      await commitClanWrites(env, accessToken, writes);
+    } catch (error) {
+      if (error.status !== 409) throw error;
+    }
+  }
+}
+
+function clanAiCohortKey(scheduledTime) {
+  const date = clanLocalDate(scheduledTime);
+  if (date === "2027-01-01") return "inaugural-2027";
+  if (date < "2027-01-04" ||
+    new Date(`${date}T12:00:00Z`).getUTCDay() !== 1) return null;
+  return `weekly-${date}`;
+}
+
+function generatedAiClan(serial, batchIndex, now) {
+  const tier = batchIndex < 20 ? "beginner" : batchIndex < 34 ? "strong" : "elite";
+  const access = batchIndex < 20 ? "public" : batchIndex < 32 ? "approval" : "closed";
+  const members = batchIndex < 4 ? 200 : tier === "beginner"
+    ? 12 + serial % 30
+    : tier === "strong" ? 25 + serial % 45 : 45 + serial % 65;
+  const baseTrophies = tier === "beginner"
+    ? serial % 500
+    : tier === "strong" ? 900 + serial % 1000 : 2200 + serial % 800;
+  const archetype = CLAN_AI_ARCHETYPES[(serial - 1) % CLAN_AI_ARCHETYPES.length];
+  const name = `Clã ${archetype} ${serial}`;
+  const normalizedName = name.normalize("NFKC").toLocaleLowerCase("pt-BR");
+  return {
+    id: `ai-${serial}`,
+    name,
+    normalizedName,
+    description: tier === "beginner"
+      ? "Clã iniciante de IA: aberto a jogadores que querem crescer junto."
+      : tier === "strong"
+        ? "Clã forte de IA: busca membros ativos para disputar as batalhas."
+        : "Clã de elite de IA: vagas limitadas e metas competitivas.",
+    crestId: ((serial - 1) % 30) + 1,
+    access,
+    leaderUid: `ai-leader-${serial}`,
+    members: [],
+    joinRequests: [],
+    memberCount: 0,
+    aiMembers: members,
+    hiredAi: 0,
+    aiGenerated: true,
+    aiTier: tier,
+    aiBaseTrophies: baseTrophies,
+    aiGrowthPerWeek: tier === "beginner" ? 45 : tier === "strong" ? 80 : 115,
+    asking: 5000 + baseTrophies * 8 + members * 25,
+    trophies: baseTrophies,
+    guildCoins: 4000,
+    likes: [],
+    aiInterest: 0,
+    acquiredBy: null,
+    upgrades: Object.fromEntries(CLAN_UPGRADE_TYPES.map((type) => [type, tier === "elite" ? 5 : tier === "strong" ? 3 : 1])),
+    guildWallets: {},
+    cards: Object.fromEntries(CLAN_UPGRADE_TYPES.map((type) => [type, 0])),
+    guildSkins: false,
+    weekId: clanWeekKey(now),
+    weeklyTrophies: 0,
+    weeklyScores: { [clanWeekKey(now)]: 0 },
+    weeklyEligibility: { [clanWeekKey(now)]: false },
+    createdAt: now,
+    updatedAt: now
+  };
+}
+
+async function generateScheduledAiClans(env, scheduledTime = Date.now()) {
+  if (scheduledTime < CLAN_PUBLIC_RELEASE_AT) return;
+  const cohortKey = clanAiCohortKey(scheduledTime);
+  if (!cohortKey) return;
+  const accessToken = await googleAccessToken(env);
+  const markerPath = `clanAiGenerations/${cohortKey}`;
+  if (await getFirestoreDocument(env, accessToken, markerPath)) return;
+  const generationPath = "clanAiGenerations/state";
+  const generationDocument = await getFirestoreDocument(env, accessToken, generationPath);
+  const createdCount = boundedInteger(generationDocument?.fields?.createdCount, CLAN_AI_TOTAL_LIMIT);
+  const batchSize = Math.min(CLAN_AI_BATCH_SIZE, CLAN_AI_TOTAL_LIMIT - createdCount);
+  const writes = [];
+  const clanIds = [];
+  for (let index = 0; index < batchSize; index += 1) {
+    const serial = createdCount + index + 1;
+    const clan = generatedAiClan(serial, index, scheduledTime);
+    const nameId = await digestHex(clan.normalizedName);
+    clanIds.push(clan.id);
+    writes.push(
+      { path: `clans/${clan.id}`, fields: clan, create: true },
+      {
+        path: `clanNames/${nameId}`,
+        fields: { clanId: clan.id, normalizedName: clan.normalizedName },
+        create: true
+      }
+    );
+  }
+  const nextCreatedCount = createdCount + batchSize;
+  writes.push({
+    path: generationPath,
+    fields: {
+      createdCount: nextCreatedCount,
+      totalLimit: CLAN_AI_TOTAL_LIMIT,
+      lastCohort: cohortKey,
+      updatedAt: scheduledTime
+    },
+    ...(generationDocument ? { updateTime: generationDocument.updateTime } : { create: true })
+  });
+  writes.push({
+    path: markerPath,
+    fields: {
+      cohortKey,
+      createdCount: batchSize,
+      totalCreated: nextCreatedCount,
+      clanIds,
+      createdAt: scheduledTime
+    },
+    create: true
+  });
+  try {
+    await commitClanWrites(env, accessToken, writes);
+  } catch (error) {
+    if (error.status !== 409) throw error;
+    const marker = await getFirestoreDocument(env, accessToken, markerPath);
+    if (!marker) throw error;
+  }
 }
 
 async function runScheduledClanBattles(env, scheduledTime = Date.now()) {
@@ -3546,15 +3943,78 @@ async function claimClanLuckDrop(env, uid, clanId) {
       claimedBattleMembers: [...claimed, uid], updatedAt: Date.now()
     };
     try {
-      await commitClanWrites(env, accessToken, [{
-        path: `clans/${clan.id}`, fields: nextClan, updateTime: document.updateTime
-      }]);
+      const activityWrite = await clanMemberActivityWrite(env, accessToken, uid, clan.id, Date.now());
+      await commitClanWrites(env, accessToken, [
+        { path: `clans/${clan.id}`, fields: nextClan, updateTime: document.updateTime },
+        activityWrite
+      ]);
       return jsonResponse({ amount, guildBalance: nextWallet, result: clan.battleResult });
     } catch (error) {
       if (error.status !== 409 || attempt === 2) throw error;
     }
   }
   throw new Error("Could not claim clan Luck Drop after concurrent updates.");
+}
+
+async function contributeClanCoins(request, env, uid, clanId) {
+  const body = await request.json();
+  const amount = Number(body.amount);
+  if (!Number.isSafeInteger(amount) || amount < 1 || amount > 1_000_000) {
+    return jsonResponse({ error: "Informe uma contribuição entre 1 e 1.000.000 Neon-moedas." }, 400);
+  }
+  const accessToken = await googleAccessToken(env);
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const [clanDocument, profileDocument] = await Promise.all([
+      getClanDocument(env, accessToken, clanId),
+      getProfileDocument(env, uid, accessToken)
+    ]);
+    if (!clanDocument) return jsonResponse({ error: "Clã não encontrado." }, 404);
+    if (!profileDocument) return jsonResponse({ error: "Perfil de jogo não encontrado." }, 404);
+    const clan = clanDocument.clan;
+    if (!clanMembers(clan).some((member) => member.uid === uid)) {
+      return jsonResponse({ error: "Somente membros podem contribuir para o clã." }, 403);
+    }
+    const profile = profileDocument.profile;
+    const state = profile.state && typeof profile.state === "object" ? profile.state : {};
+    const isAdm = profile.admEnabled === true;
+    const balance = boundedInteger(state.coins, MAX_CURRENCY_BALANCE);
+    if (!isAdm && balance < amount) {
+      return jsonResponse({ error: "Saldo insuficiente de Neon-moedas." }, 409);
+    }
+    const guildCoins = boundedInteger(clan.guildCoins, 1_000_000_000);
+    if (guildCoins + amount > 1_000_000_000) {
+      return jsonResponse({ error: "A contribuição excede o limite do cofre do clã." }, 409);
+    }
+    const now = Date.now();
+    const nextProfile = {
+      ...profile,
+      state: {
+        ...state,
+        coins: isAdm ? ADM_BALANCE : balance - amount,
+        clanCoinsSpent: boundedInteger(state.clanCoinsSpent, MAX_CURRENCY_BALANCE) +
+          (isAdm ? 0 : amount)
+      },
+      updatedAt: now
+    };
+    const nextClan = { ...clan, guildCoins: guildCoins + amount, updatedAt: now };
+    try {
+      const activityWrite = await clanMemberActivityWrite(env, accessToken, uid, clan.id, now);
+      await commitClanWrites(env, accessToken, [
+        { path: `clans/${clan.id}`, fields: nextClan, updateTime: clanDocument.updateTime },
+        { path: `users/${encodeURIComponent(uid)}`, fields: nextProfile, updateTime: profileDocument.updateTime },
+        activityWrite
+      ]);
+      return jsonResponse({
+        contributed: amount,
+        coins: nextProfile.state.coins,
+        clanCoinsSpent: nextProfile.state.clanCoinsSpent,
+        guildCoins: nextClan.guildCoins
+      });
+    } catch (error) {
+      if (error.status !== 409 || attempt === 2) throw error;
+    }
+  }
+  throw new Error("Could not contribute to clan after concurrent updates.");
 }
 
 async function clanShop(request, env, uid, clanId) {
@@ -3721,12 +4181,34 @@ async function hireClanAi(env, uid, clanId) {
   throw new Error("Could not hire clan AI after concurrent updates.");
 }
 
-async function clanAiMarket(env, uid, clanId) {
+async function clanAiMarket(env, uid, clanId, cursor = "") {
+  if (cursor && !/^[A-Za-z0-9_-]{1,128}$/.test(cursor)) {
+    return jsonResponse({ error: "Cursor do mercado de clãs inválido." }, 400);
+  }
   const accessToken = await googleAccessToken(env);
   const document = await getClanDocument(env, accessToken, clanId);
   if (!document) return jsonResponse({ error: "Clã não encontrado." }, 404);
   if (document.clan.leaderUid !== uid) return jsonResponse({ error: "Somente a liderança pode negociar clãs." }, 403);
-  return jsonResponse({ clans: CLAN_AI_MARKET });
+  const documents = await queryClanDocuments(env, accessToken, {
+    cursor, limit: CLAN_PAGE_SIZE + 1, aiOnly: true
+  });
+  const hasMore = documents.length > CLAN_PAGE_SIZE;
+  const page = documents.slice(0, CLAN_PAGE_SIZE);
+  const clans = page.filter(({ clan }) => clan.aiGenerated === true && !clan.acquiredBy)
+    .map(({ clan }) => ({
+      id: clan.id,
+      name: clan.name,
+      asking: boundedInteger(clan.asking, 1_000_000_000),
+      members: boundedInteger(clan.aiMembers, 200),
+      access: clan.access,
+      aiTier: clan.aiTier,
+      trophies: clanAiTrophies(clan),
+      memberCount: boundedInteger(clan.memberCount, 200) + boundedInteger(clan.aiMembers, 200)
+    }));
+  return jsonResponse({
+    clans,
+    nextCursor: hasMore ? page[page.length - 1]?.documentId || null : null
+  });
 }
 
 async function toggleClanLike(env, uid, clanId) {
@@ -3751,11 +4233,27 @@ async function toggleClanLike(env, uid, clanId) {
 }
 
 async function chatWithClanAi(request, env, uid, clanId) {
-  await getProfile(env, uid, await googleAccessToken(env));
+  const accessToken = await googleAccessToken(env);
+  const [profile, clanDocument] = await Promise.all([
+    getProfile(env, uid, accessToken),
+    getClanDocument(env, accessToken, clanId)
+  ]);
+  if (!clanDocument) return jsonResponse({ error: "Clã não encontrado." }, 404);
+  if (!profile || clanDocument.clan.leaderUid !== uid) {
+    return jsonResponse({ error: "Somente a liderança pode conversar com clãs de IA." }, 403);
+  }
   const body = await request.json();
   const aiId = typeof body.aiId === "string" ? body.aiId : "";
-  const ai = CLAN_AI_MARKET.find((entry) => entry.id === aiId);
-  if (!ai) return jsonResponse({ error: "Clã de IA não encontrado." }, 404);
+  const aiDocument = await getClanDocument(env, accessToken, aiId);
+  if (!aiDocument?.clan.aiGenerated || aiDocument.clan.acquiredBy) {
+    return jsonResponse({ error: "Clã de IA não encontrado ou já adquirido." }, 404);
+  }
+  const ai = {
+    id: aiDocument.clan.id,
+    name: aiDocument.clan.name,
+    asking: boundedInteger(aiDocument.clan.asking, 1_000_000_000),
+    members: boundedInteger(aiDocument.clan.aiMembers, 200)
+  };
   const message = typeof body.message === "string" ? body.message.trim() : "";
   if (!message || message.length > 500) return jsonResponse({ error: "Digite uma mensagem de até 500 caracteres." }, 400);
   const normalized = message.normalize("NFKC").toLocaleLowerCase("pt-BR");
@@ -4013,11 +4511,25 @@ async function respondClanSaleOffer(request, env, uid, sellerClanId, offerId) {
 async function negotiateClanAi(request, env, uid, clanId) {
   const body = await request.json();
   const accessToken = await googleAccessToken(env);
-  const ai = CLAN_AI_MARKET.find((entry) => entry.id === body.aiId);
-  if (!ai) return jsonResponse({ error: "Clã de IA não encontrado." }, 404);
+  const aiId = typeof body.aiId === "string" ? body.aiId : "";
+  if (!/^[A-Za-z0-9_-]{1,128}$/.test(aiId)) {
+    return jsonResponse({ error: "Clã de IA não encontrado." }, 404);
+  }
   for (let attempt = 0; attempt < 3; attempt += 1) {
-    const document = await getClanDocument(env, accessToken, clanId);
+    const [document, aiDocument] = await Promise.all([
+      getClanDocument(env, accessToken, clanId),
+      getClanDocument(env, accessToken, aiId)
+    ]);
     if (!document) return jsonResponse({ error: "Clã não encontrado." }, 404);
+    if (!aiDocument?.clan.aiGenerated) return jsonResponse({ error: "Clã de IA não encontrado." }, 404);
+    const aiClan = aiDocument.clan;
+    if (aiClan.acquiredBy) return jsonResponse({ error: "Este clã de IA já foi adquirido." }, 409);
+    const ai = {
+      id: aiClan.id,
+      name: aiClan.name,
+      asking: boundedInteger(aiClan.asking, 1_000_000_000),
+      members: boundedInteger(aiClan.aiMembers, 200)
+    };
     const clan = document.clan;
     if (clan.leaderUid !== uid) return jsonResponse({ error: "Somente a liderança pode negociar clãs." }, 403);
     const viewerProfile = await getProfile(env, uid, accessToken);
@@ -4048,9 +4560,18 @@ async function negotiateClanAi(request, env, uid, clanId) {
         updatedAt: now
       };
       try {
-        await commitClanWrites(env, accessToken, [{
-          path: `clans/${clan.id}`, fields: nextClan, updateTime: document.updateTime
-        }]);
+        await commitClanWrites(env, accessToken, [
+          { path: `clans/${clan.id}`, fields: nextClan, updateTime: document.updateTime },
+          {
+            path: `clans/${ai.id}`,
+            fields: {
+              ...aiClan,
+              acquiredBy: { clanId: clan.id, clanName: clan.name, leaderUid: uid, acquiredAt: now },
+              updatedAt: now
+            },
+            updateTime: aiDocument.updateTime
+          }
+        ]);
         return jsonResponse({ acquired: ai.name, clan: publicClan(nextClan, uid) });
       } catch (error) {
         if (error.status !== 409 || attempt === 2) throw error;
@@ -4090,9 +4611,19 @@ async function negotiateClanAi(request, env, uid, clanId) {
       updatedAt: now
     } : { ...clan, aiOffers: [...offers, offer].slice(-20), updatedAt: now };
     try {
-      await commitClanWrites(env, accessToken, [{
+      const writes = [{
         path: `clans/${clan.id}`, fields: nextClan, updateTime: document.updateTime
-      }]);
+      }];
+      if (accepted) writes.push({
+        path: `clans/${ai.id}`,
+        fields: {
+          ...aiClan,
+          acquiredBy: { clanId: clan.id, clanName: clan.name, leaderUid: uid, acquiredAt: now },
+          updatedAt: now
+        },
+        updateTime: aiDocument.updateTime
+      });
+      await commitClanWrites(env, accessToken, writes);
       return jsonResponse({ accepted, offer, clan: publicClan(nextClan, uid) });
     } catch (error) {
       if (error.status !== 409 || attempt === 2) throw error;
@@ -4110,19 +4641,21 @@ async function clanRanking(env, uid) {
   const rewards = [5000, 3500, 2500, 1500, 1000];
   const eligible = documents.map(({ clan, updateTime }) => ({
     clan, updateTime,
-    score: boundedInteger(clan.weeklyScores?.[previousWeek], 3000)
+    score: clan.aiGenerated === true
+      ? clanAiWeeklyScore(clan, previousWeek, Date.parse(`${currentWeek}T03:00:00Z`))
+      : boundedInteger(clan.weeklyScores?.[previousWeek], 3000)
   })).filter(({ clan }) => clanMembers(clan).length + boundedInteger(clan.hiredAi, 15) +
     boundedInteger(clan.aiMembers, 200) >= 15);
   const placements = [
-    ...eligible.map((entry) => ({ id: entry.clan.id, name: entry.clan.name, score: entry.score, isAi: false })),
-    ...CLAN_AI_MARKET.map((ai, index) => ({
-      id: ai.id, name: ai.name, score: clanAiWeeklyScore(index, previousWeek, Date.parse(`${currentWeek}T21:00:00Z`)),
-      isAi: true
+    ...eligible.map((entry) => ({
+      id: entry.clan.id, name: entry.clan.name, score: entry.score,
+      isAi: entry.clan.aiGenerated === true
     }))
   ].sort((left, right) => right.score - left.score || left.name.localeCompare(right.name));
   const placeById = new Map(placements.map((entry, index) => [entry.id, index + 1]));
   const changes = [];
   for (const entry of eligible) {
+    if (entry.clan.aiGenerated === true) continue;
     if (entry.clan.settledWeek === previousWeek) continue;
     const place = placeById.get(entry.clan.id);
     changes.push({
@@ -4145,22 +4678,18 @@ async function clanRanking(env, uid) {
       if (error.status !== 409) throw error;
     }
   }
-  const rivals = CLAN_AI_MARKET.map((clan, index) => ({
-    id: clan.id, name: clan.name, ai: true,
-    trophies: clanAiWeeklyScore(index, currentWeek, now)
-  }));
-  const rows = [
-    ...documents.map(({ clan }) => ({
+  const rows = documents.map(({ clan }) => ({
       id: clan.id, name: clan.name, crestId: clan.crestId, ai: false,
-      trophies: boundedInteger(clan.weeklyScores?.[currentWeek], 3000),
+      trophies: clan.aiGenerated === true
+        ? clanAiWeeklyScore(clan, currentWeek, now)
+        : boundedInteger(clan.weeklyScores?.[currentWeek], 3000),
       memberCount: clanMembers(clan).length + boundedInteger(clan.hiredAi, 15) +
         boundedInteger(clan.aiMembers, 200),
       eligible: clanMembers(clan).length + boundedInteger(clan.hiredAi, 15) +
         boundedInteger(clan.aiMembers, 200) >= 15,
+      ai: clan.aiGenerated === true,
       isOwn: clan.leaderUid === uid || clanMembers(clan).some((member) => member.uid === uid)
-    })),
-    ...rivals
-  ].sort((left, right) => right.trophies - left.trophies || left.name.localeCompare(right.name));
+    })).sort((left, right) => right.trophies - left.trophies || left.name.localeCompare(right.name));
   return jsonResponse({
     weekId: currentWeek,
     previousWeek,
@@ -4170,7 +4699,7 @@ async function clanRanking(env, uid) {
 }
 
 async function canAccessClans(env, uid) {
-  if (env.CLANS_PUBLIC_ENABLED === "true") return true;
+  if (env.CLANS_PUBLIC_ENABLED === "true" || Date.now() >= CLAN_PUBLIC_RELEASE_AT) return true;
   const profile = await getProfile(env, uid, await googleAccessToken(env));
   return profile?.admEnabled === true &&
     Array.isArray(profile.state?.redeemedPromoCodes) &&
@@ -4189,6 +4718,10 @@ export default {
     ctx.waitUntil((async () => {
       await runScheduledClanBattles(env, controller.scheduledTime);
       await clanRanking(env, "");
+      if (controller.cron === "0 3 * * *") {
+        await generateScheduledAiClans(env, controller.scheduledTime);
+        await processClanInactivity(env, controller.scheduledTime);
+      }
     })());
   },
   async fetch(request, env) {
@@ -4299,7 +4832,7 @@ export default {
         } else if (!await canAccessClans(env, uid)) {
           response = jsonResponse({ error: "Os clãs estão disponíveis para teste ADM com NEONCLA ou após a liberação da versão 1.2." }, 403);
         } else if (request.method === "GET" && url.pathname === "/api/clans") {
-          response = await listClans(env, uid);
+          response = await listClans(env, uid, url.searchParams.get("cursor") || "");
         } else if (request.method === "POST" && url.pathname === "/api/clans") {
           response = await createClan(request, env, uid);
         } else if (request.method === "POST" && url.pathname === "/api/clans/leave") {
@@ -4307,7 +4840,7 @@ export default {
         } else if (request.method === "GET" && url.pathname === "/api/clans/ranking") {
           response = await clanRanking(env, uid);
         } else {
-          const featureMatch = url.pathname.match(/^\/api\/clans\/([^/]+)\/(shop|battle|prepare|distribute|hire-ai|ai-market|ai-offers|like|chat)(?:\/(claim))?$/);
+          const featureMatch = url.pathname.match(/^\/api\/clans\/([^/]+)\/(shop|battle|prepare|distribute|contribute|hire-ai|ai-market|ai-offers|like|chat)(?:\/(claim))?$/);
           const saleMatch = url.pathname.match(/^\/api\/clans\/([^/]+)\/sale-offers(?:\/([^/]+))?$/);
           const requestMatch = url.pathname.match(/^\/api\/clans\/([^/]+)\/requests\/([^/]+)\/(accept|decline)$/);
           const actionMatch = url.pathname.match(/^\/api\/clans\/([^/]+)\/(join)$/);
@@ -4322,10 +4855,14 @@ export default {
             response = await clanShop(request, env, uid, decodeURIComponent(featureMatch[1]));
           } else if (featureMatch && featureMatch[2] === "distribute" && request.method === "POST") {
             response = await distributeClanCoins(request, env, uid, decodeURIComponent(featureMatch[1]));
+          } else if (featureMatch && featureMatch[2] === "contribute" && request.method === "POST") {
+            response = await contributeClanCoins(request, env, uid, decodeURIComponent(featureMatch[1]));
           } else if (featureMatch && featureMatch[2] === "hire-ai" && request.method === "POST") {
             response = await hireClanAi(env, uid, decodeURIComponent(featureMatch[1]));
           } else if (featureMatch && featureMatch[2] === "ai-market" && request.method === "GET") {
-            response = await clanAiMarket(env, uid, decodeURIComponent(featureMatch[1]));
+            response = await clanAiMarket(
+              env, uid, decodeURIComponent(featureMatch[1]), url.searchParams.get("cursor") || ""
+            );
           } else if (featureMatch && featureMatch[2] === "ai-offers" && request.method === "POST") {
             response = await negotiateClanAi(request, env, uid, decodeURIComponent(featureMatch[1]));
           } else if (featureMatch && featureMatch[2] === "like" && request.method === "POST") {
@@ -4472,7 +5009,8 @@ export default {
             "/api/clans/:id/requests/:uid/accept|decline (POST)",
             "/api/clans/:id/shop (POST)", "/api/clans/:id/battle (GET)",
             "/api/clans/:id/battle/claim (POST)", "/api/clans/:id/prepare (POST)",
-            "/api/clans/:id/distribute (POST)", "/api/clans/:id/hire-ai (POST)",
+            "/api/clans/:id/distribute (POST)", "/api/clans/:id/contribute (POST)",
+            "/api/clans/:id/hire-ai (POST)",
             "/api/clans/:id/ai-market (GET)", "/api/clans/:id/ai-offers (POST)",
             "/api/clans/:id/like (POST)", "/api/clans/:id/chat (POST)",
             "/api/clans/:id/sale-offers (GET, POST)",

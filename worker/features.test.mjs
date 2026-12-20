@@ -66,6 +66,11 @@ test("clan lobby exposes discovery, creation, access settings, and member reques
   assert.match(app, /cloudRequest\("\/api\/clans"/);
   assert.match(app, /data\.get\("crestId"\)/);
   assert.match(app, /function answerClanRequestFromUi/);
+  assert.match(html, /id="clan-pagination"/);
+  assert.match(app, /function contributeClanCoins|\/contribute/);
+  assert.match(worker, /async function processClanInactivity/);
+  assert.match(worker, /controller\.cron === "0 3 \* \* \*"/);
+  assert.match(worker, /Date\.now\(\) >= CLAN_PUBLIC_RELEASE_AT/);
   const gateStart = app.indexOf("function clanFeaturesEnabled()");
   const gateEnd = app.indexOf("\nfunction getRankedConfig()", gateStart);
   const gateContext = {
@@ -73,6 +78,8 @@ test("clan lobby exposes discovery, creation, access settings, and member reques
     RANKED_RELEASE_VERSION: "1.2",
     account: { cloudUid: "player", admEnabled: true, redeemedPromoCodes: [] },
     versionIsAtLeast: () => false,
+    currentGameVersion: () => "1.1.7.4",
+    isGuestAccount: () => false,
     isDevelopmentVersion: () => false,
     hasAdminPanelAccess: () => false,
     hasClanPreviewAccess: function () { return true; }
@@ -91,7 +98,7 @@ test("clan lobby exposes discovery, creation, access settings, and member reques
   assert.match(worker, /url\.pathname\.startsWith\("\/api\/clans"\)/);
   assert.match(worker, /clanMembers\(clan\)\.length \+ boundedInteger\(clan\.hiredAi, 15\)/);
   assert.match(worker, /async scheduled\(controller, env, ctx\)/);
-  assert.match(wrangler, /crons = \["5 21 \* \* \*"\]/);
+  assert.match(wrangler, /crons = \["5 21 \* \* \*", "0 3 \* \* \*"\]/);
 });
 
 test("clan sections render as separate accessible tabs and panels", () => {
@@ -192,6 +199,8 @@ test("NEONRANK promo unlocks ranked for the redeeming account", () => {
   const context = {
     GAME_VERSION_AFTER_PATCH: "1.1.7.4",
     RANKED_RELEASE_VERSION: "1.2",
+    currentGameVersion: () => "1.1.7.4",
+    isGuestAccount: () => false,
     account: { rankedModeUnlocked: false },
     isDevelopmentVersion: () => false
   };
@@ -730,7 +739,7 @@ test("the December events and Neon Pass are scheduled for the requested dates", 
   assert.equal(yeti.yeti.health, 400);
   assert.equal(yeti.yeti.enragedLaserIntervalMs, 300);
   assert.equal(yeti.completionReward.diamonds, 1000);
-  assert.equal(badges.badges.length, 25);
+  assert.equal(badges.badges.length, 27);
   assert.equal(badges.badges.find((badge) => badge.id === yeti.completionReward.badgeId).rarity, "legendary");
   assert.equal(Date.parse(battlePass.visibleFrom), Date.parse("2026-12-01T00:00:00-03:00"));
   assert.ok(Date.parse(battlePass.visibleFrom) <= Date.parse("2026-12-01T00:00:00-03:00"));
@@ -747,12 +756,77 @@ test("Frost Token Rush isolates its currency and one-day multiplier from the Neo
   assert.match(app, /function collectFrostEventToken\(\)/);
   assert.match(app, /const amount = frostTokenRace\.boostExpiresAt > now \? 3 : 1/);
   assert.match(app, /boostExpiresAt: Math\.max\(Date\.now\(\), tokenRace\.boostExpiresAt\) \+ boost\.durationMs/);
-  assert.match(app, /type: frostTokenEvent \? "frost-token" : "pass-token"/);
+  assert.match(app, /type: frostTokenEvent \? "frost-token" : cardTokenEvent \? "card-token" : "pass-token"/);
   assert.match(app, /function isPlayableEvent\(event\)/);
-  assert.match(app, /function purchaseFrostShopItem\(kind, value\)/);
+  assert.match(app, /function purchaseFrostShopItem\(kind, value, spendConfirmed = false\)/);
   assert.match(app, /function eventScoreLimit\(event\)/);
   assert.match(html, /data-event-tab="shop"/);
   assert.match(html, /id="frost-shop-list"/);
+});
+
+test("January offers and the blue card-token event match their scheduled rewards", () => {
+  const loginEvent = store.neonLoginEvent;
+  assert.deepEqual(loginEvent.rewards.find((reward) => reward.day === 10), {
+    day: 10, type: "diamonds", amount: 150
+  });
+  assert.equal(loginEvent.rewards.some((reward) => reward.type === "badge" && reward.badgeId === "new-era"), false);
+  assert.equal(store.yearTurnCoinOffer.coins, 220000);
+  assert.equal(store.yearTurnCoinOffer.priceDiamonds, 800);
+  assert.equal(store.newYearStartPack.priceDiamonds, 1100);
+  assert.deepEqual(store.newYearStartPack.items.map(({ type, id }) => [type, id]), [
+    ["skin", "ship-halley"],
+    ["badge", "starting-2027"],
+    ["badge", "preorder-solar-pass-2"],
+    ["profile-frame", "newyear-fireworks"]
+  ]);
+  assert.equal(skins.categories.ship.find((skin) => skin.id === "ship-halley")?.accentColor, "#55eaff");
+  for (const badgeId of ["starting-2027", "preorder-solar-pass-2"]) {
+    assert.equal(badges.badges.find((badge) => badge.id === badgeId)?.secret, true);
+  }
+  assert.equal(solarPass.seasonName["pt-BR"], "O Sol");
+  assert.equal(
+    badges.badges.find((badge) => badge.id === "preorder-solar-pass-2")?.name["pt-BR"],
+    `Passe ${solarPass.seasonName["pt-BR"]} · Pré-venda`
+  );
+  const fireworksFrame = profileFrames.frames.find((frame) => frame.id === "newyear-fireworks");
+  assert.ok(fireworksFrame?.svgInline);
+  for (const color of ["#ff4d6d", "#38bdf8", "#facc15", "#34d399"]) {
+    assert.ok(fireworksFrame.svgInline.includes(color));
+  }
+  const validationSource = [
+    app.slice(
+      app.indexOf("function validateSkinData("),
+      app.indexOf("\nfunction validateBattlePassData(", app.indexOf("function validateSkinData("))
+    ),
+    app.slice(
+      app.indexOf("function validateBadgeData("),
+      app.indexOf("\nfunction validatePromoCodeData(", app.indexOf("function validateBadgeData("))
+    )
+  ].join("\n");
+  const validationContext = { skinCategories: ["ship", "shield", "shot"], skinData: skins };
+  runInNewContext(
+    `${validationSource}\nglobalThis.validateSkinData = validateSkinData; globalThis.validateBadgeData = validateBadgeData;`,
+    validationContext
+  );
+  assert.doesNotThrow(() => validationContext.validateSkinData(skins));
+  assert.doesNotThrow(() => validationContext.validateBadgeData(badges));
+  const artworkSource = app.slice(
+    app.indexOf("function profileFrameArtworkUri("),
+    app.indexOf("\nfunction applyProfileFrame(", app.indexOf("function profileFrameArtworkUri("))
+  );
+  const artworkContext = { encodeURIComponent };
+  runInNewContext(`${artworkSource}\nglobalThis.profileFrameArtworkUri = profileFrameArtworkUri;`, artworkContext);
+  assert.match(artworkContext.profileFrameArtworkUri(fireworksFrame), /^data:image\/svg\+xml;utf8,/);
+  const event = events.events.find((entry) => entry.id === "vai-uma-carta-ai-2027");
+  assert.equal(event.startsAt, "2027-01-05T00:00:00-03:00");
+  assert.equal(event.endsAt, "2027-01-21T00:00:00-03:00");
+  assert.deepEqual(event.shop.packages.map(({ cards, priceTokens }) => [cards, priceTokens]), [
+    [10, 12], [15, 29], [30, 45], [200, 200]
+  ]);
+  assert.equal(event.shop.tokenBoost.multiplier, 3);
+  assert.match(app, /function collectCardEventToken\(\)/);
+  assert.match(app, /cardTokenRace:/);
+  assert.match(style, /\.card-token-symbol/);
 });
 
 test("ADM redemption falls back when the master panel is not configured", () => {
@@ -1286,6 +1360,7 @@ test("the Solar System event has four cumulative phases and grants its badge at 
   const eventsContext = {
     badgeData: badges,
     skinData: skins,
+    CARD_TOKEN_EVENT_ID: "vai-uma-carta-ai-2027",
     YETI_EVENT_ID: "natal-yeti-2026",
     SCORE_EVENT_ID: "pontuacao-neon-2027",
     CLOSE_CALL_EVENT_ID: "por-um-triz-2027",
@@ -1357,6 +1432,7 @@ test("the Yeti event validates its custom mode and unlocks each phase only after
   const context = {
     badgeData: badges,
     skinData: skins,
+    CARD_TOKEN_EVENT_ID: "vai-uma-carta-ai-2027",
     YETI_EVENT_ID: "natal-yeti-2026",
     SCORE_EVENT_ID: "pontuacao-neon-2027",
     CLOSE_CALL_EVENT_ID: "por-um-triz-2027",
@@ -1439,6 +1515,7 @@ test("January events validate their schedules and grant score-event tickets only
   const context = {
     badgeData: badges,
     skinData: skins,
+    CARD_TOKEN_EVENT_ID: "vai-uma-carta-ai-2027",
     YETI_EVENT_ID: "natal-yeti-2026",
     SCORE_EVENT_ID: "pontuacao-neon-2027",
     CLOSE_CALL_EVENT_ID: "por-um-triz-2027",
@@ -1772,12 +1849,14 @@ test("background music settings apply the saved volume, mute, and menu/game filt
     assert.match(serviceWorker, /"\.\/SONS\/NaveEspacialMotor\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremeventos\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremskins\.mpeg"/);
-    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v110`/);
-    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=116"/);
-    assert.match(serviceWorker, /"\.\/css\/style\.css\?v=83"/);
+    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v112`/);
+    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=118"/);
+    assert.match(serviceWorker, /"\.\/css\/style\.css\?v=84"/);
     assert.match(serviceWorker, /"\.\/data\/clan-crests\.json"/);
-    assert.match(serviceWorker, /"\.\/data\/skins\.json\?v=119"/);
-    assert.match(serviceWorker, /"\.\/data\/store\.json\?v=120"/);
+    assert.match(serviceWorker, /"\.\/data\/skins\.json\?v=120"/);
+    assert.match(serviceWorker, /"\.\/data\/store\.json\?v=121"/);
+    assert.match(serviceWorker, /"\.\/data\/badges\.json\?v=1"/);
+    assert.match(serviceWorker, /"\.\/data\/profile-frames\.json\?v=1"/);
   });
 });
 
@@ -1968,11 +2047,11 @@ test("the store validator accepts the presale, coin-skin catalog, and updated bo
     timestamp: (value) => typeof value === "number" ? value : Date.parse(value)
   };
   runInNewContext(`${validationSource}\nglobalThis.validateStoreData = validateStoreData;`, validationContext);
-  validationContext.validateStoreData(JSON.parse(JSON.stringify(store)), skins, profileFrames);
+  validationContext.validateStoreData(JSON.parse(JSON.stringify(store)), skins, profileFrames, badges);
   const invalidStore = JSON.parse(JSON.stringify(store));
   invalidStore.giantRoulette.rewards[0].odds = 0.4;
   assert.throws(
-    () => validationContext.validateStoreData(invalidStore, skins, profileFrames),
+    () => validationContext.validateStoreData(invalidStore, skins, profileFrames, badges),
     /Roleta dos Gigantes/
   );
 });
@@ -2249,8 +2328,8 @@ test("the Uncommon Pack grants its 15 unique skins for 10,000 coins", () => {
   );
   assert.equal(new Set(packSkins.map((skin) => skin.color)).size, 15);
   assert.ok(packSkins.every((skin) => skin.rarity === "uncommon"));
-  assert.match(app, /"data\/skins\.json\?v=119"/);
-  assert.match(app, /"data\/store\.json\?v=120"/);
+  assert.match(app, /"data\/skins\.json\?v=120"/);
+  assert.match(app, /"data\/store\.json\?v=121"/);
   assert.match(html, /id="uncommon-pack-card"/);
   assert.match(html, /id="uncommon-pack-purchase-dialog"/);
   assert.match(style, /\.uncommon-pack-card/);

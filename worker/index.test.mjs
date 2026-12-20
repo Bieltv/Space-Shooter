@@ -319,6 +319,7 @@ test("master approval grants provisional access and the sixth distinct gift revo
         coins: 0,
         diamonds: 5_000,
         ownedSkins: [],
+        ownedProfileFrames: ["newyear-fireworks"],
         badges: { "creator-official": 123 },
         equippedBadges: ["creator-official"],
         inbox: { rewards: [] }
@@ -327,6 +328,7 @@ test("master approval grants provisional access and the sixth distinct gift revo
     assert.equal(forgedCreatorState.status, 200);
     const savedCreatorState = (await forgedCreatorState.json()).state;
     assert.equal(savedCreatorState.badges["creator-official"], undefined);
+    assert.ok(savedCreatorState.ownedProfileFrames.includes("newyear-fireworks"));
     assert.ok(["ship-neon-pink", "shield-gray-dark", "shot-led"].every((skinId) =>
       savedCreatorState.ownedSkins.includes(skinId)));
 

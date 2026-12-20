@@ -4,7 +4,7 @@ compatibility_date = "2026-11-02"
 preview_urls = true
 
 [triggers]
-crons = ["5 21 * * *"]
+crons = ["5 21 * * *", "0 3 * * *"]
 
 [vars]
 FIREBASE_PROJECT_ID = "space-shooter-14d6a"

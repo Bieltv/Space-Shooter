@@ -47,7 +47,34 @@ test("clan creation, treasury purchases, scheduled battle, and claims are server
       banned: false
     },
     updateTime: "1"
+  }], ["users/joiner", {
+    profile: {
+      uid: "joiner",
+      username: "Joiner",
+      state: { coins: 5000, clanCoinsSpent: 0 },
+      banned: false
+    },
+    updateTime: "1"
   }]]);
+  for (let serial = 101; serial <= 106; serial += 1) {
+    docs.set(`clans/ai-${serial}`, {
+      profile: {
+        id: `ai-${serial}`,
+        name: `Clã IA ${serial}`,
+        leaderUid: `ai-leader-${serial}`,
+        aiGenerated: true,
+        aiMembers: 15,
+        aiTier: "beginner",
+        asking: 14000,
+        acquiredBy: null,
+        access: serial === 102 ? "approval" : "public",
+        memberCount: 0,
+        trophies: 0,
+        createdAt: 0
+      },
+      updateTime: "1"
+    });
+  }
   const originalFetch = globalThis.fetch;
   const originalNow = Date.now;
   const originalRandom = Math.random;
@@ -79,7 +106,7 @@ test("clan creation, treasury purchases, scheduled battle, and claims are server
       const { writes } = JSON.parse(init.body);
       const staged = [];
       for (const write of writes) {
-        const docPath = write.update.name.split("/documents/")[1];
+        const docPath = (write.update?.name || write.delete).split("/documents/")[1];
         const current = docs.get(docPath);
         if (write.currentDocument?.exists === false && current) {
           return Response.json({ error: { message: "Already exists." } }, { status: 409 });
@@ -87,13 +114,20 @@ test("clan creation, treasury purchases, scheduled battle, and claims are server
         if (write.currentDocument?.updateTime && write.currentDocument.updateTime !== current?.updateTime) {
           return Response.json({ error: { message: "Update time mismatch." } }, { status: 409 });
         }
+        if (write.delete) {
+          staged.push({ docPath, delete: true });
+          continue;
+        }
         staged.push({
           docPath,
           profile: Object.fromEntries(Object.entries(write.update.fields).map(([key, value]) => [key, decode(value)])),
           updateTime: String(Number(current?.updateTime || 0) + 1)
         });
       }
-      for (const entry of staged) docs.set(entry.docPath, { profile: entry.profile, updateTime: entry.updateTime });
+      for (const entry of staged) {
+        if (entry.delete) docs.delete(entry.docPath);
+        else docs.set(entry.docPath, { profile: entry.profile, updateTime: entry.updateTime });
+      }
       return Response.json({});
     }
     const current = docs.get(path);
@@ -110,10 +144,10 @@ test("clan creation, treasury purchases, scheduled battle, and claims are server
     FIREBASE_PRIVATE_KEY: `-----BEGIN PRIVATE KEY-----\n${privateKey}\n-----END PRIVATE KEY-----`,
     CLANS_PUBLIC_ENABLED: "true"
   };
-  const send = (path, method, body) => worker.fetch(new Request(`https://game.test${path}`, {
+  const send = (path, method, body, uid = "leader") => worker.fetch(new Request(`https://game.test${path}`, {
     method,
     headers: {
-      authorization: "Bearer leader-token",
+      authorization: `Bearer ${uid}-token`,
       ...(body ? { "content-type": "application/json" } : {})
     },
     ...(body ? { body: JSON.stringify(body) } : {})
@@ -160,6 +194,11 @@ test("clan creation, treasury purchases, scheduled battle, and claims are server
     const skinsPack = await send(`/api/clans/${clanId}/shop`, "POST", { item: "skins" });
     assert.equal((await skinsPack.json()).clan.guildSkins, true);
 
+    const contribution = await send(`/api/clans/${clanId}/contribute`, "POST", { amount: 100 });
+    assert.equal(contribution.status, 200);
+    assert.equal((await contribution.json()).coins, 3400);
+    assert.equal(docs.get(`clanMemberActivity/leader`).profile.lastActivityAt, battleTime);
+
     let scheduledTask;
     await worker.scheduled({ scheduledTime: battleTime }, env, {
       waitUntil(promise) { scheduledTask = promise; }
@@ -179,12 +218,17 @@ test("clan creation, treasury purchases, scheduled battle, and claims are server
 
     const hired = await send(`/api/clans/${clanId}/hire-ai`, "POST", {});
     assert.equal(hired.status, 200);
-    assert.equal((await hired.json()).coins, 500);
+    assert.equal((await hired.json()).coins, 400);
     const aiMarket = await send(`/api/clans/${clanId}/ai-market`, "GET");
-    assert.equal((await aiMarket.json()).clans.length, 5);
+    assert.equal((await aiMarket.json()).clans.length, 6);
+    const aiJoin = await send("/api/clans/ai-102/join", "POST", {}, "joiner");
+    assert.equal(aiJoin.status, 200);
+    assert.equal((await aiJoin.json()).requested, false);
+    assert.equal(docs.get("users/joiner").profile.clanId, "ai-102");
+    assert.equal(docs.get("clanMemberActivity/joiner").profile.active, true);
     Math.random = () => 0.2;
     const offerResponse = await send(`/api/clans/${clanId}/ai-offers`, "POST", {
-      aiId: "npc_aurora",
+      aiId: "ai-101",
       amount: 12000
     });
     const offer = await offerResponse.json();
@@ -195,6 +239,39 @@ test("clan creation, treasury purchases, scheduled battle, and claims are server
     const ranking = await send("/api/clans/ranking", "GET");
     assert.equal(ranking.status, 200);
     assert.equal((await ranking.json()).ranking.find((row) => row.id === clanId).eligible, true);
+
+    const fiveDaysLater = battleTime + 5 * 24 * 60 * 60 * 1000;
+    Date.now = () => fiveDaysLater;
+    let warningTask;
+    await worker.scheduled({ scheduledTime: fiveDaysLater, cron: "0 3 * * *" }, env, {
+      waitUntil(promise) { warningTask = promise; }
+    });
+    await warningTask;
+    assert.equal(
+      docs.get("users/leader").profile.state.inbox.messages.at(-1).id.startsWith("clan-inactivity-warning-"),
+      true
+    );
+
+    const sevenDaysLater = battleTime + 7 * 24 * 60 * 60 * 1000;
+    Date.now = () => sevenDaysLater;
+    let kickTask;
+    await worker.scheduled({ scheduledTime: sevenDaysLater, cron: "0 3 * * *" }, env, {
+      waitUntil(promise) { kickTask = promise; }
+    });
+    await kickTask;
+    assert.equal(docs.has(`clans/${clanId}`), false);
+    assert.equal(docs.get("users/leader").profile.clanId, null);
+    assert.equal(docs.get("clanMemberActivity/leader").profile.active, false);
+
+    const releaseTime = Date.parse("2027-01-01T03:00:00Z");
+    Date.now = () => releaseTime;
+    let generationTask;
+    await worker.scheduled({ scheduledTime: releaseTime, cron: "0 3 * * *" }, env, {
+      waitUntil(promise) { generationTask = promise; }
+    });
+    await generationTask;
+    assert.equal(docs.get("clanAiGenerations/state").profile.createdCount, 40);
+    assert.equal([...docs.keys()].filter((path) => /^clans\/ai-\d+$/.test(path)).length, 46);
   } finally {
     globalThis.fetch = originalFetch;
     Date.now = originalNow;
