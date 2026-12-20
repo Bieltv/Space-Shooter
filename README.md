@@ -124,6 +124,16 @@ GitHub Actions pode atrasar o início de uma agenda em alguns minutos. Para uma 
 4. Configure `window.NEON_VOID_CONFIG.apiBaseUrl` em `js/config.js` com a URL pública do Worker. Esse valor é público; o arquivo não deve conter secrets.
 5. Publique autenticação/índices pela Firebase CLI: `firebase deploy --only auth,firestore:indexes --project space-shooter-14d6a`. Publique o Worker com `npm run deploy` executado na pasta `worker` (após configurar os secrets no Cloudflare). O Worker persiste solicitações e funções ADM no Firestore.
 
+### Republicar o Worker e atualizar a versão do jogo
+
+A publicação do Worker e a publicação do GitHub Pages são etapas separadas. Para atualizar a API Banco/Loja Neon no Windows:
+
+1. Abra um terminal na pasta `worker` do repositório e confirme que o Wrangler está autenticado com a conta Cloudflare correta (`npx.cmd wrangler whoami`). Se necessário, autentique com `npx.cmd wrangler login`.
+2. Publique o código local atual com `npm.cmd run deploy`. O comando usa `worker/wrangler.toml` e publica no Worker `space-shooter`; não é necessário recriar secrets se eles já estiverem configurados.
+3. Confirme a versão publicada abrindo `https://space-shooter.eugeniogabrielmoreira96.workers.dev/`. A lista `endpoints` deve incluir `/api/neon-bank` e `/api/neon-store/checkout`. Uma chamada sem sessão para `/api/neon-bank` deve responder `401` (autenticação necessária), não `404` (rota não encontrada).
+4. Para alterações no jogo, publique também a raiz atualizada pelo workflow **Deploy Neon Void to GitHub Pages** em **Actions > Run workflow** no branch `main`. A atualização do Worker, sozinha, não publica os arquivos do jogo.
+5. O `sw.js` usa uma versão de cache e URLs versionadas para buscar os arquivos novos. Depois que o Pages terminar, recarregue com `Ctrl+Shift+R`; no PWA instalado, feche e abra novamente e recarregue. Não é necessário apagar os dados do site, o que também removeria a sessão local da conta.
+
 Os catálogos de skins, loja, moedas, eventos e missões permanecem nos JSON públicos porque o navegador estático precisa carregá-los; movê-los para `.env` não os tornaria secretos e o navegador não consegue ler esse arquivo com segurança. O Worker mantém no servidor os segredos, o saldo Money-Void, as tarefas do Banco Neon e as compras da Loja Neon. Recordes e outras moedas do jogo ainda não têm validação antitrapaça autoritativa.
 
 ## Controles e testes

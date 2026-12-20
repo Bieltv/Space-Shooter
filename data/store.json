@@ -347,7 +347,7 @@
       { "day": 7, "type": "skill-cards", "amount": 2 },
       { "day": 8, "type": "diamonds", "amount": 50 },
       { "day": 9, "type": "coins", "amount": 5000 },
-      { "day": 10, "type": "badge", "badgeId": "new-era" },
+      { "day": 10, "type": "diamonds", "amount": 150 },
       { "day": 11, "type": "skill-cards", "amount": 3 },
       { "day": 12, "type": "vault-item", "itemType": "luck-day-drop" },
       { "day": 13, "type": "diamonds", "amount": 100 },

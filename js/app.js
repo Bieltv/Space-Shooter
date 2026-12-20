@@ -284,7 +284,7 @@ const translations = {
     releaseNotes: "Novidades", releaseNotesKicker: "ATUALIZAÇÃO 1.1.7.6",
     releaseNotesTitle: "Novidades da atualização", releaseNotesAdded: "Novo conteúdo",
     releaseNotesFixed: "Correções e melhorias",
-    releaseNotesLoginEvent: "Evento Login NEON com 15 recompensas e emblema Nova Era.",
+    releaseNotesLoginEvent: "Evento Login NEON com 20 recompensas; o resgate do emblema Nova Era foi convertido em 150 diamantes.",
     releaseNotesTutorial: "Tutorial guiado para apresentar os controles e sistemas da partida.",
     releaseNotesPass: "Passe do Néon, eventos de dezembro e oferta de pré-venda.",
     releaseNotesShop: "Skins básicas por Neon-moedas e compras de caixas em lote.",
@@ -1125,7 +1125,7 @@ const translations = {
     releaseNotes: "What's New", releaseNotesKicker: "UPDATE 1.1.7.6",
     releaseNotesTitle: "Update highlights", releaseNotesAdded: "New content",
     releaseNotesFixed: "Fixes and improvements",
-    releaseNotesLoginEvent: "NEON Login event with 15 rewards and the New Era badge.",
+    releaseNotesLoginEvent: "NEON Login event with 20 rewards; the New Era badge claim has been converted to 150 diamonds.",
     releaseNotesTutorial: "A guided tutorial introduces match controls and systems.",
     releaseNotesPass: "Neon Pass, December events, and the presale offer.",
     releaseNotesShop: "Basic Neon Coin skins and bulk loot-box purchases.",
@@ -13135,7 +13135,7 @@ function validateStoreData(data, skinCatalog, frameCatalog) {
   const expectedLoginRewards = [
     ["coins", 1000], ["diamonds", 25], ["coins", 1500], ["skill-cards", 1],
     ["vault-item", "luck-day-drop"], ["coins", 2500], ["skill-cards", 2], ["diamonds", 50],
-    ["coins", 5000], ["badge", "new-era"], ["skill-cards", 3], ["vault-item", "luck-day-drop"],
+    ["coins", 5000], ["diamonds", 150], ["skill-cards", 3], ["vault-item", "luck-day-drop"],
     ["diamonds", 100], ["coins", 10000], ["skill-cards", 5], ["vault-item", "luck-day-drop"],
     ["coins", 25000], ["diamonds", 250], ["skill-cards", 10], ["skill-cards", 25]
   ];
@@ -13144,7 +13144,6 @@ function validateStoreData(data, skinCatalog, frameCatalog) {
     ["diamonds", 100, 13], ["diamonds", 500, 4], ["diamonds", 700, 2],
     ["diamonds", 900, 1.2], ["diamonds", 1500, 1], ["diamonds", 10000, 0.3]
   ];
-  const loginBadge = badgeData?.badges.find((badge) => badge.id === "new-era");
   const loginOddsTotal = loginEvent?.luckDayRewards?.reduce((total, reward) => total + reward.odds, 0) || 0;
   const skillCardDrop = data.skillCardDrop;
   const expectedSkillCardRewards = [
@@ -13171,8 +13170,7 @@ function validateStoreData(data, skinCatalog, frameCatalog) {
     skillCardDrop?.chance !== 5 || skillCardDrop.rewards?.length !== expectedSkillCardRewards.length ||
     !expectedSkillCardRewards.every(([amount, odds], index) =>
       skillCardDrop.rewards[index]?.amount === amount && skillCardDrop.rewards[index]?.odds === odds) ||
-    Math.abs(skillCardOddsTotal - 100) > 0.000001 ||
-    !loginBadge || loginBadge.rarity !== "epic") {
+    Math.abs(skillCardOddsTotal - 100) > 0.000001) {
     throw new Error("O evento Neon Solar e as chances de cartas de habilidade estão incompletos ou inválidos.");
   }
 }
@@ -19666,7 +19664,7 @@ async function initialize() {
     const dataFiles = [
       "data/missions.json",
       "data/skins.json?v=119",
-      "data/store.json?v=119",
+      "data/store.json?v=120",
       "data/events.json",
       "data/badges.json",
       "data/promo-codes.json",
