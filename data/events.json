@@ -368,13 +368,14 @@
         "en": "Neon Solar"
       },
       "description": {
-        "pt-BR": "Acumule pontuação ao longo de seis fases, do início em 0 até 1.100.000 pontos. Complete a última fase para desbloquear a nave Via e o escudo Láctea.",
-        "en": "Accumulate score across six phases, from 0 to 1,100,000 points. Complete the final phase to unlock the Via ship and the Láctea shield."
+        "pt-BR": "Acumule pontuação ao longo de seis fases, do início em 0 até 1.100.000 pontos. Complete a última fase para desbloquear a nave Via, o escudo Láctea e a nave Pop-Star Branca. Cada chefe derrotado concede 25.000 pontos.",
+        "en": "Accumulate score across six phases, from 0 to 1,100,000 points. Complete the final phase to unlock the Via ship, Láctea shield, and White Pop-Star ship. Each defeated boss grants 25,000 points."
       },
       "startsAt": "2027-01-01T00:00:00-03:00",
       "endsAt": "2027-02-01T00:00:00-03:00",
       "scheduledDaysBefore": 7,
       "gameMode": "standard",
+      "bossScoreBonus": 25000,
       "cardGalaxy": {
         "schema": "astro-galaxy-viewer/v2",
         "objectType": "inclined-spiral-galaxy",
@@ -454,7 +455,8 @@
       },
       "milestoneRewards": [
         { "atScore": 1100000, "skinId": "ship-via" },
-        { "atScore": 1100000, "skinId": "shield-lactea" }
+        { "atScore": 1100000, "skinId": "shield-lactea" },
+        { "atScore": 1100000, "skinId": "ship-popstar-white" }
       ],
       "phases": [
         {

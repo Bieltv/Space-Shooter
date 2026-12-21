@@ -7,6 +7,17 @@ const MAX_ACCOUNT_BYTES = 600_000;
 const ADMIN_SESSION_TTL_MS = 15 * 60 * 1000;
 const MAX_CURRENCY_BALANCE = 10_000_000_000;
 const MAX_GAME_SCORE = 10_000_000_000;
+const SPECIAL_SKIN_ELIMINATION_IDS = new Set([
+  "ship-popstar-white",
+  "ship-special-flame",
+  "ship-special-ice",
+  "ship-special-void",
+  "ship-special-explosive",
+  "ship-popstar-pink",
+  "ship-popstar-blue",
+  "ship-popstar-green",
+  "ship-year-end-2027"
+]);
 const CLAN_PAGE_SIZE = 50;
 const CLAN_AI_BATCH_SIZE = 40;
 const CLAN_AI_TOTAL_LIMIT = 100_000_000;
@@ -253,6 +264,14 @@ function sanitizeFavoriteSkins(value) {
   ]));
 }
 
+function sanitizeSpecialSkinEliminations(value) {
+  const saved = value && typeof value === "object" && !Array.isArray(value) ? value : {};
+  return Object.fromEntries([...SPECIAL_SKIN_ELIMINATION_IDS].map((skinId) => [
+    skinId,
+    boundedInteger(saved[skinId], MAX_GAME_SCORE)
+  ]));
+}
+
 function sanitizeGameState(value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
   const state = structuredClone(value);
@@ -268,6 +287,7 @@ function sanitizeGameState(value) {
   delete state.creatorOfficial;
   state.rankedModeUnlocked = state.rankedModeUnlocked === true;
   state.favoriteSkins = sanitizeFavoriteSkins(state.favoriteSkins);
+  state.specialSkinEliminations = sanitizeSpecialSkinEliminations(state.specialSkinEliminations);
   state.coins = boundedInteger(state.coins, MAX_CURRENCY_BALANCE);
   state.skillCards = boundedInteger(state.skillCards, MAX_CURRENCY_BALANCE);
   state.lastBreathLevel = Number.isSafeInteger(state.lastBreathLevel)

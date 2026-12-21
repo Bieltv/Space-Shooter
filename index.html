@@ -14,11 +14,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=83">
+  <link rel="stylesheet" href="css/style.css?v=85">
   <script defer src="js/config.js"></script>
   <script defer src="js/weekly-competition.js"></script>
   <script defer src="js/neon-league.js"></script>
-  <script defer src="js/app.js?v=120"></script>
+  <script defer src="js/app.js?v=121"></script>
 </head>
 
 <body>
@@ -116,6 +116,11 @@
           <span aria-hidden="true">✦</span><span class="quick-nav-badge inbox-badge" id="home-event-count"
             hidden></span>
           <span class="quick-nav-label" data-i18n="events">Eventos</span>
+        </button>
+        <button class="quick-nav-button special-skins-quick-button" type="button" data-screen="special-skins"
+          data-i18n-aria-label="specialSkins" title="Skins especiais">
+          <span aria-hidden="true">✧</span>
+          <span class="quick-nav-label" data-i18n="specialSkins">Skins especiais</span>
         </button>
         <button class="quick-nav-button" id="release-notes-quick-button" type="button" data-action="release-notes"
           data-i18n-aria-label="releaseNotes" title="Novidades" hidden>
@@ -550,6 +555,18 @@
           data-i18n="skinSortAscending">Organizar: raridade crescente</button>
         <div class="skin-list" id="skin-grid" role="tabpanel" aria-labelledby="skin-tab-ship"></div>
         <div id="skin-extras"></div>
+        <button class="neon-button back-button" data-screen="home" data-i18n="back">Voltar</button>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-special-skins" aria-labelledby="special-skins-title" hidden>
+      <div class="panel special-skins-panel">
+        <p class="eyebrow" data-i18n="menuLabel">MENU</p>
+        <h2 id="special-skins-title" data-i18n="specialSkins">Skins especiais</h2>
+        <p class="section-copy" data-i18n="specialSkinsHint">Veja suas naves especiais, habilidades e eliminações com cada uma.</p>
+        <div class="special-skin-tabs" id="special-skin-categories" role="tablist"
+          aria-label="Categorias de skins especiais"></div>
+        <div class="special-skin-grid" id="special-skin-list" role="tabpanel"></div>
         <button class="neon-button back-button" data-screen="home" data-i18n="back">Voltar</button>
       </div>
     </section>

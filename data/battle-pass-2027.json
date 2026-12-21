@@ -35,7 +35,7 @@
     "duplicateCoins": 500
   },
   "levels": [
-    { "level": 1, "free": [{ "type": "charge" }], "premium": [{ "type": "coins", "amount": 200 }] },
+    { "level": 1, "free": [{ "type": "coins", "amount": 3000 }, { "type": "charge" }], "premium": [{ "type": "coins", "amount": 3000 }, { "type": "coins", "amount": 200 }] },
     { "level": 2, "free": [{ "type": "coins", "amount": 100 }], "premium": [{ "type": "drop" }] },
     { "level": 3, "free": [{ "type": "coins", "amount": 100 }], "premium": [{ "type": "coins", "amount": 200 }] },
     { "level": 4, "free": [{ "type": "drop" }], "premium": [{ "type": "coins", "amount": 200 }] },

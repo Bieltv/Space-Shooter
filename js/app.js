@@ -61,7 +61,14 @@ const translations = {
     play: "Jogar", trainingMode: "Treinamento", trainingHint: "Treine com sua nave e suas skins. Você não perde vida nem progresso.", trainingShield: "Testar escudo", trainingTripleShot: "Testar tiro triplo", trainingExit: "Sair do treinamento", trainingHits: "Alvos atingidos: {count}", credits: "Créditos", creditsKicker: "EQUIPE DO JOGO", creditsIdeas: "Diretora de ideias", creditsProgrammers: "Programadores principais", creditsArt: "Design gráfico", creditsDirector: "Diretor geral",
     devModeTitle: "Versão de desenvolvimento", devModeHint: "Ative a interface DEV para testar a versão 1.2. O progresso de teste não será salvo na sua conta.", devModeEnable: "Ativar versão DEV", devModeDisable: "Voltar para a versão normal", devModeBanner: "VERSÃO DE DESENVOLVIMENTO · PROGRESSO NÃO É SALVO", devModeExit: "Sair do DEV", devModeDenied: "A versão DEV requer uma sessão ADM ativa, concedida automaticamente às Contas ADM.", devModeEnabledToast: "Versão DEV 1.2 ativada. Progresso de teste não será salvo.", devModeDisabledToast: "Versão convencional restaurada.", devBugReportLabel: "Relatar um bug", devBugReportPlaceholder: "Descreva o que aconteceu e como reproduzir.", devBugReportExport: "Exportar relatório", devBugReportSaved: "Relatório de bug exportado.",
     rankedModeEnter: "Modo Liga NEON", rankedModeReturn: "Modo normal", rankedSeason: "TEMPORADA 2", rankedTitle: "Liga NEON", rankedShieldHint: "Toque no escudo para ver as recompensas", rankedRewards: "Recompensas das ligas", rankedRewardsHint: "Alcance uma divisão para desbloquear as recompensas da temporada.", rankedRewardsEarned: "{count} nova(s) recompensa(s) da Liga NEON desbloqueada(s)!", rankedGlobalUnlock: "Top Global liberado ao alcançar 3.400 troféus.", rankedTrophies: "Troféus", rankedPlay: "Jogar ranqueado", rankedNational: "Top Nacional", rankedGlobal: "Top Global", rankedProfilePrivacy: "Exibir Liga NEON no perfil", rankedProfilePrivacyHint: "Patente, troféus e histórico da temporada ficam ocultos para outras pessoas até você permitir.", rankedProfileVisibility: "Exibir patente, troféus e histórico no meu perfil", rankedHistoryTitle: "Histórico de temporadas", rankedHistorySeason: "Temporada {number}", rankedHistoryEmpty: "Nenhuma temporada concluída ainda.", rankedHistoryEntry: "{season} · Nacional: {national}º · Global: {global}º · {trophies} troféus", rankedWeeklyTitle: "Missões ranqueadas da semana", rankedWeeklyHint: "Conclua partidas e metas de pontuação para ganhar moedas. As missões reiniciam junto com a semana ranqueada.", rankedMissionPlayOne: "Jogue 1 partida ranqueada", rankedMissionPlayFive: "Jogue 5 partidas ranqueadas", rankedMissionScore3500: "Some 3.500 pontos em partidas ranqueadas", rankedMissionScore15000: "Some 15.000 pontos em partidas ranqueadas", rankedMissionProgressMatches: "{current} / {goal} partidas", rankedMissionProgressScore: "{current} / {goal} pontos", rankedMissionCompleted: "Concluída", rankedMissionReward: "+{amount} moedas", rankedMissionsRewarded: "{count} missão(ões) ranqueada(s) concluída(s): +{amount} moedas.", rankedRewardSkin: "Skin", rankedRewardBadge: "Emblema", rankedRewardCharge: "Carga de habilidade", rankedRewardDivision: "Divisão {name}", runSummaryTitle: "Resumo da partida", runSummaryScore: "Pontuação", runSummaryRecord: "Recorde pessoal", runSummaryCoins: "Neon-moedas conquistadas", runSummaryPassTokens: "Fichas do Passe conquistadas", runSummaryPassLevel: "Nível do Passe", runSummaryTrophies: "Troféus conquistados", runSummaryTrophyTotal: "Total de troféus", runSummaryEvent: "Progresso do evento", runSummaryEventPoints: "Pontos nesta partida", runSummaryEventTotal: "Progresso total", runSummaryEventMilestones: "Metas de pontuação concluídas nesta partida", runSummaryEventMilestonesValue: "{completed} de {total}", profileFrames: "Molduras de perfil", profileFramesHint: "Escolha uma moldura desbloqueada para o seu perfil.",
-    settings: "Configurações", skins: "Skins", store: "Loja", missions: "Missões", evolution: "Evolução", battlePass: "Passe do Néon", exit: "Sair",
+    settings: "Configurações", skins: "Skins", specialSkins: "Skins especiais", store: "Loja", missions: "Missões", evolution: "Evolução", battlePass: "Passe do Néon", exit: "Sair",
+    specialSkinsHint: "Veja as skins especiais que você conquistou, suas especialidades e eliminações. Não é possível equipá-las nesta tela.",
+    specialSkinsEvents: "Eventos", specialSkinsSpecial: "Especiais", specialSkinsPartnerships: "Parcerias",
+    specialSkinsDates: "Datas especiais", specialSkinsEmpty: "Você ainda não possui skins especiais nesta categoria.",
+    specialSkinEliminations: "Eliminações: {amount}",
+    specialSkinNextColor: "Próxima cor em {amount} eliminações",
+    specialSkinMaxColor: "Cor máxima alcançada",
+    eventScoreBossReward: "Cada chefe derrotado concede +{score} pontos.",
     battlePassHint: "Colete fichas que caem durante as partidas para avançar até o nível 40.",
     passSeasonEndsIn: "Até o fim da temporada: {time}",
     passSeasonCountdownFormat: "{days}d {hours}h {minutes}min {seconds}s",
@@ -101,6 +108,9 @@ const translations = {
     passRewardStartingCharge: "{amount} carga(s) inicial(is) · {ability}",
     passRewardSkinTrial: "Teste de 14 dias: {name}", passRewardNameColor: "Cor do nome: {name}",
     passRewardUnlocked: "Desbloqueada", passRewardReceived: "Recebida",
+    passRewardClaimReady: "Toque no card para reivindicar",
+    passRewardClaimed: "Recompensa reivindicada.",
+    passRewardClaimLabel: "Reivindicar recompensas do nível {level} na trilha {track}",
     passNextLevel: "Próximo nível: {level}", passProgress: "{current} / {required} fichas",
     passPremiumLocked: "Desbloqueie Ouro para receber esta recompensa.",
     startingSkills: "Habilidade inicial", startingSkillsHint: "Cada habilidade tem suas próprias cargas. A carga escolhida será consumida ao iniciar.",
@@ -906,7 +916,14 @@ const translations = {
     play: "Play", trainingMode: "Training", trainingHint: "Practice with your ship and skins. You cannot lose lives or progress.", trainingShield: "Test shield", trainingTripleShot: "Test triple shot", trainingExit: "Exit training", trainingHits: "Targets hit: {count}", credits: "Credits", creditsKicker: "GAME TEAM", creditsIdeas: "Ideas director", creditsProgrammers: "Lead programmers", creditsArt: "Graphic design", creditsDirector: "Game director",
     devModeTitle: "Development version", devModeHint: "Switch to the DEV interface to test version 1.2. Test progress will not be saved to your account.", devModeEnable: "Enable DEV version", devModeDisable: "Return to standard version", devModeBanner: "DEVELOPMENT VERSION · PROGRESS IS NOT SAVED", devModeExit: "Exit DEV", devModeDenied: "DEV mode requires an active admin session, automatically granted to ADM accounts.", devModeEnabledToast: "DEV version 1.2 enabled. Test progress will not be saved.", devModeDisabledToast: "Standard version restored.", devBugReportLabel: "Report a bug", devBugReportPlaceholder: "Describe what happened and how to reproduce it.", devBugReportExport: "Export report", devBugReportSaved: "Bug report exported.",
     rankedModeEnter: "NEON League mode", rankedModeReturn: "Standard mode", rankedSeason: "SEASON 2", rankedTitle: "NEON League", rankedShieldHint: "Select the shield to see league rewards", rankedRewards: "League rewards", rankedRewardsHint: "Reach a division to unlock its season rewards.", rankedRewardsEarned: "{count} new NEON League reward(s) unlocked!", rankedGlobalUnlock: "The Global Top unlocks at 3,400 trophies.", rankedTrophies: "Trophies", rankedPlay: "Play ranked", rankedNational: "National Top", rankedGlobal: "Global Top", rankedProfilePrivacy: "Show NEON League on profile", rankedProfilePrivacyHint: "Your rank, trophies, and season history stay hidden from others until you allow them to be shown.", rankedProfileVisibility: "Show rank, trophies, and history on my profile", rankedHistoryTitle: "Season history", rankedHistorySeason: "Season {number}", rankedHistoryEmpty: "No completed seasons yet.", rankedHistoryEntry: "{season} · National: #{national} · Global: #{global} · {trophies} trophies", rankedWeeklyTitle: "Weekly ranked missions", rankedWeeklyHint: "Finish matches and score goals to earn coins. Missions reset with the ranked week.", rankedMissionPlayOne: "Play 1 ranked match", rankedMissionPlayFive: "Play 5 ranked matches", rankedMissionScore3500: "Score 3,500 points in ranked matches", rankedMissionScore15000: "Score 15,000 points in ranked matches", rankedMissionProgressMatches: "{current} / {goal} matches", rankedMissionProgressScore: "{current} / {goal} points", rankedMissionCompleted: "Completed", rankedMissionReward: "+{amount} coins", rankedMissionsRewarded: "{count} ranked mission(s) completed: +{amount} coins.", rankedRewardSkin: "Skin", rankedRewardBadge: "Badge", rankedRewardCharge: "Ability charge", rankedRewardDivision: "Division {name}", runSummaryTitle: "Match summary", runSummaryScore: "Score", runSummaryRecord: "Personal best", runSummaryCoins: "Neon Coins earned", runSummaryPassTokens: "Pass tokens earned", runSummaryPassLevel: "Pass level", runSummaryTrophies: "Trophies earned", runSummaryTrophyTotal: "Total trophies", runSummaryEvent: "Event progress", runSummaryEventPoints: "Points this match", runSummaryEventTotal: "Total progress", runSummaryEventMilestones: "Score milestones completed this match", runSummaryEventMilestonesValue: "{completed} of {total}", profileFrames: "Profile frames", profileFramesHint: "Choose an unlocked frame for your profile.",
-    settings: "Settings", skins: "Skins", store: "Store", missions: "Missions", evolution: "Upgrades", battlePass: "Neon Pass", exit: "Exit",
+    settings: "Settings", skins: "Skins", specialSkins: "Special skins", store: "Store", missions: "Missions", evolution: "Upgrades", battlePass: "Neon Pass", exit: "Exit",
+    specialSkinsHint: "View the special skins you have earned, their abilities, and eliminations. You cannot equip them from this screen.",
+    specialSkinsEvents: "Events", specialSkinsSpecial: "Special", specialSkinsPartnerships: "Partnerships",
+    specialSkinsDates: "Special dates", specialSkinsEmpty: "You don't own any special skins in this category yet.",
+    specialSkinEliminations: "Eliminations: {amount}",
+    specialSkinNextColor: "Next color at {amount} eliminations",
+    specialSkinMaxColor: "Maximum color reached",
+    eventScoreBossReward: "Each defeated boss grants +{score} points.",
     battlePassHint: "Collect tokens that fall during matches to advance to level 40.",
     passSeasonEndsIn: "Time until the season ends: {time}",
     passSeasonCountdownFormat: "{days}d {hours}h {minutes}m {seconds}s",
@@ -946,6 +963,9 @@ const translations = {
     passRewardStartingCharge: "{amount} starting charge(s) · {ability}",
     passRewardSkinTrial: "14-day trial: {name}", passRewardNameColor: "Name color: {name}",
     passRewardUnlocked: "Unlocked", passRewardReceived: "Received",
+    passRewardClaimReady: "Click the card to claim",
+    passRewardClaimed: "Reward claimed.",
+    passRewardClaimLabel: "Claim level {level} rewards on the {track} track",
     passNextLevel: "Next level: {level}", passProgress: "{current} / {required} tokens",
     passPremiumLocked: "Unlock Gold to receive this reward.",
     startingSkills: "Starting ability", startingSkillsHint: "Each ability has its own charges. The selected charge is consumed when you start.",
@@ -1879,6 +1899,32 @@ const SPECIAL_SHIP_ABILITIES = {
   "ship-special-void": { id: "void", duration: 30, cost: 2, icon: "◉", color: "#d27bff" },
   "ship-special-explosive": { id: "explosive", duration: 200, cost: 1, icon: "💥", color: "#ff6747" }
 };
+const SPECIAL_SKIN_GROUPS = [
+  { id: "events", titleKey: "specialSkinsEvents", skinIds: ["ship-popstar-white"] },
+  { id: "special", titleKey: "specialSkinsSpecial", skinIds: Object.keys(SPECIAL_SHIP_ABILITIES) },
+  {
+    id: "partnerships",
+    titleKey: "specialSkinsPartnerships",
+    skinIds: ["ship-popstar-pink", "ship-popstar-blue", "ship-popstar-green"]
+  },
+  { id: "special-dates", titleKey: "specialSkinsDates", skinIds: ["ship-year-end-2027"] }
+];
+const SPECIAL_SKIN_IDS = new Set(SPECIAL_SKIN_GROUPS.flatMap((group) => group.skinIds));
+const SPECIAL_SKIN_KILL_MILESTONES = [200, 600, 800, 2000, 4000, 9000];
+function normalizeSpecialSkinEliminations(value) {
+  const saved = value && typeof value === "object" && !Array.isArray(value) ? value : {};
+  return Object.fromEntries([...SPECIAL_SKIN_IDS].map((skinId) => [
+    skinId,
+    Number.isSafeInteger(saved[skinId]) && saved[skinId] >= 0
+      ? Math.min(MAX_GAME_SCORE, saved[skinId])
+      : 0
+  ]));
+}
+
+function specialSkinKillTier(eliminations) {
+  return SPECIAL_SKIN_KILL_MILESTONES.filter((milestone) => eliminations >= milestone).length;
+}
+
 const LIGHTS_MODES = ["off", "fast", "slow", "steady"];
 const SUN_STAGE_SKIN_IDS = new Set(["ship-sun-white", "ship-sun-red-giant"]);
 function getLegacySunStage(ownedSkins, equippedSkinId) {
@@ -1968,6 +2014,7 @@ let coins = 0;
 let diamonds = 0;
 let moneyVoid = 0;
 let activeSkinCategory = "ship";
+let activeSpecialSkinCategory = "";
 let activeShipSkillCategory = "ship";
 let selectedShipSkillSkin = "";
 let shipSkillOnlyView = false;
@@ -2918,7 +2965,7 @@ function cacheCloudAccount(nextAccount) {
 function normalizeCloudAccount(session, email, passwordSalt, passwordHash) {
   const serverState = session.state && typeof session.state === "object" ? session.state : {};
   const profile = session.profile;
-  let normalized = normalizeAccount({
+  const normalized = normalizeAccount({
     ...serverState,
     id: profile.uid,
     cloudUid: profile.uid,
@@ -2943,9 +2990,6 @@ function normalizeCloudAccount(session, email, passwordSalt, passwordHash) {
     badges: { ...(profile.badges || {}), ...(serverState.badges || {}) },
     equippedBadges: profile.equippedBadges || serverState.equippedBadges || []
   });
-  if (normalized.battlePass.premium && battlePassData?.levels?.length) {
-    normalized = grantBattlePassRewardsThrough(normalized, "premium", normalized.battlePass.level);
-  }
   return normalized;
 }
 
@@ -2979,10 +3023,10 @@ function mergeCloudFriendGiftState(localAccount, serverState) {
     }
   }
   if (serverState.battlePass?.premium === true && !merged.battlePass.premium) {
-    merged = grantBattlePassRewardsThrough({
+    merged = {
       ...merged,
       battlePass: { ...merged.battlePass, premium: true }
-    }, "premium", merged.battlePass.level);
+    };
   }
   const serverGiftMessages = Array.isArray(serverState.inbox?.messages)
     ? serverState.inbox.messages.filter((message) => message?.source === "friend-pass-gift")
@@ -3562,14 +3606,14 @@ function normalizeAccount(nextAccount) {
     freeClaimed: Array.isArray(activePassProgress?.freeClaimed)
       ? [...new Set(activePassProgress.freeClaimed.filter((level) =>
         Number.isSafeInteger(level) && level >= 1 && level <= passLevel))]
-      : [1],
+      : activePassSeasonId === "solar-system-2027" ? [] : [1],
     premiumClaimed: Array.isArray(activePassProgress?.premiumClaimed)
       ? [...new Set(activePassProgress.premiumClaimed.filter((level) =>
         Number.isSafeInteger(level) && level >= 1 && level <= passLevel))]
       : [],
     abilityCharges: Number.isSafeInteger(activePassProgress?.abilityCharges) && activePassProgress.abilityCharges >= 0
       ? activePassProgress.abilityCharges
-      : 1,
+      : activePassSeasonId === "solar-system-2027" ? 0 : 1,
     startingAbilityCharges: Object.fromEntries(STARTING_ABILITIES.map((ability) => [
       ability.id,
       Number.isSafeInteger(activePassProgress?.startingAbilityCharges?.[ability.id]) &&
@@ -3666,6 +3710,7 @@ function normalizeAccount(nextAccount) {
     closeCallRetryAt: Number.isSafeInteger(nextAccount.closeCallRetryAt) &&
       nextAccount.closeCallRetryAt > 0 ? nextAccount.closeCallRetryAt : 0,
     shipSkills,
+    specialSkinEliminations: normalizeSpecialSkinEliminations(nextAccount.specialSkinEliminations),
     dailyScoreChallenge,
     creatorOfficial: nextAccount.creatorOfficial === true,
     frostTokenRace: {
@@ -4340,6 +4385,8 @@ function createGuestAccount() {
     nextUpgradePrices: newUpgradePrices(),
     battlePass: {
       abilityCharges: 0,
+      freeClaimed: [],
+      premiumClaimed: [],
       startingAbilityCharges: Object.fromEntries(STARTING_ABILITIES.map((ability) => [ability.id, 1]))
     },
     welcomeOffer: { available: true, purchased: false, expiresAt: Date.now() + 45 * 24 * 60 * 60 * 1000 },
@@ -4603,6 +4650,7 @@ function updateAccount(nextAccount, { ephemeral = false } = {}) {
   if (!$("#screen-vault").hidden) renderVault();
   renderAdmScreen();
   renderSkins();
+  renderSpecialSkins();
   renderStore();
   renderMissions();
   renderDiamondPackages();
@@ -5898,8 +5946,7 @@ function purchasePassPresale() {
         premiumClaimed: [...(savedProgress.premiumClaimed || [])]
       }
     };
-    let updated = grantBattlePassRewardsThrough(rewardAccount, "free", level, passCatalog);
-    updated = grantBattlePassRewardsThrough(updated, "premium", level, passCatalog);
+    const updated = rewardAccount;
     const storedPassProgress = Object.fromEntries([
       "level", "tokens", "extraTokens", "premium", "freeClaimed", "premiumClaimed",
       "abilityCharges", "startingAbilityCharges", "treeLevel", "selectedTreeLevel",
@@ -10592,12 +10639,6 @@ function purchaseDiamondStoreOffer() {
         ownedSkins: [...new Set([...updated.ownedSkins, offer.skinId])],
         battlePass: { ...updated.battlePass, level: targetLevel, tokens: 0 }
       };
-      for (let level = currentLevel + 1; level <= targetLevel; level += 1) {
-        updated = applyBattlePassRewardsToLevel(updated, level, "free", battlePassData);
-        if (updated.battlePass.premium) {
-          updated = applyBattlePassRewardsToLevel(updated, level, "premium", battlePassData);
-        }
-      }
     } else if (offer.kind === "christmas-gift") {
       if (!isChristmasGiftActive(storeData?.decemberDiamondOffers)) {
         throw new Error(t("decemberOfferUnavailable"));
@@ -11980,14 +12021,9 @@ async function claimNeonStoreInboxReward(rewardId) {
       body: { rewardId }
     });
     if (account?.cloudUid !== ownerUid) return;
-    let updatedAccount = normalizeAccount({ ...account, ...response.state });
+    const updatedAccount = normalizeAccount({ ...account, ...response.state });
     const activatedPass = reward.type === "premium-pass-voucher" &&
       !hadPremium && updatedAccount.battlePass.premium;
-    if (activatedPass) {
-      updatedAccount = grantBattlePassRewardsThrough(
-        updatedAccount, "premium", updatedAccount.battlePass.level
-      );
-    }
     persistAccount(updatedAccount);
     if (activatedPass) {
       showPassUnlockAnimation();
@@ -13681,7 +13717,7 @@ function christmasOrnamentStage(score) {
   return Math.min(3, Math.floor((score - CHRISTMAS_ORNAMENT_UNLOCK_SCORE) / 500));
 }
 
-function renderBattlePassReward(reward, level, track, unlocked, claimed) {
+function renderBattlePassReward(reward, level) {
   let content = "";
   if (reward.type === "drop") content = t("passRewardDrop");
   else if (reward.type === "charge") content = t("passRewardCharge");
@@ -13711,19 +13747,30 @@ function renderBattlePassReward(reward, level, track, unlocked, claimed) {
   } else {
     throw new Error(`Tipo de recompensa não reconhecido: ${reward.type}.`);
   }
+  return `<span class="pass-track-reward-item">${content}</span>`;
+}
+
+function renderBattlePassTrackReward(level, track, unlocked, claimed) {
+  const premiumLocked = track === "premium" && !account.battlePass.premium;
+  const claimable = unlocked && !premiumLocked && !claimed;
   const isLocked = !unlocked || (track === "premium" && !account.battlePass.premium);
   const status = claimed
     ? t("passRewardReceived")
     : isLocked
-      ? track === "premium" && !account.battlePass.premium
+      ? premiumLocked
         ? t("passPremiumLocked")
         : t("passRewardLocked")
-      : t("passRewardUnlocked");
-  return `<div class="pass-track-reward pass-track-${track}">
+      : t("passRewardClaimReady");
+  const claimLabel = t("passRewardClaimLabel")
+    .replace("{level}", String(level.level))
+    .replace("{track}", t(track === "free" ? "passTrackFree" : "passTrackGold"));
+  const rewardItems = level[track].map((reward) => renderBattlePassReward(reward, level.level)).join("");
+  return `<button class="pass-track-reward pass-track-${track}${claimable ? " pass-reward-claimable" : ""}"
+    type="button"${claimable ? ` data-pass-claim-level="${level.level}" data-pass-claim-track="${track}" aria-label="${escapeHtml(claimLabel)}"` : " disabled"}>
     <strong>${escapeHtml(t(track === "free" ? "passTrackFree" : "passTrackGold"))}</strong>
-    <span>${content}</span>
+    <span class="pass-track-reward-items">${rewardItems}</span>
     <small class="${claimed ? "pass-reward-earned" : isLocked ? "pass-reward-locked" : ""}">${escapeHtml(status)}</small>
-  </div>`;
+  </button>`;
 }
 
 function formatSeasonCountdown(milliseconds, formatKey = "passSeasonCountdownFormat") {
@@ -13801,15 +13848,12 @@ function renderBattlePass() {
   const premiumClaimed = new Set(progress.premiumClaimed);
   $("#battle-pass-level-list").innerHTML = battlePassData.levels.map((level) => {
     const unlocked = level.level <= progress.level;
-    const rewards = (track) => level[track].map((reward) =>
-      renderBattlePassReward(
-        reward,
-        level.level,
+      const rewards = (track) => renderBattlePassTrackReward(
+        level,
         track,
         unlocked,
         (track === "free" ? freeClaimed : premiumClaimed).has(level.level)
-      )
-    ).join("");
+      );
     return `<article class="battle-pass-level-card${unlocked ? " unlocked" : ""}${level.level === progress.level ? " current" : ""}" data-pass-level="${level.level}">
       <div class="pass-level-heading"><span class="pass-level-diamond"><span>${level.level}</span></span><strong>${escapeHtml(t("passLevelLabel").replace("{level}", String(level.level)))}</strong></div>
       <div class="pass-level-rewards">
@@ -13858,7 +13902,6 @@ function purchaseBattlePassPremium() {
       diamonds: account.diamonds - cost,
       battlePass: { ...account.battlePass, premium: true }
     };
-    updatedAccount = grantBattlePassRewardsThrough(updatedAccount, "premium", updatedAccount.battlePass.level);
     updatedAccount = recordBadge(updatedAccount, "first-diamond-purchase");
     const gainedVaultItem = findAddedVaultItem(account.vaultItems, updatedAccount.vaultItems);
     persistAccount(updatedAccount);
@@ -13892,8 +13935,7 @@ async function activatePassVoucher() {
       body: { seasonId: battlePassData.seasonId }
     });
     if (account?.cloudUid !== ownerUid) return;
-    let updated = normalizeAccount({ ...account, ...response.state });
-    updated = grantBattlePassRewardsThrough(updated, "premium", updated.battlePass.level);
+    const updated = normalizeAccount({ ...account, ...response.state });
     persistAccount(updated);
     showPassUnlockAnimation();
     showToast(t("battlePassPurchased"));
@@ -13958,12 +14000,25 @@ function applyBattlePassRewardsToLevel(nextAccount, level, track, catalog = batt
   return next;
 }
 
-function grantBattlePassRewardsThrough(nextAccount, track, targetLevel, catalog = battlePassData) {
-  let updated = nextAccount;
-  for (let level = 1; level <= targetLevel; level++) {
-    updated = applyBattlePassRewardsToLevel(updated, level, track, catalog);
+function claimBattlePassReward(level, track) {
+  if (!account || !Number.isSafeInteger(level) || !["free", "premium"].includes(track) ||
+    level < 1 || level > account.battlePass.level ||
+    (track === "premium" && !account.battlePass.premium)) return false;
+  const claimed = track === "free"
+    ? account.battlePass.freeClaimed
+    : account.battlePass.premiumClaimed;
+  if (claimed.includes(level)) return false;
+  const previousVaultItems = account.vaultItems;
+  try {
+    persistAccount(applyBattlePassRewardsToLevel(account, level, track));
+    const gainedVaultItem = findAddedVaultItem(previousVaultItems, account.vaultItems);
+    if (gainedVaultItem) promptVaultAcquisition(gainedVaultItem.item, 1);
+    showToast(t("passRewardClaimed"));
+    return true;
+  } catch (error) {
+    showToast(error.message);
+    return false;
   }
-  return updated;
 }
 
 function collectBattlePassToken() {
@@ -14017,24 +14072,14 @@ function collectBattlePassToken() {
       tokens: levelUp ? 0 : tokens
     }
   };
-  if (levelUp) {
-    updatedAccount = applyBattlePassRewardsToLevel(updatedAccount, nextLevel, "free");
-    if (updatedAccount.battlePass.premium) {
-      updatedAccount = applyBattlePassRewardsToLevel(updatedAccount, nextLevel, "premium");
-    }
-  }
-  let gainedVaultItem = null;
   try {
-    const previousVaultItems = account.vaultItems;
     persistAccount(updatedAccount);
-    gainedVaultItem = findAddedVaultItem(previousVaultItems, account.vaultItems);
   } catch (error) {
     showToast(error.message);
     return false;
   }
   if (levelUp) {
-    const notice = gainedVaultItem ? "battlePassLevelUpWithDrop" : "battlePassLevelUp";
-    showToast(t(notice).replace("{level}", String(nextLevel)));
+    showToast(t("battlePassLevelUp").replace("{level}", String(nextLevel)));
     requestAnimationFrame(() => {
       const card = $(`[data-pass-level="${nextLevel}"]`);
       card?.classList.add("level-up");
@@ -14221,6 +14266,54 @@ function renderSkins() {
     </button>`;
   }).join("");
   renderSkinExtras();
+}
+
+function renderSpecialSkins() {
+  if (!skinData || !account) return;
+  const groups = SPECIAL_SKIN_GROUPS.map((group) => ({
+    ...group,
+    skins: group.skinIds
+      .filter((skinId) => ownedSkins.has(skinId))
+      .map((skinId) => findSkin(skinId))
+      .filter(Boolean)
+  }));
+  if (!groups.some((group) => group.id === activeSpecialSkinCategory)) {
+    activeSpecialSkinCategory = groups.find((group) => group.skins.length)?.id || groups[0]?.id || "";
+  }
+  const activeGroup = groups.find((group) => group.id === activeSpecialSkinCategory);
+  const categories = $("#special-skin-categories");
+  categories.innerHTML = groups.map((group) => {
+    const selected = group.id === activeSpecialSkinCategory;
+    return `<button type="button" role="tab" id="special-skin-tab-${escapeHtml(group.id)}"
+      aria-controls="special-skin-list" aria-selected="${selected}" tabindex="${selected ? 0 : -1}"
+      data-special-skin-category="${escapeHtml(group.id)}">${escapeHtml(t(group.titleKey))}</button>`;
+  }).join("");
+  const list = $("#special-skin-list");
+  list.setAttribute("aria-labelledby", activeGroup
+    ? `special-skin-tab-${activeGroup.id}`
+    : "special-skins-title");
+  if (!activeGroup || !activeGroup.skins.length) {
+    list.innerHTML = `<p class="special-skins-empty">${escapeHtml(t("specialSkinsEmpty"))}</p>`;
+    return;
+  }
+  list.innerHTML = activeGroup.skins.map((skin) => {
+    const eliminations = account.specialSkinEliminations?.[skin.id] || 0;
+    const tier = specialSkinKillTier(eliminations);
+    const attribute = localizedText(skin.attributes) || localizedText(skin.description);
+    const nextMilestone = SPECIAL_SKIN_KILL_MILESTONES[tier];
+    const colorProgress = nextMilestone
+      ? t("specialSkinNextColor").replace("{amount}", nextMilestone.toLocaleString(language))
+      : t("specialSkinMaxColor");
+    return `<article class="special-skin-card kill-tier-${tier}">
+      <span class="${escapeHtml(skinVisualClass(skin))}" style="--skin-color:${escapeHtml(skin.color)};--accent-color:${escapeHtml(skin.accentColor || skin.color)}" aria-hidden="true"></span>
+      <div class="special-skin-copy">
+        <h3>${escapeHtml(localizedText(skin.name))}</h3>
+        <p>${escapeHtml(attribute)}</p>
+        <strong>${escapeHtml(t("specialSkinEliminations").replace("{amount}", eliminations.toLocaleString(language)))}</strong>
+        <small>${escapeHtml(colorProgress)}</small>
+      </div>
+    </article>`;
+  }).join("");
 }
 
 function sortSkinsByRarity(skins, favoriteIds, order = "asc") {
@@ -14649,6 +14742,7 @@ function showScreen(name) {
   }
   if (name === "missions") renderMissions();
   if (name === "skins") renderSkins();
+  if (name === "special-skins") renderSpecialSkins();
   if (name === "store") renderStore();
   if (name === "vault") renderVault();
   if (name === "login-event") renderLoginEvent();
@@ -15541,6 +15635,7 @@ const game = {
   invulnerableUntil: 0, initialShieldUntil: 0, extraLivesUntil: 0, passTokenElapsed: 0, diamondTokenElapsed: 0, passTokensCollected: 0,
   runStartingCoins: 0, runStartingPassLevel: 1, runStartingBestScore: 0, runSummary: null,
   trainingMode: false, trainingTargets: [], trainingHits: 0,
+  currentRunShipId: "", currentRunShipOwned: false, specialSkinKillsRecorded: false,
   specialAbilityReadyAt: 0, bossesDefeated: 0, iceFrozenUntil: 0, abilityFlashUntil: 0,
   player: { x: canvas.width / 2, y: canvas.height - 78 },
   bullets: [], enemies: [], enemyBullets: [], boss: null, damageCooldown: 0,
@@ -16084,6 +16179,9 @@ async function startGame(eventId = null, startingAbilityId = null) {
       ? 1
       : hullLives + shipLivesBonus - specialLifePenalty + (startingAbility?.id === "extra-lives" ? 2 : 0);
   game.kills = 0;
+  game.currentRunShipId = selectedSkin("ship").id;
+  game.currentRunShipOwned = account.ownedSkins.includes(game.currentRunShipId);
+  game.specialSkinKillsRecorded = false;
   game.missionSeconds = 0;
   game.nextBossAt = BOSS_INTERVAL_SECONDS;
   game.bossesDefeated = 0;
@@ -16348,6 +16446,23 @@ function togglePause() {
   }
 }
 
+function recordRunSpecialSkinEliminations(nextAccount, trainingRun = false) {
+  const shipId = game.currentRunShipId;
+  if (trainingRun || isDevelopmentVersion() || !game.currentRunShipOwned || game.specialSkinKillsRecorded ||
+    !SPECIAL_SKIN_IDS.has(shipId) || !Number.isSafeInteger(game.kills) || game.kills <= 0) {
+    return nextAccount;
+  }
+  game.specialSkinKillsRecorded = true;
+  const previous = boundedInteger(nextAccount.specialSkinEliminations?.[shipId], MAX_GAME_SCORE);
+  return {
+    ...nextAccount,
+    specialSkinEliminations: {
+      ...nextAccount.specialSkinEliminations,
+      [shipId]: Math.min(MAX_GAME_SCORE, previous + game.kills)
+    }
+  };
+}
+
 function finishRun() {
   if (game.finalized) return;
   game.finalized = true;
@@ -16383,9 +16498,10 @@ function finishRun() {
   let yetiDiamondsGranted = 0;
   let yetiFinalRewardGranted = false;
   try {
+    updatedAccount = recordRunSpecialSkinEliminations(updatedAccount);
     if (yetiEvent) {
       if (game.yetiRunWon) {
-        const phaseResult = completeYetiEventPhase(account, event, game.eventPhaseNumber);
+        const phaseResult = completeYetiEventPhase(updatedAccount, event, game.eventPhaseNumber);
         updatedAccount = phaseResult.account;
         yetiPhaseCompleted = phaseResult.completed;
         yetiDiamondsGranted = phaseResult.diamondsGranted;
@@ -16425,8 +16541,8 @@ function finishRun() {
       }
     } else {
       updatedAccount = game.eventId
-        ? applyEventMilestoneRewards(account, game.eventId, score)
-        : account;
+        ? applyEventMilestoneRewards(updatedAccount, game.eventId, score)
+        : updatedAccount;
     }
     if (isRankedRun && rankedLeagueData) {
       const rankedResult = NeonLeague.recordRun(updatedAccount.rankedLeague, score, Date.now(), getRankedConfig());
@@ -16642,13 +16758,22 @@ function gameUsesStandardRules() {
 function abandonRun() {
   rankedRunActive = false;
   const trainingRun = game.trainingMode;
+  const canRecordSpecialSkinEliminations = !trainingRun && !game.finalized &&
+    game.currentRunShipOwned && SPECIAL_SKIN_IDS.has(game.currentRunShipId) && game.kills > 0;
   game.trainingMode = false;
   game.trainingTargets = [];
   const eventId = game.eventId;
   const eventRun = Boolean(eventId);
   if (game.eventId && !game.finalized) {
     try {
-      persistAccount(applyEventMilestoneRewards(account, game.eventId, game.score));
+      const eventAccount = applyEventMilestoneRewards(account, game.eventId, game.score);
+      persistAccount(recordRunSpecialSkinEliminations(eventAccount, trainingRun));
+    } catch (error) {
+      showToast(`${t("gameFinishError")} ${error.message}`);
+    }
+  } else if (canRecordSpecialSkinEliminations) {
+    try {
+      persistAccount(recordRunSpecialSkinEliminations(account, trainingRun));
     } catch (error) {
       showToast(`${t("gameFinishError")} ${error.message}`);
     }
@@ -19940,16 +20065,18 @@ function runDebugChecks() {
         event.yeti.enragedLaserIntervalMs === 300 &&
         event.completionReward?.badgeId === "yeti-champion-2026" &&
         event.completionReward.diamonds === 1000))],
-    ["Solar Neon tem seis fases e recompensa Via e Láctea em 1.100.000 pontos",
+    ["Solar Neon tem seis fases, pontos bônus por chefe e recompensa Pop-Star Branca em 1.100.000 pontos",
       Boolean(eventData?.events.some((event) =>
         event.id === "solar-neon-2027" && event.gameMode === "standard" &&
         event.phases?.length === 6 && event.phases.at(-1).scoreTargets.at(-1) === 1100000 &&
+        event.bossScoreBonus === 25000 &&
         event.cardGalaxy?.metadata?.id === "M31-ANDROMEDA" &&
         event.cardGalaxy?.starfield?.count === 340 &&
-        event.milestoneRewards?.length === 2 &&
+        event.milestoneRewards?.length === 3 &&
         event.milestoneRewards.every((reward) => reward.atScore === 1100000) &&
         event.milestoneRewards.some((reward) => reward.skinId === "ship-via") &&
-        event.milestoneRewards.some((reward) => reward.skinId === "shield-lactea")))],
+        event.milestoneRewards.some((reward) => reward.skinId === "shield-lactea") &&
+        event.milestoneRewards.some((reward) => reward.skinId === "ship-popstar-white")))],
     ["Desafio Neon Cinza tem três etapas e pacote épico na meta de 440.000",
       Boolean(eventData?.events.some((event) =>
         event.id === "neon-cinza-2026" && event.gameMode === "standard" &&
@@ -20122,9 +20249,9 @@ async function initialize() {
   try {
     const dataFiles = [
       "data/missions.json",
-      "data/skins.json?v=120",
+      "data/skins.json?v=121",
       "data/store.json?v=121",
-      "data/events.json?v=121",
+      "data/events.json?v=122",
       "data/badges.json?v=1",
       "data/promo-codes.json",
       "data/battle-pass.json",
@@ -20350,6 +20477,8 @@ async function submitAuthForm(form, mode) {
         bestScore: 0,
         battlePass: {
           abilityCharges: 0,
+          freeClaimed: [],
+          premiumClaimed: [],
           startingAbilityCharges: Object.fromEntries(STARTING_ABILITIES.map((ability) => [ability.id, 1]))
         },
         badges: {},
@@ -20709,6 +20838,15 @@ document.addEventListener("click", (event) => {
   }
   if (target.dataset.openGameSite) {
     openGameSite(target.dataset.openGameSite);
+    return;
+  }
+  if (target.dataset.passClaimLevel) {
+    claimBattlePassReward(Number(target.dataset.passClaimLevel), target.dataset.passClaimTrack);
+    return;
+  }
+  if (target.dataset.specialSkinCategory) {
+    activeSpecialSkinCategory = target.dataset.specialSkinCategory;
+    renderSpecialSkins();
     return;
   }
   if (target.dataset.configureShipSkill) {

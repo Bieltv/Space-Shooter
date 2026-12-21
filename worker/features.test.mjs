@@ -614,7 +614,7 @@ test("temporary skins expire, while name-color purchases charge the wallet only 
 test("battle-pass rewards apply trial expirations, starting charges, and premium name colors", () => {
   const rewardSource = app.slice(
     app.indexOf("function applyBattlePassRewardsToLevel("),
-    app.indexOf("function grantBattlePassRewardsThrough(")
+    app.indexOf("function collectBattlePassToken(")
   );
   const rewardContext = {
     battlePassData: battlePass,
@@ -634,7 +634,10 @@ test("battle-pass rewards apply trial expirations, starting charges, and premium
       };
     }
   };
-  runInNewContext(`${rewardSource}\nglobalThis.applyBattlePassRewardsToLevel = applyBattlePassRewardsToLevel;`, rewardContext);
+  runInNewContext(
+    `${rewardSource}\nglobalThis.applyBattlePassRewardsToLevel = applyBattlePassRewardsToLevel;`,
+    rewardContext
+  );
   const createAccount = () => ({
     coins: 0,
     ownedSkins: [],
@@ -658,6 +661,123 @@ test("battle-pass rewards apply trial expirations, starting charges, and premium
   const gold = rewardContext.applyBattlePassRewardsToLevel(createAccount(), 25, "premium");
   assert.ok(gold.ownedNameColors.includes("gold"));
   assert.ok(gold.battlePass.premiumClaimed.includes(25));
+});
+
+test("battle-pass rewards are granted only when their unlocked track card is claimed", () => {
+  const rewardSource = app.slice(
+    app.indexOf("function applyBattlePassRewardsToLevel("),
+    app.indexOf("function collectBattlePassToken(")
+  );
+  const context = {
+    battlePassData: solarPass,
+    STARTING_ABILITIES: [{ id: "triple" }, { id: "shield" }, { id: "extra-lives" }, { id: "x100" }],
+    t: (key) => key,
+    Date,
+    addVaultItem: (nextAccount) => ({ account: nextAccount }),
+    findAddedVaultItem: () => null,
+    promptVaultAcquisition() {},
+    showToast() {},
+    persistAccount(nextAccount) { context.account = nextAccount; },
+    account: {
+      coins: 0,
+      ownedSkins: [],
+      ownedNameColors: ["black", "white", "gray"],
+      trialSkinExpiresAt: {},
+      vaultItems: [],
+      battlePass: {
+        level: 1,
+        freeClaimed: [],
+        premiumClaimed: [],
+        premium: true,
+        abilityCharges: 0,
+        startingAbilityCharges: { triple: 0, shield: 0, "extra-lives": 0, x100: 0 },
+        treeLevel: 0
+      }
+    }
+  };
+  runInNewContext(
+    `${rewardSource}\nglobalThis.claimBattlePassReward = claimBattlePassReward;`,
+    context
+  );
+  assert.equal(context.account.coins, 0);
+  assert.equal(context.claimBattlePassReward(1, "free"), true);
+  assert.equal(context.account.coins, 3000);
+  assert.deepEqual([...context.account.battlePass.freeClaimed], [1]);
+  assert.equal(context.claimBattlePassReward(1, "free"), false);
+  assert.equal(context.account.coins, 3000);
+  assert.equal(context.claimBattlePassReward(1, "premium"), true);
+  assert.equal(context.account.coins, 6200);
+  assert.deepEqual([...context.account.battlePass.premiumClaimed], [1]);
+  assert.equal(context.claimBattlePassReward(2, "free"), false);
+});
+
+test("special-skin eliminations count eligible non-training play only once", () => {
+  const helperStart = app.indexOf("function recordRunSpecialSkinEliminations(");
+  const helperEnd = app.indexOf("\nfunction finishRun(", helperStart);
+  const context = {
+    MAX_GAME_SCORE: 10_000_000_000,
+    SPECIAL_SKIN_IDS: new Set(["ship-special-ice"]),
+    game: {
+      currentRunShipId: "ship-special-ice",
+      currentRunShipOwned: true,
+      specialSkinKillsRecorded: false,
+      kills: 12
+    },
+    isDevelopmentVersion: () => false,
+    boundedInteger: (value, maximum) =>
+      Number.isSafeInteger(value) && value >= 0 ? Math.min(value, maximum) : 0
+  };
+  runInNewContext(
+    `${app.slice(helperStart, helperEnd)}\nglobalThis.recordRunSpecialSkinEliminations = recordRunSpecialSkinEliminations;`,
+    context
+  );
+  const saved = context.recordRunSpecialSkinEliminations({ specialSkinEliminations: { "ship-special-ice": 8 } });
+  assert.equal(saved.specialSkinEliminations["ship-special-ice"], 20);
+  assert.equal(context.recordRunSpecialSkinEliminations(saved), saved);
+  context.game.specialSkinKillsRecorded = false;
+  assert.equal(
+    context.recordRunSpecialSkinEliminations(saved, true),
+    saved
+  );
+  context.game.specialSkinKillsRecorded = false;
+  context.game.currentRunShipOwned = false;
+  assert.equal(context.recordRunSpecialSkinEliminations(saved), saved);
+  context.game.currentRunShipOwned = true;
+  context.isDevelopmentVersion = () => true;
+  assert.equal(context.recordRunSpecialSkinEliminations(saved), saved);
+  const finishRunStart = app.indexOf("function finishRun()");
+  const finishRunEnd = app.indexOf("\nfunction renderRunSummary(", finishRunStart);
+  const finishRun = app.slice(finishRunStart, finishRunEnd);
+  assert.match(finishRun, /updatedAccount = recordRunSpecialSkinEliminations\(updatedAccount\)/);
+  assert.match(finishRun, /applyEventMilestoneRewards\(updatedAccount, game\.eventId, score\)/);
+  assert.match(finishRun, /completeYetiEventPhase\(updatedAccount, event, game\.eventPhaseNumber\)/);
+  assert.match(app, /recordRunSpecialSkinEliminations\(eventAccount, trainingRun\)/);
+});
+
+test("Worker sanitization preserves only bounded special-skin elimination counters", () => {
+  const idsStart = worker.indexOf("const SPECIAL_SKIN_ELIMINATION_IDS = new Set(");
+  const idsEnd = worker.indexOf("\n]);", idsStart) + 4;
+  const helperStart = worker.indexOf("function sanitizeSpecialSkinEliminations(", idsEnd);
+  const helperEnd = worker.indexOf("\nfunction sanitizeGameState(", helperStart);
+  const context = {
+    MAX_GAME_SCORE: 10_000_000_000,
+    boundedInteger: (value, maximum) =>
+      Number.isSafeInteger(value) && value >= 0 ? Math.min(value, maximum) : 0
+  };
+  runInNewContext(
+    `${worker.slice(idsStart, idsEnd)}\n${worker.slice(helperStart, helperEnd)}\n` +
+      "globalThis.sanitizeSpecialSkinEliminations = sanitizeSpecialSkinEliminations;",
+    context
+  );
+  const sanitized = context.sanitizeSpecialSkinEliminations({
+    "ship-special-ice": 24,
+    "ship-special-flame": 10_000_000_001,
+    "ship-not-special": 500
+  });
+  assert.equal(sanitized["ship-special-ice"], 24);
+  assert.equal(sanitized["ship-special-flame"], 10_000_000_000);
+  assert.equal("ship-not-special" in sanitized, false);
+  assert.match(worker, /state\.specialSkinEliminations = sanitizeSpecialSkinEliminations\(state\.specialSkinEliminations\)/);
 });
 
 test("the Vault stores purchased and earned drops and migrates legacy drop balances", () => {
@@ -1884,11 +2004,14 @@ test("background music settings apply the saved volume, mute, and menu/game filt
     assert.match(serviceWorker, /"\.\/SONS\/NaveEspacialMotor\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremeventos\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremskins\.mpeg"/);
-    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v114`/);
-    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=120"/);
-    assert.match(serviceWorker, /"\.\/css\/style\.css\?v=84"/);
+    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v115`/);
+    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=121"/);
+    assert.match(serviceWorker, /"\.\/css\/style\.css\?v=85"/);
     assert.match(serviceWorker, /"\.\/data\/clan-crests\.json"/);
-    assert.match(serviceWorker, /"\.\/data\/skins\.json\?v=120"/);
+    assert.match(serviceWorker, /"\.\/data\/skins\.json\?v=121"/);
+    assert.match(serviceWorker, /"\.\/data\/events\.json\?v=122"/);
+    assert.match(app, /"data\/skins\.json\?v=121"/);
+    assert.match(app, /"data\/events\.json\?v=122"/);
     assert.match(serviceWorker, /"\.\/data\/store\.json\?v=121"/);
     assert.match(serviceWorker, /"\.\/data\/badges\.json\?v=1"/);
     assert.match(serviceWorker, /"\.\/data\/profile-frames\.json\?v=1"/);
@@ -3126,7 +3249,7 @@ test("pass tokens stay unavailable before December 1 and pass drops do not open 
   assert.equal(collected, true, notices.join(" | "));
   assert.equal(context.account.battlePass.level, 2);
   assert.equal(promptOpened, false);
-  assert.deepEqual(notices, ["battlePassLevelUpWithDrop"]);
+  assert.deepEqual(notices, ["battlePassLevelUp"]);
 });
 
 test("event cards show their date range and accumulation badges use rarity-colored progress", () => {
@@ -3137,6 +3260,12 @@ test("event cards show their date range and accumulation badges use rarity-color
   assert.match(renderEvents, /const endsAt = timestamp\(event\.endsAt\)/);
   assert.match(renderEvents, /eventDateRange/);
   assert.equal(solarNeon.cardGalaxy.metadata.id, "M31-ANDROMEDA");
+  assert.equal(solarNeon.bossScoreBonus, 25000);
+  assert.deepEqual(
+    solarNeon.milestoneRewards.map(({ skinId }) => skinId),
+    ["ship-via", "shield-lactea", "ship-popstar-white"]
+  );
+  assert.match(app, /awardScore\(eventBoss\.bossScoreBonus\)/);
   assert.match(renderEvents, /event\.id === "solar-neon-2027" && event\.cardGalaxy/);
   assert.match(renderEvents, /drawEventGalaxy\(canvas, event\.cardGalaxy\)/);
   assert.match(renderEvents, /button\.dataset\.eventId = event\.id/);
@@ -3999,6 +4128,80 @@ test("mobile Neon Pass displays free and paid rewards in side-by-side columns by
   assert.match(renderer, /pass-track-column-premium">\$\{rewards\("premium"\)\}/);
   assert.match(style, /@media \(max-width: 650px\)[\s\S]*\.battle-pass-level-card\s*\{[^}]*grid-template-areas:\s*"free heading premium"/);
   assert.match(style, /@media \(max-width: 650px\)[\s\S]*\.pass-level-rewards\s*\{\s*display:\s*contents/);
+});
+
+test("special skins show only owned categories with per-ship eliminations", () => {
+  const rendererStart = app.indexOf("function renderSpecialSkins()");
+  const rendererEnd = app.indexOf("\nfunction sortSkinsByRarity(", rendererStart);
+  const renderer = app.slice(rendererStart, rendererEnd);
+  const categories = { innerHTML: "" };
+  const list = { innerHTML: "", setAttribute(name, value) { this[name] = value; } };
+  const specialSkins = {
+    "ship-popstar-white": {
+      id: "ship-popstar-white",
+      name: { "pt-BR": "Pop-Star Branco" },
+      color: "#fff",
+      description: { "pt-BR": "Evento" }
+    },
+    "ship-special-ice": {
+      id: "ship-special-ice",
+      name: { "pt-BR": "Gelo" },
+      color: "#a7edff",
+      description: { "pt-BR": "Congela inimigos." }
+    },
+    "ship-popstar-pink": {
+      id: "ship-popstar-pink",
+      name: { "pt-BR": "Pop-Star Rosa" },
+      color: "#ff1e8a",
+      description: { "pt-BR": "Parceria" }
+    }
+  };
+  const context = {
+    skinData: {},
+    account: { specialSkinEliminations: { "ship-special-ice": 9000 } },
+    ownedSkins: new Set(["ship-special-ice"]),
+    SPECIAL_SKIN_GROUPS: [
+      { id: "events", titleKey: "specialSkinsEvents", skinIds: ["ship-popstar-white"] },
+      { id: "special", titleKey: "specialSkinsSpecial", skinIds: ["ship-special-ice"] },
+      { id: "partnerships", titleKey: "specialSkinsPartnerships", skinIds: ["ship-popstar-pink"] }
+    ],
+    SPECIAL_SKIN_KILL_MILESTONES: [200, 600, 800, 2000, 4000, 9000],
+    activeSpecialSkinCategory: "",
+    language: "pt-BR",
+    findSkin: (id) => specialSkins[id],
+    localizedText: (value) => typeof value === "string" ? value : value?.["pt-BR"] || "",
+    skinVisualClass: () => "skin-visual",
+    escapeHtml: (value) => String(value),
+    t: (key) => ({
+      specialSkinsEvents: "Eventos",
+      specialSkinsSpecial: "Especiais",
+      specialSkinsPartnerships: "Parcerias",
+      specialSkinEliminations: "Eliminações: {amount}",
+      specialSkinMaxColor: "Cor máxima alcançada"
+    }[key] || key),
+    specialSkinKillTier: (count) =>
+      [200, 600, 800, 2000, 4000, 9000].filter((milestone) => count >= milestone).length,
+    $(selector) {
+      return selector === "#special-skin-categories" ? categories : list;
+    }
+  };
+  runInNewContext(`${renderer}\nglobalThis.renderSpecialSkins = renderSpecialSkins;`, context);
+  context.renderSpecialSkins();
+  assert.match(categories.innerHTML, /data-special-skin-category="special"/);
+  assert.match(categories.innerHTML, /data-special-skin-category="events"/);
+  assert.match(categories.innerHTML, /data-special-skin-category="partnerships"/);
+  assert.match(list.innerHTML, /Gelo/);
+  assert.match(list.innerHTML, /Eliminações: 9\.000/);
+  assert.match(list.innerHTML, /kill-tier-6/);
+  assert.doesNotMatch(list.innerHTML, /Pop-Star/);
+  assert.equal(context.activeSpecialSkinCategory, "special");
+  assert.match(html, /data-screen="special-skins"/);
+  assert.match(html, /id="screen-special-skins"/);
+  assert.match(html, /id="special-skin-categories"/);
+  assert.match(html, /id="special-skin-list"/);
+  assert.match(app, /target\.dataset\.specialSkinCategory[\s\S]*renderSpecialSkins\(\)/);
+  assert.match(style, /\.special-skins-quick-button[\s\S]*background:\s*#fff/);
+  assert.match(style, /\.special-skin-card\.kill-tier-6/);
 });
 
 test("ranked mode stays release-gated in the responsive quick menu", () => {

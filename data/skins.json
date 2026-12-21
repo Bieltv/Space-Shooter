@@ -1836,6 +1836,54 @@
         }
       },
       {
+        "id": "ship-popstar-white",
+        "rarity": "mythic",
+        "color": "#ffffff",
+        "accentColor": "#93c5fd",
+        "shape": "popstar-ship",
+        "name": {
+          "pt-BR": "Pop-Star Branco - Nave",
+          "en": "Pop-Star White - Ship"
+        },
+        "description": {
+          "pt-BR": "Uma nave Pop-Star branca, conquistada ao concluir o evento Solar Neon.",
+          "en": "A white Pop-Star ship, earned by completing the Neon Solar event."
+        },
+        "popstar": {
+          "colors": {
+            "primary": "#ffffff",
+            "secondary": "#dbeafe",
+            "core": "#ffffff",
+            "glow": "#93c5fd"
+          },
+          "baseShape": "heart_wing_delta",
+          "strokeWidth": 2.5,
+          "fillOpacity": 0.16,
+          "vertices": [
+            [0, -1],
+            [0.32, -0.35],
+            [0.95, -0.45],
+            [0.72, 0.25],
+            [0.42, 0.85],
+            [0, 0.52],
+            [-0.42, 0.85],
+            [-0.72, 0.25],
+            [-0.95, -0.45],
+            [-0.32, -0.35]
+          ],
+          "innerAccent": [
+            [0, -0.55],
+            [0.25, 0.1],
+            [0, 0.3],
+            [-0.25, 0.1]
+          ],
+          "thrusterSockets": [
+            [-0.35, 0.78],
+            [0.35, 0.78]
+          ]
+        }
+      },
+      {
         "id": "ship-halley",
         "rarity": "mythic",
         "color": "#f4feff",
