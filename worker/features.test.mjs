@@ -829,6 +829,40 @@ test("January offers and the blue card-token event match their scheduled rewards
   assert.match(style, /\.card-token-symbol/);
 });
 
+test("Neon Store purchase rewards are visible in the inbox and notification badge", () => {
+  const start = app.indexOf("function isInboxRewardVisible(");
+  const end = app.indexOf("\nfunction updateInboxBadge(", start);
+  const context = {};
+  runInNewContext(
+    `${app.slice(start, end)}\nglobalThis.isInboxRewardVisible = isInboxRewardVisible;`,
+    context
+  );
+  assert.equal(context.isInboxRewardVisible({ source: "neon-store" }), true);
+  assert.equal(context.isInboxRewardVisible({ source: "friend-gift" }), true);
+  assert.equal(context.isInboxRewardVisible({ source: "untrusted-source" }), false);
+  assert.match(app, /isInboxRewardVisible\(reward\) && !reward\.claimed/);
+  assert.match(app, /account\.inbox\.rewards\.filter\(isInboxRewardVisible\)/);
+});
+
+test("New Year pack timer can be cleared when switching accounts", () => {
+  const declaration = app.match(/^let newYearStartPackTimeout;$/m)?.[0];
+  assert.ok(declaration, "New Year pack timer should be declared with app state");
+  const start = app.indexOf("function scheduleNewYearStartPackRerender(");
+  const end = app.indexOf("\nfunction vaultItemName(", start);
+  const context = {
+    storeData: null,
+    account: null,
+    clearTimeout,
+    timestamp: () => 0,
+    Date,
+    setTimeout
+  };
+  runInNewContext(
+    `${declaration}\n${app.slice(start, end)}\nscheduleNewYearStartPackRerender();`,
+    context
+  );
+});
+
 test("ADM redemption falls back when the master panel is not configured", () => {
   assert.match(app, /response\.status !== 401 && response\.status !== 503/);
   assert.match(app, /cloudRequest\("\/api\/adm\/activate"/);
@@ -1849,8 +1883,8 @@ test("background music settings apply the saved volume, mute, and menu/game filt
     assert.match(serviceWorker, /"\.\/SONS\/NaveEspacialMotor\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremeventos\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremskins\.mpeg"/);
-    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v112`/);
-    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=118"/);
+    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v113`/);
+    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=119"/);
     assert.match(serviceWorker, /"\.\/css\/style\.css\?v=84"/);
     assert.match(serviceWorker, /"\.\/data\/clan-crests\.json"/);
     assert.match(serviceWorker, /"\.\/data\/skins\.json\?v=120"/);

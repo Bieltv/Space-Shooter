@@ -2029,6 +2029,7 @@ let toastTimeout;
 let offerTimer;
 let passPresaleTimeout;
 let diamondOfferTimeout;
+let newYearStartPackTimeout;
 let bossAlertTimeout;
 let reviveOfferTimer = null;
 let modifierOfferInterval = null;
@@ -6660,11 +6661,15 @@ function localizedText(value) {
   return value?.[language] || value?.["pt-BR"] || "";
 }
 
+function isInboxRewardVisible(reward) {
+  return ["promo-code", "admin", "friend-gift", "neon-store"].includes(reward?.source);
+}
+
 function updateInboxBadge() {
   const count = account
     ? account.inbox.messages.filter((message) => !message.read).length +
     account.inbox.rewards.filter((reward) =>
-      ["promo-code", "admin", "friend-gift"].includes(reward.source) && !reward.claimed
+      isInboxRewardVisible(reward) && !reward.claimed
     ).length +
     friendsData.incoming.length
     : 0;
@@ -10193,7 +10198,7 @@ function renderInbox() {
   }
   const entries = activeInboxTab === "messages"
     ? account.inbox.messages
-    : account.inbox.rewards.filter((reward) => ["promo-code", "admin", "friend-gift"].includes(reward.source));
+    : account.inbox.rewards.filter(isInboxRewardVisible);
   const friendRequests = activeInboxTab === "messages" ? friendsData.incoming : [];
   if (!entries.length && !friendRequests.length) {
     const empty = document.createElement("p");
