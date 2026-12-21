@@ -1750,6 +1750,7 @@ const MAX_GAME_SCORE = 10_000_000_000;
 const ADM_BALANCE = MAX_CURRENCY_BALANCE;
 const BOSS_INTERVAL_SECONDS = 70;
 const FROST_TOKEN_EVENT_ID = "corrida-tokens-geada-2026";
+const CARD_TOKEN_EVENT_ID = "vai-uma-carta-ai-2027";
 const YETI_EVENT_ID = "natal-yeti-2026";
 const SCORE_EVENT_ID = "pontuacao-neon-2027";
 const CLOSE_CALL_EVENT_ID = "por-um-triz-2027";

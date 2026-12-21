@@ -765,6 +765,7 @@ test("Frost Token Rush isolates its currency and one-day multiplier from the Neo
 });
 
 test("January offers and the blue card-token event match their scheduled rewards", () => {
+  assert.match(app, /const CARD_TOKEN_EVENT_ID = "vai-uma-carta-ai-2027";/);
   const loginEvent = store.neonLoginEvent;
   assert.deepEqual(loginEvent.rewards.find((reward) => reward.day === 10), {
     day: 10, type: "diamonds", amount: 150
@@ -1883,8 +1884,8 @@ test("background music settings apply the saved volume, mute, and menu/game filt
     assert.match(serviceWorker, /"\.\/SONS\/NaveEspacialMotor\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremeventos\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremskins\.mpeg"/);
-    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v113`/);
-    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=119"/);
+    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v114`/);
+    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=120"/);
     assert.match(serviceWorker, /"\.\/css\/style\.css\?v=84"/);
     assert.match(serviceWorker, /"\.\/data\/clan-crests\.json"/);
     assert.match(serviceWorker, /"\.\/data\/skins\.json\?v=120"/);
