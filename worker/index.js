@@ -377,7 +377,7 @@ function sanitizeGameState(value) {
     "solar_earth_banner",
     ...(Array.isArray(state.ownedProfileFrames)
       ? state.ownedProfileFrames.filter((id) =>
-        ["default_cyan", "cyber_matrix", "aurora_boreal", "sol_e_terra", "solar_earth_banner", "popstar_pack_rgb", "newyear-fireworks"].includes(id))
+        ["default_cyan", "cyber_matrix", "aurora_boreal", "sol_e_terra", "solar_earth_banner", "popstar_pack_rgb", "newyear-fireworks", "feliz-navidad-2026"].includes(id))
       : [])
   ])];
   state.equippedProfileFrame = state.ownedProfileFrames.includes(state.equippedProfileFrame)
@@ -1418,7 +1418,7 @@ async function giftPlayer(request, env, admin, uid) {
   const badgeId = body.badgeId;
   const color = body.color;
   const validFrameIds = new Set([
-    "default_cyan", "cyber_matrix", "aurora_boreal", "sol_e_terra", "solar_earth_banner", "newyear-fireworks"
+    "default_cyan", "cyber_matrix", "aurora_boreal", "sol_e_terra", "solar_earth_banner", "newyear-fireworks", "feliz-navidad-2026"
   ]);
   const validSkinGift = type === "skin" &&
     typeof skinId === "string" && /^[a-z0-9-]{1,60}$/i.test(skinId);
@@ -2175,10 +2175,12 @@ function mergeFriendGiftState(currentState, nextState) {
     const incomingById = new Map(incomingMessages
       .filter((message) => message && typeof message.id === "string")
       .map((message) => [message.id, message]));
-    const preservedMessages = currentMessages.map((message) => ({
-      ...message,
-      read: incomingById.get(message.id)?.read === true
-    }));
+    const preservedMessages = currentMessages
+      .filter((message) => incomingById.has(message.id))
+      .map((message) => ({
+        ...message,
+        read: incomingById.get(message.id)?.read === true
+      }));
     const preservedIds = new Set(preservedMessages.map((message) => message.id));
     state.inbox = {
       ...(nextState.inbox && typeof nextState.inbox === "object" ? nextState.inbox : {}),

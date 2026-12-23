@@ -2004,9 +2004,10 @@ test("background music settings apply the saved volume, mute, and menu/game filt
     assert.match(serviceWorker, /"\.\/SONS\/NaveEspacialMotor\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremeventos\.mpeg"/);
     assert.match(serviceWorker, /"\.\/SONS\/entraremskins\.mpeg"/);
-    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v115`/);
-    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=121"/);
-    assert.match(serviceWorker, /"\.\/css\/style\.css\?v=85"/);
+    assert.match(serviceWorker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v116`/);
+    assert.match(serviceWorker, /"\.\/js\/app\.js\?v=122"/);
+    assert.match(serviceWorker, /"\.\/css\/style\.css\?v=86"/);
+    assert.match(serviceWorker, /"\.\/VIDEOS\/FelizNavidad\.mp4"/);
     assert.match(serviceWorker, /"\.\/data\/clan-crests\.json"/);
     assert.match(serviceWorker, /"\.\/data\/skins\.json\?v=121"/);
     assert.match(serviceWorker, /"\.\/data\/events\.json\?v=122"/);
@@ -2014,7 +2015,7 @@ test("background music settings apply the saved volume, mute, and menu/game filt
     assert.match(app, /"data\/events\.json\?v=122"/);
     assert.match(serviceWorker, /"\.\/data\/store\.json\?v=121"/);
     assert.match(serviceWorker, /"\.\/data\/badges\.json\?v=1"/);
-    assert.match(serviceWorker, /"\.\/data\/profile-frames\.json\?v=1"/);
+    assert.match(serviceWorker, /"\.\/data\/profile-frames\.json\?v=2"/);
   });
 });
 
@@ -2337,7 +2338,7 @@ test("Giants' Roulette has exact odds, a complete Pop-Star set, and persistent f
         .some((skin) => skin.id === id && skin.rarity === "mythic" && skin.popstar)));
   }
   assert.match(worker, /state\.giantRouletteTickets = boundedInteger\(state\.giantRouletteTickets, Number\.MAX_SAFE_INTEGER\)/);
-  assert.match(worker, /"popstar_pack_rgb"\]\.includes\(id\)/);
+  assert.match(worker, /"popstar_pack_rgb", "newyear-fireworks", "feliz-navidad-2026"\]\.includes\(id\)/);
   assert.match(app, /element\.style\.backgroundImage = artworkUri \? `url\("\$\{artworkUri\}"\)` : ""/);
   assert.match(app, /giantRouletteTickets: boundedInteger\(nextAccount\.giantRouletteTickets, Number\.MAX_SAFE_INTEGER\)/);
 });
@@ -3044,10 +3045,13 @@ test("admin gifts unlock cataloged profile frames, badges, and name colors when 
   );
   const rewards = [
     { id: "frame-gift", type: "profile-frame", frameId: "sol_e_terra", source: "admin", claimed: false },
+    { id: "feliz-navidad-2026", type: "profile-frame", frameId: "feliz-navidad-2026", source: "holiday-gift", claimed: false },
     { id: "badge-gift", type: "badge", badgeId: "badge-one", source: "admin", claimed: false },
     { id: "color-gift", type: "name-color", color: "gold", source: "admin", claimed: false }
   ];
   const context = {
+    CHRISTMAS_VIDEO_FRAME_ID: "feliz-navidad-2026",
+    CHRISTMAS_VIDEO_FRAME_START_AT: 0,
     account: {
       ownedSkins: [],
       ownedProfileFrames: ["default_cyan"],
@@ -3055,7 +3059,7 @@ test("admin gifts unlock cataloged profile frames, badges, and name colors when 
       badges: {},
       inbox: { rewards }
     },
-    profileFrameData: { frames: [{ id: "sol_e_terra" }] },
+    profileFrameData: { frames: [{ id: "sol_e_terra" }, { id: "feliz-navidad-2026" }] },
     badgeData: { badges: [{ id: "badge-one" }] },
     NAME_COLORS: { gold: {} },
     skinCategories: ["ship", "shield", "shot"],
@@ -3072,9 +3076,117 @@ test("admin gifts unlock cataloged profile frames, badges, and name colors when 
   runInNewContext(`${claimSource}\nglobalThis.claimInboxReward = claimInboxReward;`, context);
   for (const reward of rewards) context.claimInboxReward(reward.id);
   assert.ok(context.account.ownedProfileFrames.includes("sol_e_terra"));
+  assert.ok(context.account.ownedProfileFrames.includes("feliz-navidad-2026"));
   assert.ok(context.account.badges["badge-one"]);
   assert.ok(context.account.ownedNameColors.includes("gold"));
   assert.ok(context.account.inbox.rewards.every((reward) => reward.claimed));
+});
+
+test("the Christmas video frame reward is delivered once from December 24 and stays claimable", () => {
+  const helperStart = app.indexOf("function trimInboxRewards(");
+  const helperEnd = app.indexOf("\nconst VAULT_ITEM_TYPES", helperStart);
+  const startAt = Date.parse("2026-12-24T00:00:00-03:00");
+  const context = {
+    CHRISTMAS_VIDEO_FRAME_ID: "feliz-navidad-2026",
+    CHRISTMAS_VIDEO_FRAME_START_AT: startAt
+  };
+  runInNewContext(
+    `${app.slice(helperStart, helperEnd)}\n` +
+      "globalThis.ensureChristmasVideoFrameReward = ensureChristmasVideoFrameReward;",
+    context
+  );
+  assert.equal(context.ensureChristmasVideoFrameReward([], [], startAt - 1).length, 0);
+  const gift = context.ensureChristmasVideoFrameReward([], [], startAt);
+  assert.equal(gift.length, 1);
+  assert.equal(gift[0].type, "profile-frame");
+  assert.equal(gift[0].source, "holiday-gift");
+  assert.equal(context.ensureChristmasVideoFrameReward(gift, [], startAt).length, 1);
+  assert.equal(context.ensureChristmasVideoFrameReward([], ["feliz-navidad-2026"], startAt).length, 0);
+  assert.match(app, /\["coins", "diamonds", "skin", "profile-frame"\]/);
+  assert.match(app, /"promo-code", "admin", "friend-gift", "neon-store", "holiday-gift"/);
+  assert.match(app, /"data\/profile-frames\.json\?v=2"/);
+  assert.equal(profileFrames.frames.find((frame) => frame.id === "feliz-navidad-2026")?.videoSrc,
+    "./VIDEOS/FelizNavidad.mp4");
+});
+
+test("profile frame videos are paused and removed when their profile closes", () => {
+  const start = app.indexOf("function removeProfileFrameVideo(");
+  const end = app.indexOf("\nfunction applyProfileFrame(", start);
+  let paused = false;
+  let removed = false;
+  let videoClassRemoved = false;
+  const video = {
+    classList: { contains: (name) => name === "profile-frame-video" },
+    pause() { paused = true; },
+    remove() { removed = true; }
+  };
+  const element = {
+    children: [video],
+    classList: { remove: (name) => { videoClassRemoved = name === "frame-video"; } }
+  };
+  const context = { element };
+  runInNewContext(
+    `${app.slice(start, end)}\nremoveProfileFrameVideo(element);`,
+    context
+  );
+  assert.equal(paused, true);
+  assert.equal(removed, true);
+  assert.equal(videoClassRemoved, true);
+});
+
+test("clearing inbox messages preserves unread messages and every reward", () => {
+  const start = app.indexOf("function clearReadInboxMessages()");
+  const end = app.indexOf("\nfunction renderDiamondPackages()", start);
+  const savedRewards = [{ id: "reward", type: "profile-frame", claimed: false }];
+  const context = {
+    account: {
+      inbox: {
+        messages: [
+          { id: "read-one", read: true },
+          { id: "unread", read: false },
+          { id: "read-two", read: true }
+        ],
+        rewards: savedRewards
+      }
+    },
+    language: "pt-BR",
+    window: { confirm: () => true },
+    t: (key) => key,
+    showToast() {},
+    persistAccount(nextAccount) {
+      context.account = nextAccount;
+    }
+  };
+  runInNewContext(
+    `${app.slice(start, end)}\nglobalThis.clearReadInboxMessages = clearReadInboxMessages;`,
+    context
+  );
+  context.clearReadInboxMessages();
+  assert.deepEqual(context.account.inbox.messages.map(({ id }) => id), ["unread"]);
+  assert.deepEqual(context.account.inbox.rewards, savedRewards);
+});
+
+test("clearing a read friend-pass notice does not remove the gifted pass", () => {
+  const start = worker.indexOf("function mergeFriendGiftState(");
+  const end = worker.indexOf("\nasync function saveCurrentUser(", start);
+  const context = {};
+  runInNewContext(
+    `${worker.slice(start, end)}\nglobalThis.mergeFriendGiftState = mergeFriendGiftState;`,
+    context
+  );
+  const merged = context.mergeFriendGiftState(
+    {
+      battlePass: { premium: true },
+      inbox: { messages: [{ id: "pass-gift", source: "friend-pass-gift", read: true }] }
+    },
+    {
+      battlePass: { premium: false },
+      inbox: { messages: [], rewards: [{ id: "unclaimed", claimed: false }] }
+    }
+  );
+  assert.equal(merged.battlePass.premium, true);
+  assert.deepEqual([...merged.inbox.messages], []);
+  assert.equal(merged.inbox.rewards[0].id, "unclaimed");
 });
 
 test("the December maintenance screen blocks ADM too and the home menu has Christmas styling", () => {

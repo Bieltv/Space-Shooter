@@ -14,11 +14,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=85">
+  <link rel="stylesheet" href="css/style.css?v=86">
   <script defer src="js/config.js"></script>
   <script defer src="js/weekly-competition.js"></script>
   <script defer src="js/neon-league.js"></script>
-  <script defer src="js/app.js?v=121"></script>
+  <script defer src="js/app.js?v=122"></script>
 </head>
 
 <body>
@@ -1207,6 +1207,10 @@
             data-inbox-tab="messages" data-i18n="messages">Mensagens</button>
           <button type="button" role="tab" id="inbox-rewards-tab" aria-controls="inbox-list" aria-selected="false"
             data-inbox-tab="rewards" data-i18n="rewards">Recompensas</button>
+        </div>
+        <div class="inbox-actions">
+          <button type="button" class="small-button" id="clear-inbox-messages" data-i18n="inboxClearReadMessages"
+            disabled>Limpar mensagens lidas</button>
         </div>
         <div class="inbox-list" id="inbox-list" role="tabpanel" aria-labelledby="inbox-messages-tab"></div>
         <button class="neon-button back-button" data-screen="home" data-i18n="back">Voltar</button>

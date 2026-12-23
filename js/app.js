@@ -1,5 +1,7 @@
 const GAME_PATCH_RELEASE_AT = Date.parse("2026-12-01T00:00:00-03:00");
 const GAME_VERSION_12_RELEASE_AT = Date.parse("2027-01-01T00:00:00-03:00");
+const CHRISTMAS_VIDEO_FRAME_ID = "feliz-navidad-2026";
+const CHRISTMAS_VIDEO_FRAME_START_AT = Date.parse("2026-12-24T00:00:00-03:00");
 const SCHEDULED_UPDATE_START_AT = Date.parse("2026-12-31T23:00:00-03:00");
 const SCHEDULED_UPDATE_END_AT = Date.parse("2027-01-01T02:00:00-03:00");
 const GAME_VERSION_BEFORE_PATCH = "1.0.15";
@@ -698,6 +700,10 @@ const translations = {
     accuracyMiss: "Errou! Tente novamente quando o tempo terminar.",
     accuracyMissed: "O tempo acabou. Tente novamente em 6 horas.",
     inboxMessagesEmpty: "Nenhuma mensagem por enquanto.", inboxRewardsEmpty: "Nenhuma recompensa de código promocional.",
+    inboxClearReadMessages: "Limpar mensagens lidas",
+    inboxClearReadConfirm: "Apagar {count} mensagens lidas? Mensagens não lidas e recompensas serão mantidas.",
+    inboxMessagesCleared: "Mensagens lidas removidas.",
+    christmasFrameRewardReceived: "Presente de Natal: resgate esta moldura permanente. O vídeo também fica disponível aqui para reprodução.",
     claimReward: "Resgatar", rewardClaimed: "Resgatada", inboxWelcomeTitle: "Boas-vindas ao Neon Void",
     inboxWelcomeBody: "Sua conta está pronta. As recompensas de códigos promocionais aparecem na aba Recompensas.",
     luckDropSkinReward: "Skin recebida: {name} ({rarity}).",
@@ -1553,6 +1559,10 @@ const translations = {
     accuracyMiss: "Miss! Try again when the cooldown ends.",
     accuracyMissed: "Time ran out. Try again in 6 hours.",
     inboxMessagesEmpty: "No messages yet.", inboxRewardsEmpty: "No promo code rewards.",
+    inboxClearReadMessages: "Clear read messages",
+    inboxClearReadConfirm: "Delete {count} read messages? Unread messages and rewards will be kept.",
+    inboxMessagesCleared: "Read messages removed.",
+    christmasFrameRewardReceived: "Christmas gift: claim this permanent frame. The video will also remain available here to replay.",
     claimReward: "Claim", rewardClaimed: "Claimed", inboxWelcomeTitle: "Welcome to Neon Void",
     inboxWelcomeBody: "Your account is ready. Promo code rewards appear in the Rewards tab.",
     luckDropSkinReward: "Skin received: {name} ({rarity}).",
@@ -3152,6 +3162,20 @@ function trimInboxRewards(rewards) {
   return [...claimed, ...pending].sort((first, second) => first.createdAt - second.createdAt);
 }
 
+function ensureChristmasVideoFrameReward(rewards, ownedFrames, now = Date.now()) {
+  if (now < CHRISTMAS_VIDEO_FRAME_START_AT ||
+    ownedFrames.includes(CHRISTMAS_VIDEO_FRAME_ID) ||
+    rewards.some((reward) => reward.id === CHRISTMAS_VIDEO_FRAME_ID)) return rewards;
+  return trimInboxRewards([...rewards, {
+    id: CHRISTMAS_VIDEO_FRAME_ID,
+    type: "profile-frame",
+    frameId: CHRISTMAS_VIDEO_FRAME_ID,
+    source: "holiday-gift",
+    createdAt: CHRISTMAS_VIDEO_FRAME_START_AT,
+    claimed: false
+  }]);
+}
+
 const VAULT_ITEM_TYPES = new Set([
   "luck-drop", "luck-day-drop", "mission-drop", "pass-drop", "weekly-drop", "special-box", "welcome-pack"
 ]);
@@ -3374,11 +3398,13 @@ function normalizeAccount(nextAccount) {
   const messages = updatePatchAnnouncement(savedMessages);
   const rewards = Array.isArray(savedInbox.rewards) ? savedInbox.rewards
     .filter((reward) => reward && typeof reward.id === "string" &&
-      ["coins", "diamonds", "skin"].includes(reward.type) &&
+      ["coins", "diamonds", "skin", "profile-frame"].includes(reward.type) &&
       Number.isSafeInteger(reward.createdAt) && Number.isFinite(new Date(reward.createdAt).getTime()) &&
       (reward.type === "skin"
         ? typeof reward.skinId === "string" && Number.isSafeInteger(reward.fallbackCoins)
-        : Number.isSafeInteger(reward.amount) && reward.amount >= 0))
+        : reward.type === "profile-frame"
+          ? typeof reward.frameId === "string" && /^[a-z0-9_-]{1,60}$/i.test(reward.frameId)
+          : Number.isSafeInteger(reward.amount) && reward.amount >= 0))
     .map((reward) => ({ ...reward, claimed: reward.claimed === true })) : [];
   const redeemedPromoCodes = Array.isArray(nextAccount.redeemedPromoCodes)
     ? [...new Set(nextAccount.redeemedPromoCodes
@@ -3407,6 +3433,7 @@ function normalizeAccount(nextAccount) {
     "aurora_boreal",
     ...(Array.isArray(nextAccount.ownedProfileFrames) ? nextAccount.ownedProfileFrames : [])
   ].filter((id) => typeof id === "string" && /^[a-z0-9_-]{1,60}$/i.test(id)))];
+  const inboxRewards = ensureChristmasVideoFrameReward(rewards, ownedProfileFrames);
   const equippedProfileFrame = ownedProfileFrames.includes(nextAccount.equippedProfileFrame)
     ? nextAccount.equippedProfileFrame
     : "default_cyan";
@@ -3755,7 +3782,7 @@ function normalizeAccount(nextAccount) {
     battlePass,
     luckDropsOpened: Number.isSafeInteger(nextAccount.luckDropsOpened) && nextAccount.luckDropsOpened >= 0 ? nextAccount.luckDropsOpened : 0,
     redeemedPromoCodes,
-    inbox: { messages, rewards: trimInboxRewards(rewards) },
+    inbox: { messages, rewards: inboxRewards },
     welcomeOffer: {
       available: savedWelcomeOffer.available === true,
       purchased: savedWelcomeOffer.purchased === true,
@@ -6710,7 +6737,7 @@ function localizedText(value) {
 }
 
 function isInboxRewardVisible(reward) {
-  return ["promo-code", "admin", "friend-gift", "neon-store"].includes(reward?.source);
+  return ["promo-code", "admin", "friend-gift", "neon-store", "holiday-gift"].includes(reward?.source);
 }
 
 function updateInboxBadge() {
@@ -7794,6 +7821,17 @@ function profileFrameArtworkUri(frame) {
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
 
+function removeProfileFrameVideo(element) {
+  if (!element) return;
+  const video = [...element.children].find((child) =>
+    child.classList.contains("profile-frame-video"));
+  if (video) {
+    video.pause();
+    video.remove();
+  }
+  element.classList.remove("frame-video");
+}
+
 function applyProfileFrame(element, frameId) {
   if (!element || !profileFrameData) return;
   const requestedFrame = profileFrameData.frames.find((item) => item.id === frameId);
@@ -7802,6 +7840,30 @@ function applyProfileFrame(element, frameId) {
     ? requestedFrame
     : profileFrameData.frames[0];
   if (!frame) return;
+  let backgroundVideo = [...element.children].find((child) =>
+    child.classList.contains("profile-frame-video"));
+  if (frame.videoSrc) {
+    if (!backgroundVideo) {
+      backgroundVideo = document.createElement("video");
+      backgroundVideo.className = "profile-frame-video";
+      backgroundVideo.autoplay = true;
+      backgroundVideo.loop = true;
+      backgroundVideo.muted = true;
+      backgroundVideo.playsInline = true;
+      backgroundVideo.setAttribute("muted", "");
+      backgroundVideo.preload = "metadata";
+      backgroundVideo.tabIndex = -1;
+      backgroundVideo.setAttribute("aria-hidden", "true");
+      element.prepend(backgroundVideo);
+    }
+    if (backgroundVideo.getAttribute("src") !== frame.videoSrc) {
+      backgroundVideo.src = frame.videoSrc;
+      backgroundVideo.load();
+    }
+  } else {
+    removeProfileFrameVideo(element);
+  }
+  element.classList.toggle("frame-video", Boolean(frame.videoSrc));
   const artworkUri = profileFrameArtworkUri(frame);
   element.classList.toggle("frame-artwork", Boolean(artworkUri));
   element.classList.toggle("frame-scanline", frame.detalhes.animacao === "scanline");
@@ -7994,7 +8056,9 @@ function renderOwnProfile() {
         button.type = "button";
         button.className = "profile-frame-option";
         button.setAttribute("aria-pressed", String(account.equippedProfileFrame === frame.id));
-        button.textContent = localizedText(frame.nome);
+        const label = document.createElement("span");
+        label.textContent = localizedText(frame.nome);
+        button.append(label);
         applyProfileFrame(button, frame.id);
         button.addEventListener("click", () => persistAccount({ ...account, equippedProfileFrame: frame.id }));
         return button;
@@ -10234,6 +10298,12 @@ function renderInbox() {
   const list = $("#inbox-list");
   if (!list) return;
   updateInboxBadge();
+  const clearMessagesButton = $("#clear-inbox-messages");
+  if (clearMessagesButton) {
+    const readCount = account?.inbox.messages.filter((message) => message.read).length || 0;
+    clearMessagesButton.hidden = activeInboxTab !== "messages";
+    clearMessagesButton.disabled = readCount === 0;
+  }
   $$("[data-inbox-tab]").forEach((tab) => {
     const selected = tab.dataset.inboxTab === activeInboxTab;
     tab.setAttribute("aria-selected", String(selected));
@@ -10271,15 +10341,22 @@ function renderInbox() {
           skinData.categories[category].some((item) => item.id === entry.skinId)
         )]?.find((item) => item.id === entry.skinId)
         : null;
+      const profileFrame = entry.type === "profile-frame"
+        ? profileFrameData?.frames.find((frame) => frame.id === entry.frameId)
+        : null;
       title.textContent = entry.type === "skin"
         ? localizedText(skin?.name) || entry.skinId
-        : entry.type === "diamonds"
-          ? t("diamondsAmount").replace("{amount}", entry.amount.toLocaleString(language))
-          : `${entry.amount.toLocaleString(language)} ${t("coins")}`;
+        : entry.type === "profile-frame"
+          ? localizedText(profileFrame?.nome) || entry.frameId
+          : entry.type === "diamonds"
+            ? t("diamondsAmount").replace("{amount}", entry.amount.toLocaleString(language))
+            : `${entry.amount.toLocaleString(language)} ${t("coins")}`;
       if (entry.source === "admin") {
         copy.textContent = t("adminGiftReceived");
       } else if (entry.source === "friend-gift") {
         copy.textContent = t("friendGiftReceived").replace("{username}", entry.senderUsername || t("player"));
+      } else if (entry.source === "holiday-gift") {
+        copy.textContent = t("christmasFrameRewardReceived");
       } else if (entry.source === "promo-code") {
         copy.textContent = t("promoRewardDetails")
           .replace("{title}", localizedText(entry.promoTitle) || t("rewards"))
@@ -10302,6 +10379,19 @@ function renderInbox() {
     date.textContent = new Date(entry.createdAt).toLocaleString(language);
     card.append(title, copy, date);
     if (activeInboxTab === "rewards") {
+      if (entry.type === "profile-frame" && entry.frameId === CHRISTMAS_VIDEO_FRAME_ID) {
+        const frame = profileFrameData?.frames.find((item) => item.id === entry.frameId);
+        if (frame?.videoSrc) {
+          const video = document.createElement("video");
+          video.className = "inbox-video-preview";
+          video.controls = true;
+          video.playsInline = true;
+          video.preload = "metadata";
+          video.src = frame.videoSrc;
+          video.setAttribute("aria-label", localizedText(frame.nome));
+          card.append(video);
+        }
+      }
       const claim = document.createElement("button");
       claim.className = "small-button";
       claim.type = "button";
@@ -10313,6 +10403,26 @@ function renderInbox() {
     return card;
   });
   list.replaceChildren(...requestCards, ...messageCards);
+}
+
+function clearReadInboxMessages() {
+  if (!account) return;
+  const readCount = account.inbox.messages.filter((message) => message.read).length;
+  if (!readCount) return;
+  const confirmation = t("inboxClearReadConfirm").replace("{count}", readCount.toLocaleString(language));
+  if (!window.confirm(confirmation)) return;
+  try {
+    persistAccount({
+      ...account,
+      inbox: {
+        ...account.inbox,
+        messages: account.inbox.messages.filter((message) => !message.read)
+      }
+    });
+    showToast(t("inboxMessagesCleared"));
+  } catch (error) {
+    showToast(error.message);
+  }
 }
 
 function renderDiamondPackages() {
@@ -12040,7 +12150,10 @@ async function claimNeonStoreInboxReward(rewardId) {
 
 function claimInboxReward(rewardId) {
   const reward = account?.inbox.rewards.find((entry) => entry.id === rewardId);
-  if (!reward || !["promo-code", "admin", "friend-gift", "neon-store"].includes(reward.source) || reward.claimed) return;
+  if (!reward || !["promo-code", "admin", "friend-gift", "neon-store", "holiday-gift"].includes(reward.source) || reward.claimed) return;
+  if (reward.source === "holiday-gift" &&
+    (reward.id !== CHRISTMAS_VIDEO_FRAME_ID || reward.frameId !== CHRISTMAS_VIDEO_FRAME_ID ||
+      Date.now() < CHRISTMAS_VIDEO_FRAME_START_AT)) return;
   if (reward.source === "neon-store") {
     void claimNeonStoreInboxReward(rewardId);
     return;
@@ -14695,6 +14808,23 @@ function scheduleScheduledUpdate() {
   }
 }
 
+function scheduleChristmasFrameDelivery() {
+  const delay = CHRISTMAS_VIDEO_FRAME_START_AT - Date.now();
+  if (delay <= 0) return;
+  setTimeout(() => {
+    if (Date.now() < CHRISTMAS_VIDEO_FRAME_START_AT) {
+      scheduleChristmasFrameDelivery();
+      return;
+    }
+    if (!account) return;
+    try {
+      persistAccount(account);
+    } catch (error) {
+      showToast(error.message);
+    }
+  }, Math.min(delay, 2_147_483_647));
+}
+
 function escapeHtml(value) {
   return value.replace(/[&<>"']/g, (character) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -14721,6 +14851,10 @@ function showScreen(name) {
     !account?.adminMode) {
     showToast(t("battlePassUnavailable"));
     return;
+  }
+  if (name !== "profile") removeProfileFrameVideo(document.querySelector(".profile-summary"));
+  if (name !== "inbox") {
+    $$(".inbox-video-preview").forEach((video) => video.pause());
   }
   if (name !== "accuracy" && accuracyAttemptActive) finishAccuracyAttempt(false);
   $$(".screen").forEach((screen) => {
@@ -20246,6 +20380,7 @@ async function initialize() {
   loadSettings();
   $("#scheduled-update-dialog").addEventListener("cancel", (event) => event.preventDefault());
   scheduleScheduledUpdate();
+  scheduleChristmasFrameDelivery();
   try {
     const dataFiles = [
       "data/missions.json",
@@ -20258,7 +20393,7 @@ async function initialize() {
       "data/battle-pass-2027.json",
       "data/ranked-leagues.json",
       "data/ranked-skins.json",
-      "data/profile-frames.json?v=1",
+      "data/profile-frames.json?v=2",
       "data/clan-crests.json"
     ];
     const [
@@ -21242,6 +21377,7 @@ document.addEventListener("click", (event) => {
     renderInbox();
     if (activeInboxTab === "rewards") void refreshAdminGiftInbox();
   }
+  if (target.id === "clear-inbox-messages") clearReadInboxMessages();
   if (target.dataset.claimReward) claimInboxReward(target.dataset.claimReward);
   if (target.dataset.diamondPackage) openDiamondPurchase(target.dataset.diamondPackage);
   if (target.dataset.diamondSkin) openDiamondSkinPurchase(target.dataset.diamondSkin);
@@ -21424,6 +21560,9 @@ $("#open-cloud-migration").addEventListener("click", () => {
 $("#cancel-cloud-migration").addEventListener("click", () => $("#cloud-migration-dialog").close());
 $("#close-player-profile").addEventListener("click", () => {
   $("#player-profile-dialog").close();
+});
+$("#player-profile-dialog").addEventListener("close", () => {
+  removeProfileFrameVideo($("#player-profile-frame"));
   activeAdminProfileUid = null;
   activePublicProfile = null;
   $("#admin-player-actions").hidden = true;

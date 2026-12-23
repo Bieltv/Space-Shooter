@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "neon-void-";
-const CACHE_NAME = `${CACHE_PREFIX}v115`;
+const CACHE_NAME = `${CACHE_PREFIX}v116`;
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -7,11 +7,12 @@ const APP_SHELL = [
   "./icons/neon-void.svg",
   "./icons/neon-void-192.png",
   "./icons/neon-void-512.png",
-  "./css/style.css?v=85",
+  "./css/style.css?v=86",
   "./js/config.js",
   "./js/weekly-competition.js",
   "./js/neon-league.js",
-  "./js/app.js?v=121",
+  "./js/app.js?v=122",
+  "./VIDEOS/FelizNavidad.mp4",
   "./MUSICAS/MusicaNatal.mpeg",
   "./MUSICAS/MusicaNatal2.mpeg",
   "./MUSICAS/MusicaNatal3.mpeg",
@@ -52,7 +53,7 @@ const APP_SHELL = [
   "./data/battle-pass-2027.json",
   "./data/ranked-leagues.json",
   "./data/ranked-skins.json",
-  "./data/profile-frames.json?v=1"
+  "./data/profile-frames.json?v=2"
 ];
 
 self.addEventListener("install", (event) => {
